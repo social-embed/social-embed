@@ -84,8 +84,8 @@ why that case fails.
 3. Require temporary upstream workarounds to be declared in
    `.github/workarounds.toml` with a pinned issue URL, an
    `npm:<pkg>>=<version>` removal predicate (or `issue_only = true` with
-   `reason_no_lock`), and the workaround `id` cited in source, verified by
-   `tools/check_workarounds.py`.
+   `reason_no_lock`), and the workaround `id` cited in source, verified by the
+   shared `check-workarounds` action in CI.
 4. Emit `BLOCK` or `NO FINDINGS` (plus optional non-blocking `NOTE` items).
    Every `BLOCK` must cite the file and rule or failing input and state a
    concrete test, command, or code observation that would prove the finding
