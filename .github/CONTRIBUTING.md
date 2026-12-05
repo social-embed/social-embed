@@ -8,7 +8,8 @@ are the most useful things to open right now.
 How this project writes prose — README, changelog, commit messages, TSDoc, and
 source comments — is set out separately in [WRITING.md](WRITING.md). Read that
 before changing any of it. The constraints every change is held to, and the
-map of what is where, are in [AGENTS.md](../AGENTS.md).
+map of what is where, are in [AGENTS.md](../AGENTS.md); architectural
+ownership and review criteria are in [REVIEW.md](../REVIEW.md).
 
 ## Getting set up
 
@@ -100,6 +101,13 @@ $ pnpm run knip
 $ pnpm --filter @social-embed/wc run lint:lit-analyzer
 ```
 
+Verify declared upstream workarounds in `.github/workarounds.toml` against
+`pnpm-lock.yaml`:
+
+```console
+$ PYTHONDONTWRITEBYTECODE=1 python3 -B tools/check_workarounds.py
+```
+
 Before claiming a test or a gate works, show it failing. A gate that has never
 been red is an assumption.
 
@@ -135,6 +143,35 @@ $ pnpm --filter @social-embed/lib test src/utils.test.ts
 The root `pnpm test` recurses into all three packages
 (`pnpm run --recursive test`); use the per-package form above when debugging
 one package instead of waiting on the others.
+
+### Verifying test bite
+
+Unit tests such as `packages/lib/src/utils.test.ts` live beside production
+modules inside `src/`. For bug fixes and behavioral changes, restore modified
+non-test production files to `origin/master` (or `<pre_fix_head>` when fixing a
+defect introduced earlier in the same pull request) and remove newly added
+production files temporarily, confirm the test suite fails inside the real
+owner call, then restore `HEAD` and re-run `pnpm test`:
+
+```console
+$ mapfile -t mod_ts < <(
+    git diff --name-only -M --diff-filter=MDR origin/master..HEAD |
+      rg '\.((m|c)?(ts|js)x?|css|astro|svelte|vue)$' |
+      rg -v '(^|/)(__tests__|__mocks__|tests?|e2e)/|\.(test|spec|test-d)\.'
+  ) &&
+  mapfile -t add_ts < <(
+    git diff --name-only -M --diff-filter=A origin/master..HEAD |
+      rg '\.((m|c)?(ts|js)x?|css|astro|svelte|vue)$' |
+      rg -v '(^|/)(__tests__|__mocks__|tests?|e2e)/|\.(test|spec|test-d)\.'
+  ) &&
+  test -n "${mod_ts[*]}${add_ts[*]}" &&
+  { [ -z "${mod_ts[*]}" ] ||
+      git restore --source=origin/master --worktree -- "${mod_ts[@]}"; } &&
+  { [ -z "${add_ts[*]}" ] || rm -f -- "${add_ts[@]}"; } &&
+  ! pnpm test &&
+  git restore --source=HEAD --worktree -- "${mod_ts[@]}" "${add_ts[@]}" &&
+  pnpm test
+```
 
 ## Documentation
 
