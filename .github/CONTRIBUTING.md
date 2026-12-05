@@ -8,7 +8,8 @@ are the most useful things to open right now.
 How this project writes prose — README, changelog, commit messages, TSDoc, and
 source comments — is set out separately in [WRITING.md](WRITING.md). Read that
 before changing any of it. The constraints every change is held to, and the
-map of what is where, are in [AGENTS.md](../AGENTS.md).
+map of what is where, are in [AGENTS.md](../AGENTS.md); architectural
+ownership and review criteria are in [REVIEW.md](../REVIEW.md).
 
 ## Getting set up
 
@@ -100,6 +101,19 @@ $ pnpm run knip
 $ pnpm --filter @social-embed/wc run lint:lit-analyzer
 ```
 
+Verify declared upstream workarounds in `.github/workarounds.toml` against
+`pnpm-lock.yaml`.
+
+CI runs the shared
+[check-workarounds](https://github.com/libtmux/.github/tree/main/actions/check-workarounds)
+action for this. To run it locally, set `CHECK_WORKAROUNDS` to
+`actions/check-workarounds/check_workarounds.py` in a checkout of
+`libtmux/.github`:
+
+```console
+$ python3 -B "${CHECK_WORKAROUNDS:?path to check_workarounds.py}" --root .
+```
+
 Before claiming a test or a gate works, show it failing. A gate that has never
 been red is an assumption.
 
@@ -135,6 +149,46 @@ $ pnpm --filter @social-embed/lib test src/utils.test.ts
 The root `pnpm test` recurses into all three packages
 (`pnpm run --recursive test`); use the per-package form above when debugging
 one package instead of waiting on the others.
+
+### Verifying test bite
+
+Unit tests such as `packages/lib/src/utils.test.ts` live beside production
+modules inside `src/`. For bug fixes and behavioral changes, show that the
+regression test fails inside the real owner call once modified non-test
+production files are back at `origin/master` (or `<pre_fix_head>` when fixing a
+defect introduced earlier in the same pull request) and newly added production
+files are gone:
+
+```console
+$ : "${BITE_TEST:?set BITE_TEST to the regression test}" && \
+  wt=$(mktemp -d) && \
+  git worktree add --quiet --detach "$wt" HEAD && \
+  ( cd "$wt" && \
+    base=${BITE_BASE:-origin/master} && \
+    git diff --name-only --no-renames "$base" HEAD | \
+    grep -E '\.((m|c)?(ts|js)x?|css|astro|svelte|vue)$' | \
+    grep -Ev '(^|/)(__tests__|__mocks__|tests?|e2e)/|\.(test|spec|test-d)\.' \
+      > bite.files && \
+    git restore --source="$base" --worktree \
+      --pathspec-from-file=bite.files && \
+    { { pnpm install --frozen-lockfile && \
+        pnpm test; } 2>&1 | \
+      tee bite.log; \
+      grep -E ' FAIL .* > ' bite.log | \
+        grep -F -- "$BITE_TEST"; } ); \
+  bite=$?; \
+  git worktree remove --force "$wt"; \
+  test "$bite" -eq 0
+```
+
+This runs in a disposable `git worktree` at `HEAD`, so the checkout and any
+uncommitted edit stay untouched; commit the change first. Set `BITE_TEST` to
+the test's name as vitest prints it. `BITE_BASE` defaults to `origin/master`;
+set it to the pre-fix commit when the defect was introduced earlier in the same
+pull request. The command succeeds only when the runner reports that test as
+failed, and it prints the failure line. A missing runner, a build error or an
+import error prints no such line, so it is not a bite. Check that the printed
+failure is the assertion that describes the defect.
 
 ## Documentation
 
