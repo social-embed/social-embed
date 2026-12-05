@@ -67,10 +67,10 @@
     "@vitest/coverage-istanbul": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "lit-analyzer": "^2.0.3",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "rimraf": "^6.1.4",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "web-component-analyzer": "^2.0.0"
   },
