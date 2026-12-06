@@ -34,7 +34,7 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "knip": "^6.50.0",
     "oxfmt": "0.81.0",
     "oxlint": "^1.96.0",
