@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "knip": "^6.50.0",
+    "knip": "^6.54.0",
     "oxfmt": "0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "7.0.2009",
