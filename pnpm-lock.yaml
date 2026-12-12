@@ -181,9 +181,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@codemirror/view': ^6.43.11
-
 importers:
 
   .:
@@ -262,7 +259,7 @@ importers:
         specifier: ^6.7.6
         version: 6.7.6
       '@codemirror/view':
-        specifier: ^6.43.11
+        specifier: ^6.44.2
         version: 6.44.2
       '@fontsource/ibm-plex-mono':
         specifier: ^5.3.2
