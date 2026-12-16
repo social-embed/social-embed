@@ -155,7 +155,8 @@ Each provider exports its implementation object, helper functions, and regex pat
 |--------|------|-------------|
 | `VimeoProvider` | `EmbedProvider` | Provider implementation |
 | `getVimeoIdFromUrl(url)` | `(string) => string` | Extract video ID |
-| `getVimeoEmbedUrlFromId(id)` | `(string) => string` | Build `player.vimeo.com/video/{id}` |
+| `getVimeoHashFromUrl(url)` | `(string) => string` | Extract the privacy hash of an unlisted video |
+| `getVimeoEmbedUrlFromId(id, hash?)` | `(string, string?) => string` | Build `player.vimeo.com/video/{id}`, with `?h={hash}` for an unlisted video |
 | `vimeoUrlRegex` | `RegExp` | Matches Vimeo URLs |
 
 ### DailyMotion

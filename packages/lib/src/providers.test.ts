@@ -279,6 +279,18 @@ describe("VimeoProvider", () => {
     expect(embedUrl).toBe("https://player.vimeo.com/video/134668506");
   });
 
+  it("should return the ID and privacy hash for an unlisted Vimeo URL", () => {
+    const url = "https://vimeo.com/123456789/0a1b2c3d4e?share=copy";
+
+    expect(VimeoProvider.getIdFromUrl(url)).toEqual([
+      "123456789",
+      "0a1b2c3d4e",
+    ]);
+    expect(VimeoProvider.getEmbedUrlFromId("123456789", "0a1b2c3d4e")).toBe(
+      "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e",
+    );
+  });
+
   it("should return undefined for non-Vimeo links", () => {
     const registry = new EmbedProviderRegistry();
     registry.register(VimeoProvider);
