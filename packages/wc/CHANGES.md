@@ -9,6 +9,12 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Bug fixes
+
+- **Unlisted Vimeo videos**: `<o-embed>` now keeps the privacy hash of an unlisted Vimeo video, so the embed loads ([#43](https://github.com/social-embed/social-embed/issues/43))
+  - `<o-embed url="https://vimeo.com/123456789/0a1b2c3d4e">` now renders an `<iframe>` with `src="https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"`; it used to render `https://player.vimeo.com/video/123456789`, which the player refuses to load
+  - A `player.vimeo.com/video/<id>?h=<hash>` URL keeps its `h` parameter
+
 ## 0.1.0-next.13 (2026-01-01)
 
 ### Enhancements

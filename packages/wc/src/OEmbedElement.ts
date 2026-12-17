@@ -16,6 +16,7 @@ import {
   getSpotifyEmbedUrlFromIdAndType,
   getSpotifyIdAndTypeFromUrl,
   getVimeoEmbedUrlFromId,
+  getVimeoHashFromUrl,
   getVimeoIdFromUrl,
   getWistiaEmbedUrlFromId,
   getWistiaIdFromUrl,
@@ -382,7 +383,7 @@ export class OEmbedElement extends LitElement {
     if (!vimeoId) {
       return html`Could not find vimeoId in ${this.url}`;
     }
-    const url = getVimeoEmbedUrlFromId(vimeoId);
+    const url = getVimeoEmbedUrlFromId(vimeoId, getVimeoHashFromUrl(this.url));
 
     const { width, height } = this.getDefaultDimensions(this.provider);
 
