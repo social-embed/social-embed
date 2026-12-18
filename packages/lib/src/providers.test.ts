@@ -321,6 +321,21 @@ describe("WistiaProvider", () => {
     expect(embedUrl).toBe("https://fast.wistia.net/embed/iframe/26sk4lmiix");
   });
 
+  it.each([
+    "https://wistia.com/medias/26sk4lmiix",
+    "https://www.wistia.com/medias/26sk4lmiix",
+    "https://fast.wistia.com/medias/26sk4lmiix",
+    "https://fast.wistia.com/embed/26sk4lmiix",
+    "https://support.wi.st/medias/26sk4lmiix",
+  ])("should read the media ID from %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(WistiaProvider);
+
+    const provider = registry.findProviderByUrl(url);
+    expect(provider?.name).toBe("Wistia");
+    expect(provider?.getIdFromUrl(url)).toBe("26sk4lmiix");
+  });
+
   it("should return undefined for non-Wistia links", () => {
     const registry = new EmbedProviderRegistry();
     registry.register(WistiaProvider);

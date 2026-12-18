@@ -9,6 +9,10 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Bug fixes
+
+- **Wistia**: `<o-embed>` now renders `fast.wistia.com` and `www.wistia.com` URLs as Wistia embeds. It used to frame the page URL itself in the generic sandboxed iframe ([#77](https://github.com/social-embed/social-embed/pull/77))
+
 ## 0.1.0-next.14 (2026-12-17)
 
 ### Bug fixes
