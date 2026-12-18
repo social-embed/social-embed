@@ -242,6 +242,8 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 
 - Move from `tsc` to `rollup` (#43)
 
+_Edited: `#43` is a pull request from before this repository was created on 2022-11-12. This repository's #43 is unrelated._
+
   This handles legacy builds and UMD build (for documentation)
 
   Before hand, `site/` had its own rollup configuration just for handling a UMD
@@ -297,12 +299,13 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 
 ## 0.0.1-next.9 and earlier (2021-04-05)
 
-_Edited: this section was headed "current". Its `#29` and `#30` links pointed
-to an unrelated pull request and issue, and were removed._
+_Edited: this section was headed "current". `#29` and `#30` are pull requests
+from before this repository was created on 2022-11-12; their links pointed at
+this repository's unrelated #29 and #30, and were removed._
 
 - Added normal documentation:
   https://social-embed.org/wc/
-- Simplify test runner with esbuild. No need to wait for builds to `dist`/
+- #29: Simplify test runner with esbuild. No need to wait for builds to `dist`/
 - Disable specRunner (runs before diff outputs on errors, making errosr harder
   to see. Also the `logger.log()` doesn't work from the earlier example.
-- Add loom, wistia and edpuzzle
+- #30: Add loom, wistia and edpuzzle
