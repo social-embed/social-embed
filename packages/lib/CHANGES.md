@@ -188,6 +188,8 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 
 - Move from `tsdx` to `rollup` (#43)
 
+_Edited: `#43` here, and `#30` in the section below, are pull requests from before this repository was created on 2022-11-12. This repository's #43 and #30 are unrelated._
+
 ## 0.0.1-next.12 (2021-06-02)
 
 - Add `matcher` helper to generate regex matchers
@@ -198,5 +200,5 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 - Added normal documentation:
   https://social-embed.org/lib/
 - YouTube: Move back to single file
-- [#30](https://github.com/social-embed/social-embed/pull/30): Add loom, wistia
+- #30: Add loom, wistia
   and edpuzzle
