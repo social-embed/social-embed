@@ -35,7 +35,7 @@ const id = provider.getIdFromUrl("https://youtu.be/Bd8_vO5zrjo");
 // "Bd8_vO5zrjo"
 ```
 
-Some providers (like Spotify) return multiple values — an ID and a content type.
+Some providers return an array: Spotify returns the ID and a content type, and Vimeo returns the ID and the privacy hash of an unlisted video. Pass the extra values to `getEmbedUrlFromId()` as further arguments.
 
 ### 3. Build embed URL
 

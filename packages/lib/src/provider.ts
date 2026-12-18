@@ -26,8 +26,8 @@ export interface EmbedProvider {
    *
    * @param url - The URL to parse.
    * @returns A string or array of strings representing IDs or parameters needed
-   *          to build the embed URL. For Spotify, for example, this might return
-   *          `[id, type]`.
+   *          to build the embed URL. Spotify returns `[id, type]`, and Vimeo
+   *          returns `[id, hash]` for an unlisted video.
    */
   getIdFromUrl(url: string): string | string[];
 
