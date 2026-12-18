@@ -5,7 +5,31 @@ sidebar:
   order: 45
 ---
 
-## 0.1.0 (2024-01-05)
+## 0.1.0-next.14 (2026-12-17)
+
+- **For library consumers**:
+  - `VimeoProvider.getIdFromUrl()` returns `[id, hash]` for an unlisted Vimeo URL. For any other Vimeo URL it still returns the ID string. If you pass its result to `getEmbedUrlFromId()`, pass the hash as the second argument, or call `convertUrlToEmbedUrl(url)`, which does both steps:
+
+    ```ts
+    import { VimeoProvider } from "@social-embed/lib";
+
+    const result = VimeoProvider.getIdFromUrl("https://vimeo.com/123456789/0a1b2c3d4e");
+    // ["123456789", "0a1b2c3d4e"]
+
+    const [id, hash] = Array.isArray(result) ? result : [result];
+    VimeoProvider.getEmbedUrlFromId(id, hash);
+    // "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"
+    ```
+
+  - `getVimeoIdFromUrl()` still returns the ID string. Read the hash with `getVimeoHashFromUrl()`.
+- **For `<o-embed>` usage** in `@social-embed/wc`:
+  - No code changes required. `<o-embed>` keeps the hash of an unlisted Vimeo URL.
+- **For both packages**:
+  - `engines.node` is `>=22`, up from `>=18`.
+
+## `Provider` enum removal (2025-01-05)
+
+Shipped in `@social-embed/lib` `0.1.0-next.10` and `@social-embed/wc` `0.1.0-next.12`.
 
 - **For library consumers**:
   - Remove references to `Provider.*`; rely on `getProviderFromUrl(url)?.name` or use `convertUrlToEmbedUrl(url)` for an auto-detected embed link.
