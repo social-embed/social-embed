@@ -18,6 +18,10 @@ sidebar:
   - `getVimeoEmbedUrlFromId()` accepts the hash as an optional second argument
   - `VimeoProvider.getIdFromUrl()` returns `[id, hash]` for these URLs. For a URL without a hash it still returns the ID string
 
+### Development
+
+- **Releases**: `@social-embed/lib` now shares its version with `@social-embed/wc` and is released from CI through npm trusted publishing ([#74](https://github.com/social-embed/social-embed/issues/74)). To line the two up, this package skips `0.1.0-next.12` and `0.1.0-next.13`.
+
 ## 0.1.0-next.11 (2026-01-01)
 
 ### Enhancements
