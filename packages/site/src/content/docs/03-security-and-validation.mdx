@@ -155,4 +155,4 @@ In GDPR jurisdictions, this may require user consent before the embed loads. Str
 
 Nothing is requested from YouTube until the click.
 
-**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com`, which uses fewer cookies. No built-in provider matches it: `getProviderFromUrl("https://www.youtube-nocookie.com/embed/Bd8_vO5zrjo")` returns `undefined`, and `<o-embed>` renders that URL through the [generic fallback](/wc/providers/generic), with its sandbox and without fullscreen.
+**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic), with its sandbox and without fullscreen.
