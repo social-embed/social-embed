@@ -53,3 +53,19 @@ url="https://vimeo.com/134668506" width="1080" height="536"></o-embed>
 ```
 
 <o-embed url="https://vimeo.com/channels/staffpicks/134668506" width="1080" height="536"></o-embed>
+
+## Unlisted videos
+
+Vimeo shares an unlisted video as `https://vimeo.com/<id>/<hash>`. Its player loads the video only when it receives that hash, so `<o-embed>` passes it to the iframe as `?h=<hash>`. Use the link as Vimeo gives it:
+
+```html
+<o-embed url="https://vimeo.com/123456789/0a1b2c3d4e"></o-embed>
+```
+
+The iframe `src` becomes `https://player.vimeo.com/video/123456789?h=0a1b2c3d4e`. A player URL that already carries the hash works the same way:
+
+```html
+<o-embed url="https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"></o-embed>
+```
+
+The ID and hash in these examples are made up, so this page shows no live player for them. The hash is part of the page's markup: every visitor of a page that embeds an unlisted video can read the video's link.

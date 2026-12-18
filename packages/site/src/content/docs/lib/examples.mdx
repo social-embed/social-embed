@@ -65,6 +65,13 @@ console.log(convertUrlToEmbedUrl("vimeo.com/channels/staffpicks/134668506"));
 // "https://player.vimeo.com/video/134668506"
 ```
 
+An unlisted Vimeo video keeps its privacy hash. The ID and hash here are made up:
+
+```ts
+console.log(convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e"));
+// "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"
+```
+
 #### Example: EdPuzzle
 
 ```ts
@@ -147,6 +154,27 @@ const vimeoId = getVimeoIdFromUrl("vimeo.com/channels/staffpicks/134668506");
 
 const embedUrl = getVimeoEmbedUrlFromId(vimeoId);
 // "https://player.vimeo.com/video/134668506"
+```
+
+For an unlisted video, read the privacy hash with `getVimeoHashFromUrl()` and pass it as the second argument. It returns an empty string for a URL without a hash:
+
+```ts
+import {
+  getVimeoEmbedUrlFromId,
+  getVimeoHashFromUrl,
+  getVimeoIdFromUrl,
+} from "@social-embed/lib";
+
+const unlistedUrl = "https://vimeo.com/123456789/0a1b2c3d4e";
+
+const hash = getVimeoHashFromUrl(unlistedUrl);
+// "0a1b2c3d4e"
+
+const unlistedEmbedUrl = getVimeoEmbedUrlFromId(
+  getVimeoIdFromUrl(unlistedUrl),
+  hash,
+);
+// "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"
 ```
 
 ### Loom
