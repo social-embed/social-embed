@@ -1,0 +1,104 @@
+name: publish
+
+# One tag releases the workspace: @social-embed/lib and @social-embed/wc share a
+# version. A manual run packs and checks the tarballs without staging them.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  # The release waits for the gates to pass on the tagged commit itself.
+  verify:
+    uses: ./.github/workflows/node-ci.yaml
+
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          check-latest: true
+          cache: "pnpm"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check the tag, manifests and changelogs agree
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: node scripts/check-release.mjs
+
+      - run: pnpm build
+
+      # pnpm packs, not npm: it rewrites the wc's `workspace:*` dependency on
+      # the lib to the released version.
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/tarballs"
+          pnpm --filter @social-embed/lib --filter @social-embed/wc \
+            pack --pack-destination "$RUNNER_TEMP/tarballs"
+
+      - name: Check the tarballs
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: node scripts/check-release.mjs --tarballs "$RUNNER_TEMP/tarballs"
+
+      - name: Dry-run the staging
+        run: |
+          for tarball in "$RUNNER_TEMP"/tarballs/*.tgz; do
+            npm stage publish "$tarball" \
+              --dry-run --ignore-scripts --tag latest --access public
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-tarballs
+          path: ${{ runner.temp }}/tarballs/*.tgz
+          if-no-files-found: error
+
+  # Stages the checked tarballs and runs no code from the repository. npm
+  # mints its credential from the OIDC token, so no npm token is stored. The
+  # trusted publisher allows `npm stage publish` only: a release goes public
+  # once a maintainer approves it on npmjs.com.
+  publish:
+    if: github.event_name == 'push'
+    needs: [verify, pack]
+    environment: npm
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          check-latest: true
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-tarballs
+          path: ${{ runner.temp }}/tarballs
+
+      # The lib goes first: the wc tarball depends on this exact version.
+      - name: Stage the release
+        run: |
+          for package in lib wc; do
+            npm stage publish "$RUNNER_TEMP"/tarballs/social-embed-"$package"-*.tgz \
+              --ignore-scripts --tag latest --access public
+          done

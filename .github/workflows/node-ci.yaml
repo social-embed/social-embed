@@ -1,6 +1,11 @@
 name: tests
 
-on: [push]
+# Tag pushes are left to publish.yml, which calls this workflow before staging
+# a release.
+on:
+  push:
+    branches: ["**"]
+  workflow_call:
 
 jobs:
   build:
