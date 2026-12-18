@@ -14,6 +14,7 @@ Converts any recognized media URL to its embeddable form. This is the main entry
 - Detects the provider, extracts the ID, and builds the embed URL in one call
 - Returns `""` if the URL is not recognized by any registered provider
 - Returns `""` if the URL is empty or ID extraction fails
+- Throws `Error("URL too long")` for a Loom, EdPuzzle or Wistia URL longer than 1000 characters
 
 ```ts
 import { convertUrlToEmbedUrl } from "@social-embed/lib";
@@ -147,7 +148,7 @@ Each provider exports its implementation object, helper functions, and regex pat
 | `getSpotifyEmbedUrlFromIdAndType(id, type)` | `(string, string) => string` | Build embed URL with content type |
 | `spotifyUrlRegex` | `RegExp` | Matches `open.spotify.com` URLs |
 | `spotifySymbolRegex` | `RegExp` | Matches `spotify:type:id` URIs |
-| `SPOTIFY_TYPES` | `string[]` | Valid content types: track, album, playlist, artist, show, episode |
+| `SPOTIFY_TYPES` | `readonly string[]` | Valid content types: track, album, playlist, artist, show, episode |
 
 ### Vimeo
 
