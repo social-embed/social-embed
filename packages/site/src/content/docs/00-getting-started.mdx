@@ -24,7 +24,7 @@ social-embed turns media URLs into embeddable content. Instead of storing platfo
 
 The URL is the canonical data. Provider detection, embed URL construction, and rendering happen automatically at render time. See [How it works](/how-it-works) for the full pipeline.
 
-**Note:** `<o-embed>` requires JavaScript to render. For resilience in non-JS contexts, add a fallback link:
+**Note:** `<o-embed>` requires JavaScript to render. Child content shows on its own when JavaScript is off, and after the iframe when it runs, so a link to the original reads well either way:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -127,4 +127,4 @@ See the [library docs](/lib/) for examples and the full API.
 
 **It is not a security boundary.** The generic fallback renders any valid URL as an iframe. If you accept user-submitted URLs, validate them server-side with `getProviderFromUrl()` to restrict to known providers.
 
-**Requires JavaScript to render.** `<o-embed>` is a Web Component — it needs JS to upgrade and display the iframe. Use slot content as a fallback for non-JS contexts (see above).
+**Requires JavaScript to render.** `<o-embed>` is a Web Component — it needs JS to upgrade and display the iframe. Without it, only the child content shows (see above).
