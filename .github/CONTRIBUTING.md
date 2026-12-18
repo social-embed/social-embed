@@ -234,15 +234,21 @@ A release goes out in this order:
 3. `.github/workflows/publish.yml` runs [the gates](#the-gates) on the tagged
    commit, builds and packs both packages with pnpm, and stages the tarballs
    with `npm stage publish` under the `latest` dist-tag, the lib first.
-4. The owner approves the staged versions on npmjs.com, under each package's
-   "Staged Packages" tab, the lib before the wc. Nothing is public until then.
+4. The owner approves the staged versions on npmjs.com, under "Staged
+   Packages" in the account menu, the lib before the wc or both in one batch.
+   Nothing is public until then. Approval moves the `latest` dist-tag.
+5. The workflow's `dist-tags` job waits up to an hour for the approval, points
+   the `next` dist-tag at the same version, and passes once the registry shows
+   `latest` and `next` on it for both packages. When the approval comes later,
+   re-run the failed job.
 
 The workflow authenticates through npm
 [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm
 token is stored in GitHub. Each package's trusted publisher names
 `publish.yml` and the `npm` GitHub environment, which accepts only `v*` tags,
-and allows `npm stage publish` alone. The job that holds the OIDC permission
-downloads the packed tarballs and runs no code from the repository.
+and allows `npm stage publish` and `npm dist-tag`, not a direct publish. The
+jobs that hold the OIDC permission run no code from the repository: one
+downloads the packed tarballs, the other only moves a dist-tag.
 
 `scripts/check-release.mjs` stops the workflow before anything is staged when
 the tag, the two manifests, the changelog headings or the tarballs disagree. It
@@ -259,6 +265,16 @@ staging, without publishing:
 
 ```console
 $ gh workflow run publish.yml
+```
+
+Given a `version`, a manual run skips all of that and only points `next` at a
+version that is already public. It has to run from a `v*` tag, because the
+`npm` environment accepts nothing else:
+
+```console
+$ gh workflow run publish.yml \
+    --ref v0.1.0-next.14 \
+    -f version=0.1.0-next.14
 ```
 
 ## Pull requests
