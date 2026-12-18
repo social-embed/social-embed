@@ -56,8 +56,10 @@ Lint and format with oxlint, oxfmt and stylelint (Biome remains only for
 native compiler until TypeScript 7.1 ships the programmatic API `astro check`
 needs; `pnpm run type-check` is the working substitute. See
 [CONTRIBUTING.md#the-gates](.github/CONTRIBUTING.md#the-gates). `lib` and `wc`
-publish to npm; nothing in `.github/workflows/` does it — publishing is a
-manual step the repository owner runs locally.
+share one version and publish to npm from `.github/workflows/publish.yml`,
+which a `v*` tag push starts; the repository owner pushes that tag and
+approves the staged release. See
+[CONTRIBUTING.md#releasing](.github/CONTRIBUTING.md#releasing).
 
 ## References
 

@@ -217,16 +217,49 @@ Do not hand-edit `packages/site/src/content/docs/news.md`,
 
 ## Releasing
 
-Never create tags. Never push tags. The owner handles tagging and tag pushes.
+Never create tags. Never push tags. The owner handles tagging and tag pushes,
+because a `v*` tag push stages a release on npm.
 
-No workflow in `.github/workflows/` publishes to npm — `cdn-preview.yml` and
-`deploy-site.yml` build and deploy static assets to S3/CloudFront, and
-`node-ci.yaml` never runs `npm publish` or `pnpm publish`. Publishing
-`@social-embed/lib` and `@social-embed/wc` is a manual step the owner runs
-locally; `prepublishOnly` builds each package first. Release tags are
-per-package: `@social-embed/lib@0.1.0-next.11`,
-`@social-embed/wc@0.1.0-next.13`. See
-[Release commits](WRITING.md#release-commits).
+`@social-embed/lib` and `@social-embed/wc` share one version and one tag for
+the workspace, such as `v0.1.0-next.14`. Releases before that were tagged per
+package: `@social-embed/lib@0.1.0-next.11`, `@social-embed/wc@0.1.0-next.13`.
+
+A release goes out in this order:
+
+1. One release commit sets `version` in `packages/lib/package.json` and
+   `packages/wc/package.json` to the same value and dates the
+   `## 0.1.0-next.14 (2026-12-17)` style heading in both `CHANGES.md` files.
+   See [Release commits](WRITING.md#release-commits).
+2. The owner pushes the commit, then the tag.
+3. `.github/workflows/publish.yml` runs [the gates](#the-gates) on the tagged
+   commit, builds and packs both packages with pnpm, and stages the tarballs
+   with `npm stage publish` under the `latest` dist-tag, the lib first.
+4. The owner approves the staged versions on npmjs.com, under each package's
+   "Staged Packages" tab, the lib before the wc. Nothing is public until then.
+
+The workflow authenticates through npm
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm
+token is stored in GitHub. Each package's trusted publisher names
+`publish.yml` and the `npm` GitHub environment, which accepts only `v*` tags,
+and allows `npm stage publish` alone. The job that holds the OIDC permission
+downloads the packed tarballs and runs no code from the repository.
+
+`scripts/check-release.mjs` stops the workflow before anything is staged when
+the tag, the two manifests, the changelog headings or the tarballs disagree. It
+also refuses a wc tarball whose lib dependency is still `workspace:*`, which is
+what packing with npm instead of pnpm produces. Run it locally against a
+release commit:
+
+```console
+$ node scripts/check-release.mjs --tag v0.1.0-next.14
+```
+
+A manual run of the workflow packs and checks the tarballs and dry-runs the
+staging, without publishing:
+
+```console
+$ gh workflow run publish.yml
+```
 
 ## Pull requests
 
