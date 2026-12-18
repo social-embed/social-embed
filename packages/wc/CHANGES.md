@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.1.0-next.14 (2026-12-17)
+
 ### Bug fixes
 
 - **Unlisted Vimeo videos**: `<o-embed>` now keeps the privacy hash of an unlisted Vimeo video, so the embed loads ([#72](https://github.com/social-embed/social-embed/pull/72), [#43](https://github.com/social-embed/social-embed/issues/43); thanks [@Bertg](https://github.com/Bertg))
