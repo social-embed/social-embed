@@ -51,7 +51,7 @@ Watch the demo:
 Continue reading...
 ```
 
-This renders in any markdown pipeline that preserves HTML (Astro, Hugo, Jekyll, MDX). The social-embed docs site itself uses this pattern — every provider page contains live `<o-embed>` tags.
+This renders in any markdown pipeline that preserves HTML (Astro, Jekyll, MDX). Hugo strips raw HTML by default; set `markup.goldmark.renderer.unsafe = true` to keep it. The social-embed docs site itself uses this pattern — every provider page contains live `<o-embed>` tags.
 
 **Sanitizer note:** Some markdown renderers strip unknown HTML tags by default (notably `react-markdown` and DOMPurify). Add `<o-embed>` to your sanitizer's allow list:
 
