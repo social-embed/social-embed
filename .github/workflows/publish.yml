@@ -1,11 +1,18 @@
 name: publish
 
 # One tag releases the workspace: @social-embed/lib and @social-embed/wc share a
-# version. A manual run packs and checks the tarballs without staging them.
+# version. A manual run packs and checks the tarballs without staging them, or,
+# given a version, only points the `next` dist-tag at it.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: >-
+          A published version, such as 0.1.0-next.14. Points the next dist-tag
+          at it and skips packing.
+        type: string
 
 permissions:
   contents: read
@@ -16,9 +23,11 @@ concurrency:
 jobs:
   # The release waits for the gates to pass on the tagged commit itself.
   verify:
+    if: ${{ !inputs.version }}
     uses: ./.github/workflows/node-ci.yaml
 
   pack:
+    if: ${{ !inputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -72,7 +81,7 @@ jobs:
 
   # Stages the checked tarballs and runs no code from the repository. npm
   # mints its credential from the OIDC token, so no npm token is stored. The
-  # trusted publisher allows `npm stage publish` only: a release goes public
+  # trusted publisher does not allow a direct publish: a release goes public
   # once a maintainer approves it on npmjs.com.
   publish:
     if: github.event_name == 'push'
@@ -101,4 +110,62 @@ jobs:
           for package in lib wc; do
             npm stage publish "$RUNNER_TEMP"/tarballs/social-embed-"$package"-*.tgz \
               --ignore-scripts --tag latest --access public
+          done
+
+  # Approval gives a staged version the `latest` dist-tag, and only `latest`.
+  # This job waits for the approval, points `next` at the same version, and
+  # passes once the registry shows both. A manual run with a `version` does
+  # only this, for a release approved after the wait ran out.
+  dist-tags:
+    if: ${{ !cancelled() && !failure() && (needs.publish.result == 'success' || inputs.version) }}
+    needs: publish
+    environment: npm
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          check-latest: true
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+
+      - name: Wait for the approval, then tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          version="${VERSION:-${GITHUB_REF_NAME#v}}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::not a version: $version"
+            exit 1
+          fi
+          packument() {
+            curl --fail --silent --show-error \
+              "https://registry.npmjs.org/@social-embed%2f$1"
+          }
+          deadline=$((SECONDS + 3600))
+          for package in lib wc; do
+            until packument "$package" |
+              jq --exit-status --arg v "$version" '.versions[$v]' >/dev/null; do
+              if ((SECONDS >= deadline)); then
+                echo "::error::@social-embed/$package@$version is not public. Approve it on npmjs.com, then run: gh workflow run publish.yml -f version=$version"
+                exit 1
+              fi
+              sleep 30
+            done
+            npm dist-tag add "@social-embed/$package@$version" next
+          done
+          for package in lib wc; do
+            until packument "$package" |
+              jq --exit-status --arg v "$version" \
+                '."dist-tags" | .latest == $v and .next == $v' >/dev/null; do
+              if ((SECONDS >= deadline)); then
+                echo "::error::@social-embed/$package does not have latest and next at $version"
+                packument "$package" | jq '."dist-tags"'
+                exit 1
+              fi
+              sleep 10
+            done
           done
