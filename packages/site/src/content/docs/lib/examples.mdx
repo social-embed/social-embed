@@ -42,7 +42,7 @@ console.log(embedUrl);
 
 - **Invalid or Unrecognized**
   - If the URL is valid but from an unknown service, `convertUrlToEmbedUrl` returns `""`.
-  - If the string is not a valid URL at all, it also returns `""`.
+  - A string that is not a full URL still converts when it matches a provider pattern, such as `youtu.be/FTQbiNvZqaY` or a `spotify:album:` URI. Anything else returns `""`.
 
 #### Example: Spotify
 
