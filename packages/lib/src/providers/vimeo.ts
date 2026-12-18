@@ -55,7 +55,7 @@ export const getVimeoHashFromUrl = (url: string): string => {
   if (!match || !id) return "";
 
   const idEnd = (match.index ?? 0) + match[0].lastIndexOf(id) + id.length;
-  const [afterId = ""] = url.slice(idEnd).split("#");
+  const [afterId = ""] = url.slice(idEnd).trim().split("#");
   const queryStart = afterId.indexOf("?");
   const path = queryStart === -1 ? afterId : afterId.slice(0, queryStart);
   const query = queryStart === -1 ? "" : afterId.slice(queryStart + 1);

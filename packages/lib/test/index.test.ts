@@ -121,6 +121,9 @@ describe("convertUrlToEmbedUrl", () => {
         "https://player.vimeo.com/video/123456789?autoplay=1&h=0a1b2c3d4e#t=30s",
       ),
     ).toEqual("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e\n"),
+    ).toEqual("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
 
     expect(getVimeoIdFromUrl("https://vimeo.com/123456789/0a1b2c3d4e")).toEqual(
       "123456789",
