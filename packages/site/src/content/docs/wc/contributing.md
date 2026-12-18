@@ -8,83 +8,70 @@ sidebar:
   order: 90
 ---
 
-## Clone the repo
+`<o-embed>` lives in `packages/wc` of the [social-embed](https://github.com/social-embed/social-embed) pnpm workspace. [CONTRIBUTING.md](https://github.com/social-embed/social-embed/blob/master/.github/CONTRIBUTING.md) covers the Node versions, the gates every change passes, and the pull request workflow. This page lists the commands for working on the web component.
 
-Repo: https://github.com/social-embed/social-embed
+## Get the code
 
-```bash
-git clone https://github.com/social-embed/social-embed
+```console
+$ git clone https://github.com/social-embed/social-embed
+```
+
+Install the dependencies from the cloned directory:
+
+```console
+$ pnpm install
+```
+
+The tests run in Chromium through Playwright. Install the browser once:
+
+```console
+$ pnpm --filter @social-embed/wc exec playwright install chromium
 ```
 
 ## Build
 
-This sample uses the TypeScript compiler to produce JavaScript that runs in modern browsers.
+Vite bundles `src/OEmbedElement.ts` into `dist/` as an ES module and a UMD file, and `tsc` emits the type declarations. The script builds `@social-embed/lib` first, because the bundle includes it:
 
-To build the JavaScript version of your component:
-
-```bash
-pnpm build
+```console
+$ pnpm --filter @social-embed/wc build
 ```
 
-To watch files and rebuild when the files are modified, run the following command in a separate shell:
+## Test
 
-```bash
-pnpm build --watch
+Vitest runs the suite in headless Chromium:
+
+```console
+$ pnpm --filter @social-embed/wc test
 ```
 
-## Testing
+## Try it in a page
 
-This sample uses web-test-runner and the open-wc test helpers for testing. See the [open-wc testing documentation](https://open-wc.org/testing/testing.html) for more information.
+`packages/wc/index.html` loads the element from source. Start Vite's dev server and open the URL it prints:
 
-Tests can be run with the `test` script:
-
-```bash
-pnpm test
+```console
+$ pnpm --filter @social-embed/wc start
 ```
 
-Note: On Ubuntu, you may need to download libraries:
+## Lint and format
 
-```bash
-sudo apt install libatk1.0-0 libatk-bridge2.0-0 libcups2 libxcomposite1
-libxdamage1
+oxlint lints the TypeScript:
+
+```console
+$ pnpm run lint
 ```
 
-## Dev Server
+oxfmt checks the formatting:
 
-via `vite preview`:
-
-```bash
-pnpm serve
+```console
+$ pnpm run format:check
 ```
 
-There is a development HTML file located at `/index.html` that you can view at http://localhost:4173/index.html.
+lit-analyzer checks the Lit templates, which oxlint does not parse:
 
-## Editing
-
-If you use VS Code, we highly recommend the [lit-plugin extension](https://marketplace.visualstudio.com/items?itemName=runem.lit-plugin), which enables some extremely useful features for lit-html templates:
-
-- Syntax highlighting
-- Type-checking
-- Code completion
-- Hover-over docs
-- Jump to definition
-- Linting
-- Quick Fixes
-
-The project is setup to recommend lit-plugin to VS Code users if they don't already have it installed.
-
-## Linting
-
-Linting of TypeScript files is provided by [ESLint](https://eslint.org) and [TypeScript ESLint](https://github.com/typescript-eslint/typescript-eslint). In addition, [lit-analyzer](https://www.npmjs.com/package/lit-analyzer) is used to type-check and lint lit-html templates with the same engine and rules as lit-plugin.
-
-The rules are mostly the recommended rules from each project, but some have been turned off to make LitElement usage easier. The recommended rules are pretty strict, so you may want to relax them by editing `.eslintrc.json` and `tsconfig.json`.
-
-To lint the project run:
-
-```bash
-pnpm lint
+```console
+$ pnpm --filter @social-embed/wc run lint:lit-analyzer
 ```
 
-## Formatting
+## Editor
 
-[Prettier](https://prettier.io/) is used for code formatting. It has been pre-configured according to the Polymer Project's style. You can change this in `.prettierrc.json`.
+In VS Code, the [lit-plugin extension](https://marketplace.visualstudio.com/items?itemName=runem.lit-plugin) adds syntax highlighting, type checking and completion inside Lit templates. It uses the same rules as lit-analyzer. The repository's `.vscode/extensions.json` recommends it.
