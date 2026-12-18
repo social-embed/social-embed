@@ -291,13 +291,14 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 - lit-element 2.4.0 -> 2.5.1
   ([changelog](https://github.com/lit/lit-element/blob/2b39872/CHANGELOG.md))
 
-## current
+## 0.0.1-next.9 and earlier (2021-04-05)
+
+_Edited: this section was headed "current". Its `#29` and `#30` links pointed
+to an unrelated pull request and issue, and were removed._
 
 - Added normal documentation:
   https://social-embed.org/wc/
-- [#29](https://github.com/social-embed/social-embed/pull/29) - Simplify test
-  runner with esbuild. No need to wait for builds to `dist`/
+- Simplify test runner with esbuild. No need to wait for builds to `dist`/
 - Disable specRunner (runs before diff outputs on errors, making errosr harder
   to see. Also the `logger.log()` doesn't work from the earlier example.
-- [#30](https://github.com/social-embed/social-embed/pull/30): Add loom, wistia
-  and edpuzzle
+- Add loom, wistia and edpuzzle
