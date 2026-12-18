@@ -634,15 +634,15 @@ belong in the message — the repository's own AI-signature rule under
 ### Release commits
 
 Never create tags. Never push tags. The owner handles tagging and tag pushes,
-because a tag triggers the manual publish (see
+because a `v*` tag push stages a release on npm (see
 [Releasing](CONTRIBUTING.md#releasing)).
 
-A release commit subject is plain and short, matching the package-scoped tag
-it precedes: `Tag @social-embed/lib@0.1.0-next.11` or `Tag
-@social-embed/wc@0.1.0-next.13`. For a repo-wide version with no single owning
-package, `Tag v<version>`. Do not use the `type(scope[detail])` format for a
-release — it buries the lede, and this repository's release commits carry no
-body at all.
+A release commit subject is plain and short, matching the tag it precedes:
+`Tag v0.1.0-next.14`. The two packages share a version, so one commit and one
+tag release both. Earlier releases were tagged per package, with subjects like
+`Tag @social-embed/lib@0.1.0-next.11`. Do not use the `type(scope[detail])`
+format for a release — it buries the lede, and this repository's release
+commits carry no body at all.
 
 ## Slop prevention
 

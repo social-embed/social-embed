@@ -25,6 +25,7 @@ Here you can find project-wide changes. For more detailed changes:
   - Applied new sorting rules for imports and object properties
 - **Tooling**: Fix biome.jsonc `$schema` URL typo (`hchema.json` → `schema.json`)
 - **Tooling**: Workflow actions moved to their current major releases: `actions/checkout` v7 and `actions/setup-node` v7. Workflow behavior is unchanged.
+- **Releases**: `@social-embed/lib` and `@social-embed/wc` share one version and are staged on npm from CI through trusted publishing when a `v*` tag is pushed (#74)
 
 ### Breaking changes
 
