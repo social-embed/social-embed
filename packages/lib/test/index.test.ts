@@ -9,6 +9,7 @@ import {
   getLoomEmbedUrlFromId,
   getLoomIdFromUrl,
   getVimeoEmbedUrlFromId,
+  getVimeoHashFromUrl,
   getVimeoIdFromUrl,
   getWistiaEmbedUrlFromId,
   getWistiaIdFromUrl,
@@ -101,6 +102,57 @@ describe("convertUrlToEmbedUrl", () => {
     expect(getVimeoEmbedUrlFromId("134668506")).toEqual(
       "https://player.vimeo.com/video/134668506",
     );
+  });
+
+  it("vimeo keeps the privacy hash of an unlisted video", () => {
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e?share=copy"),
+    ).toEqual("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e"),
+    ).toEqual("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
+    expect(
+      convertUrlToEmbedUrl(
+        "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e",
+      ),
+    ).toEqual("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
+    expect(
+      convertUrlToEmbedUrl(
+        "https://player.vimeo.com/video/123456789?autoplay=1&h=0a1b2c3d4e#t=30s",
+      ),
+    ).toEqual("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
+
+    expect(getVimeoIdFromUrl("https://vimeo.com/123456789/0a1b2c3d4e")).toEqual(
+      "123456789",
+    );
+    expect(
+      getVimeoHashFromUrl("https://vimeo.com/123456789/0a1b2c3d4e"),
+    ).toEqual("0a1b2c3d4e");
+    expect(getVimeoEmbedUrlFromId("123456789", "0a1b2c3d4e")).toEqual(
+      "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e",
+    );
+  });
+
+  it("vimeo reads no hash where the URL carries none", () => {
+    expect(getVimeoHashFromUrl("https://vimeo.com/134668506")).toEqual("");
+    expect(
+      getVimeoHashFromUrl("https://vimeo.com/1346685060a1b2c3d4e"),
+    ).toEqual("");
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/134668506/settings"),
+    ).toEqual("https://player.vimeo.com/video/134668506");
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/134668506/0a1b2c3d4e/settings"),
+    ).toEqual("https://player.vimeo.com/video/134668506");
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/134668506#h=0a1b2c3d4e"),
+    ).toEqual("https://player.vimeo.com/video/134668506");
+    expect(
+      convertUrlToEmbedUrl("https://vimeo.com/134668506?h=%22%3E%3Cscript%3E"),
+    ).toEqual("https://player.vimeo.com/video/134668506");
+    expect(
+      getVimeoHashFromUrl("https://vimeo.example.com/123456789/0a1b2c3d4e"),
+    ).toEqual("");
   });
 
   it("youtube", () => {

@@ -140,6 +140,13 @@ describe("o-embed", () => {
     expect(iframe?.hasAttribute("allowfullscreen")).toBe(true);
   });
 
+  it("keeps the privacy hash of an unlisted Vimeo video", async () => {
+    const url = "https://vimeo.com/123456789/0a1b2c3d4e";
+    const el = await fixture(html`<o-embed url=${url}></o-embed>`);
+    const src = el.shadowRoot?.querySelector("iframe")?.getAttribute("src");
+    expect(src).toBe("https://player.vimeo.com/video/123456789?h=0a1b2c3d4e");
+  });
+
   it("respects allowfullscreen attribute", async () => {
     const youtubeUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
