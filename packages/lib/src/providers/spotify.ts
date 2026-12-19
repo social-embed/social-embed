@@ -27,10 +27,12 @@ type SpotifyType = (typeof SPOTIFY_TYPES)[number];
  * A regex that matches open or embed-style Spotify URLs.
  *
  * @example
- * - `https://open.spotify.com/track/1w4etUoKfql47wtTFq031f`
- * - `https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3`
- * - `https://open.spotify.com/show/5YEXv3C5fnMA3lFzNim4Ya`
- * - `https://open.spotify.com/embed/episode/4XplJhQEj1Qp6QzrbA5sYk`
+ * ```ts
+ * spotifyUrlRegex.test("https://open.spotify.com/track/1w4etUoKfql47wtTFq031f"); // true
+ * spotifyUrlRegex.test("https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3"); // true
+ * spotifyUrlRegex.test("https://open.spotify.com/show/5YEXv3C5fnMA3lFzNim4Ya"); // true
+ * spotifyUrlRegex.test("https://open.spotify.com/embed/episode/4XplJhQEj1Qp6QzrbA5sYk"); // true
+ * ```
  *
  * @remarks
  * - Derived from [a gist by TrevorJTClarke](https://gist.github.com/TrevorJTClarke/a14c37db3c11ee23a700).

@@ -46,7 +46,7 @@ export const getEdPuzzleIdFromUrl = (url: string | undefined): string => {
 /**
  * Constructs a standard EdPuzzle embed URL from a given EdPuzzle media ID.
  *
- * @param edPuzzleId - The EdPuzzle ID to embed.
+ * @param id - The EdPuzzle ID to embed.
  * @returns An embeddable URL: `https://edpuzzle.com/embed/media/<edPuzzleId>`
  *
  * @example

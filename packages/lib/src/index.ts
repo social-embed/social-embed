@@ -13,6 +13,9 @@ import { WistiaProvider } from "./providers/wistia";
 import { YouTubeProvider } from "./providers/youtube";
 import { EmbedProviderRegistry } from "./registry";
 
+/**
+ * Built-in providers registered in {@link defaultRegistry}.
+ */
 export const defaultProviders: EmbedProvider[] = [
   DailyMotionProvider,
   EdPuzzleProvider,
