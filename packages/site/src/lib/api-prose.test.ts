@@ -188,4 +188,43 @@ describe("api-prose", () => {
       extractOEmbedPreview('<o-embed url="https://vimeo.com/123" />'),
     ).toBeUndefined();
   });
+
+  it("interlinks unambiguous member method mentions and argument call expressions", () => {
+    const memberSpans = tokenizeApiInline(
+      "calls the provider's `getIdFromUrl()` and `getEmbedUrlFromId()`.",
+      API_SYMBOL_LINKS,
+    );
+    expect(memberSpans).toContainEqual({
+      code: true,
+      external: undefined,
+      href: "/lib/api-reference/registry/EmbedProvider/getIdFromUrl/",
+      kind: "link",
+      mention: true,
+      text: "getIdFromUrl()",
+      title: "EmbedProvider.getIdFromUrl (method)",
+    });
+    expect(memberSpans).toContainEqual({
+      code: true,
+      external: undefined,
+      href: "/lib/api-reference/registry/EmbedProvider/getEmbedUrlFromId/",
+      kind: "link",
+      mention: true,
+      text: "getEmbedUrlFromId()",
+      title: "EmbedProvider.getEmbedUrlFromId (method)",
+    });
+
+    const callSpans = tokenizeApiInline(
+      "via `getProviderFromUrl(this.url)`",
+      API_SYMBOL_LINKS,
+    );
+    expect(callSpans).toContainEqual({
+      code: true,
+      external: undefined,
+      href: "/lib/api-reference/universal/getProviderFromUrl/",
+      kind: "link",
+      mention: true,
+      text: "getProviderFromUrl(this.url)",
+      title: "getProviderFromUrl (function)",
+    });
+  });
 });

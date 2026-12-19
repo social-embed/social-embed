@@ -119,4 +119,29 @@ describe("api-catalog", () => {
       lang: "ts",
     });
   });
+
+  it("exposes unambiguous member aliases without capturing generic attribute names", () => {
+    expect(API_SYMBOL_LINKS.get("getIdFromUrl")?.href).toBe(
+      "/lib/api-reference/registry/EmbedProvider/getIdFromUrl/",
+    );
+    expect(API_SYMBOL_LINKS.get("getIdFromUrl()")?.href).toBe(
+      "/lib/api-reference/registry/EmbedProvider/getIdFromUrl/",
+    );
+    expect(API_SYMBOL_LINKS.get("getEmbedUrlFromId")?.href).toBe(
+      "/lib/api-reference/registry/EmbedProvider/getEmbedUrlFromId/",
+    );
+    expect(API_SYMBOL_LINKS.get("getEmbedUrlFromId()")?.href).toBe(
+      "/lib/api-reference/registry/EmbedProvider/getEmbedUrlFromId/",
+    );
+    expect(API_SYMBOL_LINKS.get("canParseUrl()")?.href).toBe(
+      "/lib/api-reference/registry/EmbedProvider/canParseUrl/",
+    );
+    expect(API_SYMBOL_LINKS.get("render()")?.href).toBe(
+      "/wc/api-reference/methods/render/",
+    );
+
+    for (const generic of ["name", "url", "width", "height"]) {
+      expect(API_SYMBOL_LINKS.has(generic)).toBe(false);
+    }
+  });
 });

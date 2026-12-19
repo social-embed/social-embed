@@ -592,8 +592,24 @@ export const ALL_API_PAGES: ApiSymbolPage[] = [
  * Canonical lookup map from symbol spellings (`name`, `Owner.member`,
  * `Owner.member()`, `<o-embed>`, CSS custom property) to per-symbol pages.
  */
+const GENERIC_MEMBER_NAMES = new Set([
+  "allowfullscreen",
+  "default",
+  "frameborder",
+  "height",
+  "name",
+  "provider",
+  "title",
+  "url",
+  "width",
+]);
+
 export function buildSymbolLinkMap(): SymbolLinkMap {
   const map = new Map<string, ApiSymbolLink>();
+  const membersByName = new Map<
+    string,
+    Array<{ entry: ApiSymbolLink; page: ApiSymbolPage }>
+  >();
   for (const page of ALL_API_PAGES) {
     const entry: ApiSymbolLink = {
       href: page.href,
@@ -610,6 +626,19 @@ export function buildSymbolLinkMap(): SymbolLinkMap {
       if (page.kind === "cssprop") {
         map.set(page.name, entry);
       }
+      const list = membersByName.get(page.name) ?? [];
+      list.push({ entry, page });
+      membersByName.set(page.name, list);
+    }
+  }
+  for (const [name, hits] of membersByName.entries()) {
+    if (hits.length !== 1 || map.has(name) || GENERIC_MEMBER_NAMES.has(name)) {
+      continue;
+    }
+    const { entry, page } = hits[0];
+    map.set(name, entry);
+    if (page.kind === "method") {
+      map.set(`${name}()`, entry);
     }
   }
   const wcRoot = map.get(apiModel.wc.className);

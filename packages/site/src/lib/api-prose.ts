@@ -216,13 +216,20 @@ function resolveSymbolLink(
   contextOwner?: string,
 ) {
   const clean = target.replace(/\(\)$/, "");
+  const callCallee =
+    /^([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)\([^)]*\)$/.exec(target)?.[1];
   if (contextOwner) {
     const owned =
       links.get(`${contextOwner}.${target}`) ??
-      links.get(`${contextOwner}.${clean}`);
+      links.get(`${contextOwner}.${clean}`) ??
+      (callCallee ? links.get(`${contextOwner}.${callCallee}`) : undefined);
     if (owned) return owned;
   }
-  return links.get(target) ?? links.get(clean);
+  return (
+    links.get(target) ??
+    links.get(clean) ??
+    (callCallee ? links.get(callCallee) : undefined)
+  );
 }
 
 export interface TokenizeInlineOptions {
