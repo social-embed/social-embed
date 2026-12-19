@@ -142,6 +142,12 @@ const tocItems = showToC
         min-height: 0;
         padding-top: 0;
       }
+
+      .prose pre.mermaid:not([data-processed]) {
+        height: auto;
+        overflow: auto;
+        color: inherit;
+      }
     </style>
   </noscript>
 </BaseLayout>
@@ -536,6 +542,9 @@ const tocItems = showToC
   .prose :global(pre.mermaid:not([data-processed])) {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
+    height: clamp(344px, 333px + 3vw, 376px);
+    overflow: hidden;
+    color: transparent;
   }
 
   .prose :global(pre.mermaid svg) {

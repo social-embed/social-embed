@@ -215,6 +215,7 @@ const canonicalUrl = Astro.site
       const scrollWatched = new WeakSet<HTMLElement>();
       let rendering = false;
       let renderAgain = false;
+      let mermaidRenderSeq = 0;
 
       // Focusable stop and soft fade cues only while the diagram scrolls horizontally.
       function watchMermaidScroll(node: HTMLElement) {
@@ -298,10 +299,12 @@ const canonicalUrl = Astro.site
 
         rendering = true;
         try {
-          // Wait for IBM Plex Sans/Mono so Mermaid measures final glyph widths.
-          if (document.fonts?.ready) await document.fonts.ready;
+          // Load Mermaid in parallel with font readiness so glyph measurement is final.
           mermaidPromise ??= import("mermaid");
-          const { default: mermaid } = await mermaidPromise;
+          const [{ default: mermaid }] = await Promise.all([
+            mermaidPromise,
+            document.fonts?.ready,
+          ]);
           do {
             renderAgain = false;
             const theme =
@@ -322,8 +325,6 @@ const canonicalUrl = Astro.site
               if (!mermaidSources.has(node)) {
                 mermaidSources.set(node, node.textContent ?? "");
               }
-              node.textContent = mermaidSources.get(node) ?? "";
-              node.removeAttribute("data-processed");
             }
             if (initializedTheme !== theme) {
               mermaid.initialize({
@@ -384,8 +385,16 @@ const canonicalUrl = Astro.site
               });
               initializedTheme = theme;
             }
-            await mermaid.run({ nodes });
             for (const node of nodes) {
+              const source = mermaidSources.get(node) ?? "";
+              const renderId = `mermaid-svg-${++mermaidRenderSeq}`;
+              const { svg, bindFunctions } = await mermaid.render(
+                renderId,
+                source,
+              );
+              node.innerHTML = svg;
+              node.setAttribute("data-processed", "true");
+              bindFunctions?.(node);
               keepMermaidLabelFloor(node);
               attachMermaidZoom(node);
               renderedThemes.set(node, theme);

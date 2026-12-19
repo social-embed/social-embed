@@ -590,19 +590,24 @@ export function attachMermaidZoom(preNode: HTMLElement): void {
   }
 
   const title = getDiagramTitle(preNode, svg);
-  const toolbar = document.createElement("div");
-  toolbar.className = "mermaid-toolbar";
-  toolbar.dataset.pagefindIgnore = "all";
+  let toolbar = figure.querySelector<HTMLElement>(":scope > .mermaid-toolbar");
+  let trigger = toolbar?.querySelector<HTMLButtonElement>(".mermaid-open-btn");
+  if (!toolbar || !trigger) {
+    toolbar = document.createElement("div");
+    toolbar.className = "mermaid-toolbar";
+    toolbar.dataset.pagefindIgnore = "all";
 
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "mermaid-open-btn";
-  trigger.setAttribute("aria-haspopup", "dialog");
+    trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "mermaid-open-btn";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.innerHTML = `${svgIcon("M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5")}<span>Full view</span>`;
+
+    toolbar.append(trigger);
+    figure.append(toolbar);
+  }
+  trigger.disabled = false;
   trigger.setAttribute("aria-label", `Full view: ${title}`);
-  trigger.innerHTML = `${svgIcon("M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5")}<span>Full view</span>`;
-
-  toolbar.append(trigger);
-  figure.append(toolbar);
 
   const openFromEvent = (focus: Fraction) => {
     const currentSvg = preNode.querySelector("svg");
