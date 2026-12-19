@@ -326,7 +326,19 @@ describe("WistiaProvider", () => {
     "https://www.wistia.com/medias/26sk4lmiix",
     "https://fast.wistia.com/medias/26sk4lmiix",
     "https://fast.wistia.com/embed/26sk4lmiix",
+    "https://fast.wistia.com/embed/iframe/26sk4lmiix",
+    "https://acme.wistia.com/medias/26sk4lmiix",
+    "https://my-team.wistia.com/medias/26sk4lmiix",
+    "https://a.wistia.com/medias/26sk4lmiix",
+    "https://ACME.WISTIA.COM/medias/26sk4lmiix",
+    "https://acme.wi.st/medias/26sk4lmiix",
+    "https://wi.st/medias/26sk4lmiix",
     "https://support.wi.st/medias/26sk4lmiix",
+    "https://fast.wistia.net/embed/iframe/26sk4lmiix",
+    "//fast.wistia.net/embed/iframe/26sk4lmiix",
+    "https://acme.wistia.com/medias/26sk4lmiix?wvideo=1#t=10",
+    "https://acme.wistia.com/medias/26sk4lmiix/",
+    "support.wistia.com/embed/26sk4lmiix",
   ])("should read the media ID from %s", (url) => {
     const registry = new EmbedProviderRegistry();
     registry.register(WistiaProvider);
@@ -342,7 +354,22 @@ describe("WistiaProvider", () => {
     "https://evilwistia.com/medias/1",
     "https://wistia.com.evil.test/medias/1",
     "ftp://wistia.com/medias/1",
-  ])("should not match the look-alike host %s", (url) => {
+    "http:wistia.com/medias/1",
+    "https://wistia.com@evil.test/medias/1",
+    "https://bad.wistia.net/embed/iframe/26sk4lmiix",
+    "https://wistia.net/embed/iframe/26sk4lmiix",
+    "https://fast.wistia.net/medias/26sk4lmiix",
+    "https://fast.wistia.com/embed/iframe",
+    "https://fast.wistia.com/embed/iframe/",
+    "https://fast.wistia.com/embed/iframe?x=1",
+    "https://-acme.wistia.com/medias/26sk4lmiix",
+    "https://acme-.wistia.com/medias/26sk4lmiix",
+    "https://.wistia.com/medias/26sk4lmiix",
+    "https://a..b.wistia.com/medias/26sk4lmiix",
+    "https://bad_sub.wistia.com/medias/26sk4lmiix",
+    "https://a.b.wistia.com/medias/26sk4lmiix",
+    "https://acme.wistia.com/medias/26sk4lmiix/extra",
+  ])("should not match the invalid or look-alike URL %s", (url) => {
     const registry = new EmbedProviderRegistry();
     registry.register(WistiaProvider);
 
