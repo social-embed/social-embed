@@ -109,23 +109,81 @@
         "members": [
           {
             "description": "Determines whether the provider can handle a particular URL string.",
+            "examples": [],
+            "kind": "method",
             "name": "canParseUrl",
-            "signature": "canParseUrl: (url: string) => boolean"
+            "params": [
+              {
+                "description": "The URL to analyze.",
+                "name": "url",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "returns": "`true` if this provider recognizes the URL, else `false`.",
+            "signature": "canParseUrl(url: string): boolean",
+            "source": {
+              "file": "packages/lib/src/provider.ts",
+              "line": 22
+            }
           },
           {
             "description": "Builds the embed URL from an ID plus optional arguments.",
+            "examples": [],
+            "kind": "method",
             "name": "getEmbedUrlFromId",
-            "signature": "getEmbedUrlFromId: (id: string, ...args: unknown[]) => string"
+            "params": [
+              {
+                "description": "The primary ID or key.",
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "description": "Optional extra arguments. For instance, Spotify may accept a `type` param (album, track, etc.).",
+                "name": "args",
+                "type": "unknown[]"
+              }
+            ],
+            "returnType": "string",
+            "returns": "An iframe-friendly URL for embedding.",
+            "signature": "getEmbedUrlFromId(id: string, ...args: unknown[]): string",
+            "source": {
+              "file": "packages/lib/src/provider.ts",
+              "line": 41
+            }
           },
           {
             "description": "Extracts the relevant ID(s) from the URL.",
+            "examples": [],
+            "kind": "method",
             "name": "getIdFromUrl",
-            "signature": "getIdFromUrl: (url: string) => string | string[]"
+            "params": [
+              {
+                "description": "The URL to parse.",
+                "name": "url",
+                "type": "string"
+              }
+            ],
+            "returnType": "string | string[]",
+            "returns": "A string or array of strings representing IDs or parameters needed\nto build the embed URL. Spotify returns `[id, type]`, and Vimeo\nreturns `[id, hash]` for an unlisted video.",
+            "signature": "getIdFromUrl(url: string): string | string[]",
+            "source": {
+              "file": "packages/lib/src/provider.ts",
+              "line": 32
+            }
           },
           {
             "description": "A unique, descriptive name for the provider (e.g. \"YouTube\").",
+            "examples": [],
+            "kind": "property",
             "name": "name",
-            "signature": "name: string"
+            "params": [],
+            "signature": "name: string",
+            "source": {
+              "file": "packages/lib/src/provider.ts",
+              "line": 14
+            },
+            "valueType": "string"
           }
         ],
         "name": "EmbedProvider",
@@ -145,23 +203,76 @@
         "members": [
           {
             "description": "Finds the first provider that can parse the given URL.",
+            "examples": [],
+            "kind": "method",
             "name": "findProviderByUrl",
-            "signature": "findProviderByUrl: (url: string) => EmbedProvider | undefined"
+            "params": [
+              {
+                "description": "The URL to analyze.",
+                "name": "url",
+                "type": "string"
+              }
+            ],
+            "returnType": "EmbedProvider | undefined",
+            "returns": "The matching {@link EmbedProvider}, or `undefined` if no provider recognizes it.",
+            "signature": "findProviderByUrl(url: string): EmbedProvider | undefined",
+            "source": {
+              "file": "packages/lib/src/registry.ts",
+              "line": 65
+            }
           },
           {
             "description": "Retrieves a provider by name.",
+            "examples": [],
+            "kind": "method",
             "name": "getProviderByName",
-            "signature": "getProviderByName: (name: string) => EmbedProvider | undefined"
+            "params": [
+              {
+                "description": "A provider’s `name` property.",
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "returnType": "EmbedProvider | undefined",
+            "returns": "The matching {@link EmbedProvider}, or `undefined` if not found.",
+            "signature": "getProviderByName(name: string): EmbedProvider | undefined",
+            "source": {
+              "file": "packages/lib/src/registry.ts",
+              "line": 55
+            }
           },
           {
             "description": "Lists all registered providers.",
+            "examples": [],
+            "kind": "method",
             "name": "listProviders",
-            "signature": "listProviders: () => EmbedProvider[]"
+            "params": [],
+            "returnType": "EmbedProvider[]",
+            "returns": "An array of all currently registered {@link EmbedProvider} instances.",
+            "signature": "listProviders(): EmbedProvider[]",
+            "source": {
+              "file": "packages/lib/src/registry.ts",
+              "line": 45
+            }
           },
           {
             "description": "Registers a provider.",
+            "examples": [],
+            "kind": "method",
             "name": "register",
-            "signature": "register: (provider: EmbedProvider) => void"
+            "params": [
+              {
+                "description": "The {@link EmbedProvider} instance to register.",
+                "name": "provider",
+                "type": "EmbedProvider"
+              }
+            ],
+            "returnType": "void",
+            "signature": "register(provider: EmbedProvider): void",
+            "source": {
+              "file": "packages/lib/src/registry.ts",
+              "line": 36
+            }
           }
         ],
         "name": "EmbedProviderRegistry",
@@ -890,40 +1001,70 @@
         "anchor": "attr-allowfullscreen",
         "defaultValue": "\"true\"",
         "description": "Controls the \"allowfullscreen\" attribute on certain iframes (e.g. YouTube).\nPassing anything other than `1`/`true` causes the attribute to be omitted.",
+        "examples": [],
         "name": "allowfullscreen",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 121
+        },
         "type": "string | boolean | undefined"
       },
       {
         "anchor": "attr-frameborder",
         "defaultValue": "\"0\"",
         "description": "A pass-through of the `frameborder` attribute, only used in certain embeds.",
+        "examples": [],
         "name": "frameborder",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 113
+        },
         "type": "string"
       },
       {
         "anchor": "attr-height",
         "defaultValue": "\"315\"",
         "description": "A pass-through of the `height` attribute for the `<iframe>`.",
+        "examples": [],
         "name": "height",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 106
+        },
         "type": "string"
       },
       {
         "anchor": "attr-title",
         "description": "An accessible title for the rendered `<iframe>`.\nAuto-generated from the provider name if not set (e.g. \"YouTube embed\").\nFalls back to \"Embedded content\" for unknown providers.",
+        "examples": [],
         "name": "title",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 128
+        },
         "type": "string"
       },
       {
         "anchor": "attr-url",
         "description": "The URL or ID (if supported) for the embedded media.\nCommonly points to a YouTube, Vimeo, or other recognized service link.",
+        "examples": [],
         "name": "url",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 92
+        },
         "type": "string"
       },
       {
         "anchor": "attr-width",
         "defaultValue": "\"560\"",
         "description": "A pass-through of the `width` attribute for the `<iframe>`.",
+        "examples": [],
         "name": "width",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 99
+        },
         "type": "string"
       }
     ],
@@ -932,12 +1073,22 @@
       {
         "anchor": "css-social-embed-iframe-width",
         "description": "Overrides the rendered iframe width attribute.",
-        "name": "--social-embed-iframe-width"
+        "examples": [],
+        "name": "--social-embed-iframe-width",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 74
+        }
       },
       {
         "anchor": "css-social-embed-iframe-height",
         "description": "Overrides the rendered iframe height attribute.",
-        "name": "--social-embed-iframe-height"
+        "examples": [],
+        "name": "--social-embed-iframe-height",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 74
+        }
       }
     ],
     "examples": ["<o-embed url=\"https://youtu.be/FTQbiNvZqaY\"></o-embed>"],
@@ -945,6 +1096,7 @@
       {
         "anchor": "method-calculateDefaultDimensions",
         "description": "A helper that finalizes width & height, adding `px` if no unit is present.",
+        "examples": [],
         "name": "calculateDefaultDimensions",
         "params": [
           {
@@ -955,92 +1107,165 @@
           }
         ],
         "returnType": "Dimensions",
-        "signature": "calculateDefaultDimensions({ defaults, }?: { defaults?: Dimensions; }): Dimensions"
+        "returns": "A new `Dimensions` object with `widthWithUnits` and `heightWithUnits`.",
+        "signature": "calculateDefaultDimensions({ defaults, }?: { defaults?: Dimensions; }): Dimensions",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 325
+        }
       },
       {
         "anchor": "method-getDefaultDimensions",
         "description": "Computes dimension info for a recognized provider, possibly using specialized defaults\n(e.g. Vimeo default is 640x268, EdPuzzle 470x404, etc.).",
+        "examples": [],
         "name": "getDefaultDimensions",
         "params": [
           {
-            "description": "",
+            "description": "The object with `.name` for the matched provider, if any.",
             "name": "providerObj",
             "optional": true,
             "type": "{ name?: string; } | undefined"
           }
         ],
         "returnType": "Dimensions",
-        "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions"
+        "returns": "A `Dimensions` object with `width`, `height`, and optional unit-converted fields.",
+        "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 277
+        }
       },
       {
         "anchor": "method-instanceStyle",
         "description": "Creates a `<style>` block that sets width and height for the iframe based on\ncomputed defaults. Called within the main `render()` logic.",
+        "examples": [],
         "name": "instanceStyle",
         "returnType": "TemplateResult",
-        "signature": "instanceStyle(): TemplateResult"
+        "returns": "The lit `<style>` template that sets up the container and iframe dimensions.",
+        "signature": "instanceStyle(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 156
+        }
       },
       {
         "anchor": "method-render",
         "description": "Main LitElement render cycle method.\n1. Determines `provider` via `getProviderFromUrl(this.url)`.\n2. Chooses a specialized rendering function or fallback logic.",
+        "examples": [],
         "name": "render",
         "returnType": "TemplateResult",
-        "signature": "render(): TemplateResult"
+        "returns": "A lit template containing the correct `<iframe>` or an error message.",
+        "signature": "render(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 184
+        }
       },
       {
         "anchor": "method-renderDailyMotion",
         "description": "Renders a DailyMotion `<iframe>` using the extracted ID from `getDailyMotionIdFromUrl`.\nFalls back with a short message if the ID can't be found in the URL.",
+        "examples": [],
         "name": "renderDailyMotion",
+        "provider": "dailymotion",
         "returnType": "TemplateResult",
-        "signature": "renderDailyMotion(): TemplateResult"
+        "returns": "A lit template containing the DailyMotion `<iframe>` or an error message.",
+        "signature": "renderDailyMotion(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 345
+        }
       },
       {
         "anchor": "method-renderEdPuzzle",
         "description": "Renders an EdPuzzle `<iframe>` from a recognized EdPuzzle URL.\nDisplays an error message if no ID can be extracted.",
+        "examples": [],
         "name": "renderEdPuzzle",
+        "provider": "edpuzzle",
         "returnType": "TemplateResult",
-        "signature": "renderEdPuzzle(): TemplateResult"
+        "signature": "renderEdPuzzle(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 489
+        }
       },
       {
         "anchor": "method-renderIframe",
         "description": "Renders a generic `<iframe>` for valid but unrecognized URLs.\nIf the URL is invalid, `render()` won't call this method.",
+        "examples": [],
         "name": "renderIframe",
         "returnType": "TemplateResult",
-        "signature": "renderIframe(): TemplateResult"
+        "signature": "renderIframe(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 459
+        }
       },
       {
         "anchor": "method-renderLoom",
         "description": "Renders a Loom `<iframe>` from a recognized Loom URL.\nDisplays an error message if no ID can be extracted.",
+        "examples": [],
         "name": "renderLoom",
+        "provider": "loom",
         "returnType": "TemplateResult",
-        "signature": "renderLoom(): TemplateResult"
+        "signature": "renderLoom(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 567
+        }
       },
       {
         "anchor": "method-renderSpotify",
         "description": "Renders the `<iframe>` for a Spotify resource (track, album, playlist, artist, show, or episode).",
+        "examples": [],
         "name": "renderSpotify",
+        "provider": "spotify",
         "returnType": "TemplateResult",
-        "signature": "renderSpotify(): TemplateResult"
+        "returns": "A lit template containing a Spotify `<iframe>` with the correct dimensions.",
+        "signature": "renderSpotify(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 250
+        }
       },
       {
         "anchor": "method-renderVimeo",
         "description": "Renders a Vimeo `<iframe>` from a recognized Vimeo URL.",
+        "examples": [],
         "name": "renderVimeo",
+        "provider": "vimeo",
         "returnType": "TemplateResult",
-        "signature": "renderVimeo(): TemplateResult"
+        "returns": "A lit template containing a Vimeo `<iframe>` or an error message if no ID found.",
+        "signature": "renderVimeo(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 385
+        }
       },
       {
         "anchor": "method-renderWistia",
         "description": "Renders a Wistia `<iframe>` from a recognized Wistia URL.\nDisplays an error message if no ID can be extracted.",
+        "examples": [],
         "name": "renderWistia",
+        "provider": "wistia",
         "returnType": "TemplateResult",
-        "signature": "renderWistia(): TemplateResult"
+        "signature": "renderWistia(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 528
+        }
       },
       {
         "anchor": "method-renderYouTube",
         "description": "Renders a YouTube `<iframe>` from a recognized YouTube URL.\nAutomatically uses 9:16 portrait dimensions for YouTube Shorts URLs.\nReturns an empty template if no ID can be extracted.",
+        "examples": [],
         "name": "renderYouTube",
+        "provider": "youtube",
         "returnType": "TemplateResult",
-        "signature": "renderYouTube(): TemplateResult"
+        "signature": "renderYouTube(): TemplateResult",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 423
+        }
       }
     ],
     "package": "@social-embed/wc",
@@ -1048,15 +1273,25 @@
       {
         "anchor": "prop-provider",
         "description": "The matched provider object, determined by calling `getProviderFromUrl(this.url)`.\nIf the URL is recognized, `.name` will be a string like `\"YouTube\"`.",
+        "examples": [],
         "name": "provider",
-        "signature": "provider: { name: string; } | undefined"
+        "signature": "provider: { name: string; } | undefined",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 143
+        }
       }
     ],
     "slots": [
       {
         "anchor": "slot-default",
         "description": "Optional slot for passing child content (rendered after the iframe).",
-        "name": "default"
+        "examples": [],
+        "name": "default",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 74
+        }
       }
     ],
     "source": {
@@ -1067,38 +1302,74 @@
       {
         "anchor": "default-edPuzzleDefaultDimensions",
         "description": "Default dimension overrides for EdPuzzle content.",
+        "examples": [],
         "name": "edPuzzleDefaultDimensions",
-        "signature": "static edPuzzleDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }"
+        "provider": "edpuzzle",
+        "signature": "static edPuzzleDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 478
+        }
       },
       {
         "anchor": "default-loomDefaultDimensions",
         "description": "Default dimension overrides for Loom content.",
+        "examples": [],
         "name": "loomDefaultDimensions",
-        "signature": "static loomDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }"
+        "provider": "loom",
+        "signature": "static loomDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 556
+        }
       },
       {
         "anchor": "default-spotifyDefaultDimensions",
         "description": "Default dimension overrides for Spotify content.\nWill be used if the user hasn't supplied their own `width`/`height`.",
+        "examples": [],
         "name": "spotifyDefaultDimensions",
-        "signature": "static spotifyDefaultDimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }"
+        "provider": "spotify",
+        "signature": "static spotifyDefaultDimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 238
+        }
       },
       {
         "anchor": "default-vimeoDefaultDimensions",
         "description": "Default dimension overrides for Vimeo content.",
+        "examples": [],
         "name": "vimeoDefaultDimensions",
-        "signature": "static vimeoDefaultDimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }"
+        "provider": "vimeo",
+        "signature": "static vimeoDefaultDimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 373
+        }
       },
       {
         "anchor": "default-wistiaDefaultDimensions",
         "description": "Default dimension overrides for Wistia content.",
+        "examples": [],
         "name": "wistiaDefaultDimensions",
-        "signature": "static wistiaDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }"
+        "provider": "wistia",
+        "signature": "static wistiaDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 517
+        }
       },
       {
         "anchor": "default-youTubeShortsDefaultDimensions",
         "description": "Default dimension overrides for YouTube Shorts (9:16 portrait aspect ratio).",
+        "examples": [],
         "name": "youTubeShortsDefaultDimensions",
-        "signature": "static youTubeShortsDefaultDimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }"
+        "provider": "youtube",
+        "signature": "static youTubeShortsDefaultDimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 411
+        }
       }
     ],
     "summary": "`<o-embed>` is a LitElement-based web component that automatically detects and\nrenders embeddable `<iframe>`s for media URLs, including YouTube, Vimeo, Spotify, etc.",

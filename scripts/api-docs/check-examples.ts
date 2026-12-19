@@ -15,9 +15,46 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "../..");
 const modelPath = path.join(repoRoot, "packages/site/src/data/api-model.json");
 
+interface ApiModelMember {
+  description?: string;
+  examples?: string[];
+  name: string;
+  returns?: string;
+  throws?: string;
+}
+
 interface ApiModelSubset {
-  lib: { exports: Array<{ examples: string[]; name: string }> };
-  wc: { attributes: Array<{ name: string }> };
+  lib: {
+    exports: Array<{
+      examples: string[];
+      members?: ApiModelMember[];
+      name: string;
+      returns?: string;
+      summary?: string;
+      throws?: string;
+    }>;
+  };
+  wc: {
+    attributes: Array<{
+      description?: string;
+      examples?: string[];
+      name: string;
+    }>;
+    examples?: string[];
+    methods: Array<{
+      description?: string;
+      examples?: string[];
+      name: string;
+      returns?: string;
+      throws?: string;
+    }>;
+    properties?: Array<{
+      description?: string;
+      examples?: string[];
+      name: string;
+    }>;
+    summary?: string;
+  };
 }
 
 interface ExtractedExample {
@@ -39,21 +76,146 @@ const allowedGlobalAttrs = new Set([
 ]);
 
 const examples: ExtractedExample[] = [];
+const attrErrors: string[] = [];
 
-// 1. Collect @example blocks from @social-embed/lib exports.
+function checkHtmlEmbedAttrs(html: string, sourceLabel: string): void {
+  for (const tag of html.matchAll(/<o-embed\b([^>]*)>/g)) {
+    const attrs = tag[1] ?? "";
+    for (const attr of attrs.matchAll(
+      /\s([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/g,
+    )) {
+      const attrName = (attr[1] ?? "").toLowerCase();
+      if (
+        !attrName ||
+        attrName.startsWith("data-") ||
+        attrName.startsWith("aria-") ||
+        attrName.startsWith("on") ||
+        allowedGlobalAttrs.has(attrName) ||
+        wcAttrNames.has(attrName)
+      ) {
+        continue;
+      }
+      attrErrors.push(
+        `${sourceLabel}: unknown <o-embed> attribute "${attrName}"`,
+      );
+    }
+  }
+}
+
+function autoImportLib(raw: string, fallbackName?: string): string {
+  if (/\bfrom\s+["']@social-embed\/lib["']/.test(raw)) return raw;
+  const used = [...libExportNames].filter((name) =>
+    new RegExp(`\\b${name}\\b`).test(raw),
+  );
+  if (used.length === 0 && fallbackName && libExportNames.has(fallbackName)) {
+    used.push(fallbackName);
+  }
+  if (used.length === 0) return raw;
+  return `import { ${used.join(", ")} } from "@social-embed/lib";\n${raw}`;
+}
+
+function collectFencedFromProse(
+  prose: string | undefined,
+  labelPrefix: string,
+  fallbackLibName?: string,
+): void {
+  if (!prose) return;
+  let idx = 0;
+  for (const fence of prose.matchAll(/```([a-zA-Z]*)\n([\s\S]*?)```/g)) {
+    const lang = (fence[1] ?? "").toLowerCase();
+    const body = (fence[2] ?? "").trim();
+    if (!body) continue;
+    idx += 1;
+    if (lang === "html") {
+      checkHtmlEmbedAttrs(body, `${labelPrefix}#fence-${idx}`);
+    } else if (
+      (lang === "ts" ||
+        lang === "typescript" ||
+        lang === "js" ||
+        lang === "javascript") &&
+      !body.includes("@social-embed/wc")
+    ) {
+      examples.push({
+        code: autoImportLib(body, fallbackLibName),
+        label: `${labelPrefix}#fence-${idx}`,
+        runnable: true,
+      });
+    }
+  }
+}
+
+/**
+ * Turns lines ending in `// => <expected>` into `assert.deepStrictEqual(...)`
+ * calls so doctests verify return values, not only exit code 0.
+ */
+function transformDoctestAssertions(code: string): string {
+  return code
+    .split("\n")
+    .map((line) => {
+      const m =
+        /^(\s*)(.+?)\s*;\s*\/\/\s*=>\s*(.+?)\s*$/.exec(line) ??
+        /^(\s*)(.+?)\s+\/\/\s*=>\s*(.+?)\s*$/.exec(line);
+      if (!m) return line;
+      const [, indent, expr, expected] = m;
+      if (/^(?:const|let|var|import|export|if|for|while|return)\b/.test(expr)) {
+        return line;
+      }
+      return `${indent}assert.deepStrictEqual((${expr}), (${expected}));`;
+    })
+    .join("\n");
+}
+
+// 1. Collect @example blocks and prose fences from @social-embed/lib exports & members.
 for (const exp of model.lib.exports) {
   for (let i = 0; i < exp.examples.length; i += 1) {
-    const raw = exp.examples[i];
-    const hasImport = /\bfrom\s+["']@social-embed\/lib["']/.test(raw);
-    const code = hasImport
-      ? raw
-      : `import { ${exp.name} } from "@social-embed/lib";\n${raw}`;
     examples.push({
-      code,
+      code: autoImportLib(exp.examples[i], exp.name),
       label: `lib:${exp.name}#${i + 1}`,
       runnable: true,
     });
   }
+  collectFencedFromProse(exp.summary, `lib:${exp.name}`, exp.name);
+  collectFencedFromProse(exp.returns, `lib:${exp.name}@returns`, exp.name);
+  collectFencedFromProse(exp.throws, `lib:${exp.name}@throws`, exp.name);
+  for (const member of exp.members ?? []) {
+    const memberExamples = member.examples ?? [];
+    for (let i = 0; i < memberExamples.length; i += 1) {
+      examples.push({
+        code: autoImportLib(memberExamples[i], exp.name),
+        label: `lib:${exp.name}.${member.name}#${i + 1}`,
+        runnable: true,
+      });
+    }
+    collectFencedFromProse(
+      member.description,
+      `lib:${exp.name}.${member.name}`,
+      exp.name,
+    );
+  }
+}
+
+// 1b. Collect WC JSDoc HTML/TS examples.
+for (const raw of model.wc.examples ?? []) {
+  checkHtmlEmbedAttrs(raw, "wc:OEmbedElement");
+}
+collectFencedFromProse(model.wc.summary, "wc:OEmbedElement");
+for (const attr of model.wc.attributes) {
+  for (const raw of attr.examples ?? []) {
+    checkHtmlEmbedAttrs(raw, `wc:attr:${attr.name}`);
+  }
+  collectFencedFromProse(attr.description, `wc:attr:${attr.name}`);
+}
+for (const prop of model.wc.properties ?? []) {
+  for (const raw of prop.examples ?? []) {
+    checkHtmlEmbedAttrs(raw, `wc:prop:${prop.name}`);
+  }
+  collectFencedFromProse(prop.description, `wc:prop:${prop.name}`);
+}
+for (const method of model.wc.methods) {
+  for (const raw of method.examples ?? []) {
+    checkHtmlEmbedAttrs(raw, `wc:method:${method.name}`);
+  }
+  collectFencedFromProse(method.description, `wc:method:${method.name}`);
 }
 
 // 2. Collect README + docs HTML `<o-embed>` attribute validation.
@@ -73,31 +235,11 @@ const docFiles = [
   ...walkFiles(path.join(repoRoot, "packages/site/src/content/docs")),
 ];
 
-const attrErrors: string[] = [];
 for (const file of docFiles) {
   const content = readFileSync(file, "utf8");
   const rel = path.relative(repoRoot, file).replaceAll("\\", "/");
   for (const fence of content.matchAll(/```html[^\n]*\n([\s\S]*?)```/g)) {
-    const html = fence[1] ?? "";
-    for (const tag of html.matchAll(/<o-embed\b([^>]*)>/g)) {
-      const attrs = tag[1] ?? "";
-      for (const attr of attrs.matchAll(
-        /\s([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/g,
-      )) {
-        const attrName = (attr[1] ?? "").toLowerCase();
-        if (
-          !attrName ||
-          attrName.startsWith("data-") ||
-          attrName.startsWith("aria-") ||
-          attrName.startsWith("on") ||
-          allowedGlobalAttrs.has(attrName) ||
-          wcAttrNames.has(attrName)
-        ) {
-          continue;
-        }
-        attrErrors.push(`${rel}: unknown <o-embed> attribute "${attrName}"`);
-      }
-    }
+    checkHtmlEmbedAttrs(fence[1] ?? "", rel);
   }
 }
 
@@ -201,18 +343,21 @@ try {
   // Execute runnable examples against built dist/lib.js using Node (silencing console.log).
   const runnerPath = path.join(tmpDir, "run.mjs");
   const lines = [
+    `import assert from "node:assert/strict";`,
     `import * as lib from ${JSON.stringify(`file://${libDist}`)};`,
     `const origLog = console.log;`,
     `const results = [];`,
   ];
   for (const ex of examples) {
     if (!ex.runnable) continue;
-    const stripped = ex.code
-      .replaceAll(
-        /^import[\s\S]*?from\s+["']@social-embed\/lib["'];?\s*$/gm,
-        "",
-      )
-      .trim();
+    const stripped = transformDoctestAssertions(
+      ex.code
+        .replaceAll(
+          /^import[\s\S]*?from\s+["']@social-embed\/lib["'];?\s*$/gm,
+          "",
+        )
+        .trim(),
+    );
     const destructured = [...libExportNames].join(", ");
     lines.push(
       `{\n  const { ${destructured} } = lib;\n  const logs = [];\n  console.log = (...a) => logs.push(a);\n  try {\n${stripped}\n  } finally {\n    console.log = origLog;\n  }\n  results.push({ label: ${JSON.stringify(ex.label)}, count: logs.length });\n}`,
