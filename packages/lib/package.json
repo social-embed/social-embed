@@ -1,7 +1,7 @@
 {
   "name": "@social-embed/lib",
   "description": "Extract video and audio IDs and convert YouTube, Vimeo, Spotify, Loom, Wistia, DailyMotion, and EdPuzzle URLs to embed URLs. Zero dependencies, no API key.",
-  "version": "0.1.0-next.15",
+  "version": "0.1.0-next.16",
   "main": "dist/lib.umd.cjs",
   "module": "dist/lib.js",
   "typings": "dist/index.d.ts",

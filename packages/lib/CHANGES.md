@@ -9,6 +9,12 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.1.0-next.16 (2026-12-19)
+
+### Documentation
+
+- **Package metadata**: Updated `package.json` `description` and `keywords` for npm search discovery (`video-url-parser`, `video-id`, `embed-url`, and supported provider names) ([#80](https://github.com/social-embed/social-embed/pull/80))
+
 ## 0.1.0-next.15 (2026-12-18)
 
 ### Bug fixes
