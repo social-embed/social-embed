@@ -304,6 +304,26 @@ describe("o-embed", () => {
         "https://fast.wistia.net/embed/iframe/e4a27b971d",
       );
     });
+
+    it("renders Wistia embed for an account subdomain URL", async () => {
+      const wistiaUrl = "https://acme.wistia.com/medias/e4a27b971d";
+      const el = await fixture(html`<o-embed url=${wistiaUrl}></o-embed>`);
+
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe?.getAttribute("src")).toBe(
+        "https://fast.wistia.net/embed/iframe/e4a27b971d",
+      );
+    });
+
+    it("renders Wistia embed for a fast.wistia.net embed URL", async () => {
+      const wistiaUrl = "https://fast.wistia.net/embed/iframe/e4a27b971d";
+      const el = await fixture(html`<o-embed url=${wistiaUrl}></o-embed>`);
+
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe?.getAttribute("src")).toBe(
+        "https://fast.wistia.net/embed/iframe/e4a27b971d",
+      );
+    });
   });
 
   // Tests for Loom
