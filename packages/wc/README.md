@@ -10,13 +10,17 @@
 
 Browser-compatible via `customElements` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), [WICG](https://github.com/WICG/webcomponents), [caniuse](https://caniuse.com/?search=Custom+Elements)).
 
-Before (raw link or brittle `<iframe>` HTML blob):
+Before (provider-specific `<iframe>` embed HTML):
 
-```text
-https://www.youtube.com/watch?v=G_QhTdzWBJk
+```html
+<iframe width="560" height="315"
+  src="https://www.youtube.com/embed/G_QhTdzWBJk"
+  frameborder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowfullscreen></iframe>
 ```
 
-After (one portable tag):
+After (store the original URL in one `<o-embed>` tag):
 
 ```html
 <o-embed url="https://www.youtube.com/watch?v=G_QhTdzWBJk"></o-embed>
