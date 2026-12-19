@@ -12,6 +12,11 @@ interface Props {
 
 const { builtins = false, symbolLinks, type } = Astro.props;
 const tokens = tokenizeType(type, symbolLinks, { builtins });
+
+function externalSourceLabel(title?: string): string {
+  const match = /\(([^)]+)\)$/.exec(title ?? "");
+  return match?.[1] ? `${match[1]} docs` : "external docs";
+}
 ---
 
 <span class="api-type">{
@@ -22,9 +27,7 @@ const tokens = tokenizeType(type, symbolLinks, { builtins });
         href={tok.href}
         rel={tok.external ? "noopener noreferrer" : undefined}
         title={tok.title}
-      >
-        {tok.text}
-      </a>
+      >{tok.text}{tok.external && <span class="sr-only"> ({externalSourceLabel(tok.title)})</span>}</a>
     ) : tok.kind === "keyword" ? (
       <span class="api-type-kw">{tok.text}</span>
     ) : tok.kind === "string" ? (

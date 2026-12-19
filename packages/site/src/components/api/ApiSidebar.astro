@@ -14,8 +14,16 @@ const baseHref = `/${pkg}/api-reference/`;
 const docsHref = `/${pkg}/`;
 const docsLabel = pkg === "lib" ? "Library docs" : "Component docs";
 const docsAriaLabel =
-  pkg === "lib" ? "Back to @social-embed/lib docs" : "Back to <o-embed> docs";
+  pkg === "lib"
+    ? "Library docs (@social-embed/lib)"
+    : "Component docs (<o-embed>)";
 const isOverview = normalizedCurrent === baseHref;
+const kindLabel = (kind: string): string =>
+  kind === "cssprop"
+    ? "CSS custom property"
+    : kind === "const"
+      ? "constant"
+      : kind;
 ---
 
 <nav
@@ -35,21 +43,21 @@ const isOverview = normalizedCurrent === baseHref;
         aria-current={pkg === "lib" ? "true" : undefined}
         class="api-nav-switch-link"
       >
-        lib
+        lib<span class="sr-only"> (@social-embed/lib)</span>
       </a>
       <a
         href="/wc/api-reference/"
         aria-current={pkg === "wc" ? "true" : undefined}
         class="api-nav-switch-link"
       >
-        wc
+        wc<span class="sr-only"> (&lt;o-embed&gt; component)</span>
       </a>
     </div>
   </div>
 
   <div class="api-nav-search">
     <label class="api-nav-search-label">
-      <span class="sr-only">Find API symbol</span>
+      <span class="sr-only">Find symbol</span>
       <svg
         width="14"
         height="14"
@@ -71,6 +79,13 @@ const isOverview = normalizedCurrent === baseHref;
       />
     </label>
     <p class="api-nav-empty" data-api-empty hidden>No matching symbols.</p>
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-api-status
+    ></p>
   </div>
 
   <div class="api-nav-tree" data-api-tree>
@@ -95,8 +110,30 @@ const isOverview = normalizedCurrent === baseHref;
         return (
           <details class="api-nav-bucket" open={openByDefault} data-api-bucket>
             <summary class="api-nav-bucket-head">
-              <span class="api-nav-bucket-title">{bucket.label}</span>
-              <span class="api-nav-bucket-count">{bucket.pages.length}</span>
+              <span class="api-nav-bucket-label">
+                <svg
+                  class="api-nav-caret"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 4 4 4-4 4" />
+                </svg>
+                <span class="api-nav-bucket-title">{bucket.label}</span>
+              </span>
+              <span class="api-nav-bucket-count">
+                {bucket.pages.length}
+                <span class="sr-only">
+                  {" "}
+                  {bucket.pages.length === 1 ? "symbol" : "symbols"}
+                </span>
+              </span>
             </summary>
             <ul class="api-nav-list">
               {bucket.pages.map((page) => {
@@ -117,6 +154,7 @@ const isOverview = normalizedCurrent === baseHref;
                     >
                       <ApiBadge kind={page.kind} compact />
                       <span class="api-nav-name">{page.name}</span>
+                      <span class="sr-only"> ({kindLabel(page.kind)})</span>
                     </a>
                     {pkg === "lib" && page.members && page.members.length > 0 && (
                       <ul
@@ -143,6 +181,7 @@ const isOverview = normalizedCurrent === baseHref;
                             >
                               <ApiBadge kind={m.kind} compact />
                               <span class="api-nav-name">{m.name}</span>
+                              <span class="sr-only"> ({kindLabel(m.kind)})</span>
                             </a>
                           </li>
                         ))}
@@ -161,14 +200,27 @@ const isOverview = normalizedCurrent === baseHref;
 
 <script>
   function bindApiSidebar(root: Element): void {
+    if (root.hasAttribute("data-api-sidebar-bound")) return;
+    root.setAttribute("data-api-sidebar-bound", "true");
+
     const input = root.querySelector<HTMLInputElement>("[data-api-filter]");
     const empty = root.querySelector<HTMLElement>("[data-api-empty]");
+    const status = root.querySelector<HTMLElement>("[data-api-status]");
     const buckets = [
       ...root.querySelectorAll<HTMLDetailsElement>("[data-api-bucket]"),
     ];
     if (!input) return;
 
     const initialOpen = new Map(buckets.map((b) => [b, b.open]));
+    let statusTimer: ReturnType<typeof setTimeout> | undefined;
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && input.value !== "") {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        e.stopPropagation();
+      }
+    });
 
     input.addEventListener("input", () => {
       const q = input.value.trim().toLowerCase();
@@ -205,10 +257,25 @@ const isOverview = normalizedCurrent === baseHref;
       }
 
       if (empty) empty.hidden = !q || totalMatches > 0;
+
+      if (status) {
+        if (statusTimer) clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => {
+          if (!q) status.textContent = "";
+          else if (totalMatches === 0) status.textContent = "No matching symbols.";
+          else
+            status.textContent = `${totalMatches} matching ${totalMatches === 1 ? "symbol" : "symbols"}`;
+        }, 250);
+      }
     });
   }
 
-  for (const nav of document.querySelectorAll("[data-api-sidebar]")) {
-    bindApiSidebar(nav);
+  function initApiSidebars(): void {
+    for (const nav of document.querySelectorAll("[data-api-sidebar]")) {
+      bindApiSidebar(nav);
+    }
   }
+
+  initApiSidebars();
+  document.addEventListener("astro:after-swap", initApiSidebars);
 </script>

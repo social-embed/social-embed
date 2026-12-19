@@ -1,19 +1,13 @@
 ---
+import type { ApiKind } from "../../lib/api-catalog";
+
 interface Props {
   compact?: boolean;
-  kind:
-    | "attribute"
-    | "class"
-    | "const"
-    | "cssprop"
-    | "function"
-    | "interface"
-    | "method"
-    | "property"
-    | "slot";
+  kind: ApiKind;
+  plain?: boolean;
 }
 
-const MARKS: Record<Props["kind"], string> = {
+const MARKS: Record<ApiKind, string> = {
   attribute: "a",
   class: "C",
   const: "k",
@@ -25,21 +19,65 @@ const MARKS: Record<Props["kind"], string> = {
   slot: "s",
 };
 
-const { compact = false, kind } = Astro.props;
+const LABELS: Record<ApiKind, string> = {
+  attribute: "attribute",
+  class: "class",
+  const: "const",
+  cssprop: "CSS prop",
+  function: "function",
+  interface: "interface",
+  method: "method",
+  property: "property",
+  slot: "slot",
+};
+
+const SR_LABELS: Partial<Record<ApiKind, string>> = {
+  const: "constant",
+  cssprop: "CSS custom property",
+};
+
+const X_HEIGHT_GLYPHS = new Set(["a", "c", "m", "s"]);
+
+const { compact = false, kind, plain = false } = Astro.props;
 const mark = MARKS[kind];
+const label = LABELS[kind];
+const srLabel = SR_LABELS[kind];
+const isXHeight = X_HEIGHT_GLYPHS.has(mark);
 ---
 
 {
-  compact ? (
+  plain ? (
+    <span class={`api-kind-word api-kind-${kind}`}>
+      {srLabel ? (
+        <>
+          <span aria-hidden="true">{label}</span>
+          <span class="sr-only">{srLabel}</span>
+        </>
+      ) : (
+        label
+      )}
+    </span>
+  ) : compact ? (
     <span class={`api-mark api-kind-${kind}`} aria-hidden="true">
-      {mark}
+      <span class:list={["api-mark-g", isXHeight && "api-mark-g--x"]}>
+        {mark}
+      </span>
     </span>
   ) : (
     <span class={`api-leg api-kind-${kind}`}>
       <span class="api-leg-m" aria-hidden="true">
         {mark}
       </span>
-      <span class="api-leg-w">{kind}</span>
+      <span class="api-leg-w">
+        {srLabel ? (
+          <>
+            <span aria-hidden="true">{label}</span>
+            <span class="sr-only">{srLabel}</span>
+          </>
+        ) : (
+          label
+        )}
+      </span>
     </span>
   )
 }

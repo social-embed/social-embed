@@ -1,7 +1,8 @@
 ---
 import type { ApiSymbolPage, SymbolLinkMap } from "../../lib/api-catalog";
-import { firstSentencePlain } from "../../lib/api-prose";
+import { firstParagraphMarkdown } from "../../lib/api-prose";
 import ApiBadge from "./ApiBadge.astro";
+import ApiDoc from "./ApiDoc.astro";
 import ApiType from "./ApiType.astro";
 
 interface Props {
@@ -11,47 +12,39 @@ interface Props {
   symbolLinks: SymbolLinkMap;
 }
 
-const { members, mixed = true, showOwner = false, symbolLinks } = Astro.props;
+const { members, mixed, showOwner = false, symbolLinks } = Astro.props;
+const showKindWord = mixed ?? new Set(members.map((m) => m.kind)).size > 1;
 ---
 
 <ul class="api-member-list">
   {
     members.map((m) => {
-      const summary = firstSentencePlain(m.summary);
+      const summaryMd = firstParagraphMarkdown(m.summary);
       const inlineType = m.valueType ?? m.returnType;
+      const isCallable = m.kind === "function" || m.kind === "method";
       return (
         <li>
           <span class="api-member-head">
             <ApiBadge kind={m.kind} compact />
-            <a class="api-member-link" href={m.href}>
-              {showOwner && m.owner && (
-                <span class="api-member-prename">{m.owner}.</span>
-              )}
-              {m.name}
-            </a>
-            {m.kind === "function" || m.kind === "method" ? (
-              <span class="api-member-type">
-                <span class="api-sig-punct">()</span>
-                {inlineType && (
-                  <>
-                    <span class="api-sig-punct">: </span>
-                    <ApiType type={inlineType} symbolLinks={symbolLinks} builtins />
-                  </>
-                )}
-              </span>
-            ) : (
-              inlineType && (
-                <span class="api-member-type">
-                  <span class="api-sig-punct">: </span>
-                  <ApiType type={inlineType} symbolLinks={symbolLinks} builtins />
-                </span>
-              )
-            )}
+            <span class="api-member-sig">
+              <a class="api-member-link" href={m.href}>{showOwner && m.owner && <span class="api-member-prename">{m.owner}.</span>}{m.name}</a>{isCallable ? (<span class="api-member-type"><span class="api-sig-punct">()</span>{inlineType && (<><span class="api-sig-punct">: </span><ApiType type={inlineType} symbolLinks={symbolLinks} builtins /></>)}</span>) : (inlineType && (<span class="api-member-type"><span class="api-sig-punct">: </span><ApiType type={inlineType} symbolLinks={symbolLinks} builtins /></span>))}
+            </span>
           </span>
-          {mixed && (
-            <span class="api-member-kind">{m.kind}</span>
+          {showKindWord && (
+            <span class="api-member-badges">
+              <ApiBadge kind={m.kind} plain />
+            </span>
           )}
-          {summary && <span class="api-member-summary">{summary}</span>}
+          {summaryMd && (
+            <span class="api-member-summary">
+              <ApiDoc
+                text={summaryMd}
+                symbolLinks={symbolLinks}
+                contextOwner={m.owner}
+                linkSymbols={false}
+              />
+            </span>
+          )}
         </li>
       );
     })

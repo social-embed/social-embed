@@ -1,7 +1,13 @@
 ---
 import { execFileSync } from "node:child_process";
 import { Code } from "astro-expressive-code/components";
-import type { ApiKind, ApiParam, SymbolLinkMap } from "../../lib/api-catalog";
+import type {
+  ApiExample,
+  ApiKind,
+  ApiParam,
+  SymbolLinkMap,
+} from "../../lib/api-catalog";
+import { extractOEmbedPreview } from "../../lib/api-prose";
 import ApiBadge from "./ApiBadge.astro";
 import ApiProse from "./ApiProse.astro";
 import ApiType from "./ApiType.astro";
@@ -25,15 +31,18 @@ const sourceRef = resolveSourceRef();
 interface Props {
   anchor: string;
   contextOwner?: string;
+  currentHref?: string;
   defaultValue?: string;
   exampleLang?: "html" | "ts";
-  examples?: string[];
+  examples?: ApiExample[];
   keyword?: string;
   kind: ApiKind;
+  livePreview?: boolean;
   member?: boolean;
   name: string;
   params?: ApiParam[];
   prename?: string;
+  remarks?: string;
   returns?: string;
   returnType?: string;
   source?: { file: string; line: number };
@@ -46,15 +55,18 @@ interface Props {
 const {
   anchor,
   contextOwner,
+  currentHref,
   defaultValue,
   exampleLang = "ts",
   examples = [],
   keyword,
   kind,
+  livePreview = false,
   member = false,
   name,
   params = [],
   prename,
+  remarks,
   returns,
   returnType,
   source,
@@ -71,14 +83,17 @@ const sourceHref = source
 const showParamsInSig = kind === "function" || kind === "method";
 const hasBody =
   Boolean(summary) ||
-  params.some((p) => Boolean(p.description || p.type)) ||
+  Boolean(remarks) ||
+  params.length > 0 ||
   Boolean(returns) ||
   Boolean(throws) ||
   examples.length > 0;
+const EntryTag = hasBody ? "dl" : "div";
+const HeaderTag = hasBody ? "dt" : "div";
 ---
 
-<dl class:list={["api-entry", member && "api-entry--member"]} id={anchor}>
-  <dt class="api-sig-header">
+<EntryTag class:list={["api-entry", member && "api-entry--member"]} id={anchor}>
+  <HeaderTag class:list={["api-sig-header", !hasBody && "api-sig-header--solo"]}>
     <div class="api-sig-layout">
       <div class="api-sig-code">
         {keyword && (
@@ -129,14 +144,18 @@ const hasBody =
         )}
       </div>
 
-      <div class="api-corner" role="group" aria-label={`${name}: kind and source`}>
+      <div
+        class="api-corner"
+        role={sourceHref ? "group" : undefined}
+        aria-label={sourceHref ? `${name}: kind and source` : undefined}
+      >
         <ApiBadge kind={kind} />
         {sourceHref && (
           <a
             class="api-leg api-leg--source"
             href={sourceHref}
             rel="noopener noreferrer"
-            aria-label={`View ${name} source at ${source?.file}:${source?.line}`}
+            aria-label={`Source for ${name} on GitHub (${source?.file}, line ${source?.line})`}
           >
             <span class="api-leg-m" aria-hidden="true">&lt;&gt;</span>
             <span class="api-leg-w">source</span>
@@ -144,7 +163,7 @@ const hasBody =
         )}
       </div>
     </div>
-  </dt>
+  </HeaderTag>
 
   {hasBody && (
     <dd class="api-entry-body">
@@ -153,7 +172,19 @@ const hasBody =
           text={summary}
           symbolLinks={symbolLinks}
           contextOwner={contextOwner}
+          currentHref={currentHref}
         />
+      )}
+
+      {remarks && (
+        <div class="api-remarks">
+          <ApiProse
+            text={remarks}
+            symbolLinks={symbolLinks}
+            contextOwner={contextOwner}
+            currentHref={currentHref}
+          />
+        </div>
       )}
 
       {(params.length > 0 || returns || throws || examples.length > 0) && (
@@ -165,14 +196,14 @@ const hasBody =
                 <ul>
                   {params.map((p) => (
                     <li id={`${anchor}.param.${p.name}`}>
-                      <code>{p.name}</code>
+                      <code class="api-param-name">{p.name}</code>
                       {p.optional && (
                         <span class="api-sig-punct"> (optional)</span>
                       )}
                       {p.type && (
                         <>
                           {" "}
-                          <span class="api-sig-punct">—</span>{" "}
+                          <span class="api-sig-punct" aria-hidden="true">—</span>{" "}
                           <span class="api-sig-mono">
                             <ApiType
                               type={p.type}
@@ -188,6 +219,7 @@ const hasBody =
                             text={p.description}
                             symbolLinks={symbolLinks}
                             contextOwner={contextOwner}
+                            currentHref={currentHref}
                           />
                         </div>
                       )}
@@ -206,6 +238,7 @@ const hasBody =
                   text={returns}
                   symbolLinks={symbolLinks}
                   contextOwner={contextOwner}
+                  currentHref={currentHref}
                 />
               </dd>
             </>
@@ -219,6 +252,7 @@ const hasBody =
                   text={throws}
                   symbolLinks={symbolLinks}
                   contextOwner={contextOwner}
+                  currentHref={currentHref}
                 />
               </dd>
             </>
@@ -228,9 +262,29 @@ const hasBody =
             <>
               <dt>{examples.length === 1 ? "Example" : "Examples"}</dt>
               <dd class="api-examples">
-                {examples.map((code) => (
-                  <Code code={code} lang={exampleLang} title="" />
-                ))}
+                {examples.map((ex) => {
+                  const lang = ex.lang ?? exampleLang;
+                  const preview =
+                    livePreview && lang === "html"
+                      ? extractOEmbedPreview(ex.code)
+                      : undefined;
+                  return (
+                    <div class="api-example-item">
+                      <Code code={ex.code} lang={lang} title="" />
+                      {preview && (
+                        <div
+                          class:list={[
+                            "api-embed-preview",
+                            preview.preset !== "default" &&
+                              `api-embed-preview--${preview.preset}`,
+                          ]}
+                        >
+                          <o-embed {...preview.attrs}></o-embed>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </dd>
             </>
           )}
@@ -238,4 +292,4 @@ const hasBody =
       )}
     </dd>
   )}
-</dl>
+</EntryTag>

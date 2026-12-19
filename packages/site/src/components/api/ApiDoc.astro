@@ -4,12 +4,24 @@ import { tokenizeApiInline } from "../../lib/api-prose";
 
 interface Props {
   contextOwner?: string;
+  currentHref?: string;
+  linkSymbols?: boolean;
   symbolLinks: SymbolLinkMap;
   text: string;
 }
 
-const { contextOwner, symbolLinks, text } = Astro.props;
-const spans = tokenizeApiInline(text, symbolLinks, contextOwner);
+const {
+  contextOwner,
+  currentHref,
+  linkSymbols = true,
+  symbolLinks,
+  text,
+} = Astro.props;
+const spans = tokenizeApiInline(text, symbolLinks, {
+  contextOwner,
+  currentHref,
+  linkSymbols,
+});
 ---
 
 {
@@ -17,12 +29,16 @@ const spans = tokenizeApiInline(text, symbolLinks, contextOwner);
     if (span.kind === "link") {
       return (
         <a
-          class:list={[span.mention && "api-mention", span.external && "api-external-link"]}
+          class:list={[
+            span.mention && "api-mention",
+            span.external && "api-external-link",
+          ]}
           href={span.href}
           rel={span.external ? "noopener noreferrer" : undefined}
           title={span.title}
         >
           {span.code ? <code>{span.text}</code> : span.text}
+          {span.external && <span class="sr-only"> (external link)</span>}
         </a>
       );
     }

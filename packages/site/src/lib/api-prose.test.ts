@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { API_SYMBOL_LINKS } from "./api-catalog";
 import {
+  extractOEmbedPreview,
+  firstParagraphMarkdown,
   firstSentencePlain,
   parseApiProse,
   tokenizeApiInline,
@@ -101,5 +103,89 @@ describe("api-prose", () => {
     expect(recordTokens.find((t) => t.text === "string")?.href).toContain(
       "developer.mozilla.org",
     );
+  });
+
+  it("preserves inline markdown in firstParagraphMarkdown and drops trailing colons", () => {
+    const raw =
+      "Renders a `<iframe>` via {@link EmbedProvider} for formats such as:\n\n- `a`\n- `b`";
+    expect(firstParagraphMarkdown(raw)).toBe(
+      "Renders a `<iframe>` via {@link EmbedProvider} for formats such as",
+    );
+  });
+
+  it("keeps inline code and {@link} unlinked when linkSymbols is false", () => {
+    const spans = tokenizeApiInline(
+      "See `EmbedProvider` and {@link EmbedProvider}.",
+      API_SYMBOL_LINKS,
+      { linkSymbols: false },
+    );
+    expect(spans).toContainEqual({ kind: "code", text: "EmbedProvider" });
+    expect(spans.some((s) => s.kind === "link")).toBe(false);
+  });
+
+  it("suppresses self-links when currentHref matches the resolved target", () => {
+    const selfHref = "/lib/api-reference/registry/EmbedProvider/";
+    const spans = tokenizeApiInline(
+      "Returns {@link EmbedProvider} or `EmbedProvider`.",
+      API_SYMBOL_LINKS,
+      { currentHref: selfHref },
+    );
+    expect(spans.some((s) => s.kind === "link")).toBe(false);
+    expect(
+      spans.filter((s) => s.kind === "code" && s.text === "EmbedProvider"),
+    ).toHaveLength(2);
+  });
+
+  it("parses safe <o-embed> previews with presets and rejects unsafe snippets", () => {
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://www.youtube.com/watch?v=Bd8_vO5zrjo" data-ignored="1"></o-embed>',
+      ),
+    ).toEqual({
+      attrs: { url: "https://www.youtube.com/watch?v=Bd8_vO5zrjo" },
+      preset: "default",
+    });
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://www.youtube.com/shorts/abc123"></o-embed>',
+      )?.preset,
+    ).toBe("shorts");
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://open.spotify.com/track/abc123"></o-embed>',
+      )?.preset,
+    ).toBe("spotify");
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://vimeo.com/123456789"></o-embed>',
+      )?.preset,
+    ).toBe("vimeo");
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://support.wistia.com/medias/26sk4lmiix"></o-embed>',
+      )?.preset,
+    ).toBe("square-ish");
+
+    expect(
+      extractOEmbedPreview(
+        '<!-- no-preview --><o-embed url="https://vimeo.com/123"></o-embed>',
+      ),
+    ).toBeUndefined();
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://vimeo.com/123"></o-embed><script>alert(1)</script>',
+      ),
+    ).toBeUndefined();
+    expect(
+      extractOEmbedPreview(
+        '<o-embed url="https://vimeo.com/123" onclick="alert(1)"></o-embed>',
+      ),
+    ).toBeUndefined();
+    expect(
+      extractOEmbedPreview('<o-embed url="javascript:alert(1)"></o-embed>'),
+    ).toBeUndefined();
+    expect(
+      extractOEmbedPreview('<o-embed url="https://vimeo.com/123" />'),
+    ).toBeUndefined();
   });
 });

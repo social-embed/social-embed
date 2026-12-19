@@ -225,6 +225,12 @@ function resolveSymbolLink(
   return links.get(target) ?? links.get(clean);
 }
 
+export interface TokenizeInlineOptions {
+  contextOwner?: string;
+  currentHref?: string;
+  linkSymbols?: boolean;
+}
+
 /**
  * Tokenize inline Markdown, TSDoc `{@link}` / `{@code}` tags, and
  * unambiguous backticked symbol mentions into renderable spans.
@@ -232,8 +238,19 @@ function resolveSymbolLink(
 export function tokenizeApiInline(
   text: string,
   links: SymbolLinkMap,
-  contextOwner?: string,
+  contextOwnerOrOptions?: string | TokenizeInlineOptions,
 ): InlineSpan[] {
+  const opts: TokenizeInlineOptions =
+    typeof contextOwnerOrOptions === "string"
+      ? { contextOwner: contextOwnerOrOptions }
+      : (contextOwnerOrOptions ?? {});
+  const { contextOwner, currentHref, linkSymbols = true } = opts;
+  const normalizedCurrent = currentHref?.replace(/\/?$/, "/");
+  const isSelf = (href: string) =>
+    Boolean(
+      normalizedCurrent && href.replace(/\/?$/, "/") === normalizedCurrent,
+    );
+
   const spans: InlineSpan[] = [];
   let cursor = 0;
 
@@ -262,8 +279,10 @@ export function tokenizeApiInline(
             text: display,
           });
         } else {
-          const hit = resolveSymbolLink(target, links, contextOwner);
-          if (hit) {
+          const hit = linkSymbols
+            ? resolveSymbolLink(target, links, contextOwner)
+            : undefined;
+          if (hit && !isSelf(hit.href)) {
             spans.push({
               code: isCode,
               external: hit.external,
@@ -303,8 +322,10 @@ export function tokenizeApiInline(
       }
     } else if (token.startsWith("`")) {
       const inner = token.slice(1, -1);
-      const hit = resolveSymbolLink(inner.trim(), links, contextOwner);
-      if (hit) {
+      const hit = linkSymbols
+        ? resolveSymbolLink(inner.trim(), links, contextOwner)
+        : undefined;
+      if (hit && !isSelf(hit.href)) {
         spans.push({
           code: true,
           external: hit.external,
@@ -332,6 +353,70 @@ export function tokenizeApiInline(
     spans.push({ kind: "text", text: text.slice(cursor) });
   }
   return spans;
+}
+
+/**
+ * Return the first prose paragraph preserving inline Markdown (code spans,
+ * emphasis, `{@link}`) while dropping trailing colons that introduce omitted lists.
+ */
+export function firstParagraphMarkdown(markdown: string): string {
+  const firstPara =
+    parseApiProse(markdown).find((b) => b.kind === "p")?.text ?? "";
+  return firstPara.replace(/:\s*$/, "").trim();
+}
+
+export interface OEmbedPreviewConfig {
+  attrs: Record<string, string>;
+  preset: "default" | "shorts" | "spotify" | "square-ish" | "vimeo";
+}
+
+const ALLOWED_OEMBED_ATTRS = new Set([
+  "allowfullscreen",
+  "frameborder",
+  "height",
+  "title",
+  "url",
+  "width",
+]);
+
+/**
+ * Safely parse a single `<o-embed ...></o-embed>` HTML example into allowlisted
+ * attributes and a zero-CLS responsive container preset. Returns `undefined`
+ * for unsafe, incomplete, or non-`<o-embed>` snippets.
+ */
+export function extractOEmbedPreview(
+  html: string,
+): OEmbedPreviewConfig | undefined {
+  if (/<!--\s*no-preview\s*-->/i.test(html)) return undefined;
+  if (/<script\b|\bon[a-z]+\s*=|javascript:/i.test(html)) return undefined;
+  const match = /^\s*<o-embed\b([^>]*)>\s*<\/o-embed>\s*$/i.exec(html);
+  if (!match) return undefined;
+  const rawAttrs = match[1] ?? "";
+  const attrs: Record<string, string> = {};
+  for (const attr of rawAttrs.matchAll(
+    /([a-zA-Z][-a-zA-Z0-9]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+  )) {
+    const key = (attr[1] ?? "").toLowerCase();
+    if (!ALLOWED_OEMBED_ATTRS.has(key)) continue;
+    attrs[key] = attr[2] ?? attr[3] ?? "";
+  }
+  const url = attrs.url?.trim();
+  if (!url) return undefined;
+  const lower = url.toLowerCase();
+  const preset: OEmbedPreviewConfig["preset"] = lower.includes(
+    "youtube.com/shorts/",
+  )
+    ? "shorts"
+    : lower.includes("spotify")
+      ? "spotify"
+      : lower.includes("vimeo")
+        ? "vimeo"
+        : lower.includes("loom") ||
+            lower.includes("wistia") ||
+            lower.includes("edpuzzle")
+          ? "square-ish"
+          : "default";
+  return { attrs, preset };
 }
 
 /**

@@ -124,6 +124,7 @@ const tocItems = showToC
         <!-- Main content area -->
         <main id="main-content" tabindex="-1" class="main-content">
           <article class="prose" data-pagefind-body>
+            <slot name="before-title" />
             <h1>{displayTitle}</h1>
             <div class:list={[{ "skip-markdown-title": frontmatter.skipMarkdownTitle }]}>
               <slot />
@@ -400,17 +401,20 @@ const tocItems = showToC
     }
   }
 
+</style>
+
+<style is:global>
   /* Prose styling for markdown content */
-  .prose {
+  :where(.prose) {
     color: var(--color-slate-700);
     line-height: 1.75;
   }
 
-  :global([data-theme="dark"]) .prose {
+  :where([data-theme="dark"] .prose) {
     color: var(--color-slate-300);
   }
 
-  .prose :global(h1) {
+  :where(.prose) h1 {
     font-size: var(--text-doc-h1);
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -420,11 +424,11 @@ const tocItems = showToC
     color: var(--color-slate-900);
   }
 
-  :global([data-theme="dark"]) .prose :global(h1) {
+  :where([data-theme="dark"] .prose) h1 {
     color: var(--color-slate-100);
   }
 
-  .prose :global(h2) {
+  :where(.prose) h2 {
     font-size: var(--text-doc-h2);
     font-weight: 600;
     letter-spacing: -0.015em;
@@ -436,11 +440,11 @@ const tocItems = showToC
     scroll-margin-top: calc(var(--nav-height) + var(--docs-subbar-height, 0px) + 1rem);
   }
 
-  :global([data-theme="dark"]) .prose :global(h2) {
+  :where([data-theme="dark"] .prose) h2 {
     color: var(--color-slate-100);
   }
 
-  .prose :global(h3) {
+  :where(.prose) h3 {
     font-size: var(--text-doc-h3);
     font-weight: 600;
     line-height: 1.4;
@@ -451,11 +455,11 @@ const tocItems = showToC
     scroll-margin-top: calc(var(--nav-height) + var(--docs-subbar-height, 0px) + 1rem);
   }
 
-  :global([data-theme="dark"]) .prose :global(h3) {
+  :where([data-theme="dark"] .prose) h3 {
     color: var(--color-slate-100);
   }
 
-  .prose :global(h4) {
+  :where(.prose) h4 {
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.45;
@@ -466,11 +470,11 @@ const tocItems = showToC
     scroll-margin-top: calc(var(--nav-height) + var(--docs-subbar-height, 0px) + 1rem);
   }
 
-  :global([data-theme="dark"]) .prose :global(h4) {
+  :where([data-theme="dark"] .prose) h4 {
     color: var(--color-slate-100);
   }
 
-  .prose :global(p) {
+  :where(.prose) p {
     margin-top: 1rem;
     margin-bottom: 1rem;
     max-width: var(--measure-prose);
@@ -478,25 +482,25 @@ const tocItems = showToC
     overflow-wrap: anywhere;
   }
 
-  .prose :global(.aside-title) {
+  :where(.prose) .aside-title {
     margin-top: 0;
     margin-bottom: 0.5rem;
     max-width: none;
   }
 
   /* Link styling - exclude LinkButton which has its own styles */
-  .prose :global(a:not(.link-button)) {
+  :where(.prose) a:not(.link-button) {
     color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
-  .prose :global(a:not(.link-button):hover) {
+  :where(.prose) a:not(.link-button):hover {
     color: var(--color-link-hover);
   }
 
   /* Inline code styling - exclude Expressive Code blocks and Mermaid diagrams */
-  .prose :global(code:not(.expressive-code *, pre.mermaid *)) {
+  :where(.prose) code:not(.expressive-code *, pre.mermaid *) {
     font-family: var(--font-mono);
     font-size: 0.875em;
     background: var(--color-slate-100);
@@ -504,17 +508,17 @@ const tocItems = showToC
     border-radius: 0.25rem;
   }
 
-  :global([data-theme="dark"]) .prose :global(code:not(.expressive-code *, pre.mermaid *)) {
+  :where([data-theme="dark"] .prose) code:not(.expressive-code *, pre.mermaid *) {
     background: var(--color-slate-800);
   }
 
   /* Expressive Code handles padding/bg/radius, keep margin only */
-  .prose :global(.expressive-code) {
+  :where(.prose) .expressive-code {
     margin: 1.5rem 0;
   }
 
   /* Mermaid diagrams rendered from fenced ```mermaid blocks */
-  .prose :global(pre.mermaid) {
+  :where(.prose) pre.mermaid {
     margin: 1.5rem 0;
     padding: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
     border-radius: 0.5rem;
@@ -528,7 +532,7 @@ const tocItems = showToC
     min-height: 9rem;
   }
 
-  .prose :global(pre.mermaid:is([data-more-left], [data-more-right])) {
+  :where(.prose) pre.mermaid:is([data-more-left], [data-more-right]) {
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -538,21 +542,21 @@ const tocItems = showToC
     );
   }
 
-  .prose :global(pre.mermaid[data-more-left]) {
+  :where(.prose) pre.mermaid[data-more-left] {
     --mermaid-fade-left: 1.25rem;
   }
 
-  .prose :global(pre.mermaid[data-more-right]) {
+  :where(.prose) pre.mermaid[data-more-right] {
     --mermaid-fade-right: 1.25rem;
   }
 
-  :global([data-theme="dark"]) .prose :global(pre.mermaid) {
+  :where([data-theme="dark"] .prose) pre.mermaid {
     border-color: var(--color-slate-700);
     background: rgb(15 23 42 / 0.7);
     color: var(--color-slate-200);
   }
 
-  .prose :global(pre.mermaid:not([data-processed])) {
+  :where(.prose) pre.mermaid:not([data-processed]) {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     height: clamp(344px, 333px + 3vw, 376px);
@@ -560,7 +564,7 @@ const tocItems = showToC
     color: transparent;
   }
 
-  .prose :global(pre.mermaid svg) {
+  :where(.prose) pre.mermaid svg {
     display: block;
     width: max-content;
     max-width: 100%;
@@ -569,7 +573,7 @@ const tocItems = showToC
   }
 
   /* Let Mermaid own foreignObject label typography inside prose */
-  .prose :global(pre.mermaid p) {
+  :where(.prose) pre.mermaid p {
     color: inherit;
     margin: 0;
     max-width: none;
@@ -580,39 +584,39 @@ const tocItems = showToC
   }
 
   @media print, (forced-colors: active) {
-    .prose :global(pre.mermaid:is([data-more-left], [data-more-right])) {
+    :where(.prose) pre.mermaid:is([data-more-left], [data-more-right]) {
       mask-image: none;
     }
   }
 
   /* Hide copy button when printing */
   @media print {
-    .prose :global(.expressive-code .copy) {
+    :where(.prose) .expressive-code .copy {
       display: none;
     }
   }
 
-  .prose :global(ul),
-  .prose :global(ol) {
+  :where(.prose) ul,
+  :where(.prose) ol {
     margin: 1rem 0;
     padding-left: 1.5rem;
     max-width: var(--measure-prose);
   }
 
-  .prose :global(ul) {
+  :where(.prose) ul {
     list-style-type: disc;
   }
 
-  .prose :global(ol) {
+  :where(.prose) ol {
     list-style-type: decimal;
   }
 
-  .prose :global(li) {
+  :where(.prose) li {
     margin: 0.375rem 0;
     overflow-wrap: anywhere;
   }
 
-  .prose :global(blockquote) {
+  :where(.prose) blockquote {
     border-left: 3px solid var(--color-slate-300);
     padding-left: 1rem;
     margin: 1.5rem 0;
@@ -621,61 +625,61 @@ const tocItems = showToC
     font-style: italic;
   }
 
-  :global([data-theme="dark"]) .prose :global(blockquote) {
+  :where([data-theme="dark"] .prose) blockquote {
     border-left-color: var(--color-slate-600);
     color: var(--color-slate-400);
   }
 
-  .prose :global(.table-scroll) {
+  :where(.prose) .table-scroll {
     max-width: 100%;
     overflow-x: auto;
     margin: 1.5rem 0;
   }
 
-  .prose :global(table) {
+  :where(.prose) table {
     width: 100%;
     border-collapse: collapse;
     margin: 1.5rem 0;
     font-size: 0.875rem;
   }
 
-  .prose :global(.table-scroll > table) {
+  :where(.prose) .table-scroll > table {
     margin: 0;
   }
 
-  .prose :global(th),
-  .prose :global(td) {
+  :where(.prose) th,
+  :where(.prose) td {
     border: 1px solid var(--color-slate-200);
     padding: 0.5rem 0.75rem;
     text-align: left;
   }
 
-  :global([data-theme="dark"]) .prose :global(th),
-  :global([data-theme="dark"]) .prose :global(td) {
+  :where([data-theme="dark"] .prose) th,
+  :where([data-theme="dark"] .prose) td {
     border-color: var(--color-slate-700);
   }
 
-  .prose :global(th) {
+  :where(.prose) th {
     background: var(--color-slate-50);
     font-weight: 600;
   }
 
-  :global([data-theme="dark"]) .prose :global(th) {
+  :where([data-theme="dark"] .prose) th {
     background: var(--color-slate-800);
   }
 
-  .prose :global(hr) {
+  :where(.prose) hr {
     border: none;
     border-top: 1px solid var(--color-slate-200);
     margin: 2rem 0;
   }
 
-  :global([data-theme="dark"]) .prose :global(hr) {
+  :where([data-theme="dark"] .prose) hr {
     border-top-color: var(--color-slate-700);
   }
 
   /* Anchor links on headings */
-  .prose :global(.anchor-link) {
+  :where(.prose) .anchor-link {
     opacity: 0;
     margin-left: 0.5rem;
     padding: 0 0.25rem;
@@ -685,38 +689,38 @@ const tocItems = showToC
     transition: opacity 0.15s ease, color 0.15s ease;
   }
 
-  :global([data-theme="dark"]) .prose :global(.anchor-link) {
+  :where([data-theme="dark"] .prose) .anchor-link {
     color: var(--color-slate-400);
   }
 
   /* The `#` glyph comes from CSS so the heading's text content (and thus the
      table-of-contents label) stays free of a trailing `#`. */
-  .prose :global(.anchor-icon)::before {
+  :where(.prose) .anchor-icon::before {
     content: "#";
   }
 
-  .prose :global(h2:hover .anchor-link),
-  .prose :global(h3:hover .anchor-link),
-  .prose :global(h4:hover .anchor-link),
-  .prose :global(h2:focus-within .anchor-link),
-  .prose :global(h3:focus-within .anchor-link),
-  .prose :global(h4:focus-within .anchor-link),
-  .prose :global(.anchor-link:focus-visible) {
+  :where(.prose) h2:hover .anchor-link,
+  :where(.prose) h3:hover .anchor-link,
+  :where(.prose) h4:hover .anchor-link,
+  :where(.prose) h2:focus-within .anchor-link,
+  :where(.prose) h3:focus-within .anchor-link,
+  :where(.prose) h4:focus-within .anchor-link,
+  :where(.prose) .anchor-link:focus-visible {
     opacity: 1;
   }
 
   @media (hover: none), (forced-colors: active) {
-    .prose :global(.anchor-link) {
+    :where(.prose) .anchor-link {
       opacity: 1;
     }
   }
 
-  .prose :global(.anchor-link:hover) {
+  :where(.prose) .anchor-link:hover {
     color: var(--color-link);
   }
 
   /* Embedded media & custom <o-embed> containment (prevents Shadow DOM overflow & upgrade CLS) */
-  .prose :global(o-embed) {
+  :where(.prose) o-embed {
     display: block;
     max-width: 100%;
     overflow-x: auto;
@@ -724,78 +728,88 @@ const tocItems = showToC
   }
 
   /* Match packages/wc/src/OEmbedElement.ts defaults before custom element upgrade */
-  .prose :global(o-embed:not(:defined)) {
+  :where(.prose) o-embed:not(:defined) {
     min-height: 315px;
   }
 
-  .prose :global(o-embed[url*="vimeo" i]:not(:defined)) {
+  :where(.prose) o-embed[url*="vimeo" i]:not(:defined) {
     min-height: 268px;
   }
 
-  .prose :global(o-embed[url*="spotify" i]:not(:defined)) {
+  :where(.prose) o-embed[url*="spotify" i]:not(:defined) {
     min-height: 352px;
   }
 
-  .prose
-    :global(
+  :where(.prose)
+    
       o-embed:is([url*="edpuzzle" i], [url*="wistia" i], [url*="loom" i]):not(
           :defined
         )
-    ) {
+     {
     min-height: 404px;
   }
 
-  .prose
-    :global(
+  :where(.prose)
+    
       o-embed[url*="youtube.com/shorts/" i]:not([width]):not([height]):not(
           :defined
         )
-    ) {
+     {
     min-height: 616px;
   }
 
   /* Explicit height attributes used in live doc examples win over provider defaults */
-  .prose :global(o-embed[height="152"]:not(:defined)) {
+  :where(.prose) o-embed[height="152"]:not(:defined) {
     min-height: 152px;
   }
 
-  .prose :global(o-embed[height="300"]:not(:defined)) {
+  :where(.prose) o-embed[height="300"]:not(:defined) {
     min-height: 300px;
   }
 
-  .prose :global(o-embed[height="320"]:not(:defined)) {
+  :where(.prose) o-embed[height="320"]:not(:defined) {
     min-height: 320px;
   }
 
-  .prose :global(o-embed[height="360"]:not(:defined)) {
+  :where(.prose) o-embed[height="360"]:not(:defined) {
     min-height: 360px;
   }
 
-  .prose :global(o-embed[height="425"]:not(:defined)) {
+  :where(.prose) o-embed[height="425"]:not(:defined) {
     min-height: 425px;
   }
 
-  .prose :global(o-embed[height="536"]:not(:defined)) {
+  :where(.prose) o-embed[height="536"]:not(:defined) {
     min-height: 536px;
   }
 
   /* Keep slotted light-DOM content below the 315px iframe once upgraded */
-  .prose :global(o-embed:not(:defined):has(> *)) {
+  :where(.prose) o-embed:not(:defined):has(> *) {
     min-height: 0;
     padding-top: 315px;
   }
 
-  .prose :global(iframe),
-  .prose :global(video) {
+  :where(.prose) iframe,
+  :where(.prose) video {
     max-width: 100%;
     margin: 1.5rem 0;
     border-radius: 0.5rem;
   }
 
   /* Images */
-  .prose :global(img) {
+  :where(.prose) img {
     max-width: 100%;
     height: auto;
     border-radius: 0.5rem;
+  }
+
+  :where(.prose) :is(h1, h2, h3, h4) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(.prose) code:not(.expressive-code *, pre.mermaid *) {
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 </style>

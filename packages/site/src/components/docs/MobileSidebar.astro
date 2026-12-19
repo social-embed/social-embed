@@ -20,7 +20,7 @@ const { currentPath } = Astro.props;
 ></div>
 
 <!-- Mobile Sidebar -->
-<aside
+<div
   id="mobile-sidebar"
   class="mobile-sidebar"
   role="dialog"
@@ -49,7 +49,7 @@ const { currentPath } = Astro.props;
       {Astro.slots.has("default") ? <slot /> : <Sidebar currentPath={currentPath} />}
     </div>
   </div>
-</aside>
+</div>
 
 <style>
   .mobile-sidebar-overlay {
@@ -76,23 +76,48 @@ const { currentPath } = Astro.props;
     max-width: 85vw;
     background: var(--nav-panel-bg);
     z-index: 70;
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
     overflow-y: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     border-right: 1px solid var(--nav-border);
   }
 
+  .mobile-sidebar.active {
+    visibility: visible;
+    transform: translateX(0);
+    transition: transform 0.3s ease, visibility 0s;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mobile-sidebar-overlay,
-    .mobile-sidebar {
+    .mobile-sidebar,
+    .mobile-sidebar.active,
+    .mobile-sidebar-close {
       transition: none;
     }
   }
 
-  .mobile-sidebar.active {
-    transform: translateX(0);
+  @media (forced-colors: active) {
+    .mobile-sidebar {
+      background: Canvas;
+      color: CanvasText;
+      border-right: 1px solid CanvasText;
+    }
+
+    .mobile-sidebar-close {
+      color: ButtonText;
+      border: 1px solid ButtonBorder;
+    }
+  }
+
+  @media (height <= 30rem) {
+    .mobile-sidebar-header {
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+    }
   }
 
   /* Hide on desktop where sidebar is visible */
@@ -163,34 +188,18 @@ const { currentPath } = Astro.props;
 </style>
 
 <script>
-  let keydownHandler: ((e: KeyboardEvent) => void) | null = null;
-  let closeAllHandler: ((e: Event) => void) | null = null;
-  let mediaHandler: ((e: MediaQueryListEvent) => void) | null = null;
-  let desktopMq: MediaQueryList | null = null;
-  let linkClickHandlers: Array<{ link: HTMLAnchorElement; handler: () => void }> = [];
+  let drawerAbort: AbortController | null = null;
 
   function destroyMobileSidebar() {
-    if (keydownHandler) {
-      document.removeEventListener('keydown', keydownHandler);
-      keydownHandler = null;
-    }
-    if (closeAllHandler) {
-      window.removeEventListener('close-mobile-drawers', closeAllHandler);
-      closeAllHandler = null;
-    }
-    if (desktopMq && mediaHandler) {
-      desktopMq.removeEventListener('change', mediaHandler);
-      mediaHandler = null;
-      desktopMq = null;
-    }
-    for (const { link, handler } of linkClickHandlers) {
-      link.removeEventListener('click', handler);
-    }
-    linkClickHandlers = [];
+    drawerAbort?.abort();
+    drawerAbort = null;
   }
 
   function initMobileSidebar() {
     destroyMobileSidebar();
+    const controller = new AbortController();
+    drawerAbort = controller;
+    const { signal } = controller;
 
     const toggleButton = document.getElementById('mobile-sidebar-toggle');
     const closeButton = document.getElementById('mobile-sidebar-close');
@@ -226,58 +235,75 @@ const { currentPath } = Astro.props;
       }
     }
 
-    toggleButton?.addEventListener('click', openSidebar);
-    closeButton?.addEventListener('click', () => closeSidebar(true));
-    overlay?.addEventListener('click', () => closeSidebar(true));
+    toggleButton?.addEventListener('click', openSidebar, { signal });
+    closeButton?.addEventListener('click', () => closeSidebar(true), { signal });
+    overlay?.addEventListener('click', () => closeSidebar(true), { signal });
 
-    closeAllHandler = (e: Event) => {
-      const detail = (e as CustomEvent<{ except?: string }>).detail;
-      if (detail?.except !== 'sidebar') closeSidebar(false);
-    };
-    window.addEventListener('close-mobile-drawers', closeAllHandler);
+    window.addEventListener(
+      'close-mobile-drawers',
+      (e: Event) => {
+        const detail = (e as CustomEvent<{ except?: string }>).detail;
+        if (detail?.except !== 'sidebar') closeSidebar(false);
+      },
+      { signal },
+    );
 
-    desktopMq = window.matchMedia('(min-width: 1024px)');
-    mediaHandler = (e: MediaQueryListEvent) => {
-      if (e.matches) closeSidebar(false);
-    };
-    desktopMq.addEventListener('change', mediaHandler);
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
+    desktopMq.addEventListener(
+      'change',
+      (e: MediaQueryListEvent) => {
+        if (e.matches) closeSidebar(false);
+      },
+      { signal },
+    );
 
     const FOCUSABLE_SELECTOR =
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
-    keydownHandler = (e: KeyboardEvent) => {
-      if (!sidebar?.classList.contains('active')) return;
-      if (e.key === 'Escape') {
-        closeSidebar(true);
-        return;
-      }
-      if (e.key === 'Tab') {
-        const focusables = Array.from(
-          sidebar.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        ).filter(
-          (el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0,
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey) {
-          if (active === first || !sidebar.contains(active)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else if (active === last || !sidebar.contains(active)) {
-          e.preventDefault();
-          first.focus();
+    document.addEventListener(
+      'keydown',
+      (e: KeyboardEvent) => {
+        if (!sidebar?.classList.contains('active')) return;
+        if (e.key === 'Escape') {
+          closeSidebar(true);
+          return;
         }
-      }
-    };
-    document.addEventListener('keydown', keydownHandler);
+        if (e.key === 'Tab') {
+          const focusables = Array.from(
+            sidebar.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+          ).filter(
+            (el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0,
+          );
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const active = document.activeElement;
+          if (e.shiftKey) {
+            if (active === first || !sidebar.contains(active)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else if (active === last || !sidebar.contains(active)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      },
+      { signal },
+    );
 
     sidebar?.querySelectorAll('a').forEach((link) => {
-      const handler = () => closeSidebar(false);
-      link.addEventListener('click', handler);
-      linkClickHandlers.push({ link: link as HTMLAnchorElement, handler });
+      link.addEventListener(
+        'click',
+        () => {
+          const targetUrl = new URL(link.href, location.href);
+          const samePage =
+            targetUrl.origin === location.origin &&
+            targetUrl.pathname === location.pathname;
+          closeSidebar(samePage);
+        },
+        { signal },
+      );
     });
   }
 

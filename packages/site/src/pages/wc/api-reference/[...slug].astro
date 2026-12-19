@@ -7,6 +7,7 @@ import {
   API_SYMBOL_LINKS,
   type ApiSymbolPage,
   WC_API_PAGES,
+  relatedLinksFor,
 } from "../../../lib/api-catalog";
 import { firstSentencePlain } from "../../../lib/api-prose";
 
@@ -33,10 +34,16 @@ const ownerHref = page.owner
   ? API_SYMBOL_LINKS.get(page.owner)?.href
   : undefined;
 
-const headings =
-  page.members && page.members.length > 0
+const relatedGroups = relatedLinksFor(page);
+
+const headings = [
+  ...(page.members && page.members.length > 0
     ? [{ depth: 2, slug: "members", text: "Members" }]
-    : [];
+    : []),
+  ...(relatedGroups.length > 0
+    ? [{ depth: 2, slug: "related", text: "Related" }]
+    : []),
+];
 
 const description =
   firstSentencePlain(page.summary) ||
@@ -54,34 +61,45 @@ const frontmatter = {
   <ApiSidebar slot="sidebar" pkg="wc" currentPath={Astro.url.pathname} />
   <ApiSidebar slot="mobile-sidebar" pkg="wc" currentPath={Astro.url.pathname} />
 
-  <div class="api-reference-content">
-    <nav aria-label="Breadcrumb">
-      <ol class="api-breadcrumbs">
-        <li><a href="/wc/">&lt;o-embed&gt;</a></li>
-        <li><a href="/wc/api-reference/">API reference</a></li>
+  <nav slot="before-title" aria-label="Breadcrumb">
+    <ol class="api-breadcrumbs">
+      <li><a href="/wc/">&lt;o-embed&gt;</a></li>
+      <li>
+        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="/wc/api-reference/">API reference</a>
+      </li>
+      <li>
+        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href={`/wc/api-reference/#${page.bucketId}`}>{page.bucketLabel}</a>
+      </li>
+      {page.owner && ownerHref && (
         <li>
-          <a href={`/wc/api-reference/#${page.bucketId}`}>
-            {page.bucketLabel}
-          </a>
+          <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+          <a href={ownerHref}>{page.owner}</a>
         </li>
-        {page.owner && ownerHref && (
-          <li><a href={ownerHref}>{page.owner}</a></li>
-        )}
-        <li aria-current="page">{page.name}</li>
-      </ol>
-    </nav>
+      )}
+      <li aria-current="page">
+        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        {page.name}
+      </li>
+    </ol>
+  </nav>
 
+  <div class="api-reference-content">
     <ApiEntry
       anchor={page.name}
       contextOwner={page.owner ?? page.name}
+      currentHref={Astro.url.pathname}
       defaultValue={page.defaultValue}
       exampleLang="html"
       examples={page.examples}
       keyword={keyword}
       kind={page.kind}
+      livePreview
       name={page.name}
       params={page.params}
       prename={page.owner && page.kind !== "cssprop" && page.kind !== "slot" ? `${page.owner}.` : undefined}
+      remarks={page.remarks}
       returns={page.returns}
       returnType={page.returnType}
       source={page.source}
@@ -95,13 +113,38 @@ const frontmatter = {
       <section aria-labelledby="members">
         <h2 class="api-section-heading" id="members">
           <span>Members</span>
-          <span class="api-section-count">{page.members.length}</span>
+          <span class="api-section-count" aria-hidden="true">
+            {page.members.length}
+          </span>
         </h2>
         <ApiMemberList
           members={page.members}
           symbolLinks={API_SYMBOL_LINKS}
-          mixed
         />
+      </section>
+    )}
+
+    {relatedGroups.length > 0 && (
+      <section aria-labelledby="related">
+        <h2 class="api-section-heading" id="related">
+          <span>Related</span>
+        </h2>
+        <dl class="api-related-list">
+          {relatedGroups.map((group) => (
+            <>
+              <dt>{group.label}</dt>
+              <dd>
+                <ul class="api-related-links">
+                  {group.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          ))}
+        </dl>
       </section>
     )}
   </div>

@@ -6,12 +6,21 @@ import ApiDoc from "./ApiDoc.astro";
 
 interface Props {
   contextOwner?: string;
+  currentHref?: string;
   items?: ProseItem[];
+  linkSymbols?: boolean;
   symbolLinks: SymbolLinkMap;
   text?: string;
 }
 
-const { contextOwner, items, symbolLinks, text = "" } = Astro.props;
+const {
+  contextOwner,
+  currentHref,
+  items,
+  linkSymbols = true,
+  symbolLinks,
+  text = "",
+} = Astro.props;
 const blocks = items ? [{ items, kind: "ul" as const }] : parseApiProse(text);
 const { self: ApiProse } = Astro;
 ---
@@ -26,6 +35,8 @@ const { self: ApiProse } = Astro;
               text={block.text}
               symbolLinks={symbolLinks}
               contextOwner={contextOwner}
+              currentHref={currentHref}
+              linkSymbols={linkSymbols}
             />
           </p>
         );
@@ -42,16 +53,25 @@ const { self: ApiProse } = Astro;
       }
       if (block.kind === "table") {
         return (
-          <div class="table-scroll" role="region" aria-label="Table" tabindex="0">
+          <div class="table-scroll">
             <table>
               <thead>
                 <tr>
                   {block.head.map((cell, n) => (
-                    <th style={block.align[n] ? `text-align: ${block.align[n]}` : undefined}>
+                    <th
+                      scope="col"
+                      style={
+                        block.align[n]
+                          ? `text-align: ${block.align[n]}`
+                          : undefined
+                      }
+                    >
                       <ApiDoc
                         text={cell}
                         symbolLinks={symbolLinks}
                         contextOwner={contextOwner}
+                        currentHref={currentHref}
+                        linkSymbols={linkSymbols}
                       />
                     </th>
                   ))}
@@ -61,11 +81,19 @@ const { self: ApiProse } = Astro;
                 {block.rows.map((row) => (
                   <tr>
                     {row.map((cell, n) => (
-                      <td style={block.align[n] ? `text-align: ${block.align[n]}` : undefined}>
+                      <td
+                        style={
+                          block.align[n]
+                            ? `text-align: ${block.align[n]}`
+                            : undefined
+                        }
+                      >
                         <ApiDoc
                           text={cell}
                           symbolLinks={symbolLinks}
                           contextOwner={contextOwner}
+                          currentHref={currentHref}
+                          linkSymbols={linkSymbols}
                         />
                       </td>
                     ))}
@@ -85,12 +113,16 @@ const { self: ApiProse } = Astro;
                 text={item.text}
                 symbolLinks={symbolLinks}
                 contextOwner={contextOwner}
+                currentHref={currentHref}
+                linkSymbols={linkSymbols}
               />
               {item.children.length > 0 && (
                 <ApiProse
                   items={item.children}
                   symbolLinks={symbolLinks}
                   contextOwner={contextOwner}
+                  currentHref={currentHref}
+                  linkSymbols={linkSymbols}
                 />
               )}
             </li>

@@ -2,11 +2,7 @@
 import ApiMemberList from "../../../components/api/ApiMemberList.astro";
 import ApiSidebar from "../../../components/api/ApiSidebar.astro";
 import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
-import {
-  API_SYMBOL_LINKS,
-  WC_API_BUCKETS,
-  WC_API_PAGES,
-} from "../../../lib/api-catalog";
+import { API_SYMBOL_LINKS, WC_API_BUCKETS } from "../../../lib/api-catalog";
 
 const headings = WC_API_BUCKETS.map((bucket) => ({
   depth: 2,
@@ -29,10 +25,9 @@ const frontmatter = {
 
   <div class="api-reference-content">
     <p>
-      Source-generated from <code>packages/wc/src/OEmbedElement.ts</code> by{" "}
-      <code>node scripts/api-docs/extract.ts</code>. Grouped by element surface
-      and provider across {WC_API_PAGES.length} reference pages. Follow any
-      entry for its signature, MDN/Lit type links, defaults, and source link.
+      Browse <code>&lt;o-embed&gt;</code> attributes, properties, slots, CSS
+      custom properties, core methods, and provider renderers. Select any entry
+      for its signature, linked MDN/Lit types, defaults, and live examples.
     </p>
 
     {
@@ -40,12 +35,13 @@ const frontmatter = {
         <section aria-labelledby={bucket.id}>
           <h2 class="api-section-heading" id={bucket.id}>
             <span>{bucket.label}</span>
-            <span class="api-section-count">{bucket.pages.length}</span>
+            <span class="api-section-count" aria-hidden="true">
+              {bucket.pages.length}
+            </span>
           </h2>
           <ApiMemberList
             members={bucket.pages}
             symbolLinks={API_SYMBOL_LINKS}
-            mixed
           />
         </section>
       ))

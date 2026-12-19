@@ -1,11 +1,30 @@
 import apiModelJson from "../data/api-model.json";
 
+export interface ApiExample {
+  code: string;
+  lang?: string;
+}
+
+type RawExample = string | ApiExample;
+
+function normalizeExamples(
+  list: RawExample[] | undefined,
+  defaultLang: string,
+): ApiExample[] {
+  return (list ?? []).map((item) =>
+    typeof item === "string"
+      ? { code: item, lang: defaultLang }
+      : { code: item.code, lang: item.lang ?? defaultLang },
+  );
+}
+
 interface RawApiMember {
   description: string;
-  examples?: string[];
+  examples?: RawExample[];
   kind?: string;
   name: string;
   params?: ApiParam[];
+  remarks?: string;
   returns?: string;
   returnType?: string;
   signature: string;
@@ -17,12 +36,13 @@ interface RawApiMember {
 interface RawApiModel {
   lib: {
     exports: Array<{
-      examples?: string[];
+      examples?: RawExample[];
       group: string;
       kind: string;
       members?: RawApiMember[];
       name: string;
       params?: ApiParam[];
+      remarks?: string;
       returns?: string;
       returnType?: string;
       signature: string;
@@ -36,25 +56,27 @@ interface RawApiModel {
     attributes: Array<{
       defaultValue?: string;
       description: string;
-      examples?: string[];
+      examples?: RawExample[];
       name: string;
+      remarks?: string;
       source?: ApiSourceRef;
       type: string;
     }>;
     className: string;
     cssProps: Array<{
       description: string;
-      examples?: string[];
+      examples?: RawExample[];
       name: string;
       source?: ApiSourceRef;
     }>;
-    examples?: string[];
+    examples?: RawExample[];
     methods: Array<{
       description: string;
-      examples?: string[];
+      examples?: RawExample[];
       name: string;
       params?: ApiParam[];
       provider?: string;
+      remarks?: string;
       returns?: string;
       returnType?: string;
       signature?: string;
@@ -63,25 +85,30 @@ interface RawApiModel {
     }>;
     properties: Array<{
       description: string;
-      examples?: string[];
+      examples?: RawExample[];
       name: string;
+      remarks?: string;
       signature?: string;
       source?: ApiSourceRef;
     }>;
+    remarks?: string;
     slots: Array<{
       description: string;
-      examples?: string[];
+      examples?: RawExample[];
       name: string;
       source?: ApiSourceRef;
     }>;
     source?: ApiSourceRef;
     staticDefaults: Array<{
+      defaultValue?: string;
       description: string;
-      examples?: string[];
+      examples?: RawExample[];
       name: string;
       provider?: string;
+      remarks?: string;
       signature?: string;
       source?: ApiSourceRef;
+      valueType?: string;
     }>;
     summary: string;
     tagName: string;
@@ -126,7 +153,7 @@ export interface ApiSymbolPage {
   bucketId: string;
   bucketLabel: string;
   defaultValue?: string;
-  examples: string[];
+  examples: ApiExample[];
   href: string;
   kind: ApiKind;
   members?: ApiSymbolPage[];
@@ -136,6 +163,7 @@ export interface ApiSymbolPage {
   pkg: "lib" | "wc";
   provider?: string;
   qualifiedName: string;
+  remarks?: string;
   returns?: string;
   returnType?: string;
   signature: string;
@@ -268,7 +296,7 @@ function buildLibCatalog(): {
       return {
         bucketId,
         bucketLabel: bucket.label,
-        examples: m.examples ?? [],
+        examples: normalizeExamples(m.examples, "ts"),
         href: `/lib/api-reference/${mSlug}/`,
         kind: mKind,
         name: m.name,
@@ -277,6 +305,7 @@ function buildLibCatalog(): {
         pkg: "lib" as const,
         provider: providerId,
         qualifiedName: `${exp.name}.${m.name}`,
+        remarks: m.remarks,
         returns: m.returns,
         returnType: m.returnType,
         signature: m.signature,
@@ -292,7 +321,7 @@ function buildLibCatalog(): {
     const page: ApiSymbolPage = {
       bucketId,
       bucketLabel: bucket.label,
-      examples: exp.examples ?? [],
+      examples: normalizeExamples(exp.examples, "ts"),
       href,
       kind: exp.kind as ApiKind,
       ...(memberPages.length > 0 ? { members: memberPages } : {}),
@@ -301,6 +330,7 @@ function buildLibCatalog(): {
       pkg: "lib",
       provider: providerId,
       qualifiedName: exp.name,
+      remarks: exp.remarks,
       returns: exp.returns,
       returnType: exp.returnType,
       signature: exp.signature,
@@ -353,7 +383,7 @@ function buildWcCatalog(): {
       bucketId: "attributes",
       bucketLabel: "Attributes",
       defaultValue: attr.defaultValue,
-      examples: attr.examples ?? [],
+      examples: normalizeExamples(attr.examples, "html"),
       href: `/wc/api-reference/${slug}/`,
       kind: "attribute",
       name: attr.name,
@@ -361,6 +391,7 @@ function buildWcCatalog(): {
       params: [],
       pkg: "wc",
       qualifiedName: `${wc.className}.${attr.name}`,
+      remarks: attr.remarks,
       signature: attr.defaultValue
         ? `${attr.name}: ${attr.type} = ${attr.defaultValue}`
         : `${attr.name}: ${attr.type}`,
@@ -383,7 +414,7 @@ function buildWcCatalog(): {
     const page: ApiSymbolPage = {
       bucketId: "properties",
       bucketLabel: "Properties",
-      examples: prop.examples ?? [],
+      examples: normalizeExamples(prop.examples, "html"),
       href: `/wc/api-reference/${slug}/`,
       kind: "property",
       name: prop.name,
@@ -391,6 +422,7 @@ function buildWcCatalog(): {
       params: [],
       pkg: "wc",
       qualifiedName: `${wc.className}.${prop.name}`,
+      remarks: prop.remarks,
       signature: prop.signature ?? prop.name,
       slug,
       source: prop.source,
@@ -407,7 +439,7 @@ function buildWcCatalog(): {
     const page: ApiSymbolPage = {
       bucketId: "slots",
       bucketLabel: "Slots",
-      examples: slot.examples ?? [],
+      examples: normalizeExamples(slot.examples, "html"),
       href: `/wc/api-reference/${slug}/`,
       kind: "slot",
       name: slot.name,
@@ -430,7 +462,7 @@ function buildWcCatalog(): {
     const page: ApiSymbolPage = {
       bucketId: "css-properties",
       bucketLabel: "CSS custom properties",
-      examples: css.examples ?? [],
+      examples: normalizeExamples(css.examples, "css"),
       href: `/wc/api-reference/${slug}/`,
       kind: "cssprop",
       name: css.name,
@@ -459,7 +491,7 @@ function buildWcCatalog(): {
     const page: ApiSymbolPage = {
       bucketId,
       bucketLabel,
-      examples: method.examples ?? [],
+      examples: normalizeExamples(method.examples, "html"),
       href: `/wc/api-reference/${slug}/`,
       kind: "method",
       name: method.name,
@@ -468,6 +500,7 @@ function buildWcCatalog(): {
       pkg: "wc",
       provider: providerId,
       qualifiedName: `${wc.className}.${method.name}`,
+      remarks: method.remarks,
       returns: method.returns,
       returnType: method.returnType,
       signature: method.signature ?? `${method.name}()`,
@@ -493,7 +526,8 @@ function buildWcCatalog(): {
     const page: ApiSymbolPage = {
       bucketId,
       bucketLabel,
-      examples: def.examples ?? [],
+      defaultValue: def.defaultValue,
+      examples: normalizeExamples(def.examples, "html"),
       href: `/wc/api-reference/${slug}/`,
       kind: "const",
       name: def.name,
@@ -502,10 +536,12 @@ function buildWcCatalog(): {
       pkg: "wc",
       provider: providerId,
       qualifiedName: `${wc.className}.${def.name}`,
+      remarks: def.remarks,
       signature: def.signature ?? `static ${def.name}`,
       slug,
       source: def.source,
       summary: def.description,
+      valueType: def.valueType,
     };
     getOrThrowBucket(bucketMap, bucketId).pages.push(page);
     allPages.push(page);
@@ -517,7 +553,7 @@ function buildWcCatalog(): {
   const elementPage: ApiSymbolPage = {
     bucketId: "element",
     bucketLabel: "Element",
-    examples: wc.examples ?? [],
+    examples: normalizeExamples(wc.examples, "html"),
     href: `/wc/api-reference/${wc.className}/`,
     kind: "class",
     members: elementMembers,
@@ -525,6 +561,7 @@ function buildWcCatalog(): {
     params: [],
     pkg: "wc",
     qualifiedName: wc.className,
+    remarks: wc.remarks,
     signature: `class ${wc.className}`,
     slug: wc.className,
     source: wc.source,
@@ -594,4 +631,95 @@ export function getApiHrefMap(): Map<string, string> {
     out.set(k, v.href);
   }
   return out;
+}
+
+export interface RelatedLinkGroup {
+  label: string;
+  links: Array<{ href: string; label: string }>;
+}
+
+/**
+ * Compute bidirectional cross-links connecting WC provider members,
+ * `@social-embed/lib` parser exports, and provider documentation guides.
+ */
+export function relatedLinksFor(page: ApiSymbolPage): RelatedLinkGroup[] {
+  const groups: RelatedLinkGroup[] = [];
+
+  if (page.provider) {
+    const providerLabel =
+      PROVIDER_LABEL_BY_ID.get(page.provider) ?? page.provider;
+    groups.push({
+      label: "Guide",
+      links: [
+        {
+          href: `/wc/providers/${page.provider}/`,
+          label: `${providerLabel} provider guide`,
+        },
+      ],
+    });
+
+    if (page.pkg === "wc") {
+      const siblings = WC_API_PAGES.filter(
+        (p) => p.provider === page.provider && p.href !== page.href,
+      );
+      if (siblings.length > 0) {
+        groups.push({
+          label: "Web Component",
+          links: siblings.map((p) => ({
+            href: p.href,
+            label: p.qualifiedName,
+          })),
+        });
+      }
+      const libMatches = LIB_API_PAGES.filter(
+        (p) => !p.owner && p.provider === page.provider,
+      );
+      if (libMatches.length > 0) {
+        groups.push({
+          label: "@social-embed/lib",
+          links: libMatches.map((p) => ({ href: p.href, label: p.name })),
+        });
+      }
+    } else {
+      const wcMatches = WC_API_PAGES.filter(
+        (p) => p.provider === page.provider,
+      );
+      if (wcMatches.length > 0) {
+        groups.push({
+          label: "Web Component",
+          links: wcMatches.map((p) => ({
+            href: p.href,
+            label: p.qualifiedName,
+          })),
+        });
+      }
+      const libSiblings = LIB_API_PAGES.filter(
+        (p) => !p.owner && p.provider === page.provider && p.href !== page.href,
+      );
+      if (libSiblings.length > 0) {
+        groups.push({
+          label: "Same provider",
+          links: libSiblings.map((p) => ({ href: p.href, label: p.name })),
+        });
+      }
+    }
+  } else if (page.name === "renderIframe") {
+    groups.push({
+      label: "Guide",
+      links: [
+        { href: "/wc/providers/generic/", label: "Generic fallback guide" },
+      ],
+    });
+    const helpers = ["isValidUrl", "getProviderFromUrl", "convertUrlToEmbedUrl"]
+      .map((name) => LIB_API_PAGES.find((p) => p.name === name))
+      .filter((p): p is ApiSymbolPage => Boolean(p));
+    if (helpers.length > 0) {
+      groups.push({
+        label: "@social-embed/lib",
+        links: helpers.map((p) => ({ href: p.href, label: p.name })),
+      });
+    }
+  }
+
+  return groups;
 }
