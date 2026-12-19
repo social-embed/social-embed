@@ -467,8 +467,8 @@ packages:
   '@astrojs/internal-helpers@0.14.0':
     resolution: {integrity: sha512-dI8WAjgANroxzmKlAXR33I5TC4vQHy9cwEVvLX92skUE5R8319v/5s2w09dzs/9gF/ygBIixQtycGuLZlqYy2A==}
 
-  '@astrojs/language-server@2.17.3':
-    resolution: {integrity: sha512-QIAFu1e/4quJMTPdmBOm+ZPXc5NDGZE4/YQjgR3EgjhGLl/tdidaWJDr5WmO2lesVc+BW1qN/xNBURmuePDG2A==}
+  '@astrojs/language-server@2.17.4':
+    resolution: {integrity: sha512-l85VkU3PDG15Q4RsnKfnnicOPAOyVoNEeXCtezWkME4yU/DEbqZgUuAc5UENRa5FuAxRJOIcBcWJSwTwODXn1A==}
     hasBin: true
     peerDependencies:
       prettier: ^3.0.0
@@ -2808,8 +2808,9 @@ packages:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
     engines: {node: '>=10'}
 
-  muggle-string@0.4.1:
-    resolution: {integrity: sha512-VNTrAak/KhO2i8dqqnqnAHOa3cYBwXEZe9h+D5h/1ZqFSTEFHdM65lR7RoIqq3tBBYavsOXV84NoHXZ0AkPyqQ==}
+  muggle-string@1.0.6:
+    resolution: {integrity: sha512-kB/+YLCZXJP3ippQ1c3NG376og/Qz+pfojyYHKFQYf+2b43HJwGDy9tEY3HQfeAcrwqiuYg/Oe1ICQeNSviDTw==}
+    engines: {node: '>=12'}
 
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
@@ -3708,7 +3709,7 @@ snapshots:
 
   '@astrojs/check@0.9.12(prettier@3.10.2)(typescript@6.0.3)':
     dependencies:
-      '@astrojs/language-server': 2.17.3(prettier@3.10.2)(typescript@6.0.3)
+      '@astrojs/language-server': 2.17.4(prettier@3.10.2)(typescript@6.0.3)
       chokidar: 5.0.0
       kleur: 4.1.5
       typescript: 6.0.3
@@ -3782,7 +3783,7 @@ snapshots:
       unified: 11.0.5
       yaml: 2.9.1
 
-  '@astrojs/language-server@2.17.3(prettier@3.10.2)(typescript@6.0.3)':
+  '@astrojs/language-server@2.17.4(prettier@3.10.2)(typescript@6.0.3)':
     dependencies:
       '@astrojs/astro2tsx': 0.1.6
       '@astrojs/yaml2ts': 0.2.4
@@ -3790,7 +3791,7 @@ snapshots:
       '@volar/language-core': 2.4.33
       '@volar/language-server': 2.4.33(typescript@6.0.3)
       '@volar/language-service': 2.4.33(typescript@6.0.3)
-      muggle-string: 0.4.1
+      muggle-string: 1.0.6
       tinyglobby: 0.2.17
       volar-service-css: 0.0.71(@volar/language-service@2.4.33(typescript@6.0.3))
       volar-service-emmet: 0.0.71(@volar/language-service@2.4.33(typescript@6.0.3))
@@ -5835,7 +5836,7 @@ snapshots:
 
   mrmime@2.0.1: {}
 
-  muggle-string@0.4.1: {}
+  muggle-string@1.0.6: {}
 
   nanoid@3.3.20: {}
 
