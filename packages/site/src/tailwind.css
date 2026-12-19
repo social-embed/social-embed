@@ -108,14 +108,14 @@
  * Inner elements (logo, right-group) handle their own spacing via --nav-inner-pad.
  */
 :root {
-  /* Fluid typography scale: 16px up to 1440px, gently scales up on ultrawide/4K displays */
-  --type-root: clamp(100%, 77.5% + 0.25vw, 137.5%);
-  --text-hero: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
-  --text-hero-lead: clamp(1rem, 0.92rem + 0.4vw, 1.25rem);
-  --text-doc-h1: clamp(1.75rem, 1.45rem + 1.3vw, 2.375rem);
-  --text-doc-h2: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
-  --text-doc-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --text-section-h2: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+  /* Fluid typography scale: ~14.5px on phones, 16px on desktop, scaling gently on 4K */
+  --type-root: clamp(87.5%, 86.75% + 0.17vw, 125%);
+  --text-hero: clamp(1.875rem, 1.35rem + 2.4vw, 3.25rem);
+  --text-hero-lead: clamp(0.9375rem, 0.86rem + 0.4vw, 1.25rem);
+  --text-doc-h1: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+  --text-doc-h2: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  --text-doc-h3: clamp(1rem, 0.95rem + 0.28vw, 1.2rem);
+  --text-section-h2: clamp(1.0625rem, 0.98rem + 0.45vw, 1.375rem);
   --measure-prose: 72ch;
   --color-panel-bg: var(--color-slate-900);
   --color-code-surface: var(--color-slate-950);

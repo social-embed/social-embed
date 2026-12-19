@@ -9,9 +9,9 @@ export default defineEcConfig({
   styleOverrides: {
     borderRadius: "0.5rem",
     codeFontFamily: "var(--font-mono)",
-    codeFontSize: "0.875rem",
-    codePaddingBlock: "1rem",
-    codePaddingInline: "1rem",
+    codeFontSize: "clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)",
+    codePaddingBlock: "clamp(0.75rem, 0.65rem + 0.4vw, 1rem)",
+    codePaddingInline: "clamp(0.75rem, 0.6rem + 0.6vw, 1rem)",
     frames: {
       inlineButtonBorderOpacity: "0",
       shadowColor: "transparent",
