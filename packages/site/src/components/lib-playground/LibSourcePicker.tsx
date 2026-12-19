@@ -33,10 +33,10 @@ export function LibSourcePicker({
         return (
           <button
             aria-pressed={isSelected}
-            className={`h-[26px] px-2 py-1 text-xs rounded border transition-colors cursor-pointer select-none ${
+            className={`h-7 px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer select-none ${
               isSelected
                 ? "bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 border-slate-800 dark:border-slate-200"
-                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500"
+                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500"
             } disabled:opacity-50 disabled:cursor-not-allowed`}
             disabled={disabled}
             key={type}
@@ -51,7 +51,7 @@ export function LibSourcePicker({
 
       {/* Show resolved URL for CDN sources */}
       {value !== "local" && LIB_SOURCES[value].urlPattern && (
-        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono truncate ml-2 max-w-[200px]">
+        <span className="text-xs text-slate-600 dark:text-slate-300 font-mono truncate ml-2 max-w-[260px]">
           {LIB_SOURCES[value].urlPattern}
         </span>
       )}

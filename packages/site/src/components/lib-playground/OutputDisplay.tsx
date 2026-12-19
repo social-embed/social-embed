@@ -56,10 +56,10 @@ function CopyButton({ value }: { value: string }) {
   return (
     <button
       aria-label={copied ? "Copied!" : "Copy to clipboard"}
-      className={`shrink-0 h-6 w-6 inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
+      className={`shrink-0 h-7 w-7 inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
         copied
-          ? "text-green-600 dark:text-green-400"
-          : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+          ? "text-green-700 dark:text-green-400"
+          : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
       }`}
       onClick={() => {
         void handleCopy();
@@ -115,14 +115,14 @@ function OutputRow({
 
   return (
     <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2 group">
-      <span className="text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[80px] shrink-0">
+      <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0">
         {label}:
       </span>
       <div className="flex items-start gap-1 min-w-0 flex-1">
         <span
-          className={`text-sm break-all ${
+          className={`text-sm [overflow-wrap:anywhere] ${
             isCode
-              ? "font-mono text-slate-700 dark:text-slate-300"
+              ? "font-mono text-slate-800 dark:text-slate-200"
               : colorClass || "text-slate-900 dark:text-slate-100"
           }`}
         >
@@ -148,7 +148,7 @@ export function OutputDisplay({
       <div
         className={`p-4 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 ${className}`}
       >
-        <p className="text-sm text-slate-400 dark:text-slate-500 text-center">
+        <p className="text-sm text-slate-600 dark:text-slate-300 text-center">
           Enter a URL above to see the transformation output
         </p>
       </div>
@@ -162,14 +162,14 @@ export function OutputDisplay({
         role="alert"
       >
         <div className="flex items-start gap-2">
-          <span aria-label="Error" className="text-red-500" role="img">
+          <span aria-hidden="true" className="text-red-600 dark:text-red-400">
             ⚠️
           </span>
           <div>
-            <p className="text-sm font-medium text-red-700 dark:text-red-400">
+            <p className="text-sm font-medium text-red-800 dark:text-red-300">
               Could not parse URL
             </p>
-            <p className="text-xs text-red-600 dark:text-red-500 mt-1">
+            <p className="text-xs text-red-700 dark:text-red-300 mt-1">
               {output.error || "No matching provider found for this URL"}
             </p>
           </div>
@@ -198,14 +198,14 @@ export function OutputDisplay({
 
   return (
     <div
-      className={`p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 ${className}`}
+      className={`p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 ${className}`}
       data-testid="output-display"
     >
       <div className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`}>
         {/* Provider */}
         {providerInfo && (
           <div className="flex items-center gap-2">
-            <span aria-label={providerInfo.name} className="text-lg" role="img">
+            <span aria-hidden="true" className="text-lg">
               {providerInfo.icon}
             </span>
             <span
@@ -214,7 +214,7 @@ export function OutputDisplay({
               {providerInfo.name}
             </span>
             {output.isShorts && (
-              <span className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 rounded">
+              <span className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded">
                 Shorts
               </span>
             )}
@@ -224,18 +224,18 @@ export function OutputDisplay({
         {/* ID - with individual copy buttons for array values */}
         {isArrayId ? (
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2 group">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[80px] shrink-0">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0">
               ID:
             </span>
             <div className="flex items-start gap-1 min-w-0 flex-1 flex-wrap">
               {idItems.map(({ id, key }, index) => (
                 <span className="inline-flex items-center gap-0.5" key={key}>
-                  <span className="text-sm font-mono text-slate-700 dark:text-slate-300">
+                  <span className="text-sm font-mono text-slate-800 dark:text-slate-200">
                     {id}
                   </span>
                   <CopyButton value={id} />
                   {index < idItems.length - 1 && (
-                    <span className="text-slate-400 dark:text-slate-500 mr-1">
+                    <span className="text-slate-500 dark:text-slate-400 mr-1">
                       ,
                     </span>
                   )}

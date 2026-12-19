@@ -26,7 +26,7 @@ describe("constants", () => {
 
     it("has correct structure for YouTube", () => {
       expect(PROVIDER_DISPLAY.youtube).toEqual({
-        colorClass: "text-red-600 dark:text-red-400",
+        colorClass: "text-red-700 dark:text-red-400",
         icon: "▶️",
         name: "YouTube",
       });
@@ -34,7 +34,7 @@ describe("constants", () => {
 
     it("has correct structure for Spotify Track", () => {
       expect(PROVIDER_DISPLAY["spotify-track"]).toEqual({
-        colorClass: "text-green-600 dark:text-green-400",
+        colorClass: "text-green-700 dark:text-green-400",
         icon: "🎵",
         name: "Spotify Track",
       });

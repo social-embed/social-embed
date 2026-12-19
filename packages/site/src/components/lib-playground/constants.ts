@@ -35,62 +35,62 @@ interface ProviderDisplayInfo {
  */
 export const PROVIDER_DISPLAY: Record<ProviderType, ProviderDisplayInfo> = {
   dailymotion: {
-    colorClass: "text-blue-600 dark:text-blue-400",
+    colorClass: "text-blue-700 dark:text-blue-400",
     icon: "📺",
     name: "DailyMotion",
   },
   loom: {
-    colorClass: "text-purple-600 dark:text-purple-400",
+    colorClass: "text-purple-700 dark:text-purple-400",
     icon: "🖥️",
     name: "Loom",
   },
   "spotify-album": {
-    colorClass: "text-green-600 dark:text-green-400",
+    colorClass: "text-green-700 dark:text-green-400",
     icon: "💿",
     name: "Spotify Album",
   },
   "spotify-artist": {
-    colorClass: "text-green-600 dark:text-green-400",
+    colorClass: "text-green-700 dark:text-green-400",
     icon: "🎤",
     name: "Spotify Artist",
   },
   "spotify-episode": {
-    colorClass: "text-green-600 dark:text-green-400",
+    colorClass: "text-green-700 dark:text-green-400",
     icon: "🎧",
     name: "Spotify Episode",
   },
   "spotify-playlist": {
-    colorClass: "text-green-600 dark:text-green-400",
+    colorClass: "text-green-700 dark:text-green-400",
     icon: "📋",
     name: "Spotify Playlist",
   },
   "spotify-show": {
-    colorClass: "text-green-600 dark:text-green-400",
+    colorClass: "text-green-700 dark:text-green-400",
     icon: "🎙️",
     name: "Spotify Show",
   },
   "spotify-track": {
-    colorClass: "text-green-600 dark:text-green-400",
+    colorClass: "text-green-700 dark:text-green-400",
     icon: "🎵",
     name: "Spotify Track",
   },
   vimeo: {
-    colorClass: "text-blue-500 dark:text-blue-400",
+    colorClass: "text-blue-700 dark:text-blue-400",
     icon: "🎬",
     name: "Vimeo",
   },
   wistia: {
-    colorClass: "text-cyan-600 dark:text-cyan-400",
+    colorClass: "text-cyan-700 dark:text-cyan-400",
     icon: "🎥",
     name: "Wistia",
   },
   youtube: {
-    colorClass: "text-red-600 dark:text-red-400",
+    colorClass: "text-red-700 dark:text-red-400",
     icon: "▶️",
     name: "YouTube",
   },
   "youtube-shorts": {
-    colorClass: "text-red-600 dark:text-red-400",
+    colorClass: "text-red-700 dark:text-red-400",
     icon: "📱",
     name: "YouTube Shorts",
   },
@@ -123,8 +123,8 @@ interface LibSourceConfig {
  * Falls back to 'master' if not available.
  */
 function getGitBranch(): string {
-  if (typeof window !== "undefined" && "__GIT_BRANCH__" in window) {
-    return (window as unknown as { __GIT_BRANCH__: string }).__GIT_BRANCH__;
+  if (typeof __GIT_BRANCH__ !== "undefined") {
+    return __GIT_BRANCH__;
   }
   return "master";
 }
@@ -142,7 +142,7 @@ export const LIB_SOURCES: Record<LibSourceType, LibSourceConfig> = {
   "esm-sh-gh": {
     description: "esm.sh from GitHub (latest branch)",
     label: "esm.sh (GitHub)",
-    urlPattern: `https://esm.sh/gh/nicholasgriffintn/social-embed@${getGitBranch()}/packages/lib/dist/index.js`,
+    urlPattern: `https://esm.sh/gh/social-embed/social-embed@${getGitBranch()}/packages/lib/dist/index.js`,
   },
   jsdelivr: {
     description: "jsDelivr CDN (npm mirror)",

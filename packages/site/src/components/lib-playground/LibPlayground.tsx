@@ -173,7 +173,7 @@ export function LibPlayground({
             value={state.providerFilter}
           />
           {canReroll && (
-            <RerollButton onClick={handleReroll} showLabel variant="xs" />
+            <RerollButton onClick={handleReroll} showLabel variant="sm" />
           )}
           <div className="flex-1" />
           <CopyLinkButton getUrl={() => createShareableUrl(state)} />
@@ -203,7 +203,7 @@ export function LibPlayground({
       {/* Library source picker - full mode only */}
       {!isMini && (
         <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
+          <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
             Library source:
           </p>
           <LibSourcePicker

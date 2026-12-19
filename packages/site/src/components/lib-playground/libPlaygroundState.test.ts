@@ -169,5 +169,14 @@ describe("libPlaygroundState", () => {
       expect(url).toContain("/lib/playground/");
       expect(url).toContain("?state=");
     });
+
+    it("round-trips Unicode URLs without throwing", () => {
+      const state: LibPlaygroundState = {
+        ...DEFAULT_STATE,
+        url: "https://example.com/café-🎬",
+      };
+      const encoded = encodeLibState(state);
+      expect(decodeLibState(encoded).url).toBe(state.url);
+    });
   });
 });

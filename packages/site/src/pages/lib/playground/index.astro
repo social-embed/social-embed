@@ -39,6 +39,13 @@ import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
 <style>
   .playground-wrapper {
     margin-top: 1.5rem;
+    min-height: 28rem;
+  }
+
+  @media (min-width: 640px) {
+    .playground-wrapper {
+      min-height: 24.5rem;
+    }
   }
 
   .playground-wrapper :global(.playground-content) {

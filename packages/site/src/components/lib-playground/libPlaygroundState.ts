@@ -55,6 +55,21 @@ function isValidLibSource(source: string): source is LibSourceType {
   return LIB_SOURCE_ORDER.includes(source as LibSourceType);
 }
 
+function toBase64Utf8(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+function fromBase64Utf8(encoded: string): string {
+  const binary = atob(encoded);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
 /**
  * Encode state to a URL-safe base64 string.
  * Optimizes by omitting default values.
@@ -87,7 +102,11 @@ export function encodeLibState(state: LibPlaygroundState): string {
     return "";
   }
 
-  return btoa(JSON.stringify(serialized));
+  try {
+    return toBase64Utf8(JSON.stringify(serialized));
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -99,7 +118,7 @@ export function decodeLibState(encoded: string): LibPlaygroundState {
   }
 
   try {
-    const serialized: SerializedState = JSON.parse(atob(encoded));
+    const serialized: SerializedState = JSON.parse(fromBase64Utf8(encoded));
 
     // Version check for future compatibility
     if (serialized.v !== STATE_VERSION) {
