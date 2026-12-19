@@ -222,26 +222,36 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
   .playground-section :global(.aside-preview .aside) {
     --aside-color: var(--color-mv-blue);
     --aside-bg: var(--color-mv-blue-light);
+    --aside-ink: var(--aside-note-ink);
+    --aside-solid-bg: var(--aside-note-solid-bg);
   }
 
   .playground-section :global(.aside-preview .aside-note) {
     --aside-color: var(--color-mv-blue);
     --aside-bg: var(--color-mv-blue-light);
+    --aside-ink: var(--aside-note-ink);
+    --aside-solid-bg: var(--aside-note-solid-bg);
   }
 
   .playground-section :global(.aside-preview .aside-tip) {
     --aside-color: var(--color-mv-green);
     --aside-bg: var(--color-mv-green-light);
+    --aside-ink: var(--aside-tip-ink);
+    --aside-solid-bg: var(--aside-tip-solid-bg);
   }
 
   .playground-section :global(.aside-preview .aside-caution) {
     --aside-color: var(--color-mv-yellow);
     --aside-bg: var(--color-mv-yellow-light);
+    --aside-ink: var(--aside-caution-ink);
+    --aside-solid-bg: var(--aside-caution-solid-bg);
   }
 
   .playground-section :global(.aside-preview .aside-danger) {
     --aside-color: var(--color-mv-red);
     --aside-bg: var(--color-mv-red-light);
+    --aside-ink: var(--aside-danger-ink);
+    --aside-solid-bg: var(--aside-danger-solid-bg);
   }
 
   .playground-section :global(.aside-preview .aside-title) {
@@ -250,11 +260,7 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     gap: 0.5rem;
     font-weight: 600;
     margin: 0 0 0.5rem 0;
-    color: var(--aside-color);
-  }
-
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-title) {
-    color: color-mix(in oklch, var(--aside-color), white 30%);
+    color: var(--aside-ink);
   }
 
   .playground-section :global(.aside-preview .aside-content) {
@@ -279,35 +285,31 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
 
   /* Icon styles */
   .playground-section :global(.aside-preview .aside-icon-inline) {
-    color: var(--aside-color);
-  }
-
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-icon-inline) {
-    color: color-mix(in oklch, var(--aside-color), white 30%);
+    color: var(--aside-ink);
   }
 
   .playground-section :global(.aside-preview .aside-icon-soft) {
     padding: 0.25rem;
-    background: color-mix(in oklch, var(--aside-color), white 70%);
+    background: color-mix(in oklch, var(--aside-color), white 75%);
     border-radius: 0.375rem;
-    color: var(--aside-color);
+    color: var(--aside-ink);
   }
 
   :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-icon-soft) {
-    background: color-mix(in oklch, var(--aside-color), transparent 70%);
-    color: color-mix(in oklch, var(--aside-color), white 30%);
+    background: color-mix(in oklch, var(--aside-color), transparent 72%);
+    color: var(--aside-ink);
   }
 
   .playground-section :global(.aside-preview .aside-icon-solid) {
     padding: 0.25rem;
-    background: var(--aside-color);
+    background: var(--aside-solid-bg);
     color: white;
     border-radius: 0.5rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   }
 
   :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-icon-solid) {
-    background: color-mix(in oklch, var(--aside-color), white 10%);
+    background: var(--aside-solid-bg);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   }
 

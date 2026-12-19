@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 type DemoNavItem = {
   label: string;
@@ -58,10 +58,11 @@ function NavItem({
     return (
       <div key={item.href}>
         <a
+          aria-current={isExactMatch ? "page" : undefined}
           className={`block rounded-md px-3 py-2 text-sm no-underline transition ${
             isActive
               ? "bg-slate-200 font-medium text-slate-900 dark:bg-slate-800 dark:text-white"
-              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              : "text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           }`}
           href={item.href}
         >
@@ -87,12 +88,13 @@ function NavItem({
   return (
     <div key={item.href}>
       <a
+        aria-current={isExactMatch ? "page" : undefined}
         className={`block rounded-md px-2 py-1.5 text-xs no-underline transition ${
           isExactMatch
             ? "font-medium text-slate-900 dark:text-white"
             : isActive
-              ? "font-medium text-slate-700 dark:text-slate-300"
-              : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              ? "font-medium text-slate-700 dark:text-slate-200"
+              : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
         }`}
         href={item.href}
       >
@@ -119,6 +121,7 @@ export function DemoLayout({
   currentPath,
   children,
 }: DemoLayoutProps): ReactNode {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Normalize path (remove trailing slash for comparison)
   const normalizedPath = currentPath.replace(/\/$/, "") || "/demo";
 
@@ -127,10 +130,10 @@ export function DemoLayout({
       {/* Sidebar */}
       <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50 md:block">
         <div className="sticky top-0 flex h-full flex-col overflow-y-auto p-4">
-          <h1 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
+          <p className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
             {title}
-          </h1>
-          <nav className="space-y-1">
+          </p>
+          <nav aria-label="Demo navigation" className="space-y-1">
             {navigation.map((item) => (
               <NavItem
                 item={item}
@@ -142,16 +145,48 @@ export function DemoLayout({
         </div>
       </aside>
 
-      {/* Mobile header */}
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800 md:hidden">
-          <h1 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {title}
-          </h1>
-        </header>
+      {/* Mobile bar + content */}
+      <div className="flex flex-1 flex-col min-w-0">
+        <div className="border-b border-slate-200 dark:border-slate-800 md:hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <p className="text-base font-semibold text-slate-900 dark:text-white">
+              {title}
+            </p>
+            <button
+              aria-controls="demo-mobile-nav"
+              aria-expanded={mobileNavOpen}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-600 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer bg-white dark:bg-slate-800"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              type="button"
+            >
+              {mobileNavOpen ? "Close" : "Menu"}
+            </button>
+          </div>
+          {mobileNavOpen && (
+            <nav
+              aria-label="Mobile demo navigation"
+              className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-4 py-3 space-y-1"
+              id="demo-mobile-nav"
+            >
+              {navigation.map((item) => (
+                <NavItem
+                  item={item}
+                  key={item.href}
+                  normalizedPath={normalizedPath}
+                />
+              ))}
+            </nav>
+          )}
+        </div>
 
         {/* Main content */}
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        <main
+          className="min-h-0 flex-1 overflow-y-auto"
+          id="main-content"
+          tabIndex={-1}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

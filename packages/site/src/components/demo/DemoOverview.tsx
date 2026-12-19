@@ -1,4 +1,3 @@
-import { RerollButton } from "../playground/RerollButton";
 import { DemoCard } from "./DemoCard";
 
 /**
@@ -8,9 +7,9 @@ export function DemoOverview() {
   return (
     <div className="space-y-8 p-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Demo Overview
-        </h2>
+        </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Explore UI components and patterns used in the social-embed site.
         </p>
@@ -21,9 +20,13 @@ export function DemoOverview() {
           description="Button styles including animated action buttons"
           href="/demo/ux"
           preview={
-            <div className="flex items-center gap-2">
-              <RerollButton variant="xs" />
-              <RerollButton variant="sm" />
+            <div aria-hidden="true" className="flex items-center gap-2">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-gradient-to-r from-indigo-600 to-purple-600 text-xs text-white shadow-sm">
+                🎲
+              </span>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-r from-indigo-600 to-purple-600 text-sm text-white shadow-sm">
+                🎲
+              </span>
             </div>
           }
           title="UX Components"
@@ -32,9 +35,12 @@ export function DemoOverview() {
           description="Embeddable playground widgets for testing embeds"
           href="/demo/widgets"
           preview={
-            <div className="flex items-center gap-3 text-3xl">
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-3 text-3xl"
+            >
               <span>🎮</span>
-              <span className="text-slate-400">+</span>
+              <span className="text-slate-600 dark:text-slate-400">+</span>
               <span>📝</span>
             </div>
           }
