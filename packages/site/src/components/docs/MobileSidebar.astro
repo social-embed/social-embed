@@ -79,6 +79,8 @@ const { currentPath } = Astro.props;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
     overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
     border-right: 1px solid var(--nav-border);
   }
 
@@ -214,6 +216,11 @@ const { currentPath } = Astro.props;
       sidebar.setAttribute('inert', '');
       toggleButton?.setAttribute('aria-expanded', 'false');
       if (wasActive) {
+        sidebar
+          .querySelectorAll<HTMLDetailsElement>("details.sidebar-switcher[open]")
+          .forEach((switcher) => {
+            switcher.open = false;
+          });
         document.body.style.overflow = '';
         if (restoreFocus) toggleButton?.focus();
       }
