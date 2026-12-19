@@ -89,35 +89,22 @@ const iconPath = icon ? icons[icon] || icons.arrow : null;
   }
 
   .link-button-primary {
-    background: var(--color-mv-blue);
+    background: var(--color-accent-bg);
     color: white;
   }
 
   .link-button-primary:hover {
-    background: color-mix(in oklch, var(--color-mv-blue), black 15%);
-  }
-
-  :global([data-theme="dark"]) .link-button-primary {
-    background: color-mix(in oklch, var(--color-mv-blue), white 10%);
-  }
-
-  :global([data-theme="dark"]) .link-button-primary:hover {
-    background: color-mix(in oklch, var(--color-mv-blue), white 20%);
+    background: var(--color-accent-bg-hover);
   }
 
   .link-button-secondary {
     background: transparent;
-    color: var(--color-mv-blue);
-    border: 1px solid var(--color-mv-blue);
+    color: var(--color-link);
+    border: 1px solid var(--color-link);
   }
 
   .link-button-secondary:hover {
     background: color-mix(in oklch, var(--color-mv-blue), transparent 90%);
-  }
-
-  :global([data-theme="dark"]) .link-button-secondary {
-    color: color-mix(in oklch, var(--color-mv-blue), white 20%);
-    border-color: color-mix(in oklch, var(--color-mv-blue), white 20%);
   }
 
   .link-button-minimal {
@@ -127,19 +114,15 @@ const iconPath = icon ? icons[icon] || icons.arrow : null;
   }
 
   .link-button-minimal:hover {
-    color: var(--color-mv-blue);
+    color: var(--color-link);
   }
 
   :global([data-theme="dark"]) .link-button-minimal {
     color: var(--color-slate-300);
   }
 
-  :global([data-theme="dark"]) .link-button-minimal:hover {
-    color: color-mix(in oklch, var(--color-mv-blue), white 20%);
-  }
-
   .link-button:focus-visible {
-    outline: 2px solid var(--color-mv-blue);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 </style>

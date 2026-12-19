@@ -36,12 +36,15 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
   }
 
   function initTabs(container: HTMLElement) {
+    if (container.dataset.tabsReady === "true") return;
     const tabsId = container.dataset.tabsId;
     const syncKey = container.dataset.syncKey;
 
-    // Find all tab panels (TabItem components)
-    const panels = container.querySelectorAll("[data-tab-panel]");
-    const tabList = container.querySelector(".tabs-list");
+    const tabList = container.querySelector(":scope > .tabs-list");
+    const panelsWrapper = container.querySelector(":scope > .tabs-panels");
+    const panels = panelsWrapper
+      ? panelsWrapper.querySelectorAll(":scope > [data-tab-panel]")
+      : [];
 
     if (!tabList || panels.length === 0) return;
 
@@ -59,6 +62,7 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
 
       // Create tab button
       const tab = document.createElement("button");
+      tab.type = "button";
       tab.setAttribute("id", tabId);
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-controls", panelId);
@@ -78,6 +82,8 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
       tabList.appendChild(tab);
     });
 
+    container.dataset.tabsReady = "true";
+
     // Register for sync
     if (syncKey) {
       let group = syncGroups.get(syncKey);
@@ -90,9 +96,9 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
       // Restore saved selection
       try {
         const saved = localStorage.getItem(`tabs-sync-${syncKey}`);
-        if (saved) {
+        if (saved !== null) {
           const savedIndex = Number.parseInt(saved, 10);
-          if (savedIndex < panels.length) {
+          if (!Number.isNaN(savedIndex) && savedIndex >= 0 && savedIndex < panels.length) {
             selectTab(container, savedIndex, null);
           }
         }
@@ -107,8 +113,8 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
     index: number,
     syncKey: string | null | undefined,
   ) {
-    const tabs = container.querySelectorAll("[role='tab']");
-    const panels = container.querySelectorAll("[role='tabpanel']");
+    const tabs = container.querySelectorAll(":scope > .tabs-list > [role='tab']");
+    const panels = container.querySelectorAll(":scope > .tabs-panels > [role='tabpanel']");
 
     tabs.forEach((tab, i) => {
       const isSelected = i === index;
@@ -145,7 +151,7 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
     currentIndex: number,
     total: number,
   ) {
-    const tabs = container.querySelectorAll("[role='tab']");
+    const tabs = container.querySelectorAll(":scope > .tabs-list > [role='tab']");
     let newIndex = currentIndex;
 
     switch (e.key) {
@@ -185,11 +191,24 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
     margin: 1.5rem 0;
   }
 
+  /* Reserve tablist height before JS appends buttons to prevent CLS */
   .tabs-list {
     display: flex;
     gap: 0;
+    min-height: 2.875rem;
+    overflow-x: auto;
+    scrollbar-width: none;
     border-bottom: 1px solid var(--color-slate-200);
     margin-bottom: 1rem;
+  }
+
+  .tabs-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide non-first panels in CSS before JS runs to eliminate hydration CLS */
+  .tabs-container:not([data-tabs-ready="true"]) .tabs-panels :global([data-tab-panel]:not(:first-child)) {
+    display: none;
   }
 
   :global([data-theme="dark"]) .tabs-list {
@@ -203,6 +222,8 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
     color: var(--color-slate-600);
     font-size: 0.875rem;
     font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
@@ -224,23 +245,20 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
   }
 
   .tabs-list :global(.tab-button[aria-selected="true"]) {
-    color: var(--color-mv-blue);
-    border-bottom-color: var(--color-mv-blue);
-  }
-
-  :global([data-theme="dark"]) .tabs-list :global(.tab-button[aria-selected="true"]) {
-    color: color-mix(in oklch, var(--color-mv-blue), white 20%);
-    border-bottom-color: color-mix(in oklch, var(--color-mv-blue), white 20%);
+    color: var(--color-link);
+    border-bottom-color: var(--color-link);
   }
 
   .tabs-list :global(.tab-button:focus-visible) {
-    outline: 2px solid var(--color-mv-blue);
+    outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
     border-radius: 2px;
   }
 
-  .tabs-panels :global([data-tab-panel]) {
-    animation: fade-in 0.2s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs-panels :global([data-tab-panel]) {
+      animation: fade-in 0.2s ease-out;
+    }
   }
 
   @keyframes fade-in {

@@ -77,7 +77,7 @@ const { text, variant = "default", size = "small" } = Astro.props;
 
   .badge-success {
     background: var(--color-mv-cyan-light);
-    color: var(--color-mv-cyan-dark);
+    color: color-mix(in oklch, var(--color-mv-cyan-dark), black 18%);
   }
 
   :global([data-theme="dark"]) .badge-success {

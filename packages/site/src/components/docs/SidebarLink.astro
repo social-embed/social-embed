@@ -50,13 +50,21 @@ const { href, label, isActive = false, level = 0 } = Astro.props;
   }
 
   .sidebar-link.active {
-    color: var(--color-mv-blue);
+    color: var(--color-link);
     background: color-mix(in oklch, var(--color-mv-blue), transparent 90%);
     font-weight: 500;
   }
 
   :global([data-theme="dark"]) .sidebar-link.active {
-    color: color-mix(in oklch, var(--color-mv-blue), white 20%);
+    color: var(--color-link);
     background: color-mix(in oklch, var(--color-mv-blue), transparent 85%);
+  }
+
+  @media (forced-colors: active) {
+    .sidebar-link.active {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
   }
 </style>

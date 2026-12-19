@@ -57,7 +57,7 @@ const tocItems = showToC
     </aside>
 
     <!-- Main content area -->
-    <main class="main-content">
+    <main id="main-content" tabindex="-1" class="main-content">
       <article class="prose">
         <h1>{displayTitle}</h1>
         <div class:list={[{ "skip-markdown-title": frontmatter.skipMarkdownTitle }]}>
@@ -114,18 +114,18 @@ const tocItems = showToC
   .main-content {
     flex: 1;
     min-width: 0;
-    padding: 1.5rem 1rem;
+    padding: 1.5rem 1rem 3rem;
   }
 
   @media (min-width: 640px) {
     .main-content {
-      padding: 1.5rem 2rem;
+      padding: 1.5rem 2rem 3.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .main-content {
-      padding: 1.5rem 3rem;
+      padding: 1.5rem 3rem 4rem;
     }
   }
 
@@ -154,9 +154,11 @@ const tocItems = showToC
   }
 
   .prose :global(h1) {
-    font-size: 2.25rem;
+    font-size: var(--text-doc-h1);
     font-weight: 700;
-    line-height: 1.2;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    text-wrap: balance;
     margin-bottom: 1rem;
     color: var(--color-slate-900);
   }
@@ -166,9 +168,11 @@ const tocItems = showToC
   }
 
   .prose :global(h2) {
-    font-size: 1.5rem;
+    font-size: var(--text-doc-h2);
     font-weight: 600;
+    letter-spacing: -0.015em;
     line-height: 1.3;
+    text-wrap: balance;
     margin-top: 2rem;
     margin-bottom: 0.75rem;
     color: var(--color-slate-900);
@@ -180,9 +184,10 @@ const tocItems = showToC
   }
 
   .prose :global(h3) {
-    font-size: 1.25rem;
+    font-size: var(--text-doc-h3);
     font-weight: 600;
     line-height: 1.4;
+    text-wrap: balance;
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
     color: var(--color-slate-900);
@@ -193,33 +198,44 @@ const tocItems = showToC
     color: var(--color-slate-100);
   }
 
+  .prose :global(h4) {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-wrap: balance;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-slate-900);
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  :global([data-theme="dark"]) .prose :global(h4) {
+    color: var(--color-slate-100);
+  }
+
   .prose :global(p) {
     margin-top: 1rem;
     margin-bottom: 1rem;
+    max-width: var(--measure-prose);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .prose :global(.aside-title) {
     margin-top: 0;
     margin-bottom: 0.5rem;
+    max-width: none;
   }
 
   /* Link styling - exclude LinkButton which has its own styles */
   .prose :global(a:not(.link-button)) {
-    color: var(--color-mv-blue);
+    color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
   .prose :global(a:not(.link-button):hover) {
-    color: color-mix(in oklch, var(--color-mv-blue), black 20%);
-  }
-
-  :global([data-theme="dark"]) .prose :global(a:not(.link-button)) {
-    color: color-mix(in oklch, var(--color-mv-blue), white 20%);
-  }
-
-  :global([data-theme="dark"]) .prose :global(a:not(.link-button):hover) {
-    color: color-mix(in oklch, var(--color-mv-blue), white 35%);
+    color: var(--color-link-hover);
   }
 
   /* Inline code styling - exclude code blocks handled by Expressive Code */
@@ -251,16 +267,27 @@ const tocItems = showToC
   .prose :global(ol) {
     margin: 1rem 0;
     padding-left: 1.5rem;
+    max-width: var(--measure-prose);
+  }
+
+  .prose :global(ul) {
+    list-style-type: disc;
+  }
+
+  .prose :global(ol) {
+    list-style-type: decimal;
   }
 
   .prose :global(li) {
     margin: 0.375rem 0;
+    overflow-wrap: anywhere;
   }
 
   .prose :global(blockquote) {
     border-left: 3px solid var(--color-slate-300);
     padding-left: 1rem;
     margin: 1.5rem 0;
+    max-width: var(--measure-prose);
     color: var(--color-slate-600);
     font-style: italic;
   }
@@ -270,11 +297,21 @@ const tocItems = showToC
     color: var(--color-slate-400);
   }
 
+  .prose :global(.table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+  }
+
   .prose :global(table) {
     width: 100%;
     border-collapse: collapse;
     margin: 1.5rem 0;
     font-size: 0.875rem;
+  }
+
+  .prose :global(.table-scroll > table) {
+    margin: 0;
   }
 
   .prose :global(th),
@@ -312,8 +349,15 @@ const tocItems = showToC
   .prose :global(.anchor-link) {
     opacity: 0;
     margin-left: 0.5rem;
-    color: var(--color-slate-400);
+    padding: 0 0.25rem;
+    color: var(--color-slate-600);
     text-decoration: none;
+    border-radius: 0.25rem;
+    transition: opacity 0.15s ease, color 0.15s ease;
+  }
+
+  :global([data-theme="dark"]) .prose :global(.anchor-link) {
+    color: var(--color-slate-400);
   }
 
   /* The `#` glyph comes from CSS so the heading's text content (and thus the
@@ -323,15 +367,45 @@ const tocItems = showToC
   }
 
   .prose :global(h2:hover .anchor-link),
-  .prose :global(h3:hover .anchor-link) {
+  .prose :global(h3:hover .anchor-link),
+  .prose :global(h4:hover .anchor-link),
+  .prose :global(h2:focus-within .anchor-link),
+  .prose :global(h3:focus-within .anchor-link),
+  .prose :global(h4:focus-within .anchor-link),
+  .prose :global(.anchor-link:focus-visible) {
     opacity: 1;
   }
 
-  .prose :global(.anchor-link:hover) {
-    color: var(--color-mv-blue);
+  @media (hover: none), (forced-colors: active) {
+    .prose :global(.anchor-link) {
+      opacity: 1;
+    }
   }
 
-  /* Embedded media */
+  .prose :global(.anchor-link:hover) {
+    color: var(--color-link);
+  }
+
+  /* Embedded media & custom <o-embed> containment (prevents Shadow DOM overflow & upgrade CLS) */
+  .prose :global(o-embed) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+  }
+
+  .prose :global(o-embed:not(:defined)) {
+    min-height: 315px;
+  }
+
+  .prose :global(o-embed[url*="edpuzzle"]:not(:defined)) {
+    min-height: 475px;
+  }
+
+  .prose :global(o-embed[url*="loom"]:not(:defined)) {
+    min-height: 366px;
+  }
+
   .prose :global(iframe),
   .prose :global(video) {
     max-width: 100%;

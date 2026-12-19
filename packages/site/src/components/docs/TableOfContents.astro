@@ -93,14 +93,16 @@ const { items, title = "On this page" } = Astro.props;
       // Remove previous active state
       if (this.activeLink) {
         this.activeLink.removeAttribute("data-active");
+        this.activeLink.removeAttribute("aria-current");
       }
 
       // Set new active state
       const newActive = document.querySelector(
-        `.toc a[href="#${id}"]`,
+        `.toc a[href="#${CSS.escape(id)}"]`,
       ) as HTMLAnchorElement;
       if (newActive) {
         newActive.setAttribute("data-active", "");
+        newActive.setAttribute("aria-current", "location");
         this.activeLink = newActive;
       }
     }
@@ -155,7 +157,7 @@ const { items, title = "On this page" } = Astro.props;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--color-slate-500);
+    color: var(--color-slate-600);
     margin-bottom: 0.75rem;
   }
 
@@ -208,14 +210,8 @@ const { items, title = "On this page" } = Astro.props;
 
   .toc-link[data-active],
   .toc-sublink[data-active] {
-    color: var(--color-mv-blue);
-    border-left-color: var(--color-mv-blue);
-  }
-
-  :global([data-theme="dark"]) .toc-link[data-active],
-  :global([data-theme="dark"]) .toc-sublink[data-active] {
-    color: color-mix(in oklch, var(--color-mv-blue), white 20%);
-    border-left-color: color-mix(in oklch, var(--color-mv-blue), white 20%);
+    color: var(--color-link);
+    border-left-color: var(--color-link);
   }
 
   .toc-sublist {
