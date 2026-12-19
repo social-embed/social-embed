@@ -26,10 +26,74 @@ export function satteriMermaidCodeBlocks() {
           return;
         }
 
-        ctx.replaceNode(node, {
+        const preNode = {
           children: [{ type: "text", value: ctx.textContent(code) }],
           properties: { className: ["mermaid"] },
           tagName: "pre",
+          type: "element",
+        } as HastNode;
+
+        const iconNode = {
+          children: [
+            {
+              children: [],
+              properties: {
+                d: "M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5",
+              },
+              tagName: "path",
+              type: "element",
+            },
+          ],
+          properties: {
+            "aria-hidden": "true",
+            fill: "none",
+            height: "14",
+            stroke: "currentColor",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "stroke-width": "1.75",
+            viewBox: "0 0 20 20",
+            width: "14",
+          },
+          tagName: "svg",
+          type: "element",
+        } as HastNode;
+
+        const toolbarNode = {
+          children: [
+            {
+              children: [
+                iconNode,
+                {
+                  children: [{ type: "text", value: "Full view" }],
+                  properties: {},
+                  tagName: "span",
+                  type: "element",
+                },
+              ],
+              properties: {
+                "aria-haspopup": "dialog",
+                "aria-label": "Full view",
+                className: ["mermaid-open-btn"],
+                disabled: true,
+                type: "button",
+              },
+              tagName: "button",
+              type: "element",
+            },
+          ],
+          properties: {
+            className: ["mermaid-toolbar"],
+            "data-pagefind-ignore": "all",
+          },
+          tagName: "div",
+          type: "element",
+        } as HastNode;
+
+        ctx.replaceNode(node, {
+          children: [preNode, toolbarNode],
+          properties: { className: ["mermaid-figure"] },
+          tagName: "figure",
           type: "element",
         } as HastNode);
       },

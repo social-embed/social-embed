@@ -17,12 +17,68 @@ const LOG_TYPE_STYLES: Record<ConsoleEntry["type"], string> = {
   warn: "text-amber-800 dark:text-amber-300",
 };
 
-const LOG_TYPE_ICONS: Record<ConsoleEntry["type"], string> = {
-  error: "✕",
-  info: "ℹ",
-  log: "›",
-  warn: "⚠",
-};
+function LogTypeIcon({ type }: { type: ConsoleEntry["type"] }) {
+  switch (type) {
+    case "error":
+      return (
+        <svg
+          aria-hidden="true"
+          className="w-3.5 h-3.5 mt-0.5 shrink-0 select-none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="m9 9 6 6m0-6-6 6" strokeLinecap="round" />
+        </svg>
+      );
+    case "warn":
+      return (
+        <svg
+          aria-hidden="true"
+          className="w-3.5 h-3.5 mt-0.5 shrink-0 select-none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M12 9v4m0 3.5h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "info":
+      return (
+        <svg
+          aria-hidden="true"
+          className="w-3.5 h-3.5 mt-0.5 shrink-0 select-none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-8h.01" strokeLinecap="round" />
+        </svg>
+      );
+    case "log":
+      return (
+        <svg
+          aria-hidden="true"
+          className="w-3.5 h-3.5 mt-0.5 shrink-0 select-none"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+  }
+}
 
 /**
  * Console output display for captured iframe logs.
@@ -48,9 +104,20 @@ export function ConsoleOutput({
             onClick={onToggle}
             type="button"
           >
-            <span aria-hidden="true" className="text-xs">
-              {isOpen ? "▼" : "▶"}
-            </span>
+            <svg
+              aria-hidden="true"
+              className={`w-3.5 h-3.5 shrink-0 transition-transform ${isOpen ? "rotate-90" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="m9 6 6 6-6 6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             Console
             {logs.length > 0 && (
               <span className="rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 text-xs leading-none">
@@ -93,9 +160,7 @@ export function ConsoleOutput({
                   className={`flex items-start gap-2 ${LOG_TYPE_STYLES[entry.type]}`}
                   key={entry.id}
                 >
-                  <span aria-hidden="true" className="select-none shrink-0">
-                    {LOG_TYPE_ICONS[entry.type]}
-                  </span>
+                  <LogTypeIcon type={entry.type} />
                   <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {entry.args.join(" ")}
                   </span>

@@ -83,11 +83,11 @@ Dimensions are resolved in this order (first match wins):
 1. CSS custom properties (`--social-embed-iframe-width` / `--social-embed-iframe-height`)
 2. HTML attributes (`width` / `height`)
 3. Provider-specific defaults:
-   - YouTube, Vimeo, DailyMotion, Wistia, generic: `560` × `315`
+   - YouTube, DailyMotion, generic: `560` × `315`
+   - Vimeo: `640` × `268`
+   - EdPuzzle, Wistia, Loom: `470` × `404`
    - YouTube Shorts: `347` × `616`
    - Spotify: `100%` × `352`
-   - Loom: `640` × `366`
-   - EdPuzzle: `470` × `475`
 4. Global default: `560` × `315`
 
 ### Preventing layout shift (CLS)

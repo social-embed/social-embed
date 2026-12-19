@@ -60,7 +60,7 @@ function CopyButton({ label, value }: { label: string; value: string }) {
   return (
     <button
       aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
-      className={`shrink-0 h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
+      className={`shrink-0 h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] [@media(pointer:coarse)]:-my-2 inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
         copied
           ? "text-green-700 dark:text-green-400"
           : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -74,7 +74,7 @@ function CopyButton({ label, value }: { label: string; value: string }) {
       {copied ? (
         <svg
           aria-hidden="true"
-          className="w-5 h-5"
+          className="w-4 h-4"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -89,7 +89,7 @@ function CopyButton({ label, value }: { label: string; value: string }) {
       ) : (
         <svg
           aria-hidden="true"
-          className="w-5 h-5"
+          className="w-4 h-4"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -122,12 +122,12 @@ function OutputRow({
 
   return (
     <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2 group">
-      <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0">
+      <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0 sm:h-7 sm:inline-flex sm:items-center">
         {label}:
       </span>
-      <div className="flex items-start gap-1 min-w-0 flex-1">
+      <div className="flex items-start gap-1.5 min-w-0 flex-1">
         <span
-          className={`text-sm [overflow-wrap:anywhere] ${
+          className={`text-sm leading-5 py-1 [overflow-wrap:anywhere] ${
             isCode
               ? "font-mono text-slate-800 dark:text-slate-200"
               : colorClass || "text-slate-900 dark:text-slate-100"
@@ -231,7 +231,7 @@ export function OutputDisplay({
 
   return (
     <div className={containerClass} data-testid="output-display">
-      <div className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`}>
+      <div className={`flex flex-col ${compact ? "gap-1.5" : "gap-2.5"}`}>
         {/* Provider */}
         {providerInfo && (
           <div className="flex items-center gap-2">
@@ -251,13 +251,13 @@ export function OutputDisplay({
         {/* ID - with individual copy buttons for array values */}
         {isArrayId ? (
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2 group">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0 sm:h-7 sm:inline-flex sm:items-center">
               ID:
             </span>
-            <div className="flex items-start gap-1 min-w-0 flex-1 flex-wrap">
+            <div className="flex items-start gap-1.5 min-w-0 flex-1 flex-wrap">
               {idItems.map(({ id, key }, index) => (
                 <span className="inline-flex items-center gap-0.5" key={key}>
-                  <span className="text-sm font-mono text-slate-800 dark:text-slate-200">
+                  <span className="text-sm leading-5 py-1 font-mono text-slate-800 dark:text-slate-200">
                     {id}
                   </span>
                   <CopyButton label={`ID part ${index + 1}`} value={id} />

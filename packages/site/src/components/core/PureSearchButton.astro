@@ -5,136 +5,162 @@
  */
 import { SearchModal } from "../search/SearchModal";
 
+interface Props {
+  part?: "trigger" | "dialog";
+}
+
+const { part } = Astro.props;
+const renderTrigger = part !== "dialog";
+const renderDialog = part !== "trigger";
 const useMockData = import.meta.env.DEV;
 ---
 
-<pure-search>
-  <button
-    data-open-modal
-    disabled
-    aria-label="Search"
-    aria-keyshortcuts="Control+K"
-    class="search-trigger"
-  >
-    <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <circle cx="11" cy="11" r="8"></circle>
-      <path d="m21 21-4.35-4.35"></path>
-    </svg>
-    <span class="search-label">Search</span>
-    <kbd class="search-kbd">
-      <kbd class="platform-key">Ctrl</kbd><kbd>K</kbd>
-    </kbd>
-  </button>
+{
+  renderTrigger && (
+    <>
+      <button
+        data-open-modal
+        disabled
+        aria-label="Search"
+        aria-keyshortcuts="Control+K"
+        class="search-trigger"
+      >
+        <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <span class="search-label">Search</span>
+        <kbd class="search-kbd">
+          <kbd class="platform-key">Ctrl</kbd><kbd>K</kbd>
+        </kbd>
+      </button>
 
-  <dialog class="search-dialog" aria-label="Search">
-    <div class="dialog-frame">
-      <div class="mobile-dialog-bar">
-        <span class="mobile-dialog-title">Search</span>
-        <button data-close-modal type="button" class="close-btn">Cancel</button>
-      </div>
-      <div class="search-container">
-        <SearchModal
-          client:load
-          useMockData={useMockData}
-        />
-      </div>
-    </div>
-  </dialog>
-</pure-search>
+      <!-- Platform detection for keyboard shortcut (inline to avoid flash) -->
+      <script is:inline>
+        (() => {
+          const openBtn = document.querySelector('button[data-open-modal]');
+          const shortcut = openBtn?.querySelector('.search-kbd');
+          if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+          const platformKey = shortcut.querySelector('.platform-key');
+          const isMac = navigator.userAgentData?.platform === 'macOS' || /Mac|iPhone|iPod|iPad/i.test(navigator.userAgent);
+          if (platformKey && isMac) {
+            platformKey.textContent = '⌘';
+            openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+          }
+          shortcut.style.display = '';
+        })();
+      </script>
+    </>
+  )
+}
 
-<!-- Platform detection for keyboard shortcut (inline to avoid flash) -->
-<script is:inline>
-  (() => {
-    const openBtn = document.querySelector('pure-search button[data-open-modal]');
-    const shortcut = openBtn?.querySelector('.search-kbd');
-    if (!openBtn || !(shortcut instanceof HTMLElement)) return;
-    const platformKey = shortcut.querySelector('.platform-key');
-    const isMac = navigator.userAgentData?.platform === 'macOS' || /Mac|iPhone|iPod|iPad/i.test(navigator.userAgent);
-    if (platformKey && isMac) {
-      platformKey.textContent = '⌘';
-      openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
-    }
-    shortcut.style.display = '';
-  })();
-</script>
+{
+  renderDialog && (
+    <pure-search data-pagefind-ignore="all">
+      <dialog class="search-dialog" aria-label="Search">
+        <div class="dialog-frame">
+          <div class="mobile-dialog-bar">
+            <span class="mobile-dialog-title">Search</span>
+            <button data-close-modal type="button" class="close-btn">Cancel</button>
+          </div>
+          <div class="search-container">
+            <SearchModal
+              client:load
+              useMockData={useMockData}
+            />
+          </div>
+        </div>
+      </dialog>
+    </pure-search>
+  )
+}
 
-<script>
-  class PureSearch extends HTMLElement {
-    constructor() {
-      super();
-      const find = <T extends Element>(selector: string): T => {
-        const el = this.querySelector<T>(selector);
-        if (!el) throw new Error(`pure-search: missing ${selector}`);
-        return el;
-      };
-      const openBtn = find<HTMLButtonElement>('button[data-open-modal]');
-      const closeBtn = find<HTMLButtonElement>('button[data-close-modal]');
-      const dialog = find<HTMLDialogElement>('dialog');
-      const dialogFrame = find('.dialog-frame');
+{
+  renderDialog && (
+    <script>
+      class PureSearch extends HTMLElement {
+        constructor() {
+          super();
+          const find = <T extends Element>(root: ParentNode, selector: string): T => {
+            const el = root.querySelector<T>(selector);
+            if (!el) throw new Error(`pure-search: missing ${selector}`);
+            return el;
+          };
+          const openBtn = find<HTMLButtonElement>(document, 'button[data-open-modal]');
+          const closeBtn = find<HTMLButtonElement>(this, 'button[data-close-modal]');
+          const dialog = find<HTMLDialogElement>(this, 'dialog');
+          const dialogFrame = find(this, '.dialog-frame');
 
-      const onClick = (event: MouseEvent) => {
-        const target = event.target as Element | null;
-        const isLink = Boolean(target?.closest('a[href]'));
-        if (
-          isLink ||
-          (target && document.body.contains(target) &&
-            !dialogFrame.contains(target))
-        ) {
-          closeModal();
+          const onClick = (event: MouseEvent) => {
+            const target = event.target as Element | null;
+            const isLink = Boolean(target?.closest('a[href]'));
+            if (
+              isLink ||
+              (target && document.body.contains(target) &&
+                !dialogFrame.contains(target))
+            ) {
+              closeModal();
+            }
+          };
+
+          let previousFocus: HTMLElement | null = null;
+
+          const openModal = (event?: MouseEvent) => {
+            previousFocus =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+            dialog.showModal();
+            document.body.toggleAttribute('data-search-modal-open', true);
+            this.querySelector('input')?.focus();
+            event?.stopPropagation();
+            window.addEventListener('click', onClick);
+          };
+
+          const closeModal = () => dialog.close();
+
+          openBtn.addEventListener('click', openModal);
+          openBtn.disabled = false;
+          closeBtn.addEventListener('click', closeModal);
+
+          dialog.addEventListener('close', () => {
+            document.body.toggleAttribute('data-search-modal-open', false);
+            window.removeEventListener('click', onClick);
+            const returnTarget =
+              previousFocus && document.body.contains(previousFocus)
+                ? previousFocus
+                : openBtn;
+            previousFocus = null;
+            returnTarget.focus();
+          });
+
+          // Keyboard shortcuts: Ctrl+K / Cmd+K (case-insensitive for Caps Lock / Shift)
+          const onKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey === true || e.ctrlKey === true) && e.key.toLowerCase() === 'k') {
+              if (dialog.open) closeModal();
+              else openModal();
+              e.preventDefault();
+            }
+          };
+          window.addEventListener('keydown', onKeyDown);
+          this._cleanup = () => {
+            openBtn.removeEventListener('click', openModal);
+            window.removeEventListener('keydown', onKeyDown);
+          };
         }
-      };
 
-      let previousFocus: HTMLElement | null = null;
+        _cleanup?: () => void;
 
-      const openModal = (event?: MouseEvent) => {
-        previousFocus =
-          document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-        dialog.showModal();
-        document.body.toggleAttribute('data-search-modal-open', true);
-        this.querySelector('input')?.focus();
-        event?.stopPropagation();
-        window.addEventListener('click', onClick);
-      };
-
-      const closeModal = () => dialog.close();
-
-      openBtn.addEventListener('click', openModal);
-      openBtn.disabled = false;
-      closeBtn.addEventListener('click', closeModal);
-
-      dialog.addEventListener('close', () => {
-        document.body.toggleAttribute('data-search-modal-open', false);
-        window.removeEventListener('click', onClick);
-        const returnTarget =
-          previousFocus && document.body.contains(previousFocus)
-            ? previousFocus
-            : openBtn;
-        previousFocus = null;
-        returnTarget.focus();
-      });
-
-      // Keyboard shortcuts: Ctrl+K / Cmd+K (case-insensitive for Caps Lock / Shift)
-      const onKeyDown = (e: KeyboardEvent) => {
-        if ((e.metaKey === true || e.ctrlKey === true) && e.key.toLowerCase() === 'k') {
-          if (dialog.open) closeModal();
-          else openModal();
-          e.preventDefault();
+        disconnectedCallback() {
+          this._cleanup?.();
         }
-      };
-      window.addEventListener('keydown', onKeyDown);
-      this._cleanup = () => window.removeEventListener('keydown', onKeyDown);
-    }
-
-    _cleanup?: () => void;
-
-    disconnectedCallback() {
-      this._cleanup?.();
-    }
-  }
-  customElements.define('pure-search', PureSearch);
-</script>
+      }
+      if (!customElements.get('pure-search')) {
+        customElements.define('pure-search', PureSearch);
+      }
+    </script>
+  )
+}
 
 <style is:global>
   /* Prevent body scroll when modal is open */

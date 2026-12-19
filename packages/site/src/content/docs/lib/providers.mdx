@@ -1,6 +1,7 @@
 ---
 id: providers
 title: Providers
+pageTitle: "Add a custom media provider to @social-embed/lib"
 description: How EmbedProvider and EmbedProviderRegistry work in @social-embed/lib, and how to register custom providers.
 sidebar:
   order: 20
@@ -63,6 +64,8 @@ export const MyCustomProvider: EmbedProvider = {
 ### 2. Register in `defaultRegistry`
 
 Registering on `defaultRegistry` makes `convertUrlToEmbedUrl()` and `getProviderFromUrl()` recognize your provider automatically:
+
+> **Note:** Registering on `defaultRegistry` extends `@social-embed/lib` in your application code. It does not automatically extend the published `<o-embed>` bundle loaded from a CDN unless you bundle `@social-embed/wc` against the same registry instance.
 
 ```ts
 import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";

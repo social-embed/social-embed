@@ -213,8 +213,11 @@ function IconStylePicker({
                 {isDefault ? " (default)" : ""}
               </span>
               {opt === "auto" ? (
-                <span aria-hidden="true" className="text-sm leading-none">
-                  ✨
+                <span
+                  aria-hidden="true"
+                  className="text-[11px] font-medium leading-none text-slate-700 dark:text-slate-300"
+                >
+                  Auto
                 </span>
               ) : (
                 <span
@@ -311,8 +314,11 @@ function IconSizePicker({
                 {isDefault ? " (default)" : ""}
               </span>
               {opt === "auto" ? (
-                <span aria-hidden="true" className="text-sm leading-none">
-                  ✨
+                <span
+                  aria-hidden="true"
+                  className="text-[11px] font-medium leading-none text-slate-700 dark:text-slate-300"
+                >
+                  Auto
                 </span>
               ) : (
                 <svg

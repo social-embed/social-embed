@@ -7,6 +7,7 @@ import "../tailwind.css";
 import { Font } from "astro:assets";
 import CoreHeaderLayout from "../components/core/CoreHeaderLayout.astro";
 import PurePackageNav from "../components/core/PurePackageNav.astro";
+import PureSearchButton from "../components/core/PureSearchButton.astro";
 import PureSiteTitle from "../components/core/PureSiteTitle.astro";
 import PureSocialIcons from "../components/core/PureSocialIcons.astro";
 import PureThemeSelect from "../components/core/PureThemeSelect.astro";
@@ -84,9 +85,18 @@ const canonicalUrl = Astro.site
     <!-- Hold first paint until sticky header finishes parsing (prevents streaming header CLS) -->
     {!hideHeader && <link rel="expect" href="#site-header-end" blocking="render" />}
 
-    <!-- Load fonts via Astro experimental fonts API -->
-    <Font cssVariable="--font-ibm-plex-sans" preload />
-    <Font cssVariable="--font-ibm-plex-mono" preload />
+    <!-- Load fonts via Astro fonts API (preload critical faces only) -->
+    <Font
+      cssVariable="--font-ibm-plex-sans"
+      preload={[
+        { weight: "400", style: "normal" },
+        { weight: "600", style: "normal" },
+      ]}
+    />
+    <Font
+      cssVariable="--font-ibm-plex-mono"
+      preload={[{ weight: "400", style: "normal" }]}
+    />
 
     <!-- Theme script (inline to prevent flash) -->
     <script is:inline>
@@ -153,18 +163,22 @@ const canonicalUrl = Astro.site
     <a href="#main-content" class="skip-link" data-pagefind-ignore="all">Skip to content</a>
     {
       !hideHeader && (
-        <header
-          data-pagefind-ignore="all"
-          class="sticky top-0 z-50"
-          style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
-        >
-          <CoreHeaderLayout>
-            <PureSiteTitle slot="logo" />
-            <PurePackageNav slot="package-nav" />
-            <PureSocialIcons slot="social" />
-            <PureThemeSelect slot="theme" />
-          </CoreHeaderLayout>
-        </header>
+        <>
+          <header
+            data-pagefind-ignore="all"
+            class="sticky top-0 z-50"
+            style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
+          >
+            <CoreHeaderLayout>
+              <PureSiteTitle slot="logo" />
+              <PurePackageNav slot="package-nav" />
+              <PureSocialIcons slot="social" />
+              <PureThemeSelect slot="theme" />
+            </CoreHeaderLayout>
+          </header>
+          <span id="site-header-end" hidden />
+          <PureSearchButton part="dialog" />
+        </>
       )
     }
 
@@ -206,6 +220,7 @@ const canonicalUrl = Astro.site
       const scrollWatched = new WeakSet<HTMLElement>();
       let rendering = false;
       let renderAgain = false;
+      let mermaidRenderSeq = 0;
 
       // Focusable stop and soft fade cues only while the diagram scrolls horizontally.
       function watchMermaidScroll(node: HTMLElement) {
@@ -289,10 +304,12 @@ const canonicalUrl = Astro.site
 
         rendering = true;
         try {
-          // Wait for IBM Plex Sans/Mono so Mermaid measures final glyph widths.
-          if (document.fonts?.ready) await document.fonts.ready;
+          // Load Mermaid in parallel with font readiness so glyph measurement is final.
           mermaidPromise ??= import("mermaid");
-          const { default: mermaid } = await mermaidPromise;
+          const [{ default: mermaid }] = await Promise.all([
+            mermaidPromise,
+            document.fonts?.ready,
+          ]);
           do {
             renderAgain = false;
             const theme =
@@ -313,8 +330,6 @@ const canonicalUrl = Astro.site
               if (!mermaidSources.has(node)) {
                 mermaidSources.set(node, node.textContent ?? "");
               }
-              node.textContent = mermaidSources.get(node) ?? "";
-              node.removeAttribute("data-processed");
             }
             if (initializedTheme !== theme) {
               mermaid.initialize({
@@ -375,8 +390,16 @@ const canonicalUrl = Astro.site
               });
               initializedTheme = theme;
             }
-            await mermaid.run({ nodes });
             for (const node of nodes) {
+              const source = mermaidSources.get(node) ?? "";
+              const renderId = `mermaid-svg-${++mermaidRenderSeq}`;
+              const { svg, bindFunctions } = await mermaid.render(
+                renderId,
+                source,
+              );
+              node.innerHTML = svg;
+              node.setAttribute("data-processed", "true");
+              bindFunctions?.(node);
               keepMermaidLabelFloor(node);
               attachMermaidZoom(node);
               renderedThemes.set(node, theme);

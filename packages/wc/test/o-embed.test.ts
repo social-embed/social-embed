@@ -714,4 +714,22 @@ describe("o-embed", () => {
       expect(iframe?.getAttribute("title")).toBe("My video");
     });
   });
+
+  describe("Iframe layout", () => {
+    it("renders shadow iframe as block with no baseline gap below it", async () => {
+      const el = await fixture(
+        html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>`,
+      );
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe).toBeTruthy();
+      expect(getComputedStyle(iframe as HTMLIFrameElement).display).toBe(
+        "block",
+      );
+      const hostRect = el.getBoundingClientRect();
+      const iframeRect = (iframe as HTMLIFrameElement).getBoundingClientRect();
+      expect(Math.abs(hostRect.height - iframeRect.height)).toBeLessThanOrEqual(
+        1,
+      );
+    });
+  });
 });

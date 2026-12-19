@@ -29,7 +29,10 @@ describe("satteriMermaidCodeBlocks", () => {
 
     const { code } = await processor.render(markdown);
 
+    expect(code).toContain('<figure class="mermaid-figure">');
     expect(code).toContain('<pre class="mermaid">flowchart LR');
+    expect(code).toContain('class="mermaid-toolbar"');
+    expect(code).toContain('class="mermaid-open-btn"');
     expect(code).toContain("&lt;o-embed&gt;");
     expect(code).not.toContain('class="language-mermaid"');
     expect(code).toContain("unchanged");

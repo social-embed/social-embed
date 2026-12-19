@@ -21,16 +21,16 @@ const afterCode = `<o-embed
 ></o-embed>`;
 
 const trustSignals = [
-  "Supports popular providers (YouTube, Spotify)",
-  "Zero dependencies (lib)",
-  "~2 kB lib",
-  "~10 kB component",
+  "YouTube, Vimeo, Spotify, Loom & more",
+  "No API key or backend",
+  "Zero dependencies (~2 kB lib)",
+  "~10 kB Web Component",
   "Framework-agnostic",
-  "No backend required",
+  "Browsers & Node.js",
 ];
 
 const description =
-  "Paste a media URL, store one portable <o-embed> tag, and render the right embed across YouTube, Vimeo, Spotify, and more.";
+  "Extract video IDs, convert YouTube, Vimeo, Spotify, Loom, and Wistia links to embed URLs, or render players with one <o-embed> Web Component. No API key, no server.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -56,7 +56,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title="social-embed" description={description}>
+<BaseLayout title="Video URL Parser & <o-embed> Web Component" description={description}>
   <script
     is:inline
     slot="head"
@@ -86,6 +86,9 @@ const jsonLd = {
           How it works
         </a>
       </div>
+      <p class="mt-4 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-400">
+        YouTube · YouTube Shorts · Vimeo · Spotify · Loom · Wistia · EdPuzzle · DailyMotion
+      </p>
     </section>
 
     <!-- Capabilities: even 2-col grid on mobile, quiet typographic strip on sm+ -->
@@ -199,7 +202,7 @@ const jsonLd = {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
         <a href="/integration-patterns/#rich-text-editors" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
           <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Rich text editors</p>
-          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One TipTap/ProseMirror node for every provider.</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One Tiptap, ProseMirror, or CKEditor 5 tag.</p>
         </a>
         <a href="/integration-patterns/#markdown-and-mdx" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
           <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Markdown &amp; MDX</p>
@@ -207,7 +210,7 @@ const jsonLd = {
         </a>
         <a href="/integration-patterns/#database-and-cms-content" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
           <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">CMS &amp; databases</p>
-          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Update the library, not your data.</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Already storing URLs? Keep your schema.</p>
         </a>
         <a href="/getting-started/#cdn-quick-start" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
           <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Static HTML &amp; CDN</p>
@@ -257,7 +260,7 @@ const jsonLd = {
             Render media iframes from one <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs">&lt;o-embed&gt;</code> tag.
           </p>
         </div>
-        <div class="min-h-[420px] sm:min-h-[600px]">
+        <div class="min-h-[430px] sm:min-h-[647px] lg:min-h-[669px] xl:min-h-[647px]">
           <MiniPlayground client:only="react" className="h-full" codeHeight="220px" iframeHeight="340px" />
           <noscript>
             <p class="p-4 text-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl">
@@ -306,7 +309,7 @@ const jsonLd = {
             Extract IDs, generate embed URLs, detect providers.
           </p>
         </div>
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[260px]">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[256px] sm:min-h-[220px] lg:min-h-[246px] xl:min-h-[234px]">
           <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5">
             <code class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
               @social-embed/lib

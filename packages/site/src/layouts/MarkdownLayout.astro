@@ -115,7 +115,7 @@ const tocItems = showToC
         }
       </div>
 
-      <div class="docs-content-row">
+      <div class="docs-content-row" data-has-toc={tocItems.length > 0 ? "" : undefined}>
         <!-- Main content area -->
         <main id="main-content" tabindex="-1" class="main-content">
           <article class="prose" data-pagefind-body>
@@ -136,6 +136,20 @@ const tocItems = showToC
       </div>
     </div>
   </div>
+  <noscript>
+    <style>
+      .prose o-embed:not(:defined) {
+        min-height: 0;
+        padding-top: 0;
+      }
+
+      .prose pre.mermaid:not([data-processed]) {
+        height: auto;
+        overflow: auto;
+        color: inherit;
+      }
+    </style>
+  </noscript>
 </BaseLayout>
 
 <style>
@@ -191,6 +205,14 @@ const tocItems = showToC
     min-width: 0;
   }
 
+  /* Reserve right ToC rail width upfront so streaming HTML never collapses <main> */
+  @media (min-width: 1280px) {
+    .docs-content-row[data-has-toc] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 14rem;
+    }
+  }
+
   /* Main content */
   .main-content {
     flex: 1;
@@ -219,7 +241,7 @@ const tocItems = showToC
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0 1rem;
     background: var(--nav-bg);
     border-bottom: 1px solid var(--nav-border);
@@ -241,13 +263,15 @@ const tocItems = showToC
   }
 
   .docs-subbar-btn {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    min-height: 2.5rem;
+    min-height: 44px;
     min-width: 44px;
-    padding: 0 0.5rem;
-    margin-inline: -0.5rem;
+    padding: 0 0.625rem;
+    margin-inline: -0.625rem;
     border: 0;
     border-radius: 0.375rem;
     background: transparent;
@@ -257,22 +281,47 @@ const tocItems = showToC
     line-height: 1.25;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    transition: color 0.15s ease;
+  }
+
+  /* Inset pill surface so hover/active never collides with bar hairlines */
+  .docs-subbar-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0.375rem 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    z-index: -1;
   }
 
   .docs-subbar-btn:focus-visible {
-    outline-offset: -2px;
+    outline: none;
+  }
+
+  .docs-subbar-btn:focus-visible::before {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .docs-subbar-btn:active {
-    background: var(--nav-active-bg);
     color: var(--nav-text);
+  }
+
+  .docs-subbar-btn:active::before {
+    background: var(--nav-active-bg);
+    box-shadow: inset 0 0 0 1px var(--nav-border);
   }
 
   @media (hover: hover) {
     .docs-subbar-btn:hover {
-      background: var(--nav-hover-bg);
       color: var(--nav-text);
+    }
+
+    .docs-subbar-btn:hover::before {
+      background: var(--nav-hover-bg);
+      box-shadow: inset 0 0 0 1px var(--nav-border);
     }
   }
 
@@ -307,7 +356,8 @@ const tocItems = showToC
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .docs-subbar-btn {
+    .docs-subbar-btn,
+    .docs-subbar-btn::before {
       transition: none;
     }
   }
@@ -500,6 +550,9 @@ const tocItems = showToC
   .prose :global(pre.mermaid:not([data-processed])) {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
+    height: clamp(344px, 333px + 3vw, 376px);
+    overflow: hidden;
+    color: transparent;
   }
 
   .prose :global(pre.mermaid svg) {
@@ -665,16 +718,66 @@ const tocItems = showToC
     margin: 1.5rem 0;
   }
 
+  /* Match packages/wc/src/OEmbedElement.ts defaults before custom element upgrade */
   .prose :global(o-embed:not(:defined)) {
     min-height: 315px;
   }
 
-  .prose :global(o-embed[url*="edpuzzle"]:not(:defined)) {
-    min-height: 475px;
+  .prose :global(o-embed[url*="vimeo" i]:not(:defined)) {
+    min-height: 268px;
   }
 
-  .prose :global(o-embed[url*="loom"]:not(:defined)) {
-    min-height: 366px;
+  .prose :global(o-embed[url*="spotify" i]:not(:defined)) {
+    min-height: 352px;
+  }
+
+  .prose
+    :global(
+      o-embed:is([url*="edpuzzle" i], [url*="wistia" i], [url*="loom" i]):not(
+          :defined
+        )
+    ) {
+    min-height: 404px;
+  }
+
+  .prose
+    :global(
+      o-embed[url*="youtube.com/shorts/" i]:not([width]):not([height]):not(
+          :defined
+        )
+    ) {
+    min-height: 616px;
+  }
+
+  /* Explicit height attributes used in live doc examples win over provider defaults */
+  .prose :global(o-embed[height="152"]:not(:defined)) {
+    min-height: 152px;
+  }
+
+  .prose :global(o-embed[height="300"]:not(:defined)) {
+    min-height: 300px;
+  }
+
+  .prose :global(o-embed[height="320"]:not(:defined)) {
+    min-height: 320px;
+  }
+
+  .prose :global(o-embed[height="360"]:not(:defined)) {
+    min-height: 360px;
+  }
+
+  .prose :global(o-embed[height="425"]:not(:defined)) {
+    min-height: 425px;
+  }
+
+  .prose :global(o-embed[height="536"]:not(:defined)) {
+    min-height: 536px;
+  }
+
+  /* Keep slotted light-DOM content below the 315px iframe once upgraded */
+  .prose :global(o-embed:not(:defined):has(> *)) {
+    min-height: 0;
+    padding-top: 315px;
   }
 
   .prose :global(iframe),

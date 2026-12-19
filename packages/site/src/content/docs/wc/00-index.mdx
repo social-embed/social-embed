@@ -1,7 +1,7 @@
 ---
 title: Overview
 pageTitle: "<o-embed> Web Component"
-description: Drop-in <o-embed> custom element that turns media URLs into responsive embedded players with provider-specific defaults.
+description: Drop-in <o-embed> Custom Element to store and render YouTube, Vimeo, Spotify, Loom, Wistia, EdPuzzle, and DailyMotion embeds with no API key or server.
 tableOfContents: true
 slug: wc
 sidebar:
@@ -10,7 +10,9 @@ sidebar:
 
 import { defaultProviders } from "@social-embed/lib";
 
-`<o-embed>` is a Web Component that turns media URLs into embedded players with a single HTML tag. It uses `@social-embed/lib` internally for URL detection and conversion, then renders the right `<iframe>` with provider-specific defaults.
+`<o-embed>` is a standards-compliant Web Component (~10 kB gzipped, built with [Lit](https://lit.dev/)) that turns media URLs into embedded players with one HTML tag. It uses the zero-dependency, ~2 kB gzipped [`@social-embed/lib`](/lib/) parser internally with static pattern matching: no API key, no server, and no oEmbed network calls.
+
+Browser-compatible via `customElements` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), [WICG](https://github.com/WICG/webcomponents), [caniuse](https://caniuse.com/?search=Custom+Elements)).
 
 ```html
 <script type="module" src="https://esm.sh/@social-embed/wc"></script>
@@ -20,14 +22,31 @@ import { defaultProviders } from "@social-embed/lib";
 
 ## What it does
 
-- **One tag**: `<o-embed url="...">` renders the embed with no configuration.
+- **Store `<o-embed>`, not raw `<iframe>` HTML**: keep the canonical URL in your database, CMS, or Markdown and derive the iframe at render time.
+- **No API key, no server**: conversion runs locally with static pattern matching.
 - **Built-in providers**: {defaultProviders.map((p) => p.name).join(", ")}.
-- **Generic fallback**: Any valid URL renders as a sandboxed iframe.
+- **Generic fallback**: any valid URL renders as a sandboxed iframe.
 - **CSS custom properties**: `--social-embed-iframe-width` and `--social-embed-iframe-height` control responsive sizing.
-- **Slot content**: Child elements render as captions or no-JS fallbacks.
-- **Reactive**: Changing the `url` attribute re-renders the embed dynamically.
-- **Accessible**: Auto-generates iframe titles from the provider name; override with the `title` attribute.
-- **Framework-agnostic**: Standards-based custom element that works in plain HTML, React, Vue, Svelte, and Angular.
+- **Slot content**: child elements render as captions or no-JS fallbacks.
+- **Reactive**: changing the `url` attribute re-renders the embed dynamically.
+- **Accessible**: auto-generates iframe titles from the provider name; override with the `title` attribute.
+- **Framework-agnostic**: native Custom Element for plain HTML, React, Vue, Svelte, and Angular.
+- **SSR behavior**: generate embed URLs server-side with `@social-embed/lib`; `<o-embed>` upgrades in the browser when JavaScript runs.
+
+## What it is not for
+
+- **Social post embeds**: Twitter/X, Instagram, and TikTok are not supported.
+- **oEmbed metadata fetching**: makes no HTTP requests to oEmbed endpoints and does not fetch titles or thumbnails.
+- **Untrusted URL boundary**: unknown valid URLs fall back to a plain `<iframe>`. Validate user-submitted URLs server-side with `getProviderFromUrl()` from `@social-embed/lib`.
+
+## How it compares
+
+| Tool | Tradeoff vs `@social-embed/wc` |
+| --- | --- |
+| **Iframely / Embedly** | Hosted services that require an API key and network requests; `<o-embed>` runs locally with static pattern matching. |
+| **react-player** | React-only library; `<o-embed>` works in any framework or plain HTML. |
+| **get-video-id** | Extracts IDs only (no rendering component); `@social-embed/lib` extracts IDs and builds embed URLs, and `@social-embed/wc` renders them. |
+| **Per-provider editor extensions** | Require one extension per platform (separate YouTube and Vimeo nodes); `<o-embed>` handles every supported provider with one tag. |
 
 ## What to read next
 

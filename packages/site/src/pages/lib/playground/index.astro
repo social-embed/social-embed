@@ -12,16 +12,18 @@ import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
 <MarkdownLayout
   frontmatter={{
     title: "Library Playground",
+    pageTitle: "Video URL Parser & Embed URL Converter",
     description:
-      "Interactive playground for testing @social-embed/lib URL parsing, provider detection, and embed URL generation.",
+      "Paste a YouTube, Vimeo, Spotify, Loom, Wistia, EdPuzzle, or DailyMotion URL to extract its provider, media ID, and iframe embed URL.",
     tableOfContents: false,
   }}
 >
   <Sidebar slot="sidebar" currentPath={Astro.url.pathname} />
 
   <p>
-    Test <code>@social-embed/lib</code> functions directly in your browser.
-    Enter a media URL to see parsed results.
+    Paste a YouTube, Vimeo, Spotify, Loom, Wistia, EdPuzzle, or DailyMotion URL
+    to inspect its detected provider, media ID, and iframe embed URL using{" "}
+    <code>@social-embed/lib</code>.
   </p>
 
   <div class="playground-wrapper">
@@ -40,12 +42,18 @@ import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
 <style>
   .playground-wrapper {
     margin-top: 1.5rem;
-    min-height: 28rem;
+    min-height: 649px;
   }
 
   @media (min-width: 640px) {
     .playground-wrapper {
-      min-height: 24.5rem;
+      min-height: 550px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .playground-wrapper {
+      min-height: 587px;
     }
   }
 

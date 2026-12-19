@@ -286,25 +286,25 @@
 
 @media (width < 1024px) and (height > 30rem) {
   :root:has(.docs-subbar) {
-    --docs-subbar-height: 2.5rem;
+    --docs-subbar-height: 45px;
   }
 }
 
 @media (width < 1024px) and (height > 30rem) and (pointer: coarse) {
   :root:has(.docs-subbar) {
-    --docs-subbar-height: 44px;
+    --docs-subbar-height: 45px;
   }
 }
 
 @media (1024px <= width < 1280px) and (height > 30rem) {
   :root:has(.docs-subbar[data-has-toc]) {
-    --docs-subbar-height: 2.5rem;
+    --docs-subbar-height: 45px;
   }
 }
 
 @media (1024px <= width < 1280px) and (height > 30rem) and (pointer: coarse) {
   :root:has(.docs-subbar[data-has-toc]) {
-    --docs-subbar-height: 44px;
+    --docs-subbar-height: 45px;
   }
 }
 
@@ -436,6 +436,11 @@
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+.mermaid-open-btn:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .mermaid-viewer-group button {

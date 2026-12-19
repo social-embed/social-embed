@@ -1,6 +1,6 @@
 {
   "name": "@social-embed/lib",
-  "description": "URL detection and parsing for embed providers (YouTube, other OEmbed compatible providers),",
+  "description": "Extract video and audio IDs and convert YouTube, Vimeo, Spotify, Loom, Wistia, DailyMotion, and EdPuzzle URLs to embed URLs. Zero dependencies, no API key.",
   "version": "0.1.0-next.15",
   "main": "dist/lib.umd.cjs",
   "module": "dist/lib.js",
@@ -19,9 +19,20 @@
   },
   "license": "MIT",
   "keywords": [
+    "video-url-parser",
+    "url-parser",
+    "video-id",
+    "embed-url",
+    "iframe",
     "embed",
     "typescript",
     "youtube",
+    "youtube-shorts",
+    "vimeo",
+    "spotify",
+    "loom",
+    "wistia",
+    "edpuzzle",
     "dailymotion"
   ],
   "publishConfig": {
