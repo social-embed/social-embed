@@ -21,7 +21,7 @@ import { Aside } from '../../../../components/mdx';
 
 ## URL
 
-The `url` attribute accepts any URL from a [supported provider](/wc/providers/youtube). The component detects the provider, extracts the media ID, and renders the correct embed.
+The `url` attribute accepts any URL from a [supported provider](/wc/providers/youtube/). The component detects the provider, extracts the media ID, and renders the embed.
 
 ```html
 <o-embed url="https://youtu.be/FTQbiNvZqaY"></o-embed>
@@ -29,9 +29,9 @@ The `url` attribute accepts any URL from a [supported provider](/wc/providers/yo
 
 <o-embed url="https://youtu.be/FTQbiNvZqaY"></o-embed>
 
-### Playlist URLs
+### Video URLs with query parameters
 
-YouTube playlist URLs are also supported:
+A YouTube video URL that includes extra query parameters such as `?list=...` embeds the individual video (query parameters are stripped). Standalone playlist URLs (`/playlist?list=...`) are not matched as YouTube videos and fall back to the [generic iframe](/wc/providers/generic/).
 
 ```html
 <o-embed
@@ -71,7 +71,10 @@ CSS custom properties override the `width` and `height` attributes and take any 
 <o-embed url="https://youtu.be/FTQbiNvZqaY" class="full"></o-embed>
 ```
 
-<o-embed url="https://youtu.be/FTQbiNvZqaY" style={{height:"500px"}} class="full"></o-embed>
+<o-embed
+  url="https://youtu.be/FTQbiNvZqaY"
+  style="--social-embed-iframe-width: 100%; --social-embed-iframe-height: 100%; height: 500px;"
+></o-embed>
 
 ### Dimension resolution order
 
@@ -79,23 +82,29 @@ Dimensions are resolved in this order (first match wins):
 
 1. CSS custom properties (`--social-embed-iframe-width` / `--social-embed-iframe-height`)
 2. HTML attributes (`width` / `height`)
-3. Provider-specific defaults (e.g., Spotify: 100% × 352px, YouTube Shorts: 347 × 616px)
-4. Global default: 560 × 315px
+3. Provider-specific defaults:
+   - YouTube, Vimeo, DailyMotion, Wistia, generic: `560` × `315`
+   - YouTube Shorts: `347` × `616`
+   - Spotify: `100%` × `352`
+   - Loom: `640` × `366`
+   - EdPuzzle: `470` × `475`
+4. Global default: `560` × `315`
 
 ### Preventing layout shift (CLS)
 
-To prevent Cumulative Layout Shift while the component loads, set explicit dimensions with CSS custom properties:
+To prevent Cumulative Layout Shift while the component upgrades, reserve a responsive box with `aspect-ratio` and fill it using CSS custom properties:
 
 ```css
 o-embed {
   display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   --social-embed-iframe-width: 100%;
-  --social-embed-iframe-height: 315px;
-  min-height: 315px;
+  --social-embed-iframe-height: 100%;
 }
 ```
 
-This reserves space before the iframe renders, improving Core Web Vitals scores.
+For providers with fixed heights (such as Spotify at `352px`), set `min-height: 352px` and `--social-embed-iframe-height: 352px` instead of `aspect-ratio`.
 
 ## Fullscreen
 
@@ -110,7 +119,7 @@ The `allowfullscreen` attribute is enabled by default. To disable the fullscreen
 
 <o-embed url="https://www.youtube.com/watch?v=G_QhTdzWBJk" allowfullscreen="false"></o-embed>
 
-Fullscreen stays on for an empty attribute, `"true"` or `"1"`. Any other value, such as `"false"` or `"0"`, turns it off. The attribute is omitted entirely for Spotify embeds and [generic fallback](/wc/providers/generic) iframes.
+Fullscreen stays on for an empty attribute, `"true"` or `"1"`. Any other value, such as `"false"` or `"0"`, turns it off. The attribute is omitted entirely for Spotify embeds and [generic fallback](/wc/providers/generic/) iframes.
 
 ## Title (accessibility)
 

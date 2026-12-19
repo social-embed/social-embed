@@ -1,6 +1,7 @@
 ---
 title: Security & validation
 slug: security-and-validation
+description: Content Security Policy headers, server-side URL validation, HTML sanitizer allowlists, generic fallback risks, and click-to-load consent.
 sidebar:
   order: 4
 ---
@@ -11,7 +12,7 @@ social-embed is a client-side URL parser and renderer. It does not validate user
 
 ## What social-embed is NOT
 
-- **Not a security boundary.** The [generic fallback](/wc/providers/generic) renders any valid URL as an iframe. It does not restrict which domains can be embedded.
+- **Not a security boundary.** The [generic fallback](/wc/providers/generic/) renders any valid URL as an iframe. It does not restrict which domains can be embedded.
 - **Not an oEmbed protocol client.** It does not make HTTP requests to provider oEmbed endpoints. All URL detection is local pattern matching.
 - **Not a content moderator.** It cannot verify that a URL points to safe or appropriate content.
 
@@ -31,12 +32,14 @@ Embedding third-party iframes requires the appropriate `frame-src` directive in 
 
 Example CSP header allowing all built-in providers:
 
-```
-Content-Security-Policy: frame-src youtube.com www.youtube.com open.spotify.com player.vimeo.com www.dailymotion.com www.loom.com edpuzzle.com fast.wistia.net;
+```http
+Content-Security-Policy: frame-src https://www.youtube.com https://open.spotify.com https://player.vimeo.com https://www.dailymotion.com https://www.loom.com https://edpuzzle.com https://fast.wistia.net;
 ```
 
+`<o-embed>` renders inside Shadow DOM using Lit's `adoptedStyleSheets` (or a `<style>` fallback in older environments). If you enforce a strict `style-src` policy without `unsafe-inline`, test in your target browsers or configure Lit's CSP nonce support.
+
 <Aside type="tip">
-  If you enable the [generic fallback](/wc/providers/generic), you will also need to allow whatever domains your users embed. Consider restricting to known providers via server-side validation instead.
+  If you enable the [generic fallback](/wc/providers/generic/), you will also need to allow whatever domains your users embed. Restricting to known providers via server-side validation is safer for user-submitted URLs.
 </Aside>
 
 ## Server-side URL validation
@@ -52,23 +55,31 @@ function validateEmbedUrl(url: string): boolean {
 }
 ```
 
-This ensures that only URLs matching a built-in provider's regex patterns can be stored. The generic fallback (which renders any valid URL) never triggers for validated URLs.
+This ensures that only URLs matching a built-in provider's patterns can be stored. The generic fallback never triggers for validated URLs.
 
 ### Express middleware example
 
 ```ts
+import express from "express";
 import { getProviderFromUrl } from "@social-embed/lib";
 
-app.post("/api/embeds", (req, res) => {
-  const { url } = req.body;
-  const provider = getProviderFromUrl(url);
+const app = express();
+app.use(express.json());
 
+app.post("/api/embeds", async (req, res) => {
+  const { url } = req.body as { url?: unknown };
+  if (typeof url !== "string") {
+    return res.status(400).json({ error: "Missing media URL" });
+  }
+
+  const provider = getProviderFromUrl(url);
   if (!provider) {
     return res.status(400).json({ error: "Unsupported media provider" });
   }
 
   // Safe to store: will match a known provider at render time
-  saveEmbed({ url, provider: provider.name });
+  await saveEmbed({ url, provider: provider.name });
+  return res.status(201).json({ url, provider: provider.name });
 });
 ```
 
@@ -90,7 +101,12 @@ const clean = DOMPurify.sanitize(html, {
 ### rehype-sanitize (for Markdown/MDX pipelines)
 
 ```ts
+import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import rehypeStringify from "rehype-stringify";
+import remarkParse from "remark-parse";
+import remarkRehype from "remark-rehype";
+import { unified } from "unified";
 
 const schema = {
   ...defaultSchema,
@@ -100,25 +116,37 @@ const schema = {
     "o-embed": ["url", "width", "height", "allowfullscreen", "title"],
   },
 };
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkRehype, { allowDangerousHtml: true })
+  .use(rehypeRaw)
+  .use(rehypeSanitize, schema)
+  .use(rehypeStringify);
 ```
 
 ### react-markdown
 
+`react-markdown` ignores raw HTML tags unless `rehype-raw` is enabled. Pair `rehype-raw` with `rehype-sanitize` using the schema above:
+
 ```tsx
 import ReactMarkdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 
 <ReactMarkdown
+  rehypePlugins={[rehypeRaw, [rehypeSanitize, schema]]}
   components={{
     "o-embed": ({ node, ...props }) => <o-embed {...props} />,
   }}
 >
   {markdown}
-</ReactMarkdown>
+</ReactMarkdown>;
 ```
 
 ## Generic fallback risks
 
-The [generic fallback](/wc/providers/generic) renders any valid HTTP/HTTPS URL as a sandboxed iframe with `sandbox="allow-scripts allow-same-origin allow-popups"` and `referrerpolicy="no-referrer"`. While the sandbox restricts some capabilities, it does not prevent:
+The [generic fallback](/wc/providers/generic/) renders any valid HTTP/HTTPS URL as a sandboxed iframe with `sandbox="allow-scripts allow-same-origin allow-popups"` and `referrerpolicy="no-referrer"`. While the sandbox restricts some capabilities, it does not prevent:
 
 - **Phishing content** rendered inside the iframe
 - **Tracking pixels** loaded by the embedded page
@@ -134,9 +162,9 @@ Third-party embeds (YouTube, Spotify, etc.) load external resources that may:
 - Set tracking cookies
 - Load advertising scripts
 
-In GDPR jurisdictions, this may require user consent before the embed loads. Strategies:
+In GDPR jurisdictions, this may require user consent before the embed loads.
 
-**Click-to-load:** `<o-embed>` renders its iframe as soon as it has a `url`, and its slot content appears after the iframe, so slot content cannot hold the request back. Add the element only once the user agrees:
+**Click-to-load:** `<o-embed>` renders its iframe as soon as it has a `url`, and its slot content appears after the iframe, so slot content cannot hold the request back. Load `@social-embed/wc` and insert the element only once the user agrees:
 
 ```html
 <div id="yt-consent">
@@ -145,7 +173,8 @@ In GDPR jurisdictions, this may require user consent before the embed loads. Str
 
 <script type="module">
   const placeholder = document.querySelector("#yt-consent");
-  placeholder.querySelector("button").addEventListener("click", () => {
+  placeholder?.querySelector("button")?.addEventListener("click", async () => {
+    await import("https://esm.sh/@social-embed/wc");
     const embed = document.createElement("o-embed");
     embed.setAttribute("url", "https://youtu.be/Bd8_vO5zrjo");
     placeholder.replaceWith(embed);
@@ -155,4 +184,4 @@ In GDPR jurisdictions, this may require user consent before the embed loads. Str
 
 Nothing is requested from YouTube until the click.
 
-**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic), with its sandbox and without fullscreen.
+**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic/), with its sandbox and without fullscreen.

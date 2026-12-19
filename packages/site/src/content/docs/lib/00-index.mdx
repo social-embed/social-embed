@@ -1,13 +1,14 @@
 ---
 title: Overview
 pageTitle: "@social-embed/lib"
+description: Zero-dependency TypeScript library for detecting media platforms, extracting IDs, and generating embed URLs across browsers, Node.js, and edge runtimes.
 tableOfContents: true
 slug: lib
 sidebar:
   order: 1
 ---
 
-`@social-embed/lib` is a zero-dependency JavaScript library for detecting media platforms, extracting IDs from URLs, and generating embeddable URLs. It runs in any JavaScript environment: browsers, Node.js, and edge workers.
+`@social-embed/lib` is a zero-dependency TypeScript library for detecting media platforms, extracting IDs from URLs, and generating embeddable URLs. It runs in browsers, Node.js 22+, Bun, Deno, and edge workers.
 
 ```ts
 import { convertUrlToEmbedUrl } from "@social-embed/lib";
@@ -26,14 +27,15 @@ convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
 
 ## What to read next
 
-- [Installation](/lib/installation): npm, CDN, and bundler setup
-- [Examples](/lib/examples): Universal conversion, per-provider functions, and custom providers
-- [API reference](/lib/api-reference): All exports, types, and function signatures
-- [Providers](/lib/providers): The `EmbedProvider` interface and registry system
+- [Installation](/lib/installation/): npm, CDN, and runtime setup
+- [Examples](/lib/examples/): Universal conversion, per-provider functions, and detection
+- [API reference](/lib/api-reference/): All exports, types, and function signatures
+- [Providers](/lib/providers/): The `EmbedProvider` interface and custom providers
+- [Interactive playground](/lib/playground/): Test URL parsing live in your browser
 
 ## How it fits
 
-This library handles steps 1-3 of the social-embed pipeline (detect → extract → build). It is used internally by the [`<o-embed>` web component](/wc/), and you can also use it standalone for:
+This library handles steps 1 to 3 of the social-embed pipeline (detect, extract, build). It is used internally by the [`<o-embed>` web component](/wc/), and works standalone for:
 
 - **Server-side URL validation**: Check whether a URL matches a recognized provider before storing it.
 - **Custom renderers**: Build your own embed UI in React, Vue, Svelte, or any framework.

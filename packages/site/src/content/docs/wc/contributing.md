@@ -2,8 +2,7 @@
 id: contributing
 title: Contributing
 pageTitle: "Contributing to @social-embed/wc"
-skipMarkdownTitle: true
-description: Contribute to the @social-embed web component.
+description: Build, test, lint, and develop the @social-embed/wc web component locally.
 sidebar:
   order: 90
 ---
@@ -14,6 +13,7 @@ sidebar:
 
 ```console
 $ git clone https://github.com/social-embed/social-embed
+$ cd social-embed
 ```
 
 Install the dependencies from the cloned directory:

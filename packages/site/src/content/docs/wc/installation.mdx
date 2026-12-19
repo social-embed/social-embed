@@ -1,7 +1,7 @@
 ---
 id: installation
 title: Installation
-description: How to set up the @social-embed web component
+description: Install @social-embed/wc with npm, pnpm, yarn, Bun, or load the <o-embed> custom element directly from a CDN.
 slug: wc/installation
 sidebar:
   order: 5
@@ -10,59 +10,80 @@ sidebar:
 import { Aside, Tabs, TabItem } from '../../../components/mdx';
 
 <Aside type="tip">
-Looking for just the library functions and patterns? See [@social-embed/lib](/lib/).
+  Looking for URL parsing functions without the Web Component? See [@social-embed/lib](/lib/).
 </Aside>
 
-## Install
+## Package managers
 
-`<o-embed>` is available on npm. You can install it locally or use a CDN like unpkg.com.
-
-### Local Installation
+Requires Node.js 22 or newer for bundled projects.
 
 <Tabs syncKey="pkg">
-<TabItem label="npm">
-
-```bash
-npm i @social-embed/wc
-```
-
-</TabItem>
-<TabItem label="yarn">
-
-```bash
-yarn add @social-embed/wc
-```
-
-</TabItem>
-<TabItem label="pnpm">
-
-```bash
-pnpm add @social-embed/wc
-```
-
-</TabItem>
+  <TabItem label="npm">
+    ```console
+    $ npm install @social-embed/wc
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```console
+    $ pnpm add @social-embed/wc
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```console
+    $ yarn add @social-embed/wc
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```console
+    $ bun add @social-embed/wc
+    ```
+  </TabItem>
 </Tabs>
 
-### CDN
+Import the package once in your client entry point to register the `<o-embed>` custom element:
 
-Services like [unpkg.com](https://unpkg.com) can serve published npm packages directly as ES modules. For unpkg.com, you’ll need to append `?module` so that bare import specifiers are automatically rewritten.
+```ts
+import "@social-embed/wc";
+```
 
-#### HTML
+Then place `<o-embed>` in your markup:
 
 ```html
-<script type="module" src="https://unpkg.com/@social-embed/wc?module"></script>
-
-<o-embed url="https://youtu.be/Bd8_vO5zrjo" allowfullscreen></o-embed>
-<o-embed
-  url="https://www.youtube.com/watch?v=NB5hH3ksvKE"
-  allowfullscreen
-></o-embed>
+<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
 ```
 
-Try it on [CodePen](https://codepen.io/attachment/pen/poRRwdy), or check the **Playground** from the top menu for more demos.
+## CDN
 
-### JavaScript
+Load `<o-embed>` directly in HTML with no build step:
+
+<Tabs syncKey="cdn">
+  <TabItem label="esm.sh">
+    ```html
+    <script type="module" src="https://esm.sh/@social-embed/wc"></script>
+
+    <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
+    ```
+  </TabItem>
+  <TabItem label="jsDelivr">
+    ```html
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@social-embed/wc/dist/OEmbedElement.js"></script>
+
+    <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
+    ```
+  </TabItem>
+  <TabItem label="unpkg">
+    ```html
+    <script type="module" src="https://unpkg.com/@social-embed/wc/dist/OEmbedElement.js"></script>
+
+    <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
+    ```
+  </TabItem>
+</Tabs>
+
+Or import the element class in a module script:
 
 ```js
-import { OEmbedElement } from "https://unpkg.com/@social-embed/wc?module";
+import { OEmbedElement } from "https://esm.sh/@social-embed/wc";
 ```
+
+Try it live in the [Interactive Playground](/wc/playground/) or on [CodePen](https://codepen.io/attachment/pen/poRRwdy).

@@ -1,16 +1,19 @@
 ---
 title: How it works
 slug: how-it-works
+description: How social-embed detects providers, extracts IDs, builds embed URLs in @social-embed/lib, and renders iframes in @social-embed/wc.
 sidebar:
   order: 2
 ---
 
-social-embed processes media URLs through a four-step pipeline. The first three steps happen in `@social-embed/lib`; the fourth happens in `@social-embed/wc`.
+social-embed processes media URLs through a four-step pipeline. The first three steps run in `@social-embed/lib`; the fourth runs in `@social-embed/wc`.
 
 ## The pipeline
 
 ```mermaid
 flowchart TB
+  accTitle: social-embed URL-to-iframe pipeline
+  accDescr: A media URL passes through @social-embed/lib (1. Detect provider with canParseUrl, 2. Extract ID with getIdFromUrl, 3. Build embed URL with getEmbedUrlFromId) and then to @social-embed/wc (4. Render iframe with o-embed).
   url["URL"] --> lib
   subgraph lib ["<code>@social-embed/lib</code>"]
     direction LR
@@ -25,7 +28,7 @@ flowchart TB
 
 ### 1. Detect provider
 
-Each registered provider implements `canParseUrl(url)`, which tests the URL against its regex patterns. The library tries each provider in order until one matches.
+Each registered provider implements `canParseUrl(url)`, which tests the URL against its patterns. The library tries each provider in order until one matches.
 
 ```ts
 import { getProviderFromUrl } from "@social-embed/lib";
@@ -33,12 +36,10 @@ import { getProviderFromUrl } from "@social-embed/lib";
 const url = "https://youtu.be/Bd8_vO5zrjo";
 const provider = getProviderFromUrl(url);
 // { name: "YouTube", canParseUrl, getIdFromUrl, getEmbedUrlFromId }
-```
 
-If no provider matches, the result is `undefined`, so check it before the next step:
-
-```ts
-if (!provider) throw new Error(`No provider for ${url}`);
+if (!provider) {
+  throw new Error(`No provider for ${url}`);
+}
 ```
 
 ### 2. Extract ID
@@ -46,23 +47,34 @@ if (!provider) throw new Error(`No provider for ${url}`);
 The matching provider calls `getIdFromUrl(url)` to extract the platform-specific media identifier from the URL.
 
 ```ts
-const id = provider.getIdFromUrl(url);
+import { getProviderFromUrl } from "@social-embed/lib";
+
+const url = "https://youtu.be/Bd8_vO5zrjo";
+const provider = getProviderFromUrl(url);
+const id = provider?.getIdFromUrl(url);
 // "Bd8_vO5zrjo"
 ```
 
-Some providers return an array: Spotify returns the ID and a content type, and Vimeo returns the ID and the privacy hash of an unlisted video. Pass the extra values to `getEmbedUrlFromId()` as further arguments.
+Some providers return an array: Spotify returns `[id, type]`, and Vimeo returns `[id, hash]` for unlisted videos. Pass the extra values to `getEmbedUrlFromId()` as further arguments.
 
 ### 3. Build embed URL
 
 The provider constructs the platform-specific embed URL from the extracted ID:
 
 ```ts
-const [mediaId, ...extra] = Array.isArray(id) ? id : [id];
-const embedUrl = provider.getEmbedUrlFromId(mediaId, ...extra);
-// "https://www.youtube.com/embed/Bd8_vO5zrjo"
+import { getProviderFromUrl } from "@social-embed/lib";
+
+const url = "https://youtu.be/Bd8_vO5zrjo";
+const provider = getProviderFromUrl(url);
+if (provider) {
+  const id = provider.getIdFromUrl(url);
+  const [mediaId, ...extra] = Array.isArray(id) ? id : [id];
+  const embedUrl = provider.getEmbedUrlFromId(mediaId, ...extra);
+  // "https://www.youtube.com/embed/Bd8_vO5zrjo"
+}
 ```
 
-Or do all three steps at once with the universal entry point:
+Or run all three steps at once with the universal entry point:
 
 ```ts
 import { convertUrlToEmbedUrl } from "@social-embed/lib";
@@ -73,7 +85,7 @@ convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
 
 ### 4. Render
 
-The `<o-embed>` web component performs steps 1-3 internally, then renders an `<iframe>` with provider-specific defaults (dimensions, permissions, aspect ratio):
+The `<o-embed>` web component performs steps 1 to 3 internally, then renders an `<iframe>` with provider-specific defaults (dimensions, permissions, and aspect ratio):
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
@@ -83,15 +95,15 @@ YouTube Shorts get portrait dimensions. Spotify gets full-width. Vimeo gets wide
 
 ## The provider interface
 
-Every provider implements the [`EmbedProvider` interface](/lib/api-reference#embedprovider-interface) with four members: a `name`, `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
+Every provider implements the [`EmbedProvider` interface](/lib/api-reference/#embedprovider-interface) with four members: a `name`, `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
 
-Built-in providers work out of the box. You can [add your own](/lib/examples#5-adding-a-new-provider) with `defaultRegistry.register()`.
+Built-in providers work out of the box. You can [add your own](/lib/providers/#adding-a-custom-provider) with `defaultRegistry.register()`.
 
 ## Two packages, one pipeline
 
 | Package | Steps | When to use |
 |---------|-------|-------------|
-| `@social-embed/wc` | All four (detect → render) | Drop-in embedding in HTML, Markdown, CMS |
-| `@social-embed/lib` | Steps 1-3 only (detect → build) | Server-side validation, custom renderers, frameworks |
+| `@social-embed/wc` | All four (detect to render) | Drop-in embedding in HTML, Markdown, CMS |
+| `@social-embed/lib` | Steps 1 to 3 (detect to build) | Server-side validation, custom renderers, frameworks |
 
-Most users need only the web component. The library is for when you need programmatic control over URL detection and transformation.
+Most applications only need `@social-embed/wc`. Use `@social-embed/lib` when you need programmatic control over URL detection and transformation.
