@@ -38,7 +38,7 @@ _Edited: this section was headed "0.1 (unreleased)". A duplicate "Minimum Node.j
 - Docs: Move from docusaurus to `starlight` (#32)
 - Package managers: Move from [yarn classic] to [pnpm] (#29)
 - Minimum Node.js version to v18+ (#12)
-- Minimum Node.js version to v22+: `@social-embed/lib` and `@social-embed/wc` declare `engines.node` `>=22` from `0.1.0-next.14`. Working on this repository needs `^22.22.2 || ^24.15.0 || >=26`, the floor stylelint 18 sets (#70)
+- Minimum Node.js version raised from v18+ to v22+: `@social-embed/lib` and `@social-embed/wc` declare `engines.node` `>=22` from `0.1.0-next.14`. Working on this repository needs `^22.22.2 || ^24.15.0 || >=26`, the floor stylelint 18 sets (#70)
 - Move from `prettier` to `biome` (#27)
 - Move from `eslint` to ~`oxc` (#26)~ `biome` (#27)
 

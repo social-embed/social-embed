@@ -15,6 +15,12 @@ sidebar:
 
 ## 0.1.0-next.14 (2026-12-17)
 
+### Breaking changes
+
+- **Node.js 22 or later**: `@social-embed/lib` declares `engines.node` `>=22`; `0.1.0-next.11` and earlier declared `>=18`. Projects on Node.js 18 or 20 stay on an earlier version, or upgrade Node.js first.
+
+_Edited: this entry was added after the release; the release notes left the new Node.js floor out._
+
 ### Bug fixes
 
 - **Unlisted Vimeo videos**: `convertUrlToEmbedUrl()` now keeps the privacy hash of an unlisted Vimeo video, so the embed loads ([#72](https://github.com/social-embed/social-embed/pull/72), [#43](https://github.com/social-embed/social-embed/issues/43); thanks [@Bertg](https://github.com/Bertg))
