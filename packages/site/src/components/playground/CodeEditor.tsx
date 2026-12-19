@@ -7,7 +7,7 @@ import {
   defaultHighlightStyle,
   syntaxHighlighting,
 } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import {
   EditorView,
   highlightActiveLine,
@@ -67,6 +67,7 @@ export function CodeEditor({
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const themeCompartmentRef = useRef(new Compartment());
   const onChangeRef = useRef(onChange);
   const isInternalChange = useRef(false);
   const isExternalSync = useRef(false);
@@ -82,9 +83,10 @@ export function CodeEditor({
     onChangeRef.current = onChange;
   });
 
-  // Read the latest value when (re)creating the editor without making the
-  // editor depend on it, which would destroy it on every keystroke.
+  // Read the latest value/theme when creating the editor without making the
+  // editor recreate on every keystroke or theme switch (preserving undo history).
   const getInitialDoc = useEffectEvent(() => value);
+  const getInitialTheme = useEffectEvent(() => resolvedTheme);
 
   // Create editor on mount
   useLayoutEffect(() => {
@@ -94,6 +96,10 @@ export function CodeEditor({
       EditorState.readOnly.of(readOnly),
       lineNumbers(),
       EditorView.editable.of(!readOnly),
+      EditorView.contentAttributes.of({
+        "aria-label":
+          language === "html" ? "HTML code editor" : "JavaScript code editor",
+      }),
       highlightActiveLine(),
       highlightActiveLineGutter(),
       history(),
@@ -125,10 +131,15 @@ export function CodeEditor({
           fontSize: "13px",
           height: "100%",
         },
+        "&.cm-focused": {
+          outline: "2px solid var(--focus-ring)",
+          outlineOffset: "-2px",
+        },
       }),
+      themeCompartmentRef.current.of(
+        getInitialTheme() === "dark" ? seDark : seLight,
+      ),
     ];
-
-    extensions.push(resolvedTheme === "dark" ? seDark : seLight);
 
     const state = EditorState.create({
       doc: getInitialDoc(),
@@ -146,7 +157,18 @@ export function CodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [language, readOnly, resolvedTheme]);
+  }, [language, readOnly]);
+
+  // Reconfigure theme in place without losing cursor or undo history
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: themeCompartmentRef.current.reconfigure(
+        resolvedTheme === "dark" ? seDark : seLight,
+      ),
+    });
+  }, [resolvedTheme]);
 
   // Sync value from props (external changes)
   useEffect(() => {

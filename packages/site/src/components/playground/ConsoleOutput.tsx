@@ -9,10 +9,10 @@ interface ConsoleOutputProps {
 }
 
 const LOG_TYPE_STYLES: Record<ConsoleEntry["type"], string> = {
-  error: "text-red-600 dark:text-red-400",
-  info: "text-sky-600 dark:text-sky-400",
+  error: "text-red-700 dark:text-red-400",
+  info: "text-sky-700 dark:text-sky-300",
   log: "text-slate-700 dark:text-slate-300",
-  warn: "text-amber-600 dark:text-amber-400",
+  warn: "text-amber-800 dark:text-amber-300",
 };
 
 const LOG_TYPE_ICONS: Record<ConsoleEntry["type"], string> = {
@@ -37,23 +37,26 @@ export function ConsoleOutput({
       className={`flex flex-col bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 ${className}`}
     >
       {/* Header - clickable to toggle */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-200 dark:border-slate-700">
+      <div className="flex items-center justify-between px-3 py-1 border-b border-slate-200 dark:border-slate-700">
         <button
-          className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 cursor-pointer select-none bg-transparent border-none"
+          aria-expanded={isOpen}
+          className="flex items-center gap-1.5 min-h-7 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-transparent border-none rounded"
           onClick={onToggle}
           type="button"
         >
-          <span className="text-[10px] opacity-60">{isOpen ? "▼" : "▶"}</span>
+          <span aria-hidden="true" className="text-xs">
+            {isOpen ? "▼" : "▶"}
+          </span>
           Console
           {logs.length > 0 && (
-            <span className="rounded-full bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 text-[10px]">
+            <span className="rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 text-xs leading-none">
               {logs.length}
             </span>
           )}
         </button>
         {isOpen && onClear && logs.length > 0 && (
           <button
-            className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 cursor-pointer bg-transparent border-none"
+            className="min-h-7 px-2 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 cursor-pointer bg-transparent border-none rounded"
             onClick={onClear}
             type="button"
           >
@@ -66,7 +69,7 @@ export function ConsoleOutput({
       {isOpen && (
         <div className="flex-1 overflow-auto p-2 font-mono text-xs">
           {logs.length === 0 ? (
-            <div className="text-slate-400 dark:text-slate-500 italic">
+            <div className="text-slate-600 dark:text-slate-400 italic">
               Console output will appear here...
             </div>
           ) : (
@@ -76,10 +79,10 @@ export function ConsoleOutput({
                   className={`flex items-start gap-2 ${LOG_TYPE_STYLES[entry.type]}`}
                   key={entry.id}
                 >
-                  <span className="opacity-60 select-none">
+                  <span aria-hidden="true" className="select-none shrink-0">
                     {LOG_TYPE_ICONS[entry.type]}
                   </span>
-                  <span className="whitespace-pre-wrap break-all">
+                  <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {entry.args.join(" ")}
                   </span>
                 </div>

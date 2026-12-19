@@ -54,6 +54,21 @@ export const DEFAULT_STATE: PlaygroundState = {
   presetId: undefined,
 };
 
+function toBase64Utf8(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+function fromBase64Utf8(encoded: string): string {
+  const binary = atob(encoded);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
 /**
  * Encode state to a URL-safe string.
  * Optimized to avoid storing redundant data:
@@ -65,49 +80,53 @@ export const DEFAULT_STATE: PlaygroundState = {
 export function encodePlaygroundState(state: PlaygroundState): string {
   const serialized: SerializedState = {};
 
-  // Handle preset + seed case: store just presetId + seed (NOT the display code)
-  if (state.presetId && state.seed) {
-    if (state.presetId !== DEFAULT_PRESET.id) {
-      serialized.p = state.presetId;
-    }
-    serialized.s = state.seed;
-    // Don't store code - it will be regenerated from preset + seed
-  }
-  // Handle custom code + seed: store template + seed
-  else if (state.seed && state.templateCode) {
-    serialized.c = btoa(state.templateCode); // Store template, not display
-    serialized.s = state.seed;
-  }
-  // Handle preset without seed
-  else if (state.presetId) {
-    const preset = getPresetById(state.presetId);
-    if (preset && state.code === preset.code) {
-      // Code matches preset - only store preset ID if not default
+  try {
+    // Handle preset + seed case: store just presetId + seed (NOT the display code)
+    if (state.presetId && state.seed) {
       if (state.presetId !== DEFAULT_PRESET.id) {
         serialized.p = state.presetId;
       }
-    } else {
-      // Preset was edited - store both
-      serialized.p = state.presetId;
-      serialized.c = btoa(state.code);
+      serialized.s = state.seed;
+      // Don't store code - it will be regenerated from preset + seed
     }
-  }
-  // No preset, no seed - store custom code if different from default
-  else if (state.code !== DEFAULT_PRESET.code) {
-    serialized.c = btoa(state.code);
-  }
+    // Handle custom code + seed: store template + seed
+    else if (state.seed && state.templateCode) {
+      serialized.c = toBase64Utf8(state.templateCode); // Store template, not display
+      serialized.s = state.seed;
+    }
+    // Handle preset without seed
+    else if (state.presetId) {
+      const preset = getPresetById(state.presetId);
+      if (preset && state.code === preset.code) {
+        // Code matches preset - only store preset ID if not default
+        if (state.presetId !== DEFAULT_PRESET.id) {
+          serialized.p = state.presetId;
+        }
+      } else {
+        // Preset was edited - store both
+        serialized.p = state.presetId;
+        serialized.c = toBase64Utf8(state.code);
+      }
+    }
+    // No preset, no seed - store custom code if different from default
+    else if (state.code !== DEFAULT_PRESET.code) {
+      serialized.c = toBase64Utf8(state.code);
+    }
 
-  // Only store CDN if not default
-  if (state.cdnSource.type !== DEFAULT_CDN_SOURCE.type) {
-    serialized.cdn = serializeCdnSource(state.cdnSource);
-  }
+    // Only store CDN if not default
+    if (state.cdnSource.type !== DEFAULT_CDN_SOURCE.type) {
+      serialized.cdn = serializeCdnSource(state.cdnSource);
+    }
 
-  // If nothing to encode, return empty string
-  if (Object.keys(serialized).length === 0) {
+    // If nothing to encode, return empty string
+    if (Object.keys(serialized).length === 0) {
+      return "";
+    }
+
+    return toBase64Utf8(JSON.stringify(serialized));
+  } catch {
     return "";
   }
-
-  return btoa(JSON.stringify(serialized));
 }
 
 /**
@@ -119,13 +138,13 @@ export function decodePlaygroundState(encoded: string): PlaygroundState {
   }
 
   try {
-    const serialized: SerializedState = JSON.parse(atob(encoded));
+    const serialized: SerializedState = JSON.parse(fromBase64Utf8(encoded));
 
     return {
       cdnSource: serialized.cdn
         ? parseCdnSource(serialized.cdn)
         : DEFAULT_CDN_SOURCE,
-      code: serialized.c ? atob(serialized.c) : DEFAULT_CODE,
+      code: serialized.c ? fromBase64Utf8(serialized.c) : DEFAULT_CODE,
       presetId: serialized.p,
       seed: serialized.s,
     };

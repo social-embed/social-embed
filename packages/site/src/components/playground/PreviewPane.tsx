@@ -162,9 +162,14 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
 
         const data = event.data;
         if (data?.type === "console" && onConsoleMessage) {
+          const entryId =
+            typeof crypto !== "undefined" &&
+            typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
           onConsoleMessage({
             args: data.args,
-            id: crypto.randomUUID(),
+            id: entryId,
             timestamp: data.timestamp,
             type: data.method,
           });
@@ -179,7 +184,9 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
     }, [handleMessage]);
 
     return (
-      <div className={`relative h-full bg-white ${className}`}>
+      <div
+        className={`relative h-full bg-white dark:bg-slate-900 ${className}`}
+      >
         <iframe
           className="h-full w-full border-0"
           ref={iframeRef}

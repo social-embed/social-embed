@@ -240,6 +240,21 @@ describe("round-trip encoding/decoding", () => {
 
     expect(decoded.cdnSource.type).toBe("unpkg");
   });
+
+  it("round-trips Unicode and emoji code without throwing", () => {
+    const unicodeCode =
+      '<h2>🎬 Café — 日本語</h2><o-embed url="https://youtu.be/dQw4w9WgXcQ"></o-embed>';
+    const original: PlaygroundState = {
+      cdnSource: DEFAULT_CDN_SOURCE,
+      code: unicodeCode,
+    };
+
+    const encoded = encodePlaygroundState(original);
+    expect(encoded.length).toBeGreaterThan(0);
+
+    const decoded = decodePlaygroundState(encoded);
+    expect(decoded.code).toBe(unicodeCode);
+  });
 });
 
 describe("URL size optimization", () => {

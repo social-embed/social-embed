@@ -188,16 +188,20 @@ export function Playground() {
   const canReroll = useMemo(() => canRandomize(state.code), [state.code]);
 
   return (
-    <div className="flex flex-col h-full min-h-[600px] overflow-hidden">
+    <div className="flex flex-col min-h-full md:h-full md:min-h-0">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 p-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center gap-2 p-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
         {/* Preset selector */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 select-none">
+          <label
+            className="text-xs font-medium text-slate-600 dark:text-slate-300 select-none"
+            htmlFor="wc-playground-preset"
+          >
             Preset:
-          </span>
+          </label>
           <select
-            className="h-[26px] px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 focus:outline-none focus:border-slate-500 dark:focus:border-slate-400 cursor-pointer select-none"
+            className="h-7 px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
+            id="wc-playground-preset"
             onChange={(e) => {
               const preset = getPresetById(e.target.value);
               if (preset) handlePresetChange(preset);
@@ -217,7 +221,7 @@ export function Playground() {
         {canReroll && <RerollButton onClick={handleReroll} variant="sm" />}
 
         {/* CDN source picker */}
-        <div className="flex-1 min-w-[300px]">
+        <div className="flex-1 min-w-0 sm:min-w-[260px]">
           <CdnSourcePicker
             onChange={handleCdnSourceChange}
             value={state.cdnSource}
@@ -226,8 +230,8 @@ export function Playground() {
 
         {/* More sandboxes link */}
         <a
-          className="h-[26px] px-2 py-1 text-xs rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 no-underline"
-          href="/wc/playground/external"
+          className="h-7 px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 no-underline"
+          href="/wc/playground/external/"
         >
           More sandboxes
           <svg
@@ -251,7 +255,7 @@ export function Playground() {
       {/* Main content - responsive layout */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0">
         {/* Editor pane */}
-        <div className="flex-1 min-h-[200px] md:min-h-0 md:w-1/2 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700">
+        <div className="flex-1 min-h-[220px] md:min-h-0 md:w-1/2 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700">
           <CodeEditor
             className="h-full"
             language="html"
@@ -261,9 +265,9 @@ export function Playground() {
         </div>
 
         {/* Preview + Console pane */}
-        <div className="flex-1 flex flex-col min-h-[300px] md:min-h-0 md:w-1/2">
+        <div className="flex-1 flex flex-col min-h-[260px] md:min-h-0 md:w-1/2">
           {/* Preview */}
-          <div className="flex-1 min-h-[150px]">
+          <div className="flex-1 min-h-[180px]">
             <PreviewPane
               className="h-full"
               code={stableCode}

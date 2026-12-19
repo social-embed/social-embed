@@ -12,9 +12,9 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
   description="Interactive playground for testing social-embed components"
   hideFooter
 >
-  <div class="playground-container">
+  <main id="main-content" tabindex="-1" class="playground-container">
     <PlaygroundComponent client:only="react" />
-  </div>
+  </main>
 </BaseLayout>
 
 <style>
@@ -24,6 +24,13 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
     left: 0;
     right: 0;
     bottom: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 768px) and (min-height: 540px) {
+    .playground-container {
+      overflow: hidden;
+    }
   }
 </style>

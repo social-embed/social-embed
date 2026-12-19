@@ -11,9 +11,9 @@ type RerollButtonProps = {
   className?: string;
 };
 
-// Base classes shared across all sizes
+// Base classes shared across all sizes (AA-safe >= 5.3:1 white-on-indigo/purple in both themes)
 const baseClasses =
-  "flex cursor-pointer select-none items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 font-bold text-white transition-all hover:from-indigo-600 hover:to-purple-600 active:scale-95 dark:from-indigo-400 dark:to-purple-400";
+  "flex cursor-pointer select-none items-center justify-center bg-gradient-to-r from-indigo-600 to-purple-600 font-semibold text-white transition-all hover:from-indigo-700 hover:to-purple-700 active:scale-95 dark:from-indigo-600 dark:to-purple-600 dark:hover:from-indigo-700 dark:hover:to-purple-700";
 
 // Size classes: height, text size, shadow (radius depends on context)
 const sizeClasses = {
@@ -72,23 +72,31 @@ export function RerollButton({
   };
 
   const shouldAnimate = rerollKey !== null;
-  const bounceClass = shouldAnimate ? "animate-[bounce-pop_0.3s_ease-out]" : "";
-  const spinClass = shouldAnimate ? "animate-[spin-dice_0.3s_ease-out]" : "";
+  const spinClass = shouldAnimate
+    ? "motion-safe:animate-[spin-dice_0.3s_ease-out]"
+    : "";
 
   // Icon-only: square. With label: padded rectangle.
   const layoutClass = shouldShowLabel
     ? withLabelClasses[variant]
     : iconOnlyClasses[variant];
 
+  // Put key only on the inner icon span so clicking never unmounts the <button> or drops keyboard focus
   return (
     <button
-      className={`${baseClasses} ${sizeClasses[variant]} ${layoutClass} ${bounceClass} ${className}`}
-      key={rerollKey ?? "initial"}
+      aria-label={shouldShowLabel ? undefined : "Reroll"}
+      className={`${baseClasses} ${sizeClasses[variant]} ${layoutClass} ${className}`}
       onClick={handleClick}
       title="Reroll"
       type="button"
     >
-      <span className={`inline-block ${spinClass}`}>🎲</span>
+      <span
+        aria-hidden="true"
+        className={`inline-block ${spinClass}`}
+        key={rerollKey ?? "initial"}
+      >
+        🎲
+      </span>
       {shouldShowLabel && "Reroll"}
     </button>
   );

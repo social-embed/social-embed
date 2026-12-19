@@ -141,4 +141,25 @@ describe("RerollButton", () => {
       expect(button.className).toContain("h-12");
     });
   });
+
+  describe("accessibility and focus", () => {
+    test("icon-only button exposes accessible aria-label", () => {
+      const button = renderButton({ showLabel: false });
+      expect(button.getAttribute("aria-label")).toBe("Reroll");
+    });
+
+    test("clicking preserves button element identity so focus is not lost", () => {
+      const button = renderButton({ showLabel: true });
+      button.focus();
+      expect(document.activeElement).toBe(button);
+
+      act(() => {
+        button.click();
+      });
+
+      const buttonAfter = container?.querySelector("button");
+      expect(buttonAfter).toBe(button);
+      expect(document.activeElement).toBe(button);
+    });
+  });
 });

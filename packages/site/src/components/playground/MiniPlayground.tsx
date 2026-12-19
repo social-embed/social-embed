@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   CDN_SOURCE_LABELS,
   type CdnSource,
@@ -32,33 +41,68 @@ const CDN_OPTIONS: SimpleCdnSourceType[] = [
   "jsdelivr",
 ];
 
+function subscribeMobileQuery(onStoreChange: () => void): () => void {
+  const mq = window.matchMedia("(max-width: 639px)");
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
+function getMobileSnapshot(): boolean {
+  return window.matchMedia("(max-width: 639px)").matches;
+}
+
+function getServerMobileSnapshot(): boolean {
+  return false;
+}
+
 type TabId = "code" | "console" | "preview";
+const TAB_ORDER: readonly TabId[] = ["code", "preview", "console"];
 
 interface TabButtonProps {
   active: boolean;
   badge?: number;
   children: React.ReactNode;
+  controlsId: string;
+  id: string;
   onClick: () => void;
+  onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
+  tabRef: (el: HTMLButtonElement | null) => void;
 }
 
-function TabButton({ active, badge, children, onClick }: TabButtonProps) {
+function TabButton({
+  active,
+  badge,
+  children,
+  controlsId,
+  id,
+  onClick,
+  onKeyDown,
+  tabRef,
+}: TabButtonProps) {
   return (
     <button
+      aria-controls={controlsId}
+      aria-selected={active}
       className={`
-        flex-1 py-2 px-3 text-xs font-medium border-b-2 transition-colors
+        flex-1 py-2 px-3 text-xs font-medium border-b-2 transition-colors cursor-pointer
         ${
           active
-            ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
-            : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            ? "border-indigo-500 text-indigo-700 dark:text-indigo-300"
+            : "border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100"
         }
       `}
+      id={id}
       onClick={onClick}
+      onKeyDown={onKeyDown}
+      ref={tabRef}
+      role="tab"
+      tabIndex={active ? 0 : -1}
       type="button"
     >
       <span className="inline-flex items-center gap-1.5">
         {children}
         {badge !== undefined && badge > 0 && (
-          <span className="min-w-[1.25rem] h-5 px-1.5 rounded-full text-[10px] font-semibold inline-flex items-center justify-center bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+          <span className="min-w-[1.25rem] h-5 px-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
             {badge > 99 ? "99+" : badge}
           </span>
         )}
@@ -115,12 +159,42 @@ export function MiniPlayground({
   // Seed for URL randomization (enables compact share links)
   const [seed, setSeed] = useState<string | undefined>(undefined);
 
+  const instanceId = useId();
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const [consoleLogs, setConsoleLogs] = useState<ConsoleEntry[]>([]);
   const [stableCode, setStableCode] = useState(code);
   const [activeTab, setActiveTab] = useState<TabId>("preview");
   const [isConsoleOpen, setIsConsoleOpen] = useState(false);
+  const isMobileView = useSyncExternalStore(
+    subscribeMobileQuery,
+    getMobileSnapshot,
+    getServerMobileSnapshot,
+  );
   const [cdnSource, setCdnSource] = useState<CdnSource>({ type: "local" });
   const previewRef = useRef<PreviewPaneHandle>(null);
+
+  const handleTabKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLButtonElement>, current: TabId) => {
+      const idx = TAB_ORDER.indexOf(current);
+      let nextIdx = idx;
+      if (e.key === "ArrowLeft") {
+        nextIdx = (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+      } else if (e.key === "ArrowRight") {
+        nextIdx = (idx + 1) % TAB_ORDER.length;
+      } else if (e.key === "Home") {
+        nextIdx = 0;
+      } else if (e.key === "End") {
+        nextIdx = TAB_ORDER.length - 1;
+      } else {
+        return;
+      }
+      e.preventDefault();
+      const nextTab = TAB_ORDER[nextIdx];
+      setActiveTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    },
+    [],
+  );
 
   const cdnUrls = useMemo(() => getCdnUrls(cdnSource), [cdnSource]);
 
@@ -235,7 +309,8 @@ export function MiniPlayground({
 
         {/* Preset selector */}
         <select
-          className="h-7 px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500 cursor-pointer"
+          aria-label="Select a preset"
+          className="h-7 px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) => handlePresetChange(e.target.value)}
           title="Select a preset"
           value={presetId ?? ""}
@@ -250,7 +325,8 @@ export function MiniPlayground({
 
         {/* CDN selector */}
         <select
-          className="h-7 px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500 cursor-pointer"
+          aria-label="Select CDN source"
+          className="h-7 px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) =>
             handleCdnSourceChange(e.target.value as SimpleCdnSourceType)
           }
@@ -268,23 +344,45 @@ export function MiniPlayground({
       </div>
 
       {/* Mobile tabs - visible only on small screens */}
-      <div className="flex sm:hidden border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+      <div
+        aria-label="Playground views"
+        className="flex sm:hidden border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+        role="tablist"
+      >
         <TabButton
           active={activeTab === "code"}
+          controlsId={`${instanceId}-panel-code`}
+          id={`${instanceId}-tab-code`}
           onClick={() => setActiveTab("code")}
+          onKeyDown={(e) => handleTabKeyDown(e, "code")}
+          tabRef={(el) => {
+            tabRefs.current.code = el;
+          }}
         >
           Code
         </TabButton>
         <TabButton
           active={activeTab === "preview"}
+          controlsId={`${instanceId}-panel-preview`}
+          id={`${instanceId}-tab-preview`}
           onClick={() => setActiveTab("preview")}
+          onKeyDown={(e) => handleTabKeyDown(e, "preview")}
+          tabRef={(el) => {
+            tabRefs.current.preview = el;
+          }}
         >
           Preview
         </TabButton>
         <TabButton
           active={activeTab === "console"}
           badge={consoleLogs.length}
+          controlsId={`${instanceId}-panel-console`}
+          id={`${instanceId}-tab-console`}
           onClick={() => setActiveTab("console")}
+          onKeyDown={(e) => handleTabKeyDown(e, "console")}
+          tabRef={(el) => {
+            tabRefs.current.console = el;
+          }}
         >
           Console
         </TabButton>
@@ -294,13 +392,20 @@ export function MiniPlayground({
       <div className="flex-1 flex flex-col min-h-0">
         {/* Code editor pane (top) */}
         <div
+          aria-labelledby={isMobileView ? `${instanceId}-tab-code` : undefined}
           className={`
-            ${activeTab === "code" ? "flex" : "hidden"}
-            sm:flex min-h-[150px]
+            ${activeTab === "code" ? "flex h-[320px]" : "hidden"}
+            sm:flex sm:h-auto min-h-[150px]
             border-b border-slate-200 dark:border-slate-700
             ${codeHeight ? "" : "flex-1"}
           `}
-          style={codeHeight ? { flexShrink: 0, height: codeHeight } : undefined}
+          id={`${instanceId}-panel-code`}
+          role={isMobileView ? "tabpanel" : undefined}
+          style={
+            !isMobileView && codeHeight
+              ? { flexShrink: 0, height: codeHeight }
+              : undefined
+          }
         >
           <CodeEditor
             className="h-full w-full"
@@ -319,13 +424,20 @@ export function MiniPlayground({
         >
           {/* Preview */}
           <div
+            aria-labelledby={
+              isMobileView ? `${instanceId}-tab-preview` : undefined
+            }
             className={`
-              ${activeTab === "preview" ? "flex" : "hidden"}
-              sm:flex min-h-[100px]
+              ${activeTab === "preview" ? "flex h-[320px]" : "hidden"}
+              sm:flex sm:h-auto min-h-[100px]
               ${iframeHeight ? "" : "flex-1"}
             `}
+            id={`${instanceId}-panel-preview`}
+            role={isMobileView ? "tabpanel" : undefined}
             style={
-              iframeHeight ? { flexShrink: 0, height: iframeHeight } : undefined
+              !isMobileView && iframeHeight
+                ? { flexShrink: 0, height: iframeHeight }
+                : undefined
             }
           >
             <PreviewPane
@@ -339,14 +451,19 @@ export function MiniPlayground({
 
           {/* Console - on mobile shows as tab, on desktop shows collapsed/expanded */}
           <div
+            aria-labelledby={
+              isMobileView ? `${instanceId}-tab-console` : undefined
+            }
             className={`
-              ${activeTab === "console" ? "flex flex-1" : "hidden"}
-              sm:flex sm:flex-none
+              ${activeTab === "console" ? "flex h-[320px]" : "hidden"}
+              sm:flex sm:h-auto sm:flex-none
             `}
+            id={`${instanceId}-panel-console`}
+            role={isMobileView ? "tabpanel" : undefined}
           >
             <ConsoleOutput
-              className={`w-full ${isConsoleOpen ? "h-[120px]" : ""} ${activeTab === "console" ? "h-full" : ""}`}
-              isOpen={activeTab === "console" || isConsoleOpen}
+              className={`w-full ${isMobileView ? "h-full" : isConsoleOpen ? "h-[120px]" : ""}`}
+              isOpen={isMobileView ? activeTab === "console" : isConsoleOpen}
               logs={consoleLogs}
               onClear={handleClearConsole}
               onToggle={handleConsoleToggle}
