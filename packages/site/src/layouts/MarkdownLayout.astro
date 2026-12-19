@@ -136,6 +136,14 @@ const tocItems = showToC
       </div>
     </div>
   </div>
+  <noscript>
+    <style>
+      .prose o-embed:not(:defined) {
+        min-height: 0;
+        padding-top: 0;
+      }
+    </style>
+  </noscript>
 </BaseLayout>
 
 <style>
@@ -693,16 +701,66 @@ const tocItems = showToC
     margin: 1.5rem 0;
   }
 
+  /* Match packages/wc/src/OEmbedElement.ts defaults before custom element upgrade */
   .prose :global(o-embed:not(:defined)) {
     min-height: 315px;
   }
 
-  .prose :global(o-embed[url*="edpuzzle"]:not(:defined)) {
-    min-height: 475px;
+  .prose :global(o-embed[url*="vimeo" i]:not(:defined)) {
+    min-height: 268px;
   }
 
-  .prose :global(o-embed[url*="loom"]:not(:defined)) {
-    min-height: 366px;
+  .prose :global(o-embed[url*="spotify" i]:not(:defined)) {
+    min-height: 352px;
+  }
+
+  .prose
+    :global(
+      o-embed:is([url*="edpuzzle" i], [url*="wistia" i], [url*="loom" i]):not(
+          :defined
+        )
+    ) {
+    min-height: 404px;
+  }
+
+  .prose
+    :global(
+      o-embed[url*="youtube.com/shorts/" i]:not([width]):not([height]):not(
+          :defined
+        )
+    ) {
+    min-height: 616px;
+  }
+
+  /* Explicit height attributes used in live doc examples win over provider defaults */
+  .prose :global(o-embed[height="152"]:not(:defined)) {
+    min-height: 152px;
+  }
+
+  .prose :global(o-embed[height="300"]:not(:defined)) {
+    min-height: 300px;
+  }
+
+  .prose :global(o-embed[height="320"]:not(:defined)) {
+    min-height: 320px;
+  }
+
+  .prose :global(o-embed[height="360"]:not(:defined)) {
+    min-height: 360px;
+  }
+
+  .prose :global(o-embed[height="425"]:not(:defined)) {
+    min-height: 425px;
+  }
+
+  .prose :global(o-embed[height="536"]:not(:defined)) {
+    min-height: 536px;
+  }
+
+  /* Keep slotted light-DOM content below the 315px iframe once upgraded */
+  .prose :global(o-embed:not(:defined):has(> *)) {
+    min-height: 0;
+    padding-top: 315px;
   }
 
   .prose :global(iframe),
