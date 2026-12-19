@@ -9,8 +9,7 @@ const btnBase =
   "px-2 py-1 mx-0.5 inline-flex items-center justify-center rounded-sm cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-700/40";
 
 // CSS-based active states using html[data-theme-preference] attribute
-// Each button gets its own selector (cannot combine &[attr] in Tailwind arbitrary variants)
-// This eliminates flicker because CSS reads the attribute set by inline script before JS runs
+// Eliminates flicker because CSS reads the attribute set by inline script before JS runs
 const activeLightState =
   "[html[data-theme-preference='light']_&]:bg-slate-200 [html[data-theme-preference='light']_&]:text-slate-900 dark:[html[data-theme-preference='light']_&]:bg-slate-700 dark:[html[data-theme-preference='light']_&]:text-slate-100";
 const activeAutoState =
@@ -25,15 +24,17 @@ const activeDarkState =
     <div
       role="group"
       aria-label="Select theme"
-      class="inline-flex items-center justify-center p-0.5 h-8 rounded-md bg-slate-50/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-sm"
+      class="inline-flex items-center justify-center p-0.5 h-8 rounded-md bg-slate-50/95 dark:bg-slate-800/95 border border-[var(--control-border)] shadow-sm"
     >
       <button
         data-theme-value="light"
         type="button"
-        aria-label="Light"
+        aria-label="Light theme"
+        title="Light theme"
+        aria-pressed="false"
         class:list={[btnBase, activeLightState]}
       >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="5"></circle>
           <line x1="12" y1="1" x2="12" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -48,10 +49,12 @@ const activeDarkState =
       <button
         data-theme-value="auto"
         type="button"
-        aria-label="System"
+        aria-label="System theme"
+        title="System theme"
+        aria-pressed="false"
         class:list={[btnBase, activeAutoState]}
       >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
           <line x1="8" y1="21" x2="16" y2="21"></line>
           <line x1="12" y1="17" x2="12" y2="21"></line>
@@ -60,25 +63,28 @@ const activeDarkState =
       <button
         data-theme-value="dark"
         type="button"
-        aria-label="Dark"
+        aria-label="Dark theme"
+        title="Dark theme"
+        aria-pressed="false"
         class:list={[btnBase, activeDarkState]}
       >
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
       </button>
     </div>
   </div>
 
-  <!-- Mobile: Cycle toggle -->
+  <!-- Mobile: Cycle toggle (icon visibility driven by pure CSS to avoid SSR flash) -->
   <div class="block lg:hidden">
     <button
       data-theme-toggle
       type="button"
       aria-label="Toggle theme"
-      class="flex items-center justify-center h-8 w-8 rounded-md cursor-pointer bg-slate-50/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+      title="Toggle theme"
+      class="flex items-center justify-center h-9 w-9 rounded-md cursor-pointer bg-slate-50/95 dark:bg-slate-800/95 border border-[var(--control-border)] shadow-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50"
     >
-      <svg data-icon="light" class="h-4 w-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg aria-hidden="true" data-icon="light" class="h-4 w-4 hidden [html[data-theme-preference='light']_&]:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="5"></circle>
         <line x1="12" y1="1" x2="12" y2="3"></line>
         <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -89,12 +95,12 @@ const activeDarkState =
         <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
       </svg>
-      <svg data-icon="auto" class="h-4 w-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg aria-hidden="true" data-icon="auto" class="h-4 w-4 hidden [html[data-theme-preference='auto']_&]:block [html:not([data-theme-preference])_&]:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
         <line x1="8" y1="21" x2="16" y2="21"></line>
         <line x1="12" y1="17" x2="12" y2="21"></line>
       </svg>
-      <svg data-icon="dark" class="h-4 w-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg aria-hidden="true" data-icon="dark" class="h-4 w-4 hidden [html[data-theme-preference='dark']_&]:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
     </button>
@@ -105,36 +111,58 @@ const activeDarkState =
   type Theme = "auto" | "dark" | "light";
   const storageKey = "starlight-theme";
   const THEMES: Theme[] = ["light", "auto", "dark"];
+  const LABELS: Record<Theme, string> = {
+    auto: "System",
+    dark: "Dark",
+    light: "Light",
+  };
 
   const parseTheme = (theme: unknown): Theme =>
     theme === "auto" || theme === "dark" || theme === "light" ? theme : "auto";
 
-  const loadTheme = (): Theme =>
-    parseTheme(typeof localStorage !== "undefined" && localStorage.getItem(storageKey));
+  const loadTheme = (): Theme => {
+    try {
+      return parseTheme(typeof localStorage !== "undefined" && localStorage.getItem(storageKey));
+    } catch {
+      return "auto";
+    }
+  };
 
   function storeTheme(theme: Theme): void {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(storageKey, theme === "light" || theme === "dark" ? theme : "");
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(storageKey, theme === "light" || theme === "dark" ? theme : "");
+      }
+    } catch {
+      // localStorage unavailable (private browsing, security restrictions)
     }
   }
 
   const getPreferredColorScheme = (): Theme =>
     matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 
-  function onThemeChange(theme: Theme): void {
-    // Set both preference (for CSS button states) and resolved theme (for styling)
-    document.documentElement.dataset.themePreference = theme;
-    document.documentElement.dataset.theme = theme === "auto" ? getPreferredColorScheme() : theme;
-    storeTheme(theme);
-    updateMobileIcon(theme);
+  function syncThemeAria(theme: Theme): void {
+    document.querySelectorAll("pure-theme-select [data-theme-value]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-theme-value") === theme));
+    });
+    document.querySelectorAll("pure-theme-select [data-theme-toggle]").forEach((btn) => {
+      const label = `Theme: ${LABELS[theme]} (click to switch)`;
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    });
   }
 
-  // Update mobile toggle icon - CSS handles desktop button states via data-theme-preference
-  function updateMobileIcon(theme: Theme): void {
-    document.querySelectorAll("pure-theme-select [data-icon]").forEach((icon) => {
-      const show = icon.getAttribute("data-icon") === theme;
-      icon.classList.toggle("hidden", !show);
-      icon.classList.toggle("block", show);
+  function onThemeChange(theme: Theme): void {
+    const root = document.documentElement;
+    // Suppress CSS transitions during palette switch to avoid uneven lag
+    root.setAttribute("data-theme-changing", "");
+    root.dataset.themePreference = theme;
+    root.dataset.theme = theme === "auto" ? getPreferredColorScheme() : theme;
+    storeTheme(theme);
+    syncThemeAria(theme);
+    requestAnimationFrame(() => {
+      void getComputedStyle(root).color;
+      root.removeAttribute("data-theme-changing");
     });
   }
 
@@ -142,11 +170,14 @@ const activeDarkState =
     if (loadTheme() === "auto") onThemeChange("auto");
   });
 
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) syncThemeAria(loadTheme());
+  });
+
   class PureThemeSelect extends HTMLElement {
     constructor() {
       super();
-      // Initialize mobile icon on mount (CSS handles desktop buttons)
-      updateMobileIcon(loadTheme());
+      syncThemeAria(loadTheme());
 
       this.querySelectorAll("[data-theme-value]").forEach((btn) => {
         btn.addEventListener("click", () => {

@@ -25,6 +25,8 @@ interface Props {
   hideHeader?: boolean;
   /** Hide the footer */
   hideFooter?: boolean;
+  /** Whether to load /cdn/o-embed.js web component (default: true) */
+  loadWebComponent?: boolean;
   /** Custom body class */
   bodyClass?: string;
 }
@@ -35,6 +37,7 @@ const {
   head = [],
   hideHeader = false,
   hideFooter = false,
+  loadWebComponent = true,
   bodyClass = "",
 } = Astro.props;
 
@@ -61,6 +64,9 @@ const canonicalUrl = Astro.site
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="social-embed" />
 
+    <!-- Hold first paint until sticky header finishes parsing (prevents streaming header CLS) -->
+    {!hideHeader && <link rel="expect" href="#site-header-end" blocking="render" />}
+
     <!-- Load fonts via Astro experimental fonts API -->
     <Font cssVariable="--font-ibm-plex-sans" preload />
     <Font cssVariable="--font-ibm-plex-mono" preload />
@@ -68,28 +74,34 @@ const canonicalUrl = Astro.site
     <!-- Theme script (inline to prevent flash) -->
     <script is:inline>
       (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('starlight-theme');
-        } catch {
-          // localStorage unavailable (private browsing, security restrictions)
-        }
-        // Preference: what the user selected (light/auto/dark)
-        const preference = stored === 'light' ? 'light'
-                         : stored === 'dark' ? 'dark'
-                         : 'auto';
-        // Resolved: actual theme to apply (light/dark)
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const resolved = preference === 'auto'
-                       ? (prefersDark ? 'dark' : 'light')
-                       : preference;
-        document.documentElement.dataset.themePreference = preference;
-        document.documentElement.dataset.theme = resolved;
+        const applyTheme = () => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem('starlight-theme');
+          } catch {
+            // localStorage unavailable (private browsing, security restrictions)
+          }
+          // Preference: what the user selected (light/auto/dark)
+          const preference = stored === 'light' ? 'light'
+                           : stored === 'dark' ? 'dark'
+                           : 'auto';
+          // Resolved: actual theme to apply (light/dark)
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const resolved = preference === 'auto'
+                         ? (prefersDark ? 'dark' : 'light')
+                         : preference;
+          document.documentElement.dataset.themePreference = preference;
+          document.documentElement.dataset.theme = resolved;
+        };
+        applyTheme();
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) applyTheme();
+        });
       })();
     </script>
 
     <!-- Web component for o-embed -->
-    <script is:inline src="/cdn/o-embed.js" type="module"></script>
+    {loadWebComponent && <script is:inline src="/cdn/o-embed.js" type="module"></script>}
 
     <!-- Custom head elements -->
     {
@@ -120,6 +132,7 @@ const canonicalUrl = Astro.site
       bodyClass,
     ]}
   >
+    <a href="#main-content" class="skip-link">Skip to content</a>
     {
       !hideHeader && (
         <header
@@ -141,7 +154,7 @@ const canonicalUrl = Astro.site
 
     {
       !hideFooter && (
-        <footer class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-500 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700">
+        <footer class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-600 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700">
           <div>
             &copy; 2021-{new Date().getFullYear()}{" "}
             <a href="https://tony.sh" class="hover:underline">
