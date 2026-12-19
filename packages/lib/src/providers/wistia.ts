@@ -42,7 +42,7 @@ import type { EmbedProvider } from "../provider";
  *   mention
  */
 export const wistiaUrlRegex =
-  /^(?:(?:https?):)?(?:\/\/)?(?:(?:www|fast|support)\.)?(?:wistia.com|wi.st)[=/](?:medias|embed)\/([-\w]+)/;
+  /^(?:(?:https?):)?(?:\/\/)?(?:(?:www|fast|support)\.)?(?:wistia\.com|wi\.st)\/(?:medias|embed)\/([-\w]+)/;
 
 /**
  * Extracts the Wistia media ID from a given URL string.
