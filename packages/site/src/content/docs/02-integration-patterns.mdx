@@ -1,7 +1,8 @@
 ---
 title: Integration patterns
+pageTitle: "Embed video and audio in Tiptap, CKEditor 5, Markdown, and CMSs"
 slug: integration-patterns
-description: Patterns for storing media URLs and rendering <o-embed> across rich text editors, Markdown, MDX, databases, and CMS platforms.
+description: Patterns for storing media URLs and rendering <o-embed> across Tiptap, ProseMirror, CKEditor 5, Markdown, MDX, databases, and CMS platforms.
 sidebar:
   order: 3
 ---
@@ -10,12 +11,16 @@ social-embed integrates with content systems through one pattern: store the URL,
 
 ## Rich text editors
 
-In editors like TipTap, ProseMirror, or Slate, define one embed node instead of one per provider.
+In editors like Tiptap, ProseMirror, CKEditor 5, or Slate, define one embed element instead of one per provider.
 
-**TipTap / ProseMirror node spec:**
+### Tiptap / ProseMirror
+
+Define a single `oEmbed` node and add a paste handler using `getProviderFromUrl` from `@social-embed/lib` so pasting a supported URL inserts `<o-embed url="...">` automatically:
 
 ```ts
 import { Node, mergeAttributes } from "@tiptap/core";
+import { Plugin } from "@tiptap/pm/state";
+import { getProviderFromUrl } from "@social-embed/lib";
 
 const OEmbed = Node.create({
   name: "oEmbed",
@@ -35,10 +40,47 @@ const OEmbed = Node.create({
   renderHTML({ HTMLAttributes }) {
     return ["o-embed", mergeAttributes(HTMLAttributes)];
   },
+
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        props: {
+          handlePaste(view, event) {
+            const text = event.clipboardData?.getData("text/plain")?.trim();
+            if (!text || !getProviderFromUrl(text)) return false;
+
+            const node = view.state.schema.nodes.oEmbed.create({ url: text });
+            view.dispatch(view.state.tr.replaceSelectionWith(node));
+            return true;
+          },
+        },
+      }),
+    ];
+  },
 });
 ```
 
-When a user pastes a media URL, the editor wraps it in a single node. The serialized output is always `<o-embed url="..."></o-embed>`: one shape, regardless of provider.
+When a user pastes a supported media URL, the handler wraps it in one node. The serialized output is always `<o-embed url="..."></o-embed>` regardless of provider.
+
+### CKEditor 5
+
+CKEditor 5's `MediaEmbed` plugin can output `<o-embed>` directly instead of `<oembed>`:
+
+```ts
+ClassicEditor.create(document.querySelector("#editor")!, {
+  mediaEmbed: {
+    elementName: "o-embed",
+  },
+});
+```
+
+On the published page, load `@social-embed/wc` once so every `<o-embed url="...">` upgrades into a responsive player:
+
+```html
+<script type="module" src="https://esm.sh/@social-embed/wc"></script>
+```
+
+Check that your CKEditor media provider list matches the platforms supported by `@social-embed/lib` (YouTube, Vimeo, Spotify, Loom, Wistia, EdPuzzle, and DailyMotion). If you have existing `<oembed url="...">` records stored in your database, either convert the tag name to `<o-embed>` when rendering/migrating or map `oembed` tags server-side before sending HTML to the browser.
 
 ## Markdown and MDX
 
@@ -69,7 +111,7 @@ See [Security & validation](/security-and-validation/#sanitizer-allowlists) for 
 
 ## Database and CMS content
 
-Store embeds either as `<o-embed>` tags inside HTML columns or as raw URLs in structured fields.
+Already storing media links? Keep your existing schema. Store embeds either as `<o-embed>` tags inside HTML columns or as raw URLs in structured fields.
 
 Store the tag in an HTML body column:
 
@@ -85,6 +127,13 @@ Or store the raw URL in a dedicated column and render `<o-embed url="...">` in y
 INSERT INTO posts (embed_url) VALUES (
   'https://youtu.be/Bd8_vO5zrjo'
 );
+```
+
+Storing the original URL avoids losing playback parameters that an ID-only column drops. For example, unlisted Vimeo URLs include a privacy hash required by the player:
+
+```text
+Stored URL: https://vimeo.com/123456789/0a1b2c3d4e
+Embed src:  https://player.vimeo.com/video/123456789?h=0a1b2c3d4e
 ```
 
 At render time, load `@social-embed/wc` once and every `<o-embed>` on the page resolves automatically.

@@ -1,29 +1,44 @@
 ---
 title: Overview
 pageTitle: "@social-embed/lib"
-description: Zero-dependency TypeScript library for detecting media platforms, extracting IDs, and generating embed URLs across browsers, Node.js, and edge runtimes.
+description: Zero-dependency TypeScript media URL parser to detect platforms, extract video and audio IDs, and generate embed URLs in browsers, Node.js, and build pipelines.
 tableOfContents: true
 slug: lib
 sidebar:
   order: 1
 ---
 
-`@social-embed/lib` is a zero-dependency TypeScript library for detecting media platforms, extracting IDs from URLs, and generating embeddable URLs. It runs in browsers, Node.js 22+, Bun, Deno, and edge workers.
+`@social-embed/lib` is a zero-dependency TypeScript library (~2 kB gzipped) for parsing media URLs, extracting video and audio IDs, and converting share links to iframe embed URLs. No API key, no backend required: it runs in browsers, Node.js 22+, Bun, Deno, edge workers, and build pipelines.
 
 ```ts
-import { convertUrlToEmbedUrl } from "@social-embed/lib";
+import {
+  convertUrlToEmbedUrl,
+  getProviderFromUrl,
+  getYouTubeIdFromUrl,
+} from "@social-embed/lib";
 
-convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
-// "https://www.youtube.com/embed/Bd8_vO5zrjo"
+const url = "https://youtu.be/Bd8_vO5zrjo";
+
+getProviderFromUrl(url)?.name; // "YouTube"
+getYouTubeIdFromUrl(url); // "Bd8_vO5zrjo"
+convertUrlToEmbedUrl(url); // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ```
 
 ## What it does
 
-- **Universal conversion**: `convertUrlToEmbedUrl()` handles all registered providers in one call.
+- **Universal conversion**: `convertUrlToEmbedUrl()` converts YouTube, YouTube Shorts, Vimeo (including unlisted privacy-hash URLs), Spotify, Loom, Wistia, EdPuzzle, and DailyMotion links in one call.
 - **Provider detection**: `getProviderFromUrl()` identifies which platform a URL belongs to.
-- **Extensible registry**: Add custom providers with `defaultRegistry.register()`.
-- **Zero dependencies**: No npm dependencies and no DOM requirement.
-- **Type-safe**: Full TypeScript with exported `EmbedProvider` type and `EmbedProviderRegistry` class.
+- **ID extraction**: use per-provider helpers like `getYouTubeIdFromUrl()` or call `provider.getIdFromUrl(url)` on a matched provider.
+- **Preserves unlisted Vimeo privacy hashes**: `https://vimeo.com/123456789/0a1b2c3d4e` converts to `https://player.vimeo.com/video/123456789?h=0a1b2c3d4e`.
+- **Extensible registry**: add custom providers with `defaultRegistry.register()` or an isolated `EmbedProviderRegistry`.
+- **Zero dependencies**: no npm dependencies and no DOM requirement.
+- **Type-safe**: full TypeScript declarations with exported `EmbedProvider` type and `EmbedProviderRegistry` class.
+
+## Current limits
+
+- **Start-time query parameters**: timestamps such as YouTube `?t=95` are not currently preserved in converted embed URLs.
+- **Custom provider scope**: registering a provider on `defaultRegistry` extends `@social-embed/lib` in your app; it does not automatically extend the published `<o-embed>` CDN bundle.
+- **Unsupported platforms**: Twitter/X, Instagram, and TikTok are not included, and no external oEmbed HTTP requests are made.
 
 ## What to read next
 
@@ -31,14 +46,15 @@ convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
 - [Examples](/lib/examples/): Universal conversion, per-provider functions, and detection
 - [API reference](/lib/api-reference/): All exports, types, and function signatures
 - [Providers](/lib/providers/): The `EmbedProvider` interface and custom providers
-- [Interactive playground](/lib/playground/): Test URL parsing live in your browser
+- [Migrating from js-video-url-parser](/lib/migrating-from-js-video-url-parser/): Replace the archived parser with `@social-embed/lib`
+- [Interactive playground](/lib/playground/): Parse URLs and generate embed URLs live in your browser
 - [External sandboxes](/lib/playground/external/): Open starter templates on CodePen, JSFiddle, and StackBlitz
 - [`@social-embed/lib` on npm](https://www.npmjs.com/package/@social-embed/lib): Package details and version history
 
 ## How it fits
 
-This library handles steps 1 to 3 of the social-embed pipeline (detect, extract, build). It is used internally by the [`<o-embed>` web component](/wc/), and works standalone for:
+This library handles steps 1 to 3 of the social-embed pipeline (detect, extract, build). It powers the [`<o-embed>` Web Component](/wc/), and works standalone for:
 
-- **Server-side URL validation**: Check whether a URL matches a recognized provider before storing it.
-- **Custom renderers**: Build your own embed UI in React, Vue, Svelte, or any framework.
-- **Content pipelines**: Transform URLs in batch processing, API endpoints, or build steps.
+- **Server-side URL validation**: check whether a URL matches a recognized provider before storing it.
+- **Custom renderers**: build your own embed UI in React, Vue, Svelte, or any framework.
+- **Content pipelines**: transform URLs in batch processing, API endpoints, or build steps.

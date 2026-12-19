@@ -1,0 +1,89 @@
+---
+title: From js-video-url-parser
+pageTitle: "Migrating from js-video-url-parser to @social-embed/lib"
+description: Replace archived js-video-url-parser with @social-embed/lib for TypeScript media URL parsing, video ID extraction, and embed URL conversion.
+sidebar:
+  label: From js-video-url-parser
+  order: 35
+---
+
+`js-video-url-parser` was archived on April 24, 2026. If you only need URL parsing, ID extraction, and iframe embed URL generation for mainstream video and audio platforms, `@social-embed/lib` is a zero-dependency TypeScript replacement (~2 kB gzipped).
+
+## Install
+
+```console
+$ npm install @social-embed/lib
+```
+
+Requires Node.js 22 or newer for server-side use. Works in browsers, Node.js, Bun, Deno, and edge workers.
+
+## Common replacements
+
+| Task | `js-video-url-parser` | `@social-embed/lib` |
+| --- | --- | --- |
+| Detect provider | `urlParser.parse(url)?.provider` | `getProviderFromUrl(url)?.name` |
+| Extract video ID | `urlParser.parse(url)?.id` | `getYouTubeIdFromUrl(url)` or `provider.getIdFromUrl(url)` |
+| Build embed URL | `urlParser.create({ videoInfo, format: "embed" })` | `convertUrlToEmbedUrl(url)` |
+| TypeScript types | Community / partial | Shipped in package |
+
+### Detect provider and extract ID
+
+```ts
+import { getProviderFromUrl } from "@social-embed/lib";
+
+const url = "https://youtu.be/Bd8_vO5zrjo";
+const provider = getProviderFromUrl(url);
+
+if (provider) {
+  const id = provider.getIdFromUrl(url);
+  // YouTube: "Bd8_vO5zrjo"
+  // Spotify: ["trackId", "track"]
+  // Unlisted Vimeo: ["123456789", "0a1b2c3d4e"]
+}
+```
+
+### Convert directly to an embed URL
+
+```ts
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
+convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
+// "https://www.youtube.com/embed/Bd8_vO5zrjo"
+
+convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e");
+// "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"
+```
+
+### Per-provider helpers
+
+When you already know the platform, import the provider helper directly:
+
+```ts
+import {
+  getVimeoHashFromUrl,
+  getVimeoIdFromUrl,
+  getYouTubeIdFromUrl,
+} from "@social-embed/lib";
+
+getYouTubeIdFromUrl("https://www.youtube.com/shorts/eWasNsSa42s");
+// "eWasNsSa42s"
+
+getVimeoIdFromUrl("https://vimeo.com/123456789/0a1b2c3d4e");
+// "123456789"
+
+getVimeoHashFromUrl("https://vimeo.com/123456789/0a1b2c3d4e");
+// "0a1b2c3d4e"
+```
+
+## Return values and failures
+
+- `getProviderFromUrl(url)` returns `EmbedProvider | undefined` (`undefined` when no built-in or registered provider matches).
+- `convertUrlToEmbedUrl(url)` returns `string` (an empty string `""` when no provider matches or an ID cannot be extracted).
+- `provider.getIdFromUrl(url)` returns a string or tuple (for Spotify type/ID or unlisted Vimeo `[id, hash]`), or an empty string when parsing fails.
+
+## Compatibility gaps to check before switching
+
+- **Timestamp parsing**: `@social-embed/lib` does not currently preserve start-time query parameters such as YouTube `?t=95`.
+- **Extra platforms**: `@social-embed/lib` ships built-in support for YouTube (including Shorts), Vimeo (including unlisted privacy hashes), Spotify, Loom, Wistia, EdPuzzle, and DailyMotion. If you rely on other providers from `js-video-url-parser`, register custom entries via [`EmbedProviderRegistry`](/lib/providers/) or keep a fallback parser for those domains.
+- **Image/thumbnail URL generation**: `@social-embed/lib` generates embed URLs only, not thumbnail URLs or API metadata.
+- **Need rendered HTML?**: pair with [`@social-embed/wc`](/wc/) to render `<o-embed url="...">` natively in the browser.
