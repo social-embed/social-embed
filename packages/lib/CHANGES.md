@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.1.0-next.15 (2026-12-18)
+
 ### Bug fixes
 
 - **Wistia**: `convertUrlToEmbedUrl()` now recognizes `fast.wistia.com` and `www.wistia.com` URLs. `https://fast.wistia.com/medias/26sk4lmiix` converts to `https://fast.wistia.net/embed/iframe/26sk4lmiix`; it used to return `""`. Hosts that only resemble Wistia's, such as `wistiaXcom`, no longer match ([#77](https://github.com/social-embed/social-embed/pull/77))
