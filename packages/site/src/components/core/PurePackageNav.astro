@@ -27,20 +27,17 @@ const isLibPlaygroundExact = normalizedPath === "/lib/playground";
 const activeClass = "text-indigo-600 dark:text-indigo-400 font-medium";
 const inactiveClass =
   "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200";
-const ribbonActiveClass = "border-b-2 border-indigo-500 pb-0.5";
-const ribbonInactiveClass =
-  "border-b-2 border-transparent pb-0.5 hover:border-slate-300 dark:hover:border-slate-600";
 const headingActiveClass =
-  "text-indigo-600 dark:text-indigo-400 font-semibold no-underline leading-tight";
+  "text-indigo-600 dark:text-indigo-400 font-semibold no-underline";
 const headingInactiveClass =
-  "text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white font-semibold no-underline leading-tight";
+  "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-medium no-underline";
 ---
 
 <nav class="package-nav" aria-label="Packages">
   <!-- Navigation Ribbon -->
   <div class="nav-ribbon">
     <!-- Web Component -->
-    <div class:list={["nav-item flex flex-col items-start", isWcSection ? ribbonActiveClass : ribbonInactiveClass]}>
+    <div class="nav-item" data-active={isWcSection ? "true" : undefined}>
       <a
         href="/wc/"
         class:list={["nav-heading", isWcSection ? headingActiveClass : headingInactiveClass]}
@@ -48,7 +45,9 @@ const headingInactiveClass =
       >
         <span class="block md:hidden">wc</span>
         <span class="hidden md:block lg:hidden">web component</span>
-        <span class="hidden lg:block"><code>&lt;o-embed&gt;</code> component</span>
+        <span class="hidden lg:inline-flex items-baseline gap-[0.3em]">
+          <code>&lt;o-embed&gt;</code><span>component</span>
+        </span>
       </a>
       <span class="sub-links text-xs text-slate-600 dark:text-slate-400 no-underline">
         <span class="text-links">
@@ -65,25 +64,25 @@ const headingInactiveClass =
           >Playground</a>
         </span>
         <span class="icon-links">
-          <a href="https://github.com/social-embed/social-embed/tree/master/packages/wc" target="_blank" rel="noopener noreferrer" title="View Web Component source on GitHub" aria-label="View Web Component source on GitHub" class="inline-flex items-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
-            <GitHubIcon class="w-4 h-4" fill="currentColor" />
+          <a href="https://github.com/social-embed/social-embed/tree/master/packages/wc" target="_blank" rel="noopener noreferrer" title="View Web Component source on GitHub" aria-label="View Web Component source on GitHub" class="icon-link text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
+            <GitHubIcon class="w-3.5 h-3.5" fill="currentColor" />
           </a>
-          <a href="https://www.npmjs.com/package/@social-embed/wc" target="_blank" rel="noopener noreferrer" title="View @social-embed/wc on npm" aria-label="View @social-embed/wc on npm" class="inline-flex items-center text-slate-600 dark:text-slate-400 hover:text-[#cb3837] transition-colors">
-            <NpmIcon class="w-4 h-4" fill="currentColor" />
+          <a href="https://www.npmjs.com/package/@social-embed/wc" target="_blank" rel="noopener noreferrer" title="View @social-embed/wc on npm" aria-label="View @social-embed/wc on npm" class="icon-link text-slate-600 dark:text-slate-400 hover:text-[#cb3837] transition-colors">
+            <NpmIcon class="w-3.5 h-3.5" fill="currentColor" />
           </a>
         </span>
       </span>
     </div>
 
     <!-- Library -->
-    <div class:list={["nav-item flex flex-col items-start", isLibSection ? ribbonActiveClass : ribbonInactiveClass]}>
+    <div class="nav-item" data-active={isLibSection ? "true" : undefined}>
       <a
         href="/lib/"
         class:list={["nav-heading", isLibSection ? headingActiveClass : headingInactiveClass]}
         aria-current={isLibIndex ? "page" : undefined}
       >
-        <span class="block lg:hidden">lib</span>
-        <span class="hidden lg:block">Library</span>
+        <span class="block md:hidden">lib</span>
+        <span class="hidden md:block">library</span>
       </a>
       <span class="sub-links text-xs text-slate-600 dark:text-slate-400">
         <span class="text-links">
@@ -100,11 +99,11 @@ const headingInactiveClass =
           >Playground</a>
         </span>
         <span class="icon-links">
-          <a href="https://github.com/social-embed/social-embed/tree/master/packages/lib" target="_blank" rel="noopener noreferrer" title="View Library source on GitHub" aria-label="View Library source on GitHub" class="inline-flex items-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
-            <GitHubIcon class="w-4 h-4" fill="currentColor" />
+          <a href="https://github.com/social-embed/social-embed/tree/master/packages/lib" target="_blank" rel="noopener noreferrer" title="View Library source on GitHub" aria-label="View Library source on GitHub" class="icon-link text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
+            <GitHubIcon class="w-3.5 h-3.5" fill="currentColor" />
           </a>
-          <a href="https://www.npmjs.com/package/@social-embed/lib" target="_blank" rel="noopener noreferrer" title="View @social-embed/lib on npm" aria-label="View @social-embed/lib on npm" class="inline-flex items-center text-slate-600 dark:text-slate-400 hover:text-[#cb3837] transition-colors">
-            <NpmIcon class="w-4 h-4" fill="currentColor" />
+          <a href="https://www.npmjs.com/package/@social-embed/lib" target="_blank" rel="noopener noreferrer" title="View @social-embed/lib on npm" aria-label="View @social-embed/lib on npm" class="icon-link text-slate-600 dark:text-slate-400 hover:text-[#cb3837] transition-colors">
+            <NpmIcon class="w-3.5 h-3.5" fill="currentColor" />
           </a>
         </span>
       </span>
@@ -117,69 +116,137 @@ const headingInactiveClass =
     display: flex;
     flex: 1;
     min-width: 0;
-    align-items: center;
+    height: 100%;
+    align-items: stretch;
   }
 
-  /* Keep nav items in single row at all widths */
+  /* Keep nav items in a full-height row across all widths */
   .nav-ribbon {
     display: flex;
     flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: stretch;
+    height: 100%;
+    gap: 0.25rem;
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100%;
+  }
+
+  /* Flush bottom-edge active/hover indicator at ALL breakpoints (non-color cue, zero descender clash) */
+  .nav-item::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.375rem;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background-color: transparent;
+    transition: background-color 150ms ease;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .nav-item:not([data-active]):hover::after {
+      background-color: var(--color-slate-300);
+    }
+
+    :global([data-theme="dark"]) .nav-item:not([data-active]):hover::after {
+      background-color: var(--color-slate-600);
+    }
+  }
+
+  .nav-item[data-active="true"]::after {
+    background-color: var(--color-indigo-600);
+  }
+
+  :global([data-theme="dark"]) .nav-item[data-active="true"]::after {
+    background-color: var(--color-indigo-400);
   }
 
   .nav-heading {
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.25em;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--nav-control-size);
+    min-width: var(--nav-control-size);
+    padding-inline: 0.5rem;
+    border-radius: 0.375rem;
     font-size: 0.9375rem;
     line-height: 1.25;
     white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .nav-heading:active {
+    background-color: var(--nav-active-bg);
+  }
+
+  @media (hover: hover) {
+    .nav-heading:hover {
+      background-color: var(--nav-hover-bg);
+    }
   }
 
   .nav-heading code {
-    font-size: 0.92em;
-    line-height: 1;
+    font-size: 0.97em;
+    font-weight: inherit;
+    line-height: inherit;
   }
 
-  /* At phone width: no borders, compact display */
-  @media (max-width: 47.99rem) {
-    .nav-item {
-      padding-bottom: 0 !important;
-      border-bottom: none !important;
+  /* Ultra-narrow phones (< 360px): slight min-width trim to preserve zero overflow */
+  @media (max-width: 22.49rem) {
+    .nav-heading {
+      min-width: 38px;
+      padding-inline: 0.375rem;
     }
   }
 
-  /* Mirror bottom border+padding on top so text stays aligned */
-  @media (min-width: 48rem) {
-    .nav-item {
-      padding-top: 0.125rem;
-      border-top: 2px solid transparent;
-    }
-  }
-
-  /* When the wordmark is visible alongside single-row package links (480px–1199px),
-     nudge the smaller nav text down so its baseline sits level with `social-embed`. */
-  @media (min-width: 30rem) and (max-width: 74.99rem) {
-    .nav-ribbon {
-      transform: translateY(0.115rem);
-    }
-  }
-
-  /* Hide sub-links until 75rem (1200px) - need enough space for all header items */
+  /* Sub-links appear only on xl+ fine-pointer desktop (touch tablets keep crisp 44px single-row tabs) */
   .sub-links {
     display: none;
+    line-height: 1.25;
   }
 
-  @media (min-width: 75rem) {
+  @media (min-width: 48rem) {
+    .nav-ribbon {
+      gap: 0.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .nav-ribbon {
+      gap: 0.75rem;
+    }
+  }
+
+  @media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
+    .nav-ribbon {
+      gap: 1.5rem;
+    }
+    .nav-item::after {
+      inset-inline: 0;
+    }
     .nav-heading {
+      min-height: 0;
+      min-width: 0;
+      padding-inline: 0;
       font-size: 0.875rem;
+    }
+    .nav-heading:hover,
+    .nav-heading:active {
+      background-color: transparent;
     }
     .sub-links {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.625rem;
       width: 100%;
     }
   }
@@ -189,23 +256,20 @@ const headingInactiveClass =
     .sub-links {
       display: none !important;
     }
-
-    @media (min-width: 30rem) {
-      .nav-ribbon {
-        transform: translateY(0.115rem);
-      }
-    }
   }
 
   .icon-links {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: 0.125rem;
   }
 
-  @media (min-width: 64rem) {
-    .nav-ribbon {
-      gap: 1.25rem;
-    }
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 0.25rem;
   }
 </style>

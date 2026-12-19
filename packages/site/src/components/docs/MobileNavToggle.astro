@@ -47,16 +47,16 @@ const { showToC = false } = Astro.props;
   .mobile-nav-toggles {
     display: flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: 0.25rem;
   }
 
   .mobile-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 2.25rem;
-    width: 2.25rem;
-    border-radius: 0.375rem;
+    height: var(--nav-control-size);
+    width: var(--nav-control-size);
+    border-radius: var(--nav-control-radius);
     border: none;
     background: transparent;
     cursor: pointer;
@@ -64,20 +64,25 @@ const { showToC = false } = Astro.props;
     transition: background-color 0.15s, color 0.15s;
   }
 
-  @media (pointer: coarse) {
+  @media (max-width: 22.49rem) {
+    .mobile-nav-toggles {
+      gap: 0;
+    }
     .mobile-toggle {
-      height: 2.75rem;
-      width: 2.75rem;
+      width: 40px;
     }
   }
 
-  .mobile-toggle:hover {
-    background: var(--color-slate-800);
+  .mobile-toggle:active {
+    background: var(--nav-active-bg);
     color: var(--nav-text);
   }
 
-  :global([data-theme="light"]) .mobile-toggle:hover {
-    background: var(--color-slate-100);
+  @media (hover: hover) {
+    .mobile-toggle:hover {
+      background: var(--nav-hover-bg);
+      color: var(--nav-text);
+    }
   }
 
   .toggle-icon {
@@ -90,7 +95,7 @@ const { showToC = false } = Astro.props;
     display: flex;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64rem) {
     .sidebar-toggle {
       display: none;
     }
@@ -101,14 +106,14 @@ const { showToC = false } = Astro.props;
     display: flex;
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 80rem) {
     .toc-toggle {
       display: none;
     }
   }
 
   /* Hide entire container when no toggles visible */
-  @media (min-width: 1280px) {
+  @media (min-width: 80rem) {
     .mobile-nav-toggles {
       display: none;
     }

@@ -13,26 +13,31 @@ import logoSrc from "../../assets/img/logo.svg";
 
 <style>
   .site-title {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--nav-gap, 1rem);
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--nav-control-size);
+    min-width: var(--nav-control-size);
     font-weight: 600;
     color: var(--nav-text);
     text-decoration: none;
     white-space: nowrap;
-    min-width: 0;
-    border-radius: 0.25rem;
+    border-radius: 0.375rem;
   }
 
   .title {
-    font-size: 1.125rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     overflow: hidden;
   }
 
-  /* Visually hide wordmark on narrow phones (< 480px) so docs header never overflows */
-  @media (max-width: 29.99rem) {
+  /* Visually hide wordmark below 520px (32.5rem) so 320–519px coarse headers stay uncrowded */
+  @media (max-width: 32.49rem) {
     .site-title {
       gap: 0;
+      min-width: var(--nav-control-size);
     }
     .title {
       position: absolute;

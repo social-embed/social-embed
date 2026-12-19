@@ -271,13 +271,38 @@ const useMockData = import.meta.env.DEV;
   .search-trigger {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     border: 0;
+    border-radius: var(--nav-control-radius);
     background-color: transparent;
     color: var(--search-icon);
     cursor: pointer;
-    height: 2.5rem;
+    height: var(--nav-control-size);
+    min-width: var(--nav-control-size);
+    padding: 0;
     font-size: 1.25rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .search-trigger:disabled {
+    cursor: wait;
+  }
+
+  .search-trigger:active {
+    background-color: var(--nav-active-bg);
+  }
+
+  @media (hover: hover) {
+    .search-trigger:hover {
+      background-color: var(--nav-hover-bg);
+    }
+  }
+
+  @media (max-width: 22.49rem) {
+    .search-trigger {
+      min-width: 40px;
+    }
   }
 
   .search-trigger svg {
@@ -290,11 +315,12 @@ const useMockData = import.meta.env.DEV;
     display: none;
   }
 
-  /* Desktop: show full search button */
-  @media (min-width: 58rem) {
+  /* Desktop (lg+): show full search pill aligned in height and radius with theme control */
+  @media (min-width: 64rem) {
     .search-trigger {
+      justify-content: flex-start;
       border: 1px solid var(--search-border);
-      border-radius: 0.5rem;
+      border-radius: var(--nav-control-radius);
       padding-inline-start: 0.75rem;
       padding-inline-end: 0.5rem;
       background-color: var(--search-bg);
@@ -307,9 +333,12 @@ const useMockData = import.meta.env.DEV;
       height: 1rem;
     }
 
-    .search-trigger:hover {
-      border-color: var(--search-hover-border);
-      color: var(--search-hover-text);
+    @media (hover: hover) {
+      .search-trigger:hover {
+        background-color: var(--search-bg);
+        border-color: var(--search-hover-border);
+        color: var(--search-hover-text);
+      }
     }
 
     .search-label {
@@ -385,7 +414,7 @@ const useMockData = import.meta.env.DEV;
   .close-btn {
     display: inline-flex;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: var(--nav-control-size);
     padding: 0.375rem 0.75rem;
     border: 1px solid var(--nav-border);
     border-radius: 0.375rem;
