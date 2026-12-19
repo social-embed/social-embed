@@ -248,12 +248,12 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 
 - Move from `tsc` to `rollup` (#43)
 
-_Edited: `#43` is a pull request from before this repository was created on 2022-11-12. This repository's #43 is unrelated._
-
   This handles legacy builds and UMD build (for documentation)
 
   Before hand, `site/` had its own rollup configuration just for handling a UMD
   build.
+
+_Edited: `#43` is a pull request from before this repository was created on 2022-11-12. This repository's #43 is unrelated._
 
 See [commits](https://github.com/social-embed/social-embed/compare/@social-embed/wc@0.0.4-next.0...@social-embed/wc@0.0.5-next.0)
 
