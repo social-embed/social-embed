@@ -2,8 +2,8 @@
 /**
  * Pure Astro homepage sharing BaseLayout for canonical, OG tags, header, and footer.
  */
-import { defaultProviders } from "@social-embed/lib";
 import { Code } from "astro-expressive-code/components";
+import NpmIcon from "../components/icons/NpmIcon.astro";
 import { LibPlayground } from "../components/lib-playground/LibPlayground";
 import { MiniPlayground } from "../components/playground/MiniPlayground";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -21,7 +21,7 @@ const afterCode = `<o-embed
 ></o-embed>`;
 
 const trustSignals = [
-  `${defaultProviders.length} built-in providers`,
+  "Supports popular providers (YouTube, Spotify)",
   "Zero dependencies (lib)",
   "~2 kB lib",
   "~10 kB component",
@@ -90,7 +90,7 @@ const jsonLd = {
 
     <!-- Capabilities: even 2-col grid on mobile, quiet typographic strip on sm+ -->
     <ul
-      aria-label="Key capabilities"
+      aria-label="Capabilities"
       class="trust-strip list-none m-0 mb-10 sm:mb-12 py-3.5 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-y-2 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-300"
     >
       {
@@ -102,10 +102,10 @@ const jsonLd = {
       }
     </ul>
 
-    <!-- Before / After (build-time highlighted: 0 CLS, crisp framing in light & dark) -->
+    <!-- Before / After comparison -->
     <section aria-label="Before and after comparison" class="max-w-2xl lg:max-w-none mx-auto mb-12">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#24292e] overflow-hidden">
+        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950 overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
             <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
               Before: raw iframe HTML
@@ -116,20 +116,34 @@ const jsonLd = {
           </div>
         </div>
 
-        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-[#24292e] overflow-hidden">
+        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-slate-950 overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
             <p class="m-0 text-xs font-medium text-indigo-800 dark:text-indigo-200">
-              After: with <code class="font-mono">&lt;o-embed&gt;</code>
+              Store <code class="font-mono">&lt;o-embed&gt;</code> in backend
             </p>
           </div>
           <div class="code-compare-body flex-1 flex flex-col justify-center">
             <Code code={afterCode} lang="html" frame="none" />
           </div>
-          <p class="m-0 px-4 py-2.5 border-t border-slate-200/90 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-900/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            The URL is the data. Provider detection, embed URL construction, and rendering happen at render time.{" "}
-            <a href="#playground" class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2">
-              Try the playground
-            </a>
+          <p class="m-0 px-4 py-2.5 border-t border-slate-200/90 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Browser-compatible via <code class="font-mono">customElements</code> (<a
+              href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >MDN</a>,{" "}
+            <a
+              href="https://github.com/WICG/webcomponents"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >WICG</a>,{" "}
+            <a
+              href="https://caniuse.com/?search=Custom+Elements"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >caniuse</a>).
           </p>
         </div>
       </div>
@@ -141,7 +155,20 @@ const jsonLd = {
       >
         <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
           <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
-            Rendered output
+            Render <code class="font-mono">&lt;o-embed&gt;</code> directly in the browser via{" "}
+            <a
+              href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >Custom Element</a>{" "}
+            with{" "}
+            <a
+              href="https://lit.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >Lit</a>
           </p>
         </div>
         <div class="relative w-full aspect-video bg-slate-950">
@@ -160,6 +187,15 @@ const jsonLd = {
 
     <!-- Use cases: calm typographic 4-column row separated by hairlines -->
     <section aria-label="Integration use cases" class="mb-12 border-y border-slate-200/80 dark:border-slate-800 py-6">
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-5 max-w-3xl text-pretty leading-relaxed">
+        Use <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs font-mono">&lt;o-embed&gt;</code> to store embeds consistently, then render the same <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs font-mono">&lt;o-embed&gt;</code> natively with browser-supported, standards-compliant{" "}
+        <a
+          href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+        >Custom Elements</a>.
+      </p>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
         <a href="/integration-patterns/#rich-text-editors" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
           <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Rich text editors</p>
@@ -185,17 +221,37 @@ const jsonLd = {
       <!-- Web Component -->
       <div id="playground" class="flex flex-col scroll-mt-20">
         <div class="mb-3">
-          <div class="flex items-baseline justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-1">
             <h2 class="font-semibold text-slate-900 dark:text-slate-100" style="font-size: var(--text-section-h2);">
               Web Component
             </h2>
-            <a
-              href="/wc/"
-              aria-label="Web Component docs"
-              class="inline-flex items-center gap-1 text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline text-sm font-medium"
-            >
-              Docs <span aria-hidden="true">&rarr;</span>
-            </a>
+            <nav aria-label="Web Component links" class="quick-links flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
+              <a
+                href="/wc/"
+                aria-label="Docs for Web Component"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Docs</a>
+              <a
+                href="/wc/providers/youtube/"
+                aria-label="Examples for Web Component"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Examples</a>
+              <a
+                href="/wc/playground/"
+                aria-label="Playground for Web Component"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Playground</a>
+              <a
+                href="https://www.npmjs.com/package/@social-embed/wc"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="npm package @social-embed/wc"
+                class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-[var(--color-link)] hover:underline underline-offset-2"
+              >
+                <NpmIcon class="w-3 h-3" fill="currentColor" />
+                <span>npm</span>
+              </a>
+            </nav>
           </div>
           <p class="text-slate-600 dark:text-slate-400 text-sm">
             Render media iframes from one <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs">&lt;o-embed&gt;</code> tag.
@@ -203,29 +259,54 @@ const jsonLd = {
         </div>
         <div class="min-h-[420px] sm:min-h-[600px]">
           <MiniPlayground client:only="react" className="h-full" codeHeight="220px" iframeHeight="340px" />
+          <noscript>
+            <p class="p-4 text-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl">
+              Enable JavaScript to use the interactive playground, or browse the <a href="/wc/providers/youtube/" class="text-[var(--color-link)] underline">provider examples</a>.
+            </p>
+          </noscript>
         </div>
       </div>
 
       <!-- Library -->
       <div class="flex flex-col">
         <div class="mb-3">
-          <div class="flex items-baseline justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-1">
             <h2 class="font-semibold text-slate-900 dark:text-slate-100" style="font-size: var(--text-section-h2);">
               Library
             </h2>
-            <a
-              href="/lib/"
-              aria-label="Library docs"
-              class="inline-flex items-center gap-1 text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline text-sm font-medium"
-            >
-              Docs <span aria-hidden="true">&rarr;</span>
-            </a>
+            <nav aria-label="Library links" class="quick-links flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
+              <a
+                href="/lib/"
+                aria-label="Docs for Library"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Docs</a>
+              <a
+                href="/lib/examples/"
+                aria-label="Examples for Library"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Examples</a>
+              <a
+                href="/lib/playground/"
+                aria-label="Playground for Library"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Playground</a>
+              <a
+                href="https://www.npmjs.com/package/@social-embed/lib"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="npm package @social-embed/lib"
+                class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-[var(--color-link)] hover:underline underline-offset-2"
+              >
+                <NpmIcon class="w-3 h-3" fill="currentColor" />
+                <span>npm</span>
+              </a>
+            </nav>
           </div>
           <p class="text-slate-600 dark:text-slate-400 text-sm">
             Extract IDs, generate embed URLs, detect providers.
           </p>
         </div>
-        <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[260px]">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[260px]">
           <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5">
             <code class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
               @social-embed/lib
@@ -239,6 +320,11 @@ const jsonLd = {
           </div>
           <div class="p-3 sm:p-4">
             <LibPlayground client:only="react" mode="mini" />
+            <noscript>
+              <p class="text-sm text-slate-600 dark:text-slate-300">
+                Enable JavaScript to use the interactive playground, or browse the <a href="/lib/examples/" class="text-[var(--color-link)] underline">library examples</a>.
+              </p>
+            </noscript>
           </div>
         </div>
       </div>
@@ -277,6 +363,16 @@ const jsonLd = {
     border: 0;
     border-radius: 0;
     font-size: 0.8125rem;
+  }
+
+  @media (pointer: coarse) {
+    .quick-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 0.25rem;
+      margin-block: -0.375rem;
+    }
   }
 
   .rendered-demo-embed {
