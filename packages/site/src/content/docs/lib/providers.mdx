@@ -18,10 +18,10 @@ Each provider implements the [`EmbedProvider` interface](/lib/api-reference#embe
 
 | Member | Description |
 |--------|-------------|
-| `name` | Unique identifier (e.g., `”YouTube”`, `”Spotify”`) |
+| `name` | Unique identifier (e.g., `"YouTube"`, `"Spotify"`) |
 | `canParseUrl(url)` | Returns `true` if this provider can handle the URL |
 | `getIdFromUrl(url)` | Extracts the media ID (or `[id, type]` for Spotify, `[id, hash]` for an unlisted Vimeo video) |
-| `getEmbedUrlFromId(id)` | Builds the embed-ready URL from the extracted ID |
+| `getEmbedUrlFromId(id, ...args)` | Builds the embed-ready URL from the ID and any extra values `getIdFromUrl` returned |
 
 See the [API reference](/lib/api-reference#embedprovider-interface) for the full type definition.
 

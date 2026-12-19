@@ -20,18 +20,23 @@ Each registered provider implements `canParseUrl(url)`, which tests the URL agai
 ```ts
 import { getProviderFromUrl } from "@social-embed/lib";
 
-const provider = getProviderFromUrl("https://youtu.be/Bd8_vO5zrjo");
+const url = "https://youtu.be/Bd8_vO5zrjo";
+const provider = getProviderFromUrl(url);
 // { name: "YouTube", canParseUrl, getIdFromUrl, getEmbedUrlFromId }
 ```
 
-If no provider matches, the result is `undefined`.
+If no provider matches, the result is `undefined`, so check it before the next step:
+
+```ts
+if (!provider) throw new Error(`No provider for ${url}`);
+```
 
 ### 2. Extract ID
 
 The matching provider calls `getIdFromUrl(url)` to extract the platform-specific media identifier from the URL.
 
 ```ts
-const id = provider.getIdFromUrl("https://youtu.be/Bd8_vO5zrjo");
+const id = provider.getIdFromUrl(url);
 // "Bd8_vO5zrjo"
 ```
 
@@ -42,7 +47,8 @@ Some providers return an array: Spotify returns the ID and a content type, and V
 The provider constructs the platform-specific embed URL from the extracted ID:
 
 ```ts
-const embedUrl = provider.getEmbedUrlFromId(id);
+const [mediaId, ...extra] = Array.isArray(id) ? id : [id];
+const embedUrl = provider.getEmbedUrlFromId(mediaId, ...extra);
 // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ```
 

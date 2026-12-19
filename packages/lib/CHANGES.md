@@ -9,7 +9,17 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Bug fixes
+
+- **Wistia**: `convertUrlToEmbedUrl()` now recognizes `fast.wistia.com` and `www.wistia.com` URLs. `https://fast.wistia.com/medias/26sk4lmiix` converts to `https://fast.wistia.net/embed/iframe/26sk4lmiix`; it used to return `""`. Hosts that only resemble Wistia's, such as `wistiaXcom`, no longer match ([#77](https://github.com/social-embed/social-embed/pull/77))
+
 ## 0.1.0-next.14 (2026-12-17)
+
+### Breaking changes
+
+- **Node.js 22 or later**: `@social-embed/lib` declares `engines.node` `>=22`; `0.1.0-next.11` and earlier declared `>=18`. Projects on Node.js 18 or 20 stay on an earlier version, or upgrade Node.js first.
+
+_Edited: this entry was added after the release; the release notes left the new Node.js floor out._
 
 ### Bug fixes
 
@@ -184,6 +194,8 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 
 - Move from `tsdx` to `rollup` (#43)
 
+_Edited: `#43` here, and `#30` in the section below, are pull requests from before this repository was created on 2022-11-12. This repository's #43 and #30 are unrelated._
+
 ## 0.0.1-next.12 (2021-06-02)
 
 - Add `matcher` helper to generate regex matchers
@@ -194,5 +206,5 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 - Added normal documentation:
   https://social-embed.org/lib/
 - YouTube: Move back to single file
-- [#30](https://github.com/social-embed/social-embed/pull/30): Add loom, wistia
+- #30: Add loom, wistia
   and edpuzzle

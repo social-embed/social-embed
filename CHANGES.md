@@ -7,7 +7,11 @@ Here you can find project-wide changes. For more detailed changes:
 - [`@social-embed/lib`](https://social-embed.org/lib/release-notes)
 - [`@social-embed/wc`](https://social-embed.org/wc/release-notes)
 
-## 0.1 (unreleased)
+## 0.1 (prerelease)
+
+`0.1` is published as `0.1.0-next.N` prereleases. No final `0.1.0` has been released.
+
+_Edited: this section was headed "0.1 (unreleased)". A duplicate "Minimum Node.js version to v18+ (#12)" entry was removed, and the README overhaul entry's `#x` was corrected to `#39`._
 
 ### Features and Improvements
 
@@ -25,6 +29,7 @@ Here you can find project-wide changes. For more detailed changes:
   - Applied new sorting rules for imports and object properties
 - **Tooling**: Fix biome.jsonc `$schema` URL typo (`hchema.json` → `schema.json`)
 - **Tooling**: Workflow actions moved to their current major releases: `actions/checkout` v7 and `actions/setup-node` v7. Workflow behavior is unchanged.
+- **Tooling**: Linting and formatting moved from Biome to oxlint, oxfmt and stylelint. Biome stays only for `.astro` frontmatter, which oxfmt cannot format (#70)
 - **Releases**: `@social-embed/lib` and `@social-embed/wc` share one version and are staged on npm from CI through trusted publishing when a `v*` tag is pushed (#74)
 
 ### Breaking changes
@@ -33,6 +38,7 @@ Here you can find project-wide changes. For more detailed changes:
 - Docs: Move from docusaurus to `starlight` (#32)
 - Package managers: Move from [yarn classic] to [pnpm] (#29)
 - Minimum Node.js version to v18+ (#12)
+- Minimum Node.js version raised from v18+ to v22+: `@social-embed/lib` and `@social-embed/wc` declare `engines.node` `>=22` from `0.1.0-next.14`. Working on this repository needs `^22.22.2 || ^24.15.0 || >=26`, the floor stylelint 18 sets (#70)
 - Move from `prettier` to `biome` (#27)
 - Move from `eslint` to ~`oxc` (#26)~ `biome` (#27)
 
@@ -64,8 +70,6 @@ Here you can find project-wide changes. For more detailed changes:
 
   - Add docs/ to formatting
   - CSS and JS import ordering
-
-- Minimum Node.js version to v18+ (#12)
 
 [yarn classic]: https://classic.yarnpkg.com/
 [pnpm]: https://pnpm.io/
@@ -108,7 +112,7 @@ Here you can find project-wide changes. For more detailed changes:
   - Updated homepage fields in package.json files
   - Updated all documentation links across README and CHANGES files
 
-- Documentation overhaul: Comprehensive README improvements across the project (#x)
+- Documentation overhaul: Comprehensive README improvements across the project (#39)
   
   - Root, packages/lib, packages/wc, and packages/site README files completely revitalized
   - Enhanced project descriptions, installation guides, and usage examples

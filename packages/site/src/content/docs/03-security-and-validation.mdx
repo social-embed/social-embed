@@ -136,14 +136,23 @@ Third-party embeds (YouTube, Spotify, etc.) load external resources that may:
 
 In GDPR jurisdictions, this may require user consent before the embed loads. Strategies:
 
-**Click-to-load with slot content:** Use `<o-embed>` slot content as a consent placeholder. The embed loads only when the user takes action:
+**Click-to-load:** `<o-embed>` renders its iframe as soon as it has a `url`, and its slot content appears after the iframe, so slot content cannot hold the request back. Add the element only once the user agrees:
 
 ```html
-<o-embed url="https://youtu.be/Bd8_vO5zrjo" id="yt-embed" style="display:none">
-  <button onclick="this.parentElement.style.display='block'; this.remove()">
-    Load YouTube video (sets cookies)
-  </button>
-</o-embed>
+<div id="yt-consent">
+  <button type="button">Load YouTube video (sets cookies)</button>
+</div>
+
+<script type="module">
+  const placeholder = document.querySelector("#yt-consent");
+  placeholder.querySelector("button").addEventListener("click", () => {
+    const embed = document.createElement("o-embed");
+    embed.setAttribute("url", "https://youtu.be/Bd8_vO5zrjo");
+    placeholder.replaceWith(embed);
+  });
+</script>
 ```
 
-**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com` which uses fewer cookies. Check if your URL patterns support this before relying on it.
+Nothing is requested from YouTube until the click.
+
+**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic), with its sandbox and without fullscreen.

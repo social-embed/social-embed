@@ -369,10 +369,11 @@ element rather than a drifting family:
   the instance property. A new provider with non-default dimensions adds a
   `static <name>DefaultDimensions` following that naming pattern, not a
   special case in `render()`.
-- **CSS custom properties control the inner iframe independently of the HTML
-  attributes.** `--social-embed-iframe-width` / `--social-embed-iframe-height`
-  size the `<iframe>`; `width`/`height` attributes size the outer container.
-  Document both when either changes.
+- **The `width`/`height` attributes and the CSS custom properties both size
+  the iframe.** The attributes set its size; `--social-embed-iframe-width` /
+  `--social-embed-iframe-height` override them from CSS. The host element is
+  `display: block` and takes its size from neither. Document both when either
+  changes.
 - **One default, unnamed `<slot>`**, rendered after the `<iframe>` in every
   provider branch. Document it on the class with `@slot - <description>`, per
   the existing `@slot - Optional slot for passing child content (rendered

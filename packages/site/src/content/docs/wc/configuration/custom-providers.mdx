@@ -1,24 +1,26 @@
 ---
 title: Custom providers in the web component
-description: How custom providers work with <o-embed> dimensions and rendering
+description: What <o-embed> renders for a provider you registered yourself, and how to embed one
 sidebar:
   order: 20
 ---
 
 import { Aside } from '../../../../components/mdx';
 
-Custom providers registered via `defaultRegistry.register()` work in `<o-embed>` automatically. The web component uses the same registry as the library — when a custom provider's `canParseUrl()` matches, its `getEmbedUrlFromId()` builds the embed URL, and the component renders it as an iframe.
+`<o-embed>` builds embed URLs for the built-in providers only. A provider you register with `defaultRegistry.register()` changes what `@social-embed/lib` returns to your code. It does not change what `<o-embed>` renders: the published `@social-embed/wc` bundle carries its own copy of the library, and the element never calls a custom provider's `getEmbedUrlFromId()`.
+
+A URL that no built-in provider matches goes to the [generic fallback](/wc/providers/generic), which uses the URL unchanged as the iframe `src`. To embed a custom provider, convert the URL with the library and give `<o-embed>` the result.
 
 ## Default dimensions
 
-Custom providers use the default iframe dimensions: **560 x 315 pixels**. The built-in providers have hardcoded dimension overrides (Spotify gets 100% x 352px, YouTube Shorts gets 347 x 616px, etc.), but custom providers fall through to the generic default.
+The generic fallback uses the default iframe dimensions: **560 x 315 pixels**. The built-in providers have hardcoded dimension overrides (Spotify gets 100% x 352px, YouTube Shorts gets 347 x 616px, etc.), but every other URL gets the generic default.
 
 ## Overriding dimensions
 
 You can override dimensions per-element with attributes:
 
 ```html
-<o-embed url="https://myplatform.com/video/abc" width="800" height="450"></o-embed>
+<o-embed url="https://myplatform.com/embed/abc123" width="800" height="450"></o-embed>
 ```
 
 Or globally with CSS custom properties:
@@ -34,10 +36,12 @@ o-embed {
   CSS custom properties take visual precedence over HTML attributes. Use them for responsive layouts.
 </Aside>
 
-## Example: registering and using a custom provider
+## Example: embedding a custom provider
+
+Register the provider, convert the page URL to its embed URL, and set that as the element's `url`:
 
 ```ts
-import { defaultRegistry } from "@social-embed/lib";
+import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";
 
 defaultRegistry.register({
   name: "MyPlatform",
@@ -45,14 +49,15 @@ defaultRegistry.register({
   getIdFromUrl: (url) => url.split("/").pop() || "",
   getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
 });
+
+const embed = document.createElement("o-embed");
+embed.setAttribute("url", convertUrlToEmbedUrl("https://myplatform.com/video/abc123"));
+document.body.append(embed);
+// <iframe src="https://myplatform.com/embed/abc123" width="560" height="315">
 ```
 
-```html
-<!-- Uses default 560x315 dimensions -->
-<o-embed url="https://myplatform.com/video/abc123"></o-embed>
+Without the conversion, `<o-embed url="https://myplatform.com/video/abc123">` frames the video page itself, not the player.
 
-<!-- Override to 16:9 responsive -->
-<o-embed url="https://myplatform.com/video/abc123" width="100%" height="480"></o-embed>
-```
+The converted URL still renders through the [generic fallback](/wc/providers/generic#security-attributes), so the iframe is sandboxed and has no `allowfullscreen` or `allow` permissions: the player cannot go fullscreen.
 
 See the [library extensibility docs](/lib/examples#5-adding-a-new-provider) for the full `EmbedProvider` interface.

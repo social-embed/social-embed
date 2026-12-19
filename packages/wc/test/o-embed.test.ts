@@ -294,6 +294,16 @@ describe("o-embed", () => {
       expect(iframe?.getAttribute("frameborder")).toBe("0");
       expect(iframe?.hasAttribute("allowfullscreen")).toBe(true);
     });
+
+    it("renders Wistia embed for a fast.wistia.com URL", async () => {
+      const wistiaUrl = "https://fast.wistia.com/medias/e4a27b971d";
+      const el = await fixture(html`<o-embed url=${wistiaUrl}></o-embed>`);
+
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe?.getAttribute("src")).toBe(
+        "https://fast.wistia.net/embed/iframe/e4a27b971d",
+      );
+    });
   });
 
   // Tests for Loom

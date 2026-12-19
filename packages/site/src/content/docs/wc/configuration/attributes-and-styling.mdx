@@ -13,8 +13,8 @@ import { Aside } from '../../../../components/mdx';
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `url` | `string` | — | The media URL to embed (required) |
-| `width` | `string` | `"560"` | Width of the outer embed container |
-| `height` | `string` | `"315"` | Height of the outer embed container |
+| `width` | `string` | `"560"` | Iframe width. `--social-embed-iframe-width` overrides it. |
+| `height` | `string` | `"315"` | Iframe height. `--social-embed-iframe-height` overrides it. |
 | `allowfullscreen` | `string \| boolean` | `"true"` | Enable fullscreen button. Omitted for Spotify and generic embeds. |
 | `frameborder` | `string` | `"0"` | Iframe border width. Deprecated in HTML5 but kept for backward compatibility. |
 | `title` | `string` | (auto-generated) | Accessible iframe title. See [Title (accessibility)](#title-accessibility) below. |
@@ -43,9 +43,9 @@ YouTube playlist URLs are also supported:
 
 ## Dimensions
 
-### Outer container (HTML attributes)
+### Iframe size (HTML attributes)
 
-The `width` and `height` attributes control the outer container size:
+The `width` and `height` attributes set the size of the iframe. The `<o-embed>` element itself is a block that spans the width of its container:
 
 ```html
 <o-embed url="https://youtu.be/FTQbiNvZqaY" width="300" height="300"></o-embed>
@@ -53,9 +53,9 @@ The `width` and `height` attributes control the outer container size:
 
 <o-embed url="https://youtu.be/FTQbiNvZqaY" width="300" height="300"></o-embed>
 
-### Inner iframe (CSS custom properties)
+### Iframe size (CSS custom properties)
 
-CSS custom properties control the inner `<iframe>` sizing independently of the container:
+CSS custom properties override the `width` and `height` attributes and take any CSS length, such as `100%`:
 
 - `--social-embed-iframe-width`
 - `--social-embed-iframe-height`
@@ -110,7 +110,7 @@ The `allowfullscreen` attribute is enabled by default. To disable the fullscreen
 
 <o-embed url="https://www.youtube.com/watch?v=G_QhTdzWBJk" allowfullscreen="false"></o-embed>
 
-Values `"false"` and `"0"` disable fullscreen. The attribute is omitted entirely for Spotify embeds and [generic fallback](/wc/providers/generic) iframes.
+Fullscreen stays on for an empty attribute, `"true"` or `"1"`. Any other value, such as `"false"` or `"0"`, turns it off. The attribute is omitted entirely for Spotify embeds and [generic fallback](/wc/providers/generic) iframes.
 
 ## Title (accessibility)
 

@@ -9,7 +9,17 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Bug fixes
+
+- **Wistia**: `<o-embed>` now renders `fast.wistia.com` and `www.wistia.com` URLs as Wistia embeds. It used to frame the page URL itself in the generic sandboxed iframe. URLs on hosts that only resemble Wistia's, such as `wistiaXcom`, now render through the generic fallback ([#77](https://github.com/social-embed/social-embed/pull/77))
+
 ## 0.1.0-next.14 (2026-12-17)
+
+### Breaking changes
+
+- **Node.js 22 or later**: `@social-embed/wc` declares `engines.node` `>=22`; `0.1.0-next.13` and earlier declared `>=18`. Projects on Node.js 18 or 20 stay on an earlier version, or upgrade Node.js first.
+
+_Edited: this entry was added after the release; the release notes left the new Node.js floor out._
 
 ### Bug fixes
 
@@ -243,6 +253,8 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
   Before hand, `site/` had its own rollup configuration just for handling a UMD
   build.
 
+_Edited: `#43` is a pull request from before this repository was created on 2022-11-12. This repository's #43 is unrelated._
+
 See [commits](https://github.com/social-embed/social-embed/compare/@social-embed/wc@0.0.4-next.0...@social-embed/wc@0.0.5-next.0)
 
 ## 0.0.4-next.0 (2021-09-25)
@@ -291,13 +303,15 @@ See [commits](https://github.com/social-embed/social-embed/compare/@social-embed
 - lit-element 2.4.0 -> 2.5.1
   ([changelog](https://github.com/lit/lit-element/blob/2b39872/CHANGELOG.md))
 
-## current
+## 0.0.1-next.9 and earlier (2021-04-05)
+
+_Edited: this section was headed "current". `#29` and `#30` are pull requests
+from before this repository was created on 2022-11-12; their links pointed at
+this repository's unrelated #29 and #30, and were removed._
 
 - Added normal documentation:
   https://social-embed.org/wc/
-- [#29](https://github.com/social-embed/social-embed/pull/29) - Simplify test
-  runner with esbuild. No need to wait for builds to `dist`/
+- #29: Simplify test runner with esbuild. No need to wait for builds to `dist`/
 - Disable specRunner (runs before diff outputs on errors, making errosr harder
   to see. Also the `logger.log()` doesn't work from the earlier example.
-- [#30](https://github.com/social-embed/social-embed/pull/30): Add loom, wistia
-  and edpuzzle
+- #30: Add loom, wistia and edpuzzle
