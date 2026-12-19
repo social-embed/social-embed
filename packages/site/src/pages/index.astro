@@ -2,6 +2,7 @@
 /**
  * Pure Astro homepage sharing BaseLayout for canonical, OG tags, header, and footer.
  */
+import { defaultProviders } from "@social-embed/lib";
 import { Code } from "astro-expressive-code/components";
 import { LibPlayground } from "../components/lib-playground/LibPlayground";
 import { MiniPlayground } from "../components/playground/MiniPlayground";
@@ -20,7 +21,7 @@ const afterCode = `<o-embed
 ></o-embed>`;
 
 const trustSignals = [
-  "7 built-in providers",
+  `${defaultProviders.length} built-in providers`,
   "Zero dependencies (lib)",
   "~2 kB lib",
   "~10 kB component",
@@ -81,7 +82,7 @@ const trustSignals = [
         <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#24292e] overflow-hidden shadow-xs">
           <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
             <p class="m-0 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              Before — stored in your database
+              Before: stored in your database
             </p>
           </div>
           <div class="code-compare-body flex-1">
@@ -92,7 +93,7 @@ const trustSignals = [
         <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-[#24292e] overflow-hidden shadow-xs">
           <div class="flex items-center justify-between px-4 py-2.5 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
             <p class="m-0 text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-200">
-              After — stored now
+              After: stored now
             </p>
           </div>
           <div class="code-compare-body flex-1 flex flex-col justify-center">

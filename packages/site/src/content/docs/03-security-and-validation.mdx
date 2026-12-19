@@ -67,7 +67,7 @@ app.post("/api/embeds", (req, res) => {
     return res.status(400).json({ error: "Unsupported media provider" });
   }
 
-  // Safe to store — will match a known provider at render time
+  // Safe to store: will match a known provider at render time
   saveEmbed({ url, provider: provider.name });
 });
 ```

@@ -5,7 +5,7 @@ sidebar:
   order: 15
 ---
 
-The `url` attribute on `<o-embed>` is reactive. Changing it dynamically re-renders the embed without any DOM manipulation — the component detects the new provider and swaps the iframe automatically.
+The `url` attribute on `<o-embed>` is reactive. Changing it dynamically re-renders the embed without any DOM manipulation; the component detects the new provider and swaps the iframe automatically.
 
 ## JavaScript
 
@@ -40,7 +40,7 @@ function MediaEmbed({ url }) {
 
 ## Preview-as-you-type
 
-Reactive binding enables live preview patterns — useful in editors and CMS interfaces:
+Reactive binding enables live preview patterns in editors and CMS interfaces:
 
 ```html
 <input id="url-input" placeholder="Paste a media URL..." />

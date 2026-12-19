@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside } from '../../../../components/mdx';
 
-`<o-embed>` is a **universal embed tag**. Any valid HTTP or HTTPS URL renders as an iframe — known providers get smart defaults (dimensions, permissions, aspect ratios), while unrecognized URLs fall back to a sandboxed iframe. This makes `<o-embed>` useful even for platforms that are not built-in providers.
+`<o-embed>` is a **universal embed tag**. Any valid HTTP or HTTPS URL renders as an iframe: known providers get smart defaults (dimensions, permissions, aspect ratios), while unrecognized URLs fall back to a sandboxed iframe. This makes `<o-embed>` useful even for platforms that are not built-in providers.
 
 ## How it works
 
@@ -49,8 +49,8 @@ This means the library is strict (no match = no output) while the component is p
 
 Some sites prevent iframe embedding via HTTP headers:
 
-- `X-Frame-Options: DENY` or `SAMEORIGIN` — The browser will refuse to render the page in an iframe
-- `Content-Security-Policy: frame-ancestors 'none'` — Same effect via CSP
+- `X-Frame-Options: DENY` or `SAMEORIGIN`: The browser will refuse to render the page in an iframe
+- `Content-Security-Policy: frame-ancestors 'none'`: Same effect via CSP
 
 The generic fallback cannot work around these restrictions. If an embedded site blocks framing, the iframe will show an error or blank page.
 

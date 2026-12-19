@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Complete API reference for @social-embed/lib — all exports, types, and function signatures
+description: Complete API reference for @social-embed/lib, including all exports, types, and function signatures
 sidebar:
   order: 30
 ---
@@ -97,11 +97,13 @@ const registry = new EmbedProviderRegistry();
 
 ---
 
+import { defaultProviders } from "@social-embed/lib";
+
 ## Instances
 
 ### `defaultRegistry`
 
-A pre-configured `EmbedProviderRegistry` with all 7 built-in providers registered. This is the registry used by `convertUrlToEmbedUrl()` and `getProviderFromUrl()`.
+A pre-configured `EmbedProviderRegistry` with all built-in providers registered. This is the registry used by `convertUrlToEmbedUrl()` and `getProviderFromUrl()`.
 
 ```ts
 import { defaultRegistry } from "@social-embed/lib";
@@ -112,7 +114,7 @@ defaultRegistry.register(myCustomProvider);
 
 ### `defaultProviders`
 
-An array of all 7 built-in `EmbedProvider` objects: DailyMotion, EdPuzzle, Loom, Spotify, Vimeo, Wistia, YouTube.
+An array of all built-in `EmbedProvider` objects: {defaultProviders.map((p) => p.name).join(", ")}.
 
 ```ts
 import { defaultProviders } from "@social-embed/lib";

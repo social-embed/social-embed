@@ -162,7 +162,7 @@ export class EmbedComponent {
 
 ## SSR (Next.js, Nuxt, SvelteKit, Astro)
 
-`<o-embed>` is a Web Component that registers itself via `customElements.define()`. This must happen on the client side — the element will not render during server-side rendering.
+`<o-embed>` is a Web Component that registers itself via `customElements.define()`. This must happen on the client side; the element will not render during server-side rendering.
 
 **The HTML tag is safe to include in SSR output.** The browser treats `<o-embed>` as an unknown element until the JavaScript loads and upgrades it. Use slot content as a fallback:
 
@@ -220,7 +220,7 @@ Import `@social-embed/wc` on the client side only:
   </TabItem>
   <TabItem label="Astro">
     ```astro
-    <!-- No dynamic import needed — use a script tag -->
+    <!-- No dynamic import needed: use a script tag -->
     <script>
       import "@social-embed/wc";
     </script>

@@ -34,7 +34,7 @@ The URL is the canonical data. Provider detection, embed URL construction, and r
 
 ## Have 30 seconds?
 
-Add one script tag and one `<o-embed>` element — that's it:
+Add one script tag and one `<o-embed>` element:
 
 ```html
 <script type="module" src="https://unpkg.com/@social-embed/wc?module"></script>
@@ -123,8 +123,8 @@ See the [library docs](/lib/) for examples and the full API.
 
 ## Good to know
 
-**social-embed is a client-side URL parser, not an oEmbed protocol client.** Despite the name similarity, it does not make HTTP requests to oEmbed endpoints. It derives embed URLs locally using static pattern matching — no API keys, no server, no network requests for the URL conversion step.
+**social-embed is a client-side URL parser, not an oEmbed protocol client.** Despite the name similarity, it does not make HTTP requests to oEmbed endpoints. It derives embed URLs locally using static pattern matching: no API keys, no server, and no network requests for the URL conversion step.
 
 **It is not a security boundary.** The generic fallback renders any valid URL as an iframe. If you accept user-submitted URLs, validate them server-side with `getProviderFromUrl()` to restrict to known providers.
 
-**Requires JavaScript to render.** `<o-embed>` is a Web Component — it needs JS to upgrade and display the iframe. Without it, only the child content shows (see above).
+**Requires JavaScript to render.** `<o-embed>` is a Web Component that needs JS to upgrade and display the iframe. Without it, only the child content shows (see above).

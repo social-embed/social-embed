@@ -37,7 +37,7 @@ const OEmbed = Node.create({
 });
 ```
 
-When a user pastes a media URL, the editor wraps it in a single node. The serialized output is always `<o-embed url="..."></o-embed>` — one shape, regardless of provider.
+When a user pastes a media URL, the editor wraps it in a single node. The serialized output is always `<o-embed url="..."></o-embed>`: one shape, regardless of provider.
 
 ## Markdown and MDX
 
@@ -51,7 +51,7 @@ Watch the demo:
 Continue reading...
 ```
 
-This renders in any markdown pipeline that preserves HTML (Astro, Jekyll, MDX). Hugo strips raw HTML by default; set `markup.goldmark.renderer.unsafe = true` to keep it. The social-embed docs site itself uses this pattern — every provider page contains live `<o-embed>` tags.
+This renders in any markdown pipeline that preserves HTML (Astro, Jekyll, MDX). Hugo strips raw HTML by default; set `markup.goldmark.renderer.unsafe = true` to keep it. The social-embed docs site itself uses this pattern; every provider page contains live `<o-embed>` tags.
 
 **Sanitizer note:** Some markdown renderers strip unknown HTML tags by default (notably `react-markdown` and DOMPurify). Add `<o-embed>` to your sanitizer's allow list:
 
@@ -65,7 +65,7 @@ DOMPurify.sanitize(html, {
 
 ## Database / CMS content
 
-Store embeds as part of your content — either as tags in HTML content or as raw URLs in structured fields:
+Store embeds as part of your content, either as tags in HTML content or as raw URLs in structured fields:
 
 ```sql
 -- Option A: Store the tag in HTML content
@@ -95,4 +95,4 @@ function validateEmbedUrl(url: string): boolean {
 }
 ```
 
-This restricts embeds to known providers. The web component's generic fallback renders any valid URL — server-side validation is where the allowlist lives. See [Security & validation](/security-and-validation) for CSP configuration, sanitizer allowlists, and privacy considerations.
+This restricts embeds to known providers. The web component's generic fallback renders any valid URL, so server-side validation is where the allowlist lives. See [Security & validation](/security-and-validation) for CSP configuration, sanitizer allowlists, and privacy considerations.

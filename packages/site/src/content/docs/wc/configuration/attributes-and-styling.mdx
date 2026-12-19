@@ -12,7 +12,7 @@ import { Aside } from '../../../../components/mdx';
 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `url` | `string` | — | The media URL to embed (required) |
+| `url` | `string` | *(none)* | The media URL to embed (required) |
 | `width` | `string` | `"560"` | Iframe width. `--social-embed-iframe-width` overrides it. |
 | `height` | `string` | `"315"` | Iframe height. `--social-embed-iframe-height` overrides it. |
 | `allowfullscreen` | `string \| boolean` | `"true"` | Enable fullscreen button. Omitted for Spotify and generic embeds. |
@@ -132,4 +132,4 @@ Override with an explicit title for more descriptive labels:
 
 ## Frameborder
 
-The `frameborder` attribute defaults to `"0"` (no border). This attribute is deprecated in HTML5 — use CSS `border` instead — but is kept for backward compatibility with older browsers.
+The `frameborder` attribute defaults to `"0"` (no border). This attribute is deprecated in HTML5 (use CSS `border` instead), and is kept for backward compatibility with older browsers.

@@ -9,9 +9,9 @@ sidebar:
 
 Every `<iframe>` rendered by `<o-embed>` has a `title` attribute for screen readers. The title is resolved in this order:
 
-1. **Explicit `title` attribute** — If you set `title="..."` on the element, that value is used
-2. **Provider name** — For known providers: `"YouTube embed"`, `"Spotify embed"`, `"Vimeo embed"`, etc.
-3. **Generic fallback** — For unrecognized URLs: `"Embedded content"`
+1. **Explicit `title` attribute**: If you set `title="..."` on the element, that value is used
+2. **Provider name**: For known providers: `"YouTube embed"`, `"Spotify embed"`, `"Vimeo embed"`, etc.
+3. **Generic fallback**: For unrecognized URLs: `"Embedded content"`
 
 Override the auto-generated title for more descriptive labels:
 
@@ -32,7 +32,7 @@ No additional ARIA attributes are needed: the `title` attribute gives the iframe
 
 `<o-embed>` renders child content after the iframe, through a `<slot>`. When it renders no iframe, because `url` is empty or invalid, the child content is hidden too. Use child content for:
 
-**Accessible fallback links** — Give screen readers and non-JS contexts a usable alternative:
+**Accessible fallback links**: Give screen readers and non-JS contexts a usable alternative:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -40,7 +40,7 @@ No additional ARIA attributes are needed: the `title` attribute gives the iframe
 </o-embed>
 ```
 
-**Captions or context** — Add descriptive text below the embed:
+**Captions or context**: Add descriptive text below the embed:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -50,7 +50,7 @@ No additional ARIA attributes are needed: the `title` attribute gives the iframe
 
 ## No-JavaScript fallback
 
-`<o-embed>` is a Web Component — it requires JavaScript to upgrade and render the iframe. Before JS loads (or if JS is disabled), the custom element is treated as an unknown HTML element and only the slot content is visible.
+`<o-embed>` is a Web Component that requires JavaScript to upgrade and render the iframe. Before JS loads (or if JS is disabled), the custom element is treated as an unknown HTML element and only the slot content is visible.
 
 This makes slot content the primary fallback strategy:
 
