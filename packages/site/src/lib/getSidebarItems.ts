@@ -189,12 +189,10 @@ export async function getSidebarItems(
     return [
       ...rootSection,
       {
-        badge: { text: "lib", variant: "note" },
         items: sortItems(libItems),
         label: "Library",
       },
       {
-        badge: { text: "try it", variant: "success" },
         items: [
           { href: "/lib/playground/", label: "Interactive" },
           { href: "/lib/playground/external/", label: "More Sandboxes" },
@@ -210,13 +208,11 @@ export async function getSidebarItems(
     return [
       ...rootSection,
       {
-        badge: { text: "wc", variant: "tip" },
         items: sortItems(wcItems),
         label: "Web Component",
       },
       ...wcGroups,
       {
-        badge: { text: "try it", variant: "success" },
         items: [
           { href: "/wc/playground/", label: "Interactive" },
           { href: "/wc/playground/external/", label: "More Sandboxes" },
@@ -236,14 +232,12 @@ export async function getSidebarItems(
 
     // Library section
     {
-      badge: { text: "lib", variant: "note" },
       items: sortItems(libItems),
       label: "Library",
     },
 
     // Lib Playground (manual)
     {
-      badge: { text: "try it", variant: "success" },
       items: [
         { href: "/lib/playground/", label: "Interactive" },
         { href: "/lib/playground/external/", label: "More Sandboxes" },
@@ -253,7 +247,6 @@ export async function getSidebarItems(
 
     // Web Component section
     {
-      badge: { text: "wc", variant: "tip" },
       items: sortItems(wcItems),
       label: "Web Component",
     },
@@ -263,7 +256,6 @@ export async function getSidebarItems(
 
     // WC Playground (manual)
     {
-      badge: { text: "try it", variant: "success" },
       items: [
         { href: "/wc/playground/", label: "Interactive" },
         { href: "/wc/playground/external/", label: "More Sandboxes" },

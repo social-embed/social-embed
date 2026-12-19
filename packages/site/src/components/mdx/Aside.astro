@@ -8,7 +8,7 @@
  * - iconStyle: Icon appearance (inline, soft, solid) - can override variant default
  * - iconSize: Icon dimensions (sm, md, lg) - can override variant default
  *
- * Default variant is "hybrid" with solid icon style and lg size.
+ * Default variant is "classic" with inline icon style and md size.
  */
 interface Props {
   type?: "note" | "tip" | "caution" | "danger";
@@ -30,8 +30,8 @@ const variantDefaults: Record<
   refined: { iconSize: "md", iconStyle: "soft" },
 };
 
-const { type = "note", title, variant = "hybrid" } = Astro.props;
-const defaults = variantDefaults[variant] || variantDefaults.hybrid;
+const { type = "note", title, variant = "classic" } = Astro.props;
+const defaults = variantDefaults[variant] || variantDefaults.classic;
 const iconStyle = Astro.props.iconStyle ?? defaults.iconStyle;
 const iconSize = Astro.props.iconSize ?? defaults.iconSize;
 

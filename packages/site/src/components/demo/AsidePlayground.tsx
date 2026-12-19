@@ -67,7 +67,7 @@ function Select<T extends string>({
         {options.map((opt) => (
           <option key={opt} value={opt}>
             {opt}
-            {descriptions?.[opt] ? ` — ${descriptions[opt]}` : ""}
+            {descriptions?.[opt] ? `: ${descriptions[opt]}` : ""}
           </option>
         ))}
       </select>

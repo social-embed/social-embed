@@ -27,25 +27,55 @@ const trustSignals = [
   "~10 kB component",
   "Framework-agnostic",
   "No backend required",
-  "SSR ready",
-  "CLS guidance",
 ];
+
+const description =
+  "Paste a media URL, store one portable <o-embed> tag, and render the right embed across YouTube, Vimeo, Spotify, and more.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      description,
+      name: "social-embed",
+      url: "https://social-embed.org/",
+    },
+    {
+      "@type": "SoftwareApplication",
+      applicationCategory: "DeveloperApplication",
+      codeRepository: "https://github.com/social-embed/social-embed",
+      description,
+      license: "https://opensource.org/licenses/MIT",
+      name: "social-embed",
+      operatingSystem: "Any",
+      programmingLanguage: ["TypeScript", "JavaScript", "HTML"],
+      url: "https://social-embed.org/",
+    },
+  ],
+};
 ---
 
-<BaseLayout title="social-embed">
-  <main id="main-content" tabindex="-1" class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+<BaseLayout title="social-embed" description={description}>
+  <script
+    is:inline
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+  />
+  <main id="main-content" tabindex="-1" data-pagefind-body class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
     <!-- Hero -->
     <section class="text-center mb-8 sm:mb-10">
       <h1 class="font-bold tracking-tight text-balance mb-3 text-slate-900 dark:text-slate-100" style="font-size: var(--text-hero); line-height: 1.12;">
         social-embed
       </h1>
       <p class="text-slate-600 dark:text-slate-300 mb-6 max-w-2xl mx-auto text-pretty" style="font-size: var(--text-hero-lead); line-height: 1.5;">
-        One tag to rule all embeds. Store URLs, not embed code.
+        Paste a media URL. Store one portable tag. Render the right embed.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
         <a
           href="/getting-started/"
-          class="inline-flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+          class="inline-flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium border border-transparent hover:bg-indigo-700 transition-colors"
         >
           Get started <span aria-hidden="true">&rarr;</span>
         </a>
@@ -58,18 +88,14 @@ const trustSignals = [
       </div>
     </section>
 
-    <!-- Trust signals: structured 2-col spec grid on small displays, clean centered strip on sm+ -->
+    <!-- Capabilities: even 2-col grid on mobile, quiet typographic strip on sm+ -->
     <ul
       aria-label="Key capabilities"
-      class="list-none m-0 mb-10 sm:mb-12 py-3.5 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-5 sm:gap-y-2 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-300"
+      class="trust-strip list-none m-0 mb-10 sm:mb-12 py-3.5 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-y-2 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-300"
     >
       {
         trustSignals.map((label) => (
-          <li class="inline-flex items-center gap-2 min-w-0">
-            <span
-              aria-hidden="true"
-              class="size-1.5 rounded-full bg-indigo-500/75 dark:bg-indigo-400/75 shrink-0"
-            />
+          <li class="trust-item min-w-0">
             <span>{label}</span>
           </li>
         ))
@@ -79,10 +105,10 @@ const trustSignals = [
     <!-- Before / After (build-time highlighted: 0 CLS, crisp framing in light & dark) -->
     <section aria-label="Before and after comparison" class="max-w-2xl lg:max-w-none mx-auto mb-12">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#24292e] overflow-hidden shadow-xs">
-          <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
-            <p class="m-0 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              Before: stored in your database
+        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#24292e] overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
+            <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Before: raw iframe HTML
             </p>
           </div>
           <div class="code-compare-body flex-1">
@@ -90,10 +116,10 @@ const trustSignals = [
           </div>
         </div>
 
-        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-[#24292e] overflow-hidden shadow-xs">
-          <div class="flex items-center justify-between px-4 py-2.5 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
-            <p class="m-0 text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-200">
-              After: stored now
+        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-[#24292e] overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
+            <p class="m-0 text-xs font-medium text-indigo-800 dark:text-indigo-200">
+              After: with <code class="font-mono">&lt;o-embed&gt;</code>
             </p>
           </div>
           <div class="code-compare-body flex-1 flex flex-col justify-center">
@@ -111,15 +137,12 @@ const trustSignals = [
       <!-- Live rendered output of the After tag above -->
       <div
         id="rendered-output"
-        class="mt-5 lg:mt-6 max-w-2xl mx-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/70 overflow-hidden shadow-xs"
+        class="mt-5 lg:mt-6 max-w-2xl mx-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/70 overflow-hidden"
       >
-        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
-          <p class="m-0 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+        <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
+          <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
             Rendered output
           </p>
-          <code class="text-[0.75rem] font-mono text-slate-600 dark:text-slate-400">
-            &lt;o-embed&gt;
-          </code>
         </div>
         <div class="relative w-full aspect-video bg-slate-950">
           <o-embed
@@ -135,23 +158,23 @@ const trustSignals = [
       </div>
     </section>
 
-    <!-- Use cases -->
-    <section aria-label="Integration use cases" class="mb-12">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <a href="/integration-patterns/#rich-text-editors" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
-          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Rich text editors</p>
+    <!-- Use cases: calm typographic 4-column row separated by hairlines -->
+    <section aria-label="Integration use cases" class="mb-12 border-y border-slate-200/80 dark:border-slate-800 py-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <a href="/integration-patterns/#rich-text-editors" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Rich text editors</p>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One TipTap/ProseMirror node for every provider.</p>
         </a>
-        <a href="/integration-patterns/#markdown-and-mdx" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
-          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Markdown &amp; MDX</p>
+        <a href="/integration-patterns/#markdown-and-mdx" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Markdown &amp; MDX</p>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Survives parsing, renders in the browser.</p>
         </a>
-        <a href="/integration-patterns/#database--cms-content" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
-          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">CMS &amp; databases</p>
+        <a href="/integration-patterns/#database-and-cms-content" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">CMS &amp; databases</p>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Update the library, not your data.</p>
         </a>
-        <a href="/getting-started/#have-30-seconds" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
-          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Sandboxes</p>
+        <a href="/getting-started/#cdn-quick-start" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Static HTML &amp; CDN</p>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One CDN script, zero configuration.</p>
         </a>
       </div>
@@ -175,7 +198,7 @@ const trustSignals = [
             </a>
           </div>
           <p class="text-slate-600 dark:text-slate-400 text-sm">
-            Drop <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs">&lt;o-embed&gt;</code> anywhere.
+            Render media iframes from one <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs">&lt;o-embed&gt;</code> tag.
           </p>
         </div>
         <div class="min-h-[420px] sm:min-h-[600px]">
@@ -204,11 +227,14 @@ const trustSignals = [
         </div>
         <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[260px]">
           <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5">
+            <code class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
+              @social-embed/lib
+            </code>
             <a
               href="/lib/playground/"
-              class="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+              class="text-xs font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline"
             >
-              @social-embed/lib <span class="font-normal text-slate-600 dark:text-slate-400">(playground)</span>
+              Full playground <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
           <div class="p-3 sm:p-4">
@@ -221,6 +247,22 @@ const trustSignals = [
 </BaseLayout>
 
 <style>
+  @media (min-width: 640px) {
+    .trust-strip {
+      gap: 0.5rem 0;
+    }
+
+    .trust-item + .trust-item::before {
+      content: "·";
+      margin-inline: 0.625rem;
+      color: var(--color-slate-400);
+    }
+
+    :global([data-theme="dark"]) .trust-item + .trust-item::before {
+      color: var(--color-slate-600);
+    }
+  }
+
   .code-compare-body :global(.expressive-code) {
     margin: 0;
   }
