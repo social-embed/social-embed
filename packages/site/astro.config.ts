@@ -10,6 +10,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import { codeStylesheetIntegration } from "./plugins/astro-code-stylesheet";
 import { pagefindIntegration } from "./plugins/astro-pagefind-integration";
+import { pageHeads } from "./plugins/astro-sitemap-heads";
 import { satteriHeadingAnchors } from "./plugins/satteri-heading-anchors";
 import { satteriMermaidCodeBlocks } from "./plugins/satteri-mermaid-code-blocks";
 import { satteriSkipFirstHeading } from "./plugins/satteri-skip-first-heading";
@@ -35,6 +36,9 @@ type VitePlugin = NonNullable<ViteUserConfig["plugins"]>[number];
 const tailwindPlugin = tailwindcss() as unknown as VitePlugin;
 const localCdn = localCdnPlugin() as unknown as VitePlugin;
 const mdxMergeHeadings = viteMdxMergeHeadings() as unknown as VitePlugin;
+
+const siteUrl = process.env.SOCIAL_EMBED_SITE ?? "https://social-embed.org";
+const heads = pageHeads(siteUrl);
 
 // https://astro.build/config
 export default defineConfig({
@@ -155,8 +159,15 @@ export default defineConfig({
     expressiveCode(),
     mdx(),
     react(),
+    heads.integration,
     sitemap({
-      filter: (page) => !page.includes("/demo/"),
+      filter: (page) => heads.listed(page),
+      namespaces: {
+        image: false,
+        news: false,
+        video: false,
+        xhtml: false,
+      },
     }),
     pagefindIntegration(),
     codeStylesheetIntegration(),
@@ -184,7 +195,7 @@ export default defineConfig({
       "/wc/configuration/attributes-and-styling/",
     "/wc/configuration/url/": "/wc/configuration/attributes-and-styling/",
   },
-  site: "https://social-embed.org",
+  site: siteUrl,
   trailingSlash: "always",
   vite: {
     define: {
