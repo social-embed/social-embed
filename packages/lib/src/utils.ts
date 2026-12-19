@@ -33,6 +33,12 @@ export const matcher =
  * Returns `undefined` if no known provider matches.
  *
  * @param url - The URL to check.
+ *
+ * @example
+ * ```ts
+ * getProviderFromUrl("https://youtu.be/FTQbiNvZqaY")?.name; // => "YouTube"
+ * getProviderFromUrl("https://example.com"); // => undefined
+ * ```
  */
 export function getProviderFromUrl(url: string): EmbedProvider | undefined {
   if (!url) return undefined;
@@ -48,6 +54,13 @@ export function getProviderFromUrl(url: string): EmbedProvider | undefined {
  *
  * @param url - The user-supplied media URL (e.g., a YouTube link).
  * @returns The embeddable URL string (e.g., `https://www.youtube.com/embed/...`) or an empty string.
+ *
+ * @example
+ * ```ts
+ * convertUrlToEmbedUrl("https://youtu.be/FTQbiNvZqaY"); // => "https://www.youtube.com/embed/FTQbiNvZqaY"
+ * convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e"); // => "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"
+ * convertUrlToEmbedUrl("https://example.com"); // => ""
+ * ```
  */
 export function convertUrlToEmbedUrl(url: string): string {
   const provider = getProviderFromUrl(url);

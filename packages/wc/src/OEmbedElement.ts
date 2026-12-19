@@ -32,7 +32,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 /**
  * Represents dimension properties (width, height) as well as their unit-infused variations.
  */
-interface Dimensions {
+export interface Dimensions {
   /**
    * The raw width setting (e.g. "560" or "100%").
    */
@@ -245,7 +245,17 @@ export class OEmbedElement extends LitElement {
   /**
    * Renders the `<iframe>` for a Spotify resource (track, album, playlist, artist, show, or episode).
    *
-   * @returns A lit template containing a Spotify `<iframe>` with the correct dimensions.
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for recognized Spotify URLs and URIs.
+   * Uses {@link getSpotifyIdAndTypeFromUrl} and {@link getSpotifyEmbedUrlFromIdAndType}, with
+   * default dimensions from {@link OEmbedElement.spotifyDefaultDimensions} (`100%` × `352px`).
+   *
+   * @returns A lit template containing a Spotify `<iframe>` with `allow="encrypted-media"`.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs"></o-embed>
+   * ```
    */
   public renderSpotify(): TemplateResult {
     const [spotifyId, spotifyType] = getSpotifyIdAndTypeFromUrl(this.url);
@@ -322,11 +332,12 @@ export class OEmbedElement extends LitElement {
    * @param options - Optional `defaults` object specifying fallback width/height.
    * @returns A new `Dimensions` object with `widthWithUnits` and `heightWithUnits`.
    */
-  public calculateDefaultDimensions({
-    defaults,
-  }: {
-    defaults?: Dimensions;
-  } = {}): Dimensions {
+  public calculateDefaultDimensions(
+    options: {
+      defaults?: Dimensions;
+    } = {},
+  ): Dimensions {
+    const { defaults } = options;
     const width = this.getAttribute("width") || defaults?.width || this.width;
     const widthWithUnits = width.match(/(px|%)/) ? width : `${width}px`;
     const height =
@@ -337,10 +348,18 @@ export class OEmbedElement extends LitElement {
   }
 
   /**
-   * Renders a DailyMotion `<iframe>` using the extracted ID from `getDailyMotionIdFromUrl`.
-   * Falls back with a short message if the ID can't be found in the URL.
+   * Renders a DailyMotion `<iframe>` using the extracted ID from {@link getDailyMotionIdFromUrl}.
+   *
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for DailyMotion URLs.
+   * Displays `"Could not find dailyMotionId in <url>"` if no ID can be extracted.
    *
    * @returns A lit template containing the DailyMotion `<iframe>` or an error message.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://www.dailymotion.com/video/x7znrd0"></o-embed>
+   * ```
    */
   public renderDailyMotion(): TemplateResult {
     const dailyMotionId = getDailyMotionIdFromUrl(this.url);
@@ -380,7 +399,18 @@ export class OEmbedElement extends LitElement {
   /**
    * Renders a Vimeo `<iframe>` from a recognized Vimeo URL.
    *
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for Vimeo URLs.
+   * Uses {@link getVimeoIdFromUrl}, {@link getVimeoHashFromUrl}, and {@link getVimeoEmbedUrlFromId}
+   * so unlisted video privacy hashes (`?h=...`) are preserved. Default dimensions come from
+   * {@link OEmbedElement.vimeoDefaultDimensions} (`640` × `268px`).
+   *
    * @returns A lit template containing a Vimeo `<iframe>` or an error message if no ID found.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://vimeo.com/134668506"></o-embed>
+   * ```
    */
   public renderVimeo(): TemplateResult {
     const vimeoId = getVimeoIdFromUrl(this.url);
@@ -406,7 +436,8 @@ export class OEmbedElement extends LitElement {
   }
 
   /**
-   * Default dimension overrides for YouTube Shorts (9:16 portrait aspect ratio).
+   * Default dimension overrides for YouTube Shorts (`347` × `616px`, 9:16 portrait aspect ratio).
+   * Mirrors {@link YOUTUBE_SHORTS_DIMENSIONS}.
    */
   public static youTubeShortsDefaultDimensions: Dimensions = {
     height: String(YOUTUBE_SHORTS_DIMENSIONS.height),
@@ -417,8 +448,24 @@ export class OEmbedElement extends LitElement {
 
   /**
    * Renders a YouTube `<iframe>` from a recognized YouTube URL.
-   * Automatically uses 9:16 portrait dimensions for YouTube Shorts URLs.
-   * Returns an empty template if no ID can be extracted.
+   *
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for YouTube watch, `youtu.be`, and Shorts URLs.
+   * Uses {@link getYouTubeIdFromUrl} and {@link getYouTubeEmbedUrlFromId}. Shorts URLs switch to
+   * {@link OEmbedElement.youTubeShortsDefaultDimensions} (`347` × `616px`) when neither `width` nor
+   * `height` is set explicitly.
+   *
+   * @returns A lit template containing a YouTube `<iframe>`, or an empty template if no ID is found.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://youtu.be/FTQbiNvZqaY"></o-embed>
+   * ```
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://www.youtube.com/shorts/eWasNsSa42s"></o-embed>
+   * ```
    */
   public renderYouTube(): TemplateResult {
     const youtubeId = getYouTubeIdFromUrl(this.url);
@@ -454,7 +501,19 @@ export class OEmbedElement extends LitElement {
 
   /**
    * Renders a generic `<iframe>` for valid but unrecognized URLs.
-   * If the URL is invalid, `render()` won't call this method.
+   *
+   * @remarks
+   * Called by {@link OEmbedElement.render} when {@link getProviderFromUrl} returns `undefined` and
+   * {@link isValidUrl} returns `true`. Sets `sandbox="allow-scripts allow-same-origin allow-popups"`
+   * and `referrerpolicy="no-referrer"`. Target sites that send `X-Frame-Options` or restrictive
+   * `frame-ancestors` CSP headers will block framing in the browser.
+   *
+   * @returns A lit template containing a sandboxed generic `<iframe>`.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://netlify.com/"></o-embed>
+   * ```
    */
   public renderIframe(): TemplateResult {
     const { width, height } = this.getDefaultDimensions(this.provider);
@@ -484,7 +543,18 @@ export class OEmbedElement extends LitElement {
 
   /**
    * Renders an EdPuzzle `<iframe>` from a recognized EdPuzzle URL.
-   * Displays an error message if no ID can be extracted.
+   *
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for EdPuzzle URLs.
+   * Uses {@link getEdPuzzleIdFromUrl} and {@link getEdPuzzleEmbedUrlFromId} with default
+   * dimensions from {@link OEmbedElement.edPuzzleDefaultDimensions} (`470` × `404px`).
+   *
+   * @returns A lit template containing an EdPuzzle `<iframe>`, or an error message if no ID is found.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://edpuzzle.com/media/614e043c70f76141bae09d68"></o-embed>
+   * ```
    */
   public renderEdPuzzle(): TemplateResult {
     if (!this.url) {
@@ -523,7 +593,19 @@ export class OEmbedElement extends LitElement {
 
   /**
    * Renders a Wistia `<iframe>` from a recognized Wistia URL.
-   * Displays an error message if no ID can be extracted.
+   *
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for Wistia `wistia.com`, account
+   * subdomain, `fast.wistia.net`, and `wi.st` URLs. Uses {@link getWistiaIdFromUrl} and
+   * {@link getWistiaEmbedUrlFromId} with default dimensions from
+   * {@link OEmbedElement.wistiaDefaultDimensions} (`470` × `404px`).
+   *
+   * @returns A lit template containing a Wistia `<iframe>`, or an error message if no ID is found.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://support.wistia.com/medias/26sk4lmiix"></o-embed>
+   * ```
    */
   public renderWistia(): TemplateResult {
     if (!this.url) {
@@ -562,7 +644,18 @@ export class OEmbedElement extends LitElement {
 
   /**
    * Renders a Loom `<iframe>` from a recognized Loom URL.
-   * Displays an error message if no ID can be extracted.
+   *
+   * @remarks
+   * Called automatically by {@link OEmbedElement.render} for Loom share URLs.
+   * Uses {@link getLoomIdFromUrl} and {@link getLoomEmbedUrlFromId} with default dimensions
+   * from {@link OEmbedElement.loomDefaultDimensions} (`470` × `404px`).
+   *
+   * @returns A lit template containing a Loom `<iframe>`, or an error message if no ID is found.
+   *
+   * @example
+   * ```html
+   * <o-embed url="https://www.loom.com/share/6670e3eba3c84dc09ada8306c7138075"></o-embed>
+   * ```
    */
   public renderLoom(): TemplateResult {
     if (!this.url) {

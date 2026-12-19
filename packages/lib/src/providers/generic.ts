@@ -3,6 +3,12 @@
  *
  * @param url - Candidate URL string.
  * @returns `true` if `url` parses with `new URL()` and uses HTTP or HTTPS.
+ *
+ * @example
+ * ```ts
+ * isValidUrl("https://netlify.com/"); // => true
+ * isValidUrl("not-a-url"); // => false
+ * ```
  */
 export const isValidUrl = (url: string): boolean => {
   try {

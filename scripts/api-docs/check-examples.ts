@@ -15,10 +15,16 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "../..");
 const modelPath = path.join(repoRoot, "packages/site/src/data/api-model.json");
 
+type DocExample = string | { code: string; lang?: string };
+
+const exampleCode = (ex: DocExample): string =>
+  typeof ex === "string" ? ex : ex.code;
+
 interface ApiModelMember {
   description?: string;
-  examples?: string[];
+  examples?: DocExample[];
   name: string;
+  remarks?: string;
   returns?: string;
   throws?: string;
 }
@@ -26,9 +32,10 @@ interface ApiModelMember {
 interface ApiModelSubset {
   lib: {
     exports: Array<{
-      examples: string[];
+      examples: DocExample[];
       members?: ApiModelMember[];
       name: string;
+      remarks?: string;
       returns?: string;
       summary?: string;
       throws?: string;
@@ -37,25 +44,56 @@ interface ApiModelSubset {
   wc: {
     attributes: Array<{
       description?: string;
-      examples?: string[];
+      examples?: DocExample[];
+      name: string;
+      remarks?: string;
+    }>;
+    cssProps?: Array<{
+      description?: string;
+      examples?: DocExample[];
       name: string;
     }>;
-    examples?: string[];
+    examples?: DocExample[];
     methods: Array<{
       description?: string;
-      examples?: string[];
+      examples?: DocExample[];
       name: string;
+      provider?: string;
+      remarks?: string;
       returns?: string;
       throws?: string;
     }>;
     properties?: Array<{
       description?: string;
-      examples?: string[];
+      examples?: DocExample[];
       name: string;
+      remarks?: string;
+    }>;
+    remarks?: string;
+    slots?: Array<{
+      description?: string;
+      examples?: DocExample[];
+      name: string;
+    }>;
+    staticDefaults?: Array<{
+      description?: string;
+      examples?: DocExample[];
+      name: string;
+      provider?: string;
+      remarks?: string;
     }>;
     summary?: string;
   };
 }
+
+interface WcSemanticCheck {
+  label: string;
+  mode: "fallback" | "general" | "provider";
+  provider?: string;
+  url: string;
+}
+
+const wcSemanticChecks: WcSemanticCheck[] = [];
 
 interface ExtractedExample {
   code: string;
@@ -165,23 +203,55 @@ function transformDoctestAssertions(code: string): string {
     .join("\n");
 }
 
+function checkWcExampleHtml(
+  html: string,
+  sourceLabel: string,
+  semantic: { mode: "fallback" | "general" | "provider"; provider?: string },
+): void {
+  checkHtmlEmbedAttrs(html, sourceLabel);
+  for (const match of html.matchAll(/<o-embed\b([^>]*)>/gi)) {
+    const attrs = match[1] ?? "";
+    const tagEnd = (match.index ?? 0) + match[0].length;
+    if (attrs.trimEnd().endsWith("/")) {
+      attrErrors.push(
+        `${sourceLabel}: self-closing <o-embed /> is invalid in HTML5 (use </o-embed>)`,
+      );
+      continue;
+    }
+    const rest = html.slice(tagEnd);
+    if (!/<\/o-embed\s*>/i.test(rest)) {
+      attrErrors.push(`${sourceLabel}: missing closing </o-embed> tag`);
+    }
+    const urlMatch = /\burl\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const url = (urlMatch?.[1] ?? urlMatch?.[2] ?? "").trim();
+    if (!url) continue;
+    wcSemanticChecks.push({
+      label: sourceLabel,
+      mode: semantic.mode,
+      provider: semantic.provider,
+      url,
+    });
+  }
+}
+
 // 1. Collect @example blocks and prose fences from @social-embed/lib exports & members.
 for (const exp of model.lib.exports) {
   for (let i = 0; i < exp.examples.length; i += 1) {
     examples.push({
-      code: autoImportLib(exp.examples[i], exp.name),
+      code: autoImportLib(exampleCode(exp.examples[i]), exp.name),
       label: `lib:${exp.name}#${i + 1}`,
       runnable: true,
     });
   }
   collectFencedFromProse(exp.summary, `lib:${exp.name}`, exp.name);
+  collectFencedFromProse(exp.remarks, `lib:${exp.name}@remarks`, exp.name);
   collectFencedFromProse(exp.returns, `lib:${exp.name}@returns`, exp.name);
   collectFencedFromProse(exp.throws, `lib:${exp.name}@throws`, exp.name);
   for (const member of exp.members ?? []) {
     const memberExamples = member.examples ?? [];
     for (let i = 0; i < memberExamples.length; i += 1) {
       examples.push({
-        code: autoImportLib(memberExamples[i], exp.name),
+        code: autoImportLib(exampleCode(memberExamples[i]), exp.name),
         label: `lib:${exp.name}.${member.name}#${i + 1}`,
         runnable: true,
       });
@@ -191,31 +261,77 @@ for (const exp of model.lib.exports) {
       `lib:${exp.name}.${member.name}`,
       exp.name,
     );
+    collectFencedFromProse(
+      member.remarks,
+      `lib:${exp.name}.${member.name}@remarks`,
+      exp.name,
+    );
   }
 }
 
-// 1b. Collect WC JSDoc HTML/TS examples.
+// 1b. Collect WC JSDoc HTML/TS examples across every surface.
 for (const raw of model.wc.examples ?? []) {
-  checkHtmlEmbedAttrs(raw, "wc:OEmbedElement");
+  checkWcExampleHtml(exampleCode(raw), "wc:OEmbedElement", {
+    mode: "general",
+  });
 }
 collectFencedFromProse(model.wc.summary, "wc:OEmbedElement");
+collectFencedFromProse(model.wc.remarks, "wc:OEmbedElement@remarks");
 for (const attr of model.wc.attributes) {
   for (const raw of attr.examples ?? []) {
-    checkHtmlEmbedAttrs(raw, `wc:attr:${attr.name}`);
+    checkWcExampleHtml(exampleCode(raw), `wc:attr:${attr.name}`, {
+      mode: "general",
+    });
   }
   collectFencedFromProse(attr.description, `wc:attr:${attr.name}`);
+  collectFencedFromProse(attr.remarks, `wc:attr:${attr.name}@remarks`);
 }
 for (const prop of model.wc.properties ?? []) {
   for (const raw of prop.examples ?? []) {
-    checkHtmlEmbedAttrs(raw, `wc:prop:${prop.name}`);
+    checkWcExampleHtml(exampleCode(raw), `wc:prop:${prop.name}`, {
+      mode: "general",
+    });
   }
   collectFencedFromProse(prop.description, `wc:prop:${prop.name}`);
+  collectFencedFromProse(prop.remarks, `wc:prop:${prop.name}@remarks`);
+}
+for (const def of model.wc.staticDefaults ?? []) {
+  for (const raw of def.examples ?? []) {
+    checkWcExampleHtml(exampleCode(raw), `wc:default:${def.name}`, {
+      mode: def.provider ? "provider" : "general",
+      provider: def.provider,
+    });
+  }
+}
+for (const slot of model.wc.slots ?? []) {
+  for (const raw of slot.examples ?? []) {
+    checkWcExampleHtml(exampleCode(raw), `wc:slot:${slot.name}`, {
+      mode: "general",
+    });
+  }
+}
+for (const css of model.wc.cssProps ?? []) {
+  for (const raw of css.examples ?? []) {
+    checkWcExampleHtml(exampleCode(raw), `wc:css:${css.name}`, {
+      mode: "general",
+    });
+  }
 }
 for (const method of model.wc.methods) {
+  const mode =
+    method.name === "renderIframe"
+      ? "fallback"
+      : method.provider
+        ? "provider"
+        : "general";
   for (const raw of method.examples ?? []) {
-    checkHtmlEmbedAttrs(raw, `wc:method:${method.name}`);
+    checkWcExampleHtml(exampleCode(raw), `wc:method:${method.name}`, {
+      mode,
+      provider: method.provider,
+    });
   }
   collectFencedFromProse(method.description, `wc:method:${method.name}`);
+  collectFencedFromProse(method.remarks, `wc:method:${method.name}@remarks`);
 }
 
 // 2. Collect README + docs HTML `<o-embed>` attribute validation.
@@ -363,7 +479,28 @@ try {
       `{\n  const { ${destructured} } = lib;\n  const logs = [];\n  console.log = (...a) => logs.push(a);\n  try {\n${stripped}\n  } finally {\n    console.log = origLog;\n  }\n  results.push({ label: ${JSON.stringify(ex.label)}, count: logs.length });\n}`,
     );
   }
-  lines.push(`console.log("EXEC_OK:" + results.length);`);
+  for (const check of wcSemanticChecks) {
+    lines.push(`{
+  const url = ${JSON.stringify(check.url)};
+  const provider = lib.getProviderFromUrl(url);
+  if (${JSON.stringify(check.mode)} === "provider") {
+    assert.equal(provider?.name.toLowerCase(), ${JSON.stringify(check.provider)}, ${JSON.stringify(`${check.label}: URL did not match provider ${check.provider}`)});
+    const embedUrl = lib.convertUrlToEmbedUrl(url);
+    assert.ok(embedUrl.startsWith("https://"), ${JSON.stringify(`${check.label}: expected https embed URL`)});
+    if (${JSON.stringify(check.url)}.includes("/shorts/")) {
+      assert.equal(lib.isYouTubeShortsUrl(url), true, ${JSON.stringify(`${check.label}: expected YouTube Shorts URL`)});
+    }
+  } else if (${JSON.stringify(check.mode)} === "fallback") {
+    assert.equal(lib.isValidUrl(url), true, ${JSON.stringify(`${check.label}: expected valid fallback URL`)});
+    assert.equal(provider, undefined, ${JSON.stringify(`${check.label}: expected unrecognized URL for generic fallback`)});
+  } else {
+    assert.ok(Boolean(provider) || lib.isValidUrl(url), ${JSON.stringify(`${check.label}: expected valid media URL or recognized URI`)});
+  }
+}`);
+  }
+  lines.push(
+    `console.log("EXEC_OK:" + results.length + ":WC_OK:" + ${wcSemanticChecks.length});`,
+  );
   writeFileSync(runnerPath, lines.join("\n"));
 
   const execOut = execFileSync(process.execPath, [runnerPath], {
@@ -375,7 +512,7 @@ try {
     process.exit(1);
   }
   console.log(
-    `doc-examples check: ok (${examples.length} TS examples typechecked & executed, ${docFiles.length} doc files checked for <o-embed> attrs)`,
+    `doc-examples check: ok (${examples.length} TS examples typechecked & executed, ${wcSemanticChecks.length} WC <o-embed> examples verified semantically, ${docFiles.length} doc files checked for <o-embed> attrs)`,
   );
 } finally {
   rmSync(tmpDir, { force: true, recursive: true });

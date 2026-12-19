@@ -87,6 +87,13 @@ export const getWistiaEmbedUrlFromId = (id: string): string =>
 
 /**
  * A provider implementation for Wistia, following the {@link EmbedProvider} interface.
+ *
+ * @example
+ * ```ts
+ * WistiaProvider.canParseUrl("https://support.wistia.com/medias/26sk4lmiix"); // => true
+ * WistiaProvider.getIdFromUrl("https://acme.wistia.com/medias/26sk4lmiix"); // => "26sk4lmiix"
+ * WistiaProvider.getEmbedUrlFromId("26sk4lmiix"); // => "https://fast.wistia.net/embed/iframe/26sk4lmiix"
+ * ```
  */
 export const WistiaProvider: EmbedProvider = {
   /**

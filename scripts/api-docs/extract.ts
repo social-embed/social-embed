@@ -14,12 +14,18 @@ export interface DocParam {
   type?: string;
 }
 
+export interface DocExample {
+  code: string;
+  lang?: string;
+}
+
 export interface DocMember {
   description: string;
-  examples: string[];
+  examples: DocExample[];
   kind: "method" | "property";
   name: string;
   params: DocParam[];
+  remarks?: string;
   returnType?: string;
   returns?: string;
   signature: string;
@@ -30,12 +36,13 @@ export interface DocMember {
 
 export interface LibExportEntry {
   anchor: string;
-  examples: string[];
+  examples: DocExample[];
   group: string;
   kind: "class" | "const" | "function" | "interface";
   members: DocMember[];
   name: string;
   params: DocParam[];
+  remarks?: string;
   returnType?: string;
   returns?: string;
   signature: string;
@@ -49,24 +56,28 @@ export interface WcAttributeEntry {
   anchor: string;
   defaultValue?: string;
   description: string;
-  examples: string[];
+  examples: DocExample[];
   name: string;
+  remarks?: string;
   source: { file: string; line: number };
   type: string;
 }
 
 export interface WcNamedEntry {
   anchor: string;
+  defaultValue?: string;
   description: string;
-  examples: string[];
+  examples: DocExample[];
   name: string;
   params?: DocParam[];
   provider?: string;
+  remarks?: string;
   returnType?: string;
   returns?: string;
   signature?: string;
   source?: { file: string; line: number };
   throws?: string;
+  valueType?: string;
 }
 
 export interface ApiModel {
@@ -78,10 +89,11 @@ export interface ApiModel {
     attributes: WcAttributeEntry[];
     className: "OEmbedElement";
     cssProps: WcNamedEntry[];
-    examples: string[];
+    examples: DocExample[];
     methods: WcNamedEntry[];
     package: "@social-embed/wc";
     properties: WcNamedEntry[];
+    remarks?: string;
     slots: WcNamedEntry[];
     source: { file: string; line: number };
     staticDefaults: WcNamedEntry[];
@@ -99,14 +111,23 @@ function relSource(decl: ts.Node): { file: string; line: number } {
   };
 }
 
-function extractExamplesFromTags(tags: readonly ts.JSDocTagInfo[]): string[] {
-  const examples: string[] = [];
+function extractExamplesFromTags(
+  tags: readonly ts.JSDocTagInfo[],
+  defaultLang = "ts",
+): DocExample[] {
+  const examples: DocExample[] = [];
   for (const tag of tags) {
     if (tag.name !== "example") continue;
     const text = ts.displayPartsToString(tag.text).trim();
     if (!text) continue;
-    const fence = /```[a-zA-Z]*\n([\s\S]*?)```/.exec(text);
-    examples.push((fence ? fence[1] : text).trim());
+    const fence = /```([a-zA-Z]*)\n([\s\S]*?)```/.exec(text);
+    if (fence) {
+      const lang = fence[1]?.trim().toLowerCase() || defaultLang;
+      examples.push({ code: fence[2].trim(), lang });
+    } else {
+      const lang = text.trimStart().startsWith("<") ? "html" : defaultLang;
+      examples.push({ code: text, lang });
+    }
   }
   return examples;
 }
@@ -265,12 +286,14 @@ function extractMembers(
       signature = `${name}: ${valueType}`;
     }
 
+    const memberRemarks = tagText(tags, "remarks");
     members.push({
       description: doc,
-      examples: extractExamplesFromTags(tags),
+      examples: extractExamplesFromTags(tags, "ts"),
       kind: isMethod ? "method" : "property",
       name,
       params,
+      ...(memberRemarks ? { remarks: memberRemarks } : {}),
       ...(returnType ? { returnType } : {}),
       ...(tagText(tags, "returns")
         ? { returns: tagText(tags, "returns") }
@@ -380,14 +403,16 @@ function extractLibModel(): ApiModel["lib"] {
           )
         : [];
 
+    const expRemarks = tagText(tags, "remarks");
     exports.push({
       anchor: name,
-      examples: extractExamplesFromTags(tags),
+      examples: extractExamplesFromTags(tags, "ts"),
       group: groupForSource(source.file, name),
       kind,
       members,
       name,
       params,
+      ...(expRemarks ? { remarks: expRemarks } : {}),
       ...(returnType ? { returnType } : {}),
       returns: tagText(tags, "returns"),
       signature,
@@ -507,7 +532,8 @@ function extractWcModel(): ApiModel["wc"] {
     const memberTags = sym ? sym.getJsDocTags(checker) : [];
     const memberSource = relSource(member);
     const provider = inferProviderFromName(name);
-    const memberExamples = extractExamplesFromTags(memberTags);
+    const memberExamples = extractExamplesFromTags(memberTags, "html");
+    const memberRemarks = tagText(memberTags, "remarks");
     const memberReturns = tagText(memberTags, "returns");
     const memberThrows = tagText(memberTags, "throws");
 
@@ -522,14 +548,17 @@ function extractWcModel(): ApiModel["wc"] {
       if (isStatic && name.endsWith("DefaultDimensions")) {
         staticDefaults.push({
           anchor: `default-${name}`,
+          ...(defaultValue ? { defaultValue } : {}),
           description,
           examples: memberExamples,
           name,
           ...(provider ? { provider } : {}),
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
           signature: defaultValue
-            ? `static ${name} = ${defaultValue}`
+            ? `static ${name}: ${type} = ${defaultValue}`
             : `static ${name}: ${type}`,
           source: memberSource,
+          valueType: type,
         });
       } else if (!isStatic && attrNames.has(name)) {
         attributes.push({
@@ -538,6 +567,7 @@ function extractWcModel(): ApiModel["wc"] {
           description,
           examples: memberExamples,
           name,
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
           source: memberSource,
           type,
         });
@@ -547,6 +577,7 @@ function extractWcModel(): ApiModel["wc"] {
           description,
           examples: memberExamples,
           name,
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
           signature: `${name}: ${type}`,
           source: memberSource,
         });
@@ -586,6 +617,7 @@ function extractWcModel(): ApiModel["wc"] {
         name,
         ...(methodParams.length > 0 ? { params: methodParams } : {}),
         ...(provider ? { provider } : {}),
+        ...(memberRemarks ? { remarks: memberRemarks } : {}),
         ...(methodReturnType ? { returnType: methodReturnType } : {}),
         ...(memberReturns ? { returns: memberReturns } : {}),
         signature,
@@ -626,14 +658,16 @@ function extractWcModel(): ApiModel["wc"] {
   staticDefaults.sort((a, b) => a.name.localeCompare(b.name));
   methods.sort((a, b) => a.name.localeCompare(b.name));
 
+  const classRemarks = tagText(classTags, "remarks");
   return {
     attributes,
     className: "OEmbedElement",
     cssProps,
-    examples: extractExamplesFromTags(classTags),
+    examples: extractExamplesFromTags(classTags, "html"),
     methods,
     package: "@social-embed/wc",
     properties,
+    ...(classRemarks ? { remarks: classRemarks } : {}),
     slots,
     source: relSource(classDecl),
     staticDefaults,
@@ -690,6 +724,7 @@ function validateJsDocLinks(api: ApiModel): void {
 
   for (const exp of api.lib.exports) {
     checkText(exp.summary, `lib:${exp.name}`);
+    checkText(exp.remarks, `lib:${exp.name}@remarks`);
     checkText(exp.returns, `lib:${exp.name}@returns`);
     checkText(exp.throws, `lib:${exp.name}@throws`);
     for (const p of exp.params) {
@@ -697,6 +732,7 @@ function validateJsDocLinks(api: ApiModel): void {
     }
     for (const m of exp.members) {
       checkText(m.description, `lib:${exp.name}.${m.name}`, exp.name);
+      checkText(m.remarks, `lib:${exp.name}.${m.name}@remarks`, exp.name);
       checkText(m.returns, `lib:${exp.name}.${m.name}@returns`, exp.name);
       checkText(m.throws, `lib:${exp.name}.${m.name}@throws`, exp.name);
       for (const p of m.params) {
@@ -709,16 +745,37 @@ function validateJsDocLinks(api: ApiModel): void {
     }
   }
   checkText(api.wc.summary, `wc:${api.wc.className}`, api.wc.className);
+  checkText(api.wc.remarks, `wc:${api.wc.className}@remarks`, api.wc.className);
   for (const a of api.wc.attributes) {
     checkText(a.description, `wc:${a.name}`, api.wc.className);
+    checkText(a.remarks, `wc:${a.name}@remarks`, api.wc.className);
   }
   for (const p of api.wc.properties) {
     checkText(p.description, `wc:${p.name}`, api.wc.className);
+    checkText(p.remarks, `wc:${p.name}@remarks`, api.wc.className);
+  }
+  for (const d of api.wc.staticDefaults) {
+    checkText(d.description, `wc:${d.name}`, api.wc.className);
+    checkText(d.remarks, `wc:${d.name}@remarks`, api.wc.className);
+  }
+  for (const s of api.wc.slots) {
+    checkText(s.description, `wc:slot:${s.name}`, api.wc.className);
+  }
+  for (const c of api.wc.cssProps) {
+    checkText(c.description, `wc:css:${c.name}`, api.wc.className);
   }
   for (const m of api.wc.methods) {
     checkText(m.description, `wc:${m.name}`, api.wc.className);
+    checkText(m.remarks, `wc:${m.name}@remarks`, api.wc.className);
     checkText(m.returns, `wc:${m.name}@returns`, api.wc.className);
     checkText(m.throws, `wc:${m.name}@throws`, api.wc.className);
+    for (const p of m.params ?? []) {
+      checkText(
+        p.description,
+        `wc:${m.name}@param ${p.name}`,
+        api.wc.className,
+      );
+    }
   }
   if (broken.length > 0) {
     console.error(`Unresolved JSDoc {@link} targets:\n${broken.join("\n")}`);
