@@ -110,11 +110,13 @@ export function CdnSourcePicker({
   }, [urls.wc]);
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div
+      className={`flex min-w-0 max-w-full flex-wrap items-center gap-2 ${className}`}
+    >
       {/* Source type dropdown */}
       <select
         aria-label="CDN source"
-        className="h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
+        className="h-7 shrink-0 whitespace-nowrap [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
         onChange={(e) => handleSourceChange(e.target.value as CdnSourceType)}
         value={value.type}
       >

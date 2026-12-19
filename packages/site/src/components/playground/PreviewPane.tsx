@@ -106,10 +106,13 @@ function generateSrcdoc(code: string, wcUrl: string, isDark: boolean): string {
   let processedCode = code.replace(/\{\{WC_URL\}\}/g, wcUrl);
 
   // Zero-specificity surface default prevents a white iframe flash in dark mode
-  // while allowing any CSS in the user's snippet to override freely.
+  // and scales default <o-embed> players down in narrow preview panes while
+  // allowing any CSS in the user's snippet to override freely.
+  const responsiveOEmbed =
+    ':where(o-embed:not([width]):not([height]):not([url*="spotify" i]):not([url*="youtube.com/shorts/" i])){--social-embed-iframe-width:min(100%,560px);--social-embed-iframe-height:calc(min(100%,560px)*9/16);}';
   const themeStyle = isDark
-    ? "<style>:where(html){color-scheme:dark;background:#0f172a;color:#f1f5f9;}</style>"
-    : "<style>:where(html){color-scheme:light;background:#ffffff;color:#0f172a;}</style>";
+    ? `<style>:where(html){color-scheme:dark;background:#0f172a;color:#f1f5f9;}${responsiveOEmbed}</style>`
+    : `<style>:where(html){color-scheme:light;background:#ffffff;color:#0f172a;}${responsiveOEmbed}</style>`;
 
   // Inject console capture script + theme default after <head> tag
   const injectedHead = `${themeStyle}\n${getConsoleCaptureScript()}`;
@@ -209,11 +212,11 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
 
     return (
       <div
-        className={`relative h-full bg-white dark:bg-slate-900 ${className}`}
+        className={`relative flex flex-col h-full bg-white dark:bg-slate-900 ${className}`}
       >
         <iframe
           allow="fullscreen; encrypted-media; picture-in-picture"
-          className="h-full w-full border-0"
+          className="flex-1 min-h-[260px] md:min-h-0 w-full border-0"
           ref={iframeRef}
           sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           srcDoc={srcdoc}
