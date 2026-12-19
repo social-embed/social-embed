@@ -115,7 +115,7 @@ const tocItems = showToC
         }
       </div>
 
-      <div class="docs-content-row">
+      <div class="docs-content-row" data-has-toc={tocItems.length > 0 ? "" : undefined}>
         <!-- Main content area -->
         <main id="main-content" tabindex="-1" class="main-content">
           <article class="prose" data-pagefind-body>
@@ -203,6 +203,14 @@ const tocItems = showToC
     flex: 1;
     display: flex;
     min-width: 0;
+  }
+
+  /* Reserve right ToC rail width upfront so streaming HTML never collapses <main> */
+  @media (min-width: 1280px) {
+    .docs-content-row[data-has-toc] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 14rem;
+    }
   }
 
   /* Main content */

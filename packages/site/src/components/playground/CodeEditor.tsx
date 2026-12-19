@@ -117,14 +117,17 @@ export function CodeEditor({
       }),
       EditorView.theme({
         ".cm-content": {
-          fontFamily: "var(--font-ibm-plex-mono), monospace",
+          fontFamily: "var(--font-ibm-plex-mono)",
+          lineHeight: "1.5",
           padding: "8px 0",
         },
         ".cm-gutters": {
           borderRight: "none",
+          lineHeight: "1.5",
         },
         ".cm-scroller": {
-          fontFamily: "var(--font-ibm-plex-mono), monospace",
+          fontFamily: "var(--font-ibm-plex-mono)",
+          lineHeight: "1.5",
           overflow: "auto",
         },
         "&": {
