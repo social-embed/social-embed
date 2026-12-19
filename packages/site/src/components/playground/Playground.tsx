@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type CdnSource, getCdnUrls } from "../../lib/cdnSources";
+import { copyToClipboard } from "../../lib/clipboard";
 import {
   DEFAULT_STATE,
   getStateFromUrl,
@@ -92,7 +93,9 @@ export function Playground() {
 
   const [consoleLogs, setConsoleLogs] = useState<ConsoleEntry[]>([]);
   const [stableCode, setStableCode] = useState(state.code);
+  const [copiedHtml, setCopiedHtml] = useState(false);
   const previewRef = useRef<PreviewPaneHandle>(null);
+  const skipNextDebounceRef = useRef(false);
   const [isConsoleOpen, setIsConsoleOpen] = useState(() => {
     // Default: open on desktop (md: 768px+), closed on mobile
     if (typeof window !== "undefined") {
@@ -101,13 +104,23 @@ export function Playground() {
     return true; // SSR fallback
   });
 
-  // Debounce code changes for preview
+  // Debounce code changes for preview (skipping reactive rerolls already applied via postMessage)
   useEffect(() => {
+    if (skipNextDebounceRef.current) {
+      skipNextDebounceRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       setStableCode(state.code);
     }, 500);
     return () => clearTimeout(timer);
   }, [state.code]);
+
+  useEffect(() => {
+    if (!copiedHtml) return;
+    const timer = setTimeout(() => setCopiedHtml(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copiedHtml]);
 
   // Update URL when state changes
   useEffect(() => {
@@ -153,6 +166,19 @@ export function Playground() {
     setConsoleLogs([]);
   }, []);
 
+  // Copy runnable HTML with {{WC_URL}} substituted for a public CDN URL
+  const handleCopyHtml = useCallback(async () => {
+    const exportUrl =
+      state.cdnSource.type === "local" || !cdnUrls.wc.trim()
+        ? "https://esm.sh/@social-embed/wc"
+        : cdnUrls.wc;
+    const resolvedHtml = state.code.replace(/\{\{WC_URL\}\}/g, exportUrl);
+    const result = await copyToClipboard(resolvedHtml);
+    if (result.success) {
+      setCopiedHtml(true);
+    }
+  }, [state.code, state.cdnSource.type, cdnUrls.wc]);
+
   // Reroll handler - generates new seed and updates URLs
   const handleReroll = useCallback(() => {
     const newSeed = generateSeed();
@@ -176,6 +202,8 @@ export function Playground() {
     // Compute display code from template + seed
     const { html } = applySeededUrls(template, newSeed);
 
+    // Prevent debounced srcdoc reload from tearing down the iframe we just updated reactively
+    skipNextDebounceRef.current = true;
     setState((prev) => ({
       ...prev,
       code: html, // Display code for editor
@@ -200,7 +228,7 @@ export function Playground() {
             Preset:
           </label>
           <select
-            className="h-7 px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
+            className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
             id="wc-playground-preset"
             onChange={(e) => {
               const preset = getPresetById(e.target.value);
@@ -208,7 +236,9 @@ export function Playground() {
             }}
             value={state.presetId ?? ""}
           >
-            <option value="">Custom</option>
+            <option disabled value="">
+              Custom
+            </option>
             {PRESETS.map((preset) => (
               <option key={preset.id} value={preset.id}>
                 {preset.name}
@@ -218,7 +248,28 @@ export function Playground() {
         </div>
 
         {/* Reroll button */}
-        {canReroll && <RerollButton onClick={handleReroll} variant="sm" />}
+        {canReroll && (
+          <RerollButton className="!h-7" onClick={handleReroll} variant="sm" />
+        )}
+
+        {/* Copy runnable HTML */}
+        <button
+          className={`h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs font-medium rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1.5 ${
+            copiedHtml
+              ? "bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700"
+              : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500"
+          }`}
+          onClick={() => {
+            void handleCopyHtml();
+          }}
+          title="Copy standalone HTML with a public CDN script URL"
+          type="button"
+        >
+          {copiedHtml ? "Copied HTML" : "Copy HTML"}
+          <span aria-live="polite" className="sr-only">
+            {copiedHtml ? "Standalone HTML copied to clipboard" : ""}
+          </span>
+        </button>
 
         {/* CDN source picker */}
         <div className="flex-1 min-w-0 sm:min-w-[260px]">
@@ -230,25 +281,11 @@ export function Playground() {
 
         {/* More sandboxes link */}
         <a
-          className="h-7 px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 no-underline"
+          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 no-underline"
           href="/wc/playground/external/"
         >
           More sandboxes
-          <svg
-            aria-hidden="true"
-            className="w-3 h-3"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-            <polyline points="15 3 21 3 21 9" />
-            <line x1="10" x2="21" y1="14" y2="3" />
-          </svg>
+          <span aria-hidden="true">&rarr;</span>
         </a>
       </div>
 

@@ -6,6 +6,8 @@ interface ConsoleOutputProps {
   className?: string;
   isOpen: boolean;
   onToggle: () => void;
+  /** Whether the header toggles collapse/expand (false inside mobile tabpanel) */
+  collapsible?: boolean;
 }
 
 const LOG_TYPE_STYLES: Record<ConsoleEntry["type"], string> = {
@@ -31,32 +33,44 @@ export function ConsoleOutput({
   className = "",
   isOpen,
   onToggle,
+  collapsible = true,
 }: ConsoleOutputProps) {
   return (
     <div
       className={`flex flex-col bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 ${className}`}
     >
-      {/* Header - clickable to toggle */}
+      {/* Header - clickable to toggle when collapsible */}
       <div className="flex items-center justify-between px-3 py-1 border-b border-slate-200 dark:border-slate-700">
-        <button
-          aria-expanded={isOpen}
-          className="flex items-center gap-1.5 min-h-7 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-transparent border-none rounded"
-          onClick={onToggle}
-          type="button"
-        >
-          <span aria-hidden="true" className="text-xs">
-            {isOpen ? "▼" : "▶"}
-          </span>
-          Console
-          {logs.length > 0 && (
-            <span className="rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 text-xs leading-none">
-              {logs.length}
+        {collapsible ? (
+          <button
+            aria-expanded={isOpen}
+            className="flex items-center gap-1.5 min-h-7 px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-transparent border-none rounded"
+            onClick={onToggle}
+            type="button"
+          >
+            <span aria-hidden="true" className="text-xs">
+              {isOpen ? "▼" : "▶"}
             </span>
-          )}
-        </button>
+            Console
+            {logs.length > 0 && (
+              <span className="rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 text-xs leading-none">
+                {logs.length}
+              </span>
+            )}
+          </button>
+        ) : (
+          <span className="flex items-center gap-1.5 min-h-7 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 select-none">
+            Console
+            {logs.length > 0 && (
+              <span className="rounded-full bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 text-xs leading-none">
+                {logs.length}
+              </span>
+            )}
+          </span>
+        )}
         {isOpen && onClear && logs.length > 0 && (
           <button
-            className="min-h-7 px-2 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 cursor-pointer bg-transparent border-none rounded"
+            className="min-h-7 px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 cursor-pointer bg-transparent border-none rounded"
             onClick={onClear}
             type="button"
           >

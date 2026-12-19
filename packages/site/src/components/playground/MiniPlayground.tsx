@@ -84,7 +84,7 @@ function TabButton({
       aria-controls={controlsId}
       aria-selected={active}
       className={`
-        flex-1 py-2 px-3 text-xs font-medium border-b-2 transition-colors cursor-pointer
+        flex-1 py-2 px-3 [@media(pointer:coarse)]:min-h-[44px] text-xs font-medium border-b-2 transition-colors cursor-pointer
         ${
           active
             ? "border-indigo-500 text-indigo-700 dark:text-indigo-300"
@@ -172,6 +172,7 @@ export function MiniPlayground({
   );
   const [cdnSource, setCdnSource] = useState<CdnSource>({ type: "local" });
   const previewRef = useRef<PreviewPaneHandle>(null);
+  const skipNextDebounceRef = useRef(false);
 
   const handleTabKeyDown = useCallback(
     (e: KeyboardEvent<HTMLButtonElement>, current: TabId) => {
@@ -198,8 +199,12 @@ export function MiniPlayground({
 
   const cdnUrls = useMemo(() => getCdnUrls(cdnSource), [cdnSource]);
 
-  // Debounce code changes for preview
+  // Debounce code changes for preview (skipping reactive rerolls already applied via postMessage)
   useEffect(() => {
+    if (skipNextDebounceRef.current) {
+      skipNextDebounceRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       setStableCode(code);
     }, 500);
@@ -270,6 +275,7 @@ export function MiniPlayground({
     // Compute display code from template + seed
     const { html } = applySeededUrls(template, newSeed);
 
+    skipNextDebounceRef.current = true;
     setCode(html);
     setTemplateCode(template); // Preserve template for future rerolls
     setSeed(newSeed); // Store seed for compact share links
@@ -295,27 +301,23 @@ export function MiniPlayground({
       className={`flex flex-col h-full min-h-[400px] overflow-hidden bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 ${className}`}
     >
       {/* Compact toolbar */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-        {/* Title with link to full playground */}
-        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">
-          <code>&lt;o-embed&gt;</code>{" "}
-          <a
-            className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 no-underline"
-            href={fullSizeUrl}
-          >
-            (playground)
-          </a>
-        </span>
+      <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+        {/* Title */}
+        <code className="text-xs font-mono font-medium text-slate-700 dark:text-slate-300 shrink-0">
+          &lt;o-embed&gt;
+        </code>
 
         {/* Preset selector */}
         <select
           aria-label="Select a preset"
-          className="h-7 px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
+          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) => handlePresetChange(e.target.value)}
           title="Select a preset"
           value={presetId ?? ""}
         >
-          <option value="">Custom</option>
+          <option disabled value="">
+            Custom
+          </option>
           {PRESETS.map((preset) => (
             <option key={preset.id} value={preset.id}>
               {preset.name}
@@ -326,7 +328,7 @@ export function MiniPlayground({
         {/* CDN selector */}
         <select
           aria-label="Select CDN source"
-          className="h-7 px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
+          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) =>
             handleCdnSourceChange(e.target.value as SimpleCdnSourceType)
           }
@@ -340,7 +342,16 @@ export function MiniPlayground({
           ))}
         </select>
 
-        {canReroll && <RerollButton onClick={handleReroll} variant="sm" />}
+        {canReroll && (
+          <RerollButton className="!h-7" onClick={handleReroll} variant="sm" />
+        )}
+
+        <a
+          className="ml-auto text-xs font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline shrink-0"
+          href={fullSizeUrl}
+        >
+          Full playground <span aria-hidden="true">&rarr;</span>
+        </a>
       </div>
 
       {/* Mobile tabs - visible only on small screens */}
@@ -463,6 +474,7 @@ export function MiniPlayground({
           >
             <ConsoleOutput
               className={`w-full ${isMobileView ? "h-full" : isConsoleOpen ? "h-[120px]" : ""}`}
+              collapsible={!isMobileView}
               isOpen={isMobileView ? activeTab === "console" : isConsoleOpen}
               logs={consoleLogs}
               onClear={handleClearConsole}

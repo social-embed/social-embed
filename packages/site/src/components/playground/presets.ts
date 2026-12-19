@@ -157,7 +157,7 @@ export const PRESETS: Preset[] = [
 </head>
 <body>
   <h2>EdPuzzle Video</h2>
-  <o-embed url="https://edpuzzle.com/media/abc123"></o-embed>
+  <o-embed url="https://edpuzzle.com/media/614e043c70f76141bae09d68"></o-embed>
 </body>
 </html>`,
     description: "Embed an EdPuzzle interactive video",

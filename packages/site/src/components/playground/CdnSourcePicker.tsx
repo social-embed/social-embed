@@ -98,6 +98,7 @@ export function CdnSourcePicker({
   }, []);
 
   const handleCopyUrl = useCallback(async () => {
+    if (!urls.wc.trim()) return;
     try {
       await navigator.clipboard.writeText(urls.wc);
       setCopied(true);
@@ -113,7 +114,7 @@ export function CdnSourcePicker({
       {/* Source type dropdown */}
       <select
         aria-label="CDN source"
-        className="h-7 px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
+        className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
         onChange={(e) => handleSourceChange(e.target.value as CdnSourceType)}
         value={value.type}
       >
@@ -128,9 +129,9 @@ export function CdnSourcePicker({
       {value.type === "custom" && (
         <input
           aria-label="Custom CDN URL"
-          className="flex-1 min-w-[180px] h-7 px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600"
+          className="flex-1 min-w-[180px] h-7 [@media(pointer:coarse)]:min-h-[44px] px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600"
           onChange={(e) => handleCustomUrlChange(e.target.value)}
-          placeholder="Enter lib URL (comma-separate for lib,wc)"
+          placeholder="https://esm.sh/@social-embed/wc"
           type="text"
           value={value.url}
         />
@@ -138,16 +139,19 @@ export function CdnSourcePicker({
 
       {/* Resolved URL display */}
       <div className="flex min-w-0 flex-1 items-center sm:justify-end gap-1.5">
-        <code className="truncate rounded bg-slate-200/80 px-1.5 py-0.5 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-200 font-mono">
-          {urls.wc}
-        </code>
+        {urls.wc.trim() && (
+          <code className="truncate rounded bg-slate-200/80 px-1.5 py-0.5 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-200 font-mono">
+            {urls.wc}
+          </code>
+        )}
         <button
           aria-label={copied ? "Copied CDN URL" : "Copy CDN URL"}
-          className={`h-7 w-7 shrink-0 inline-flex items-center justify-center rounded border-0 bg-transparent cursor-pointer transition-colors ${
+          className={`h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] shrink-0 inline-flex items-center justify-center rounded border-0 bg-transparent cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
             copied
               ? "text-green-700 dark:text-green-400"
               : "text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
           }`}
+          disabled={!urls.wc.trim()}
           onClick={() => {
             void handleCopyUrl();
           }}
@@ -155,6 +159,9 @@ export function CdnSourcePicker({
           type="button"
         >
           <CopyIcon copied={copied} />
+          <span aria-live="polite" className="sr-only">
+            {copied ? "Copied CDN URL" : ""}
+          </span>
         </button>
       </div>
     </div>
