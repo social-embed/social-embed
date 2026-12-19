@@ -1,0 +1,111 @@
+---
+import ApiEntry from "../../../components/api/ApiEntry.astro";
+import ApiMemberList from "../../../components/api/ApiMemberList.astro";
+import ApiSidebar from "../../../components/api/ApiSidebar.astro";
+import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
+import {
+  API_SYMBOL_LINKS,
+  type ApiSymbolPage,
+  LIB_API_PAGES,
+} from "../../../lib/api-catalog";
+import { firstSentencePlain } from "../../../lib/api-prose";
+
+export function getStaticPaths() {
+  return LIB_API_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: ApiSymbolPage;
+}
+
+const { page } = Astro.props;
+const keyword =
+  page.kind === "function"
+    ? "function"
+    : page.kind === "class"
+      ? "class"
+      : page.kind === "interface"
+        ? "interface"
+        : page.kind === "const"
+          ? "const"
+          : undefined;
+
+const ownerHref = page.owner
+  ? API_SYMBOL_LINKS.get(page.owner)?.href
+  : undefined;
+
+const headings =
+  page.members && page.members.length > 0
+    ? [{ depth: 2, slug: "members", text: "Members" }]
+    : [];
+
+const description =
+  firstSentencePlain(page.summary) ||
+  `${page.qualifiedName} (${page.kind}) in @social-embed/lib.`;
+
+const frontmatter = {
+  description,
+  pageTitle: page.qualifiedName,
+  tableOfContents: headings.length > 0,
+  title: page.qualifiedName,
+};
+---
+
+<MarkdownLayout frontmatter={frontmatter} headings={headings}>
+  <ApiSidebar slot="sidebar" pkg="lib" currentPath={Astro.url.pathname} />
+  <ApiSidebar slot="mobile-sidebar" pkg="lib" currentPath={Astro.url.pathname} />
+
+  <div class="api-reference-content">
+    <nav aria-label="Breadcrumb">
+      <ol class="api-breadcrumbs">
+        <li><a href="/lib/">@social-embed/lib</a></li>
+        <li><a href="/lib/api-reference/">API reference</a></li>
+        <li>
+          <a href={`/lib/api-reference/#${page.bucketId}`}>
+            {page.bucketLabel}
+          </a>
+        </li>
+        {page.owner && ownerHref && (
+          <li><a href={ownerHref}>{page.owner}</a></li>
+        )}
+        <li aria-current="page">{page.name}</li>
+      </ol>
+    </nav>
+
+    <ApiEntry
+      anchor={page.name}
+      contextOwner={page.owner ?? page.name}
+      defaultValue={page.defaultValue}
+      examples={page.examples}
+      keyword={keyword}
+      kind={page.kind}
+      name={page.name}
+      params={page.params}
+      prename={page.owner ? `${page.owner}.` : undefined}
+      returns={page.returns}
+      returnType={page.returnType}
+      source={page.source}
+      summary={page.summary}
+      symbolLinks={API_SYMBOL_LINKS}
+      throws={page.throws}
+      valueType={page.valueType}
+    />
+
+    {page.members && page.members.length > 0 && (
+      <section aria-labelledby="members">
+        <h2 class="api-section-heading" id="members">
+          <span>Members</span>
+          <span class="api-section-count">{page.members.length}</span>
+        </h2>
+        <ApiMemberList
+          members={page.members}
+          symbolLinks={API_SYMBOL_LINKS}
+          mixed
+        />
+      </section>
+    )}
+  </div>
+</MarkdownLayout>

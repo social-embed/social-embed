@@ -1,0 +1,59 @@
+---
+import type { ApiSymbolPage, SymbolLinkMap } from "../../lib/api-catalog";
+import { firstSentencePlain } from "../../lib/api-prose";
+import ApiBadge from "./ApiBadge.astro";
+import ApiType from "./ApiType.astro";
+
+interface Props {
+  members: ApiSymbolPage[];
+  mixed?: boolean;
+  showOwner?: boolean;
+  symbolLinks: SymbolLinkMap;
+}
+
+const { members, mixed = true, showOwner = false, symbolLinks } = Astro.props;
+---
+
+<ul class="api-member-list">
+  {
+    members.map((m) => {
+      const summary = firstSentencePlain(m.summary);
+      const inlineType = m.valueType ?? m.returnType;
+      return (
+        <li>
+          <span class="api-member-head">
+            <ApiBadge kind={m.kind} compact />
+            <a class="api-member-link" href={m.href}>
+              {showOwner && m.owner && (
+                <span class="api-member-prename">{m.owner}.</span>
+              )}
+              {m.name}
+            </a>
+            {m.kind === "function" || m.kind === "method" ? (
+              <span class="api-member-type">
+                <span class="api-sig-punct">()</span>
+                {inlineType && (
+                  <>
+                    <span class="api-sig-punct">: </span>
+                    <ApiType type={inlineType} symbolLinks={symbolLinks} builtins />
+                  </>
+                )}
+              </span>
+            ) : (
+              inlineType && (
+                <span class="api-member-type">
+                  <span class="api-sig-punct">: </span>
+                  <ApiType type={inlineType} symbolLinks={symbolLinks} builtins />
+                </span>
+              )
+            )}
+          </span>
+          {mixed && (
+            <span class="api-member-kind">{m.kind}</span>
+          )}
+          {summary && <span class="api-member-summary">{summary}</span>}
+        </li>
+      );
+    })
+  }
+</ul>

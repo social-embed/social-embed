@@ -17,13 +17,13 @@ describe("satteriApiLinks", () => {
       "Use `convertUrlToEmbedUrl()` with `<o-embed>` and `--social-embed-iframe-width`.\n",
     );
     expect(code).toContain(
-      '<a class="api-mention" href="/lib/api-reference/#convertUrlToEmbedUrl"><code>convertUrlToEmbedUrl()</code></a>',
+      '<a class="api-mention" href="/lib/api-reference/universal/convertUrlToEmbedUrl/"><code>convertUrlToEmbedUrl()</code></a>',
     );
     expect(code).toContain(
-      '<a class="api-mention" href="/wc/api-reference/#OEmbedElement"><code>&lt;o-embed&gt;</code></a>',
+      '<a class="api-mention" href="/wc/api-reference/OEmbedElement/"><code>&lt;o-embed&gt;</code></a>',
     );
     expect(code).toContain(
-      '<a class="api-mention" href="/wc/api-reference/#css-social-embed-iframe-width"><code>--social-embed-iframe-width</code></a>',
+      '<a class="api-mention" href="/wc/api-reference/css-properties/social-embed-iframe-width/"><code>--social-embed-iframe-width</code></a>',
     );
   });
 
@@ -48,7 +48,9 @@ describe("satteriApiLinks", () => {
           jsxImportSource: "astro",
         },
       );
-      expect(out.code).toContain("/lib/api-reference/#getProviderFromUrl");
+      expect(out.code).toContain(
+        "/lib/api-reference/universal/getProviderFromUrl/",
+      );
       const report = readFileSync(reportPath, "utf8").trim();
       expect(JSON.parse(report)).toMatchObject({ symbol: "doesNotExist" });
     } finally {

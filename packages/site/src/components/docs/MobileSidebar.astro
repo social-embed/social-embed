@@ -46,7 +46,7 @@ const { currentPath } = Astro.props;
 
     <!-- Navigation content -->
     <div class="mobile-sidebar-content">
-      <Sidebar currentPath={currentPath} />
+      {Astro.slots.has("default") ? <slot /> : <Sidebar currentPath={currentPath} />}
     </div>
   </div>
 </aside>

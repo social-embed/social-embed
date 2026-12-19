@@ -1,5 +1,6 @@
 import { getCollection, render } from "astro:content";
-import apiModel from "../data/api-model.json";
+import { ALL_API_PAGES, LIB_API_BUCKETS, WC_API_BUCKETS } from "./api-catalog";
+import { firstSentencePlain } from "./api-prose";
 import { isIndexSource, markdownPath, pathnameFromEntryId } from "./docs-paths";
 
 export interface DocHeading {
@@ -55,25 +56,17 @@ function sectionForPathname(pathname: string): string {
 
 export function apiReferenceRecords(origin: string): DocPageRecord[] {
   const baseOrigin = origin.replace(/\/$/, "");
-  const libGroups: string[] = [];
-  for (const exp of apiModel.lib.exports) {
-    if (!libGroups.includes(exp.group)) libGroups.push(exp.group);
-  }
-  const wc = apiModel.wc;
   return [
     {
       description:
-        "Source-generated API reference for @social-embed/lib exports, provider helpers, EmbedProvider, and EmbedProviderRegistry.",
-      headings: [
-        { id: "index", level: 2, text: "Symbol index" },
-        ...libGroups.map((group) => ({
-          id: group.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"),
-          level: 2,
-          text: group,
-        })),
-      ],
-      isIndex: false,
-      markdownUrl: `${baseOrigin}${markdownPath("/lib/api-reference/", false)}`,
+        "Source-generated API reference for @social-embed/lib universal functions, registry types, and provider helpers.",
+      headings: LIB_API_BUCKETS.map((b) => ({
+        id: b.id,
+        level: 2,
+        text: b.label,
+      })),
+      isIndex: true,
+      markdownUrl: `${baseOrigin}${markdownPath("/lib/api-reference/", true)}`,
       pathname: "/lib/api-reference/",
       section: sectionForPathname("/lib/api-reference/"),
       title: "@social-embed/lib API reference",
@@ -81,27 +74,34 @@ export function apiReferenceRecords(origin: string): DocPageRecord[] {
     },
     {
       description:
-        "Source-generated API reference for <o-embed> attributes, CSS custom properties, slots, static defaults, and OEmbedElement methods.",
-      headings: [
-        { id: wc.className, level: 2, text: wc.className },
-        { id: "attributes", level: 2, text: "Attributes" },
-        {
-          id: "css-custom-properties",
-          level: 2,
-          text: "CSS custom properties",
-        },
-        { id: "slots", level: 2, text: "Slots" },
-        { id: "default-dimensions", level: 2, text: "Default dimensions" },
-        { id: "properties", level: 2, text: "Properties" },
-        { id: "methods", level: 2, text: "Methods" },
-      ],
-      isIndex: false,
-      markdownUrl: `${baseOrigin}${markdownPath("/wc/api-reference/", false)}`,
+        "Source-generated API reference for <o-embed> attributes, properties, slots, CSS custom properties, core methods, and provider renderers.",
+      headings: WC_API_BUCKETS.map((b) => ({
+        id: b.id,
+        level: 2,
+        text: b.label,
+      })),
+      isIndex: true,
+      markdownUrl: `${baseOrigin}${markdownPath("/wc/api-reference/", true)}`,
       pathname: "/wc/api-reference/",
       section: sectionForPathname("/wc/api-reference/"),
       title: "<o-embed> API reference",
       url: `${baseOrigin}/wc/api-reference/`,
     },
+    ...ALL_API_PAGES.map((page) => ({
+      description:
+        firstSentencePlain(page.summary) ||
+        `${page.qualifiedName} (${page.kind}) in @social-embed/${page.pkg}.`,
+      headings:
+        page.members && page.members.length > 0
+          ? [{ id: "members", level: 2, text: "Members" }]
+          : [],
+      isIndex: false,
+      markdownUrl: `${baseOrigin}${markdownPath(page.href, false)}`,
+      pathname: page.href,
+      section: sectionForPathname(page.href),
+      title: page.qualifiedName,
+      url: `${baseOrigin}${page.href}`,
+    })),
   ];
 }
 

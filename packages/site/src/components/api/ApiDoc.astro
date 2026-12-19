@@ -1,0 +1,40 @@
+---
+import type { SymbolLinkMap } from "../../lib/api-catalog";
+import { tokenizeApiInline } from "../../lib/api-prose";
+
+interface Props {
+  contextOwner?: string;
+  symbolLinks: SymbolLinkMap;
+  text: string;
+}
+
+const { contextOwner, symbolLinks, text } = Astro.props;
+const spans = tokenizeApiInline(text, symbolLinks, contextOwner);
+---
+
+{
+  spans.map((span) => {
+    if (span.kind === "link") {
+      return (
+        <a
+          class:list={[span.mention && "api-mention", span.external && "api-external-link"]}
+          href={span.href}
+          rel={span.external ? "noopener noreferrer" : undefined}
+          title={span.title}
+        >
+          {span.code ? <code>{span.text}</code> : span.text}
+        </a>
+      );
+    }
+    if (span.kind === "code") {
+      return <code>{span.text}</code>;
+    }
+    if (span.kind === "strong") {
+      return <strong>{span.text}</strong>;
+    }
+    if (span.kind === "emphasis") {
+      return <em>{span.text}</em>;
+    }
+    return span.text;
+  })
+}

@@ -1,7 +1,8 @@
 /*
  * Slim API reference design system adapted from libtmux/docs (gp-sphinx style).
- * 6-family WCAG 4.5:1 kind palette, semantic signature tokens, container-query
- * toolbar stacking, split legend chips, compact marks, and field-list grids.
+ * 6-family WCAG 4.5:1 kind palette, semantic signature tokens, folder-tab
+ * header corner (.api-corner), symmetric box spacing, dedicated API sidebar,
+ * styled section headings, and member lists.
  */
 
 :root {
@@ -34,6 +35,7 @@
   --api-ink-string: #755400;
   --api-ink-punct: #64748b;
   --api-ink-link: #1d4ed8;
+  --api-tab-gap: 1.85rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -131,7 +133,7 @@
 .api-leg {
   display: inline-flex;
   align-items: stretch;
-  height: 1.45rem;
+  height: 1.5rem;
   overflow: hidden;
   border: 1px solid
     color-mix(
@@ -154,8 +156,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.3rem;
-  padding: 0 0.32rem;
+  min-width: 1.35rem;
+  padding: 0 0.34rem;
   border-inline-end: 1px solid
     color-mix(
       in srgb,
@@ -172,11 +174,11 @@
 .api-leg-w {
   display: inline-flex;
   align-items: center;
-  padding: 0 0.42rem;
+  padding: 0 0.45rem;
 }
 
 .api-leg--source {
-  --mk-bg: var(--api-surface);
+  --mk-bg: var(--api-header-bg);
   --mk-fg: var(--api-muted);
   --mk-hue: var(--api-ink-punct);
 }
@@ -186,7 +188,7 @@
   border-color: var(--api-ink-link);
 }
 
-/* Compact square mark for index tables and member rows */
+/* Compact square mark for index tables, member rows, and sidebar */
 .api-mark {
   display: inline-flex;
   align-items: center;
@@ -205,38 +207,241 @@
   line-height: 1;
 }
 
-/* API entry card (dl/dt/dd) */
-dl.api-entry {
-  margin: 0 0 1.25rem;
+/* Breadcrumb trail on per-symbol pages */
+.api-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--api-muted);
+  max-width: none;
+}
+
+.prose .api-breadcrumbs {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  max-width: none;
+}
+
+.prose .api-breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.api-breadcrumbs li:not(:last-child)::after {
+  content: "/";
+  color: var(--api-ink-punct);
+}
+
+.prose .api-breadcrumbs a {
+  color: var(--api-muted);
+  text-decoration: none;
+}
+
+.prose .api-breadcrumbs a:hover {
+  color: var(--api-ink-link);
+  text-decoration: underline;
+}
+
+/* Styled section headings with count pill (libtmux style) */
+.prose .api-section-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 2rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--api-border);
+  font-size: var(--text-doc-h2);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.api-section-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--api-border);
+  background: var(--api-header-bg);
+  color: var(--api-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.api-prose > :first-child {
+  margin-top: 0;
+}
+
+.api-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .api-prose > p {
+  margin: 0.75rem 0;
+  max-width: none;
+}
+
+.prose .api-prose > p:first-child {
+  margin-top: 0;
+}
+
+.prose .api-prose > p:last-child {
+  margin-bottom: 0;
+}
+
+.prose .api-prose li {
+  margin: 0.25rem 0;
+  line-height: 1.55;
+}
+
+.prose ul.api-member-list {
+  list-style: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--api-border);
   border-radius: 0.5rem;
   background: var(--api-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
   overflow: hidden;
-  scroll-margin-top: 5rem;
+}
+
+.prose ul.api-member-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.75rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.85rem 1.05rem;
+  border-bottom: 1px solid var(--api-border);
+}
+
+.prose .api-prose > ul,
+.prose .api-prose > ol {
+  margin: 0.6rem 0;
+  padding-left: 1.35rem;
+  max-width: none;
+}
+
+.prose dl.api-field-list > dd > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: none;
+}
+
+.prose dl.api-field-list > dd > ul > li {
+  margin: 0;
+}
+
+.prose dl.api-field-list > dd > ul > li + li {
+  margin-top: 0.55rem;
+}
+
+.prose .api-prose > ul:last-child,
+.prose .api-prose > ol:last-child {
+  margin-bottom: 0;
+}
+
+.prose ul.api-member-list > li:last-child {
+  border-bottom: 0;
+}
+
+.prose ul.api-member-list > li:hover {
+  background: var(--api-header-hover);
+}
+
+.api-member-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  min-width: 0;
+}
+
+.prose a.api-member-link {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--api-ink-name);
+  text-decoration: none;
+}
+
+.prose a.api-member-link:hover {
+  text-decoration: underline;
+}
+
+.api-member-prename {
+  color: var(--api-muted);
+  font-weight: 400;
+}
+
+.api-member-type {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.8rem;
+  color: var(--api-ink-punct);
+  overflow-wrap: anywhere;
+}
+
+.api-member-kind {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--api-muted);
+  white-space: nowrap;
+}
+
+.api-member-summary {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--api-muted);
+}
+
+/* API entry card (dl/dt/dd) with libtmux folder-tab corner */
+dl.api-entry {
+  position: relative;
+  margin: var(--api-tab-gap) 0 1.5rem;
+  border: 1px solid var(--api-border);
+  border-radius: 0.5rem;
+  background: var(--api-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+  overflow: visible;
+  scroll-margin-top: calc(var(--nav-height) + var(--api-tab-gap) + 1rem);
 }
 
 dl.api-entry--member {
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
   box-shadow: none;
 }
 
 dt.api-sig-header {
+  position: relative;
   container-type: inline-size;
   margin: 0;
-  padding: 0.65rem 0.9rem;
+  padding: 0.8rem 1.125rem;
   background: var(--api-header-bg);
   border-bottom: 1px solid var(--api-border);
-  scroll-margin-top: 5rem;
+  border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
+  scroll-margin-top: calc(var(--nav-height) + var(--api-tab-gap) + 1rem);
 }
 
 dt.api-sig-header:only-child {
   border-bottom: 0;
+  border-radius: calc(0.5rem - 1px);
 }
 
 dl.api-entry--member > dt.api-sig-header {
   background: transparent;
-  padding: 0.5rem 0.85rem;
 }
 
 dl.api-entry > dt.api-sig-header:hover {
@@ -250,39 +455,45 @@ dl.api-entry:target > dt.api-sig-header {
 
 .api-sig-layout {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.45rem 0.75rem;
+  align-items: baseline;
+  width: 100%;
+  min-width: 0;
 }
 
 .api-sig-code {
   min-width: 0;
-  flex: 1 1 16rem;
+  flex: 1 1 auto;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 0.875rem;
+  line-height: 1.6;
   overflow-wrap: anywhere;
   color: var(--api-ink-punct);
 }
 
-.api-sig-toolbar {
+/* Folder tab standing on the card's top edge at the right (libtmux record 0082) */
+.api-corner {
+  position: absolute;
+  z-index: 1;
+  right: 0.75rem;
+  bottom: calc(100% + 1px);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  flex: none;
+  align-items: flex-end;
+  gap: 0.25rem;
 }
 
-@container (max-width: 34rem) {
-  .api-sig-layout {
-    flex-direction: column-reverse;
-  }
+.api-corner .api-leg {
+  border-bottom: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
 }
 
 .api-sig-keyword {
   color: var(--api-ink-keyword);
   font-weight: 500;
+}
+
+.api-sig-prename {
+  color: var(--api-muted);
+  font-weight: 400;
 }
 
 .api-sig-name {
@@ -307,6 +518,11 @@ dl.api-entry:target > dt.api-sig-header {
   color: var(--api-ink-string);
 }
 
+.api-sig-mono {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.8125rem;
+}
+
 .api-type-kw {
   color: var(--api-ink-keyword);
 }
@@ -315,6 +531,7 @@ dl.api-entry:target > dt.api-sig-header {
   color: var(--api-ink-type);
 }
 
+.prose a.api-type-link,
 .api-type-link {
   color: var(--api-ink-link);
   text-decoration: underline;
@@ -322,44 +539,61 @@ dl.api-entry:target > dt.api-sig-header {
   text-underline-offset: 0.16em;
 }
 
+.prose a.api-type-link:hover,
 .api-type-link:hover {
   text-decoration-style: solid;
 }
 
-.api-permalink {
-  margin-inline-start: 0.35rem;
-  color: var(--api-ink-punct);
-  font-weight: 400;
+.api-type-link--external::after {
+  content: "↗";
+  font-size: 0.72em;
+  margin-inline-start: 0.1em;
+  vertical-align: super;
+  line-height: 0;
   text-decoration: none;
-  opacity: 0;
-  transition: opacity 120ms ease;
+  display: inline-block;
+  color: var(--api-muted);
 }
 
-.api-permalink:focus-visible,
-dt.api-sig-header:hover .api-permalink {
-  opacity: 0.85;
-}
-
+/* Equal, proportional box spacing inside API cards */
 dd.api-entry-body {
   margin: 0;
-  padding: 0.8rem 0.95rem 0.9rem;
+  padding: 1rem 1.125rem;
+  border-radius: 0 0 calc(0.5rem - 1px) calc(0.5rem - 1px);
 }
 
-dd.api-entry-body > p:first-child {
+.api-rubric {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--api-muted);
+  margin: 1rem 0 0.4rem;
+}
+
+.api-prose-code .expressive-code,
+.api-examples .expressive-code {
+  margin: 0.5rem 0 0;
+}
+
+.api-prose-code .expressive-code:first-child,
+.api-examples .expressive-code:first-child {
   margin-top: 0;
-}
-
-dd.api-entry-body > :last-child {
-  margin-bottom: 0;
 }
 
 dl.api-field-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.35rem 1rem;
-  margin: 0.75rem 0 0;
-  padding-top: 0.65rem;
+  gap: 0.65rem 1.25rem;
+  margin: 1rem 0 0;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--api-border);
+}
+
+dl.api-field-list:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 dl.api-field-list > dt {
@@ -370,7 +604,7 @@ dl.api-field-list > dt {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--api-muted);
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 dl.api-field-list > dd {
@@ -378,22 +612,17 @@ dl.api-field-list > dd {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.55;
+  min-width: 0;
 }
 
-dl.api-field-list > dd > ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-dl.api-field-list > dd > ul > li + li {
-  margin-top: 0.35rem;
+.api-param-doc {
+  margin-top: 0.2rem;
 }
 
 @media (width <= 40rem) {
   dl.api-field-list {
     grid-template-columns: 1fr;
-    gap: 0.15rem;
+    gap: 0.2rem;
   }
 
   dl.api-field-list > dt,
@@ -402,7 +631,11 @@ dl.api-field-list > dd > ul > li + li {
   }
 
   dl.api-field-list > dd {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.65rem;
+  }
+
+  dl.api-field-list > dd:last-child {
+    margin-bottom: 0;
   }
 }
 
@@ -422,14 +655,212 @@ dl.api-field-list > dd > ul > li + li {
   text-decoration-style: solid;
 }
 
-/* Quick index table helper */
-.api-index-name {
+/* Dedicated API reference sidebar (adapted from libtmux/docs ApiTree) */
+.api-nav {
+  --api-nav-row-h: 2rem;
+  --api-nav-guide: color-mix(in srgb, var(--api-ink-punct) 45%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}
+
+@media (pointer: coarse), (width < 64rem) {
+  .api-nav {
+    --api-nav-row-h: 2.75rem;
+  }
+}
+
+.api-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--api-border);
+}
+
+.api-nav-back {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--api-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
 }
 
+.api-nav-back:hover {
+  color: var(--api-ink-link);
+}
+
+.api-nav-switcher {
+  display: inline-flex;
+  padding: 0.15rem;
+  border: 1px solid var(--api-border);
+  border-radius: 0.35rem;
+  background: var(--api-header-bg);
+  flex: none;
+}
+
+.api-nav-switch-link {
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.22rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--api-muted);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.api-nav-switch-link[aria-current="true"] {
+  background: var(--api-surface);
+  color: var(--api-ink-link);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.api-nav-search-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.api-nav-search-label > svg {
+  position: absolute;
+  left: 0.6rem;
+  color: var(--api-muted);
+  pointer-events: none;
+}
+
+.api-nav-search input {
+  width: 100%;
+  min-width: 0;
+  height: 2.25rem;
+  padding: 0.4rem 0.6rem 0.4rem 2rem;
+  border: 1px solid var(--api-border);
+  border-radius: 0.35rem;
+  background: var(--api-surface);
+  color: inherit;
+  font-size: 0.8125rem;
+}
+
+.api-nav-empty {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  color: var(--api-muted);
+}
+
+.api-nav-overview {
+  display: flex;
+  align-items: center;
+  min-height: var(--api-nav-row-h);
+  padding: 0 0.5rem;
+  border-radius: 0.35rem;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.api-nav-overview:hover {
+  background: var(--api-header-hover);
+}
+
+.api-nav-overview[aria-current="page"] {
+  background: var(--api-header-bg);
+  color: var(--api-ink-link);
+}
+
+.api-nav-bucket {
+  margin-top: 0.35rem;
+}
+
+.api-nav-bucket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: var(--api-nav-row-h);
+  padding: 0 0.5rem;
+  border-radius: 0.3rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--api-muted);
+}
+
+.api-nav-bucket-head::-webkit-details-marker {
+  display: none;
+}
+
+.api-nav-bucket-head:hover {
+  background: var(--api-header-hover);
+}
+
+.api-nav-bucket-count {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  border: 1px solid var(--api-border);
+  background: var(--api-header-bg);
+}
+
+.api-nav-list,
+.api-nav-children {
+  margin: 0.1rem 0 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.api-nav-children {
+  display: none;
+  margin: 0.1rem 0 0.25rem 0.95rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--api-nav-guide);
+}
+
+.api-nav-children--open,
+.api-nav[data-filtering] .api-nav-children:has([data-api-item]:not([hidden])) {
+  display: block;
+}
+
+.api-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--api-nav-row-h);
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.3rem;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.78rem;
+}
+
+.api-nav-row:hover {
+  background: var(--api-header-hover);
+}
+
+.api-nav-row[aria-current="page"] {
+  background: var(--api-header-bg);
+  color: var(--api-ink-link);
+  font-weight: 600;
+}
+
+.api-nav-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Scroll anchor offset helper */
 .api-anchor-alias {
   display: block;
   scroll-margin-top: 5rem;
