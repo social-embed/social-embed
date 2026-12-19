@@ -34,7 +34,7 @@ export function ProviderSelector({
         aria-label="Select provider filter"
         className={`
           appearance-none
-          h-7 [@media(pointer:coarse)]:min-h-[44px] pl-2 pr-7 py-1 text-xs rounded border
+          h-7 [@media(pointer:coarse)]:h-[44px] pl-2 pr-7 py-0 leading-normal text-xs rounded border
           transition-colors cursor-pointer select-none
           bg-white dark:bg-slate-800
           text-slate-700 dark:text-slate-300

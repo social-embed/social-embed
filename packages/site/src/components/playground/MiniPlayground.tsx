@@ -310,7 +310,7 @@ export function MiniPlayground({
         {/* Preset selector */}
         <select
           aria-label="Select a preset"
-          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
+          className="h-7 [@media(pointer:coarse)]:h-[44px] px-2 py-0 leading-normal text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) => handlePresetChange(e.target.value)}
           title="Select a preset"
           value={presetId ?? ""}
@@ -328,7 +328,7 @@ export function MiniPlayground({
         {/* CDN selector */}
         <select
           aria-label="Select CDN source"
-          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
+          className="h-7 [@media(pointer:coarse)]:h-[44px] px-2 py-0 leading-normal text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) =>
             handleCdnSourceChange(e.target.value as SimpleCdnSourceType)
           }
@@ -343,7 +343,11 @@ export function MiniPlayground({
         </select>
 
         {canReroll && (
-          <RerollButton className="!h-7" onClick={handleReroll} variant="sm" />
+          <RerollButton
+            className="h-7 [@media(pointer:coarse)]:h-[44px]"
+            onClick={handleReroll}
+            variant="sm"
+          />
         )}
 
         <a

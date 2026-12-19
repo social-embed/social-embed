@@ -148,6 +148,12 @@ describe("RerollButton", () => {
       expect(button.getAttribute("aria-label")).toBe("Reroll");
     });
 
+    test("preserves purple gradient styling", () => {
+      const button = renderButton();
+      expect(button.className).toContain("from-indigo-500");
+      expect(button.className).toContain("to-purple-500");
+    });
+
     test("clicking preserves button element identity so focus is not lost", () => {
       const button = renderButton({ showLabel: true });
       button.focus();

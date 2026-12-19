@@ -31,10 +31,11 @@ exists to make a layout look busy, delete it.
 - **No emoji decoration.** Do not use emojis in headings, warnings, nav links,
   or provider dropdowns (emojis also break native `<select>` keyboard
   type-ahead). Use monochrome inline SVGs where an icon adds clarity.
-  - **Exception (`RerollButton`):** Keep the `🎲` dice icon on the playground
-    reroll control (`packages/site/src/components/playground/RerollButton.tsx`).
-    This is an intentional project preference and is exempt from the no-emoji
-    rule.
+  - **Exception (`RerollButton`):** Keep the `🎲` dice icon and its
+    indigo-to-purple gradient button styling on the playground reroll control
+    (`packages/site/src/components/playground/RerollButton.tsx`) everywhere it
+    appears. This is an intentional project preference and is exempt from the
+    no-emoji and no-gradient rules.
 - **Touch targets and alignment.** Keep all interactive top-nav and playground
   controls at least `44px` on `pointer: coarse` (using absolute `px` rather than
   fluid `rem`), aligned on a shared optical axis without fragile `translateY`

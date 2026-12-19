@@ -11,20 +11,20 @@ type RerollButtonProps = {
   className?: string;
 };
 
-// Restrained flat control matching toolbar chrome while preserving the intentional 🎲 dice icon
+// Intentional indigo-to-purple gradient and 🎲 dice icon preserved across all playgrounds
 const baseClasses =
-  "flex cursor-pointer select-none items-center justify-center border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-100 hover:border-slate-400 dark:hover:bg-slate-700 dark:hover:border-slate-500 motion-safe:active:scale-95 min-h-[24px] min-w-[24px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]";
+  "flex cursor-pointer select-none items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 font-bold text-white transition-all hover:from-indigo-600 hover:to-purple-600 motion-safe:active:scale-95 dark:from-indigo-400 dark:to-purple-400 dark:hover:from-indigo-500 dark:hover:to-purple-500 min-h-[24px] min-w-[24px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]";
 
-// Size classes: height and text size (radius depends on context)
+// Size classes: height, text size, shadow (radius depends on context)
 const sizeClasses = {
-  lg: "h-9 text-sm", // 36px
-  md: "h-8 text-sm", // 32px
-  sm: "h-6 text-xs", // 24px
-  xl: "h-10 text-base", // 40px
-  xs: "h-[22px] text-[11px]", // 22px
-  xxl: "h-11 text-lg", // 44px
-  xxs: "h-5 text-[11px]", // 20px
-  xxxl: "h-12 text-xl", // 48px
+  lg: "h-9 text-sm shadow-md", // 36px
+  md: "h-8 text-sm shadow-sm", // 32px
+  sm: "h-6 text-xs shadow-sm", // 24px
+  xl: "h-10 text-base shadow-md", // 40px
+  xs: "h-[22px] text-[11px] shadow-sm", // 22px
+  xxl: "h-11 text-lg shadow-md", // 44px
+  xxs: "h-5 text-[11px] shadow-sm", // 20px
+  xxxl: "h-12 text-xl shadow-lg", // 48px
 };
 
 // With label: padding + gap + radius (radius grows with size)
@@ -72,6 +72,9 @@ export function RerollButton({
   };
 
   const shouldAnimate = rerollKey !== null;
+  const bounceClass = shouldAnimate
+    ? "motion-safe:animate-[bounce-pop_0.3s_ease-out]"
+    : "";
   const spinClass = shouldAnimate
     ? "motion-safe:animate-[spin-dice_0.3s_ease-out]"
     : "";
@@ -85,7 +88,7 @@ export function RerollButton({
   return (
     <button
       aria-label={shouldShowLabel ? undefined : "Reroll"}
-      className={`${baseClasses} ${sizeClasses[variant]} ${layoutClass} ${className}`}
+      className={`${baseClasses} ${sizeClasses[variant]} ${layoutClass} ${bounceClass} ${className}`}
       onClick={handleClick}
       title="Reroll"
       type="button"

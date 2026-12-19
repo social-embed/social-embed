@@ -25,8 +25,9 @@ was asked for.
   source comments, and `<o-embed>` attribute/slot conventions:
   [.github/WRITING.md](.github/WRITING.md)
 - Site UI design restraint, anti-slop rules, and visual exceptions (note: keep
-  the `🎲` dice icon in `packages/site/src/components/playground/RerollButton.tsx`,
-  which is an intentional exception): [.github/DESIGN.md](.github/DESIGN.md)
+  the `🎲` dice icon and purple gradient styling on
+  `packages/site/src/components/playground/RerollButton.tsx`, which is an
+  intentional exception): [.github/DESIGN.md](.github/DESIGN.md)
 - Environment, the gates, tests, documentation builds, releases, and pull
   requests: [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md)
 
