@@ -111,7 +111,7 @@ export function SearchEmptyState({
       <p className="text-sm text-[var(--nav-text-muted)]">
         Type to search documentation
       </p>
-      <div className="mt-4 flex items-center gap-4 text-xs text-[var(--search-breadcrumb)]">
+      <div className="search-kbd-hints mt-4 flex items-center gap-4 text-xs text-[var(--search-breadcrumb)]">
         <span className="flex items-center gap-1">
           <kbd className="search-kbd-small">↑</kbd>
           <kbd className="search-kbd-small">↓</kbd>

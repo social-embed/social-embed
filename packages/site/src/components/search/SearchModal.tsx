@@ -122,6 +122,11 @@ export function SearchModal({
     if (onClose) {
       onClose();
     } else {
+      // Close host native <dialog> when rendered inside an Astro island without onClose prop
+      const dialog = inputRef.current?.closest("dialog");
+      if (dialog?.open) {
+        dialog.close();
+      }
       setInternalIsOpen(false);
     }
   }, [clear, onClose, isNavigating]);
@@ -146,8 +151,15 @@ export function SearchModal({
         return;
       }
 
-      // For SPA routers, close modal after navigation completes
-      onClose?.();
+      setIsNavigating(false);
+      if (onClose) {
+        onClose();
+      } else {
+        const dialog = inputRef.current?.closest("dialog");
+        if (dialog?.open) {
+          dialog.close();
+        }
+      }
     },
     [onNavigate, onClose],
   );
@@ -227,10 +239,16 @@ export function SearchModal({
           }
           break;
 
-        case "Enter":
+        case "Enter": {
           e.preventDefault();
-          if (localSelectedIndex >= 0 && results[localSelectedIndex]) {
-            const result = results[localSelectedIndex];
+          const targetIdx =
+            localSelectedIndex >= 0
+              ? localSelectedIndex
+              : results.length > 0
+                ? 0
+                : -1;
+          if (targetIdx >= 0 && results[targetIdx]) {
+            const result = results[targetIdx];
             if (localSelectedSubIndex >= 0) {
               // Navigate to sub-result
               const subResults =
@@ -247,6 +265,7 @@ export function SearchModal({
             }
           }
           break;
+        }
 
         case "Escape":
           e.preventDefault();
@@ -256,7 +275,7 @@ export function SearchModal({
           break;
 
         case "Home":
-          if (e.ctrlKey || e.metaKey) {
+          if ((e.ctrlKey || e.metaKey) && resultCount > 0) {
             e.preventDefault();
             setLocalSelectedIndex(0);
             setLocalSelectedSubIndex(-1);
@@ -264,7 +283,7 @@ export function SearchModal({
           break;
 
         case "End":
-          if (e.ctrlKey || e.metaKey) {
+          if ((e.ctrlKey || e.metaKey) && resultCount > 0) {
             e.preventDefault();
             setLocalSelectedIndex(resultCount - 1);
             setLocalSelectedSubIndex(-1);
@@ -340,7 +359,7 @@ export function SearchModal({
       {/* Footer with keyboard hints */}
       {hasResults && (
         <div className="search-footer border-t border-[var(--nav-border)] px-3 py-2 flex items-center justify-between text-xs text-[var(--search-breadcrumb)]">
-          <div className="flex items-center gap-3">
+          <div className="search-kbd-hints flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="search-kbd-small">↑</kbd>
               <kbd className="search-kbd-small">↓</kbd>
