@@ -39,25 +39,41 @@ const { href, label, isActive = false, level = 0 } = Astro.props;
     color: var(--color-slate-400);
   }
 
-  .sidebar-link:hover {
-    color: var(--color-slate-900);
-    background: var(--color-slate-100);
-  }
+  @media (hover: hover) {
+    .sidebar-link:hover {
+      color: var(--color-slate-900);
+      background: var(--color-slate-100);
+    }
 
-  :global([data-theme="dark"]) .sidebar-link:hover {
-    color: var(--color-slate-100);
-    background: var(--color-slate-800);
+    :global([data-theme="dark"]) .sidebar-link:hover {
+      color: var(--color-slate-100);
+      background: var(--color-slate-800);
+    }
   }
 
   .sidebar-link.active {
     color: var(--color-link);
-    background: color-mix(in oklch, var(--color-mv-blue), transparent 90%);
+    background: color-mix(in oklch, var(--color-link), transparent 90%);
     font-weight: 500;
   }
 
   :global([data-theme="dark"]) .sidebar-link.active {
     color: var(--color-link);
-    background: color-mix(in oklch, var(--color-mv-blue), transparent 85%);
+    background: color-mix(in oklch, var(--color-link), transparent 88%);
+  }
+
+  @media (pointer: coarse) {
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar-link {
+      transition: none;
+    }
   }
 
   @media (forced-colors: active) {

@@ -1,9 +1,13 @@
 ---
 /**
- * Documentation sidebar navigation.
- * Renders sections with badges and links from content collection.
+ * Documentation sidebar navigation with inline package switcher.
+ * Renders sections and links from the content collection.
  */
-import { getSidebarItems, isSection, type SidebarItem } from "../../lib/getSidebarItems";
+import {
+  getSidebarItems,
+  isSection,
+  type SidebarItem,
+} from "../../lib/getSidebarItems";
 import SidebarLink from "./SidebarLink.astro";
 import SidebarSection from "./SidebarSection.astro";
 
@@ -20,6 +24,13 @@ const section = currentPath.startsWith("/lib/")
     ? ("wc" as const)
     : undefined;
 
+const scopeLabel =
+  section === "wc"
+    ? "<o-embed> component"
+    : section === "lib"
+      ? "@social-embed/lib"
+      : "All documentation";
+
 let sidebarItems: SidebarItem[] = [];
 
 try {
@@ -31,6 +42,63 @@ try {
 ---
 
 <nav class="sidebar-nav" aria-label="Documentation">
+  <details class="sidebar-switcher">
+    <summary class="sidebar-switcher-trigger">
+      <span class="sidebar-switcher-label">{scopeLabel}</span>
+      <svg
+        class="sidebar-switcher-caret"
+        width="12"
+        height="12"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m4 6 4 4 4-4" />
+      </svg>
+    </summary>
+    <div class="sidebar-switcher-menu">
+      <div class="sidebar-switcher-group" data-current={section === "wc" ? "true" : undefined}>
+        <a
+          href="/wc/"
+          class="sidebar-switcher-main"
+          aria-current={section === "wc" ? "true" : undefined}
+        >
+          <code>&lt;o-embed&gt;</code> component
+        </a>
+        <div class="sidebar-switcher-sub">
+          <a href="/wc/providers/youtube/">Examples</a>
+          <a href="/wc/playground/">Playground</a>
+        </div>
+      </div>
+      <div class="sidebar-switcher-group" data-current={section === "lib" ? "true" : undefined}>
+        <a
+          href="/lib/"
+          class="sidebar-switcher-main"
+          aria-current={section === "lib" ? "true" : undefined}
+        >
+          <code>@social-embed/lib</code>
+        </a>
+        <div class="sidebar-switcher-sub">
+          <a href="/lib/examples/">Examples</a>
+          <a href="/lib/playground/">Playground</a>
+        </div>
+      </div>
+      <div class="sidebar-switcher-group" data-current={section === undefined ? "true" : undefined}>
+        <a
+          href="/getting-started/"
+          class="sidebar-switcher-main"
+          aria-current={section === undefined ? "true" : undefined}
+        >
+          Getting started
+        </a>
+      </div>
+    </div>
+  </details>
+
   {
     sidebarItems.map((item) => {
       if (isSection(item)) {
@@ -48,18 +116,154 @@ try {
       const current = currentPath.replace(/\/$/, "");
       const isActive = itemPath === current;
 
-      return <SidebarLink href={item.href} label={item.label} isActive={isActive} />;
+      return (
+        <SidebarLink href={item.href} label={item.label} isActive={isActive} />
+      );
     })
   }
 </nav>
 
 <style>
   .sidebar-nav {
-    position: sticky;
-    top: calc(var(--nav-height) + 1rem);
-    max-height: calc(100vh - var(--nav-height) - 2rem);
-    overflow-y: auto;
     padding-bottom: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .sidebar-nav {
+      position: sticky;
+      top: calc(var(--nav-height) + 1rem);
+      max-height: calc(100dvh - var(--nav-height) - 2rem);
+      overflow-y: auto;
+    }
+  }
+
+  .sidebar-switcher {
+    margin-bottom: 1rem;
+    border: 1px solid var(--nav-border);
+    border-radius: 0.5rem;
+    background: var(--color-panel-bg);
+  }
+
+  .sidebar-switcher-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--nav-text);
+    list-style: none;
+    cursor: pointer;
+    border-radius: 0.5rem;
+  }
+
+  .sidebar-switcher-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .sidebar-switcher-trigger:hover {
+      background: var(--nav-hover-bg);
+    }
+  }
+
+  .sidebar-switcher-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar-switcher-caret {
+    flex: none;
+    color: var(--nav-text-muted);
+    transition: transform 0.15s ease;
+  }
+
+  .sidebar-switcher[open] > .sidebar-switcher-trigger .sidebar-switcher-caret {
+    transform: rotate(180deg);
+  }
+
+  .sidebar-switcher-menu {
+    border-top: 1px solid var(--nav-border);
+    padding: 0.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .sidebar-switcher-group {
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  .sidebar-switcher-group[data-current="true"] {
+    background: color-mix(in oklch, var(--color-link), transparent 90%);
+  }
+
+  .sidebar-switcher-main {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--nav-text);
+    text-decoration: none;
+  }
+
+  .sidebar-switcher-main code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-weight: inherit;
+  }
+
+  .sidebar-switcher-group[data-current="true"] .sidebar-switcher-main {
+    color: var(--color-link);
+  }
+
+  .sidebar-switcher-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+  }
+
+  .sidebar-switcher-sub a {
+    color: var(--nav-text-muted);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .sidebar-switcher-main:hover,
+    .sidebar-switcher-sub a:hover {
+      color: var(--color-link);
+      text-decoration: underline;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .sidebar-switcher-trigger {
+      min-height: 44px;
+    }
+
+    .sidebar-switcher-main {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .sidebar-switcher-sub a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar-switcher-caret {
+      transition: none;
+    }
   }
 
   /* Custom scrollbar */

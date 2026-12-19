@@ -77,15 +77,19 @@ const hasActiveChild = items.some((item) => {
   }
 
   .section-label {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-slate-600);
+    color: var(--color-slate-700);
   }
 
   :global([data-theme="dark"]) .section-label {
-    color: var(--color-slate-400);
+    color: var(--color-slate-300);
+  }
+
+  @media (pointer: coarse) {
+    details.sidebar-section > summary {
+      min-height: 44px;
+    }
   }
 
   /* details/summary reset for collapsible sections */

@@ -85,4 +85,57 @@ describe("MarkdownLayout", () => {
       expect(result).not.toContain("skip-markdown-title");
     });
   });
+
+  describe("docs subbar and header purity", () => {
+    it("keeps sidebar and ToC toggles out of <header> and orders .docs-subbar before <main>", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const result = await container.renderToString(MarkdownLayout, {
+        ...RENDER_OPTIONS_BASE,
+        props: {
+          frontmatter: {
+            title: "Guide",
+          },
+          headings: [{ depth: 2, slug: "overview", text: "Overview" }],
+        },
+        slots: {
+          default: "<h2 id='overview'>Overview</h2><p>Body</p>",
+        },
+      });
+
+      const headerMatch = result.match(/<header[\s\S]*?<\/header>/);
+      expect(headerMatch).not.toBeNull();
+      expect(headerMatch?.[0]).not.toContain("mobile-sidebar-toggle");
+      expect(headerMatch?.[0]).not.toContain("mobile-toc-toggle");
+
+      const subbarIndex = result.indexOf('class="docs-subbar"');
+      const mainIndex = result.indexOf('id="main-content"');
+      expect(subbarIndex).toBeGreaterThan(-1);
+      expect(mainIndex).toBeGreaterThan(subbarIndex);
+      expect(result).toContain('id="mobile-toc-toggle"');
+    });
+
+    it("omits #mobile-toc-toggle when headings are empty or tableOfContents is false", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const noHeadings = await container.renderToString(MarkdownLayout, {
+        ...RENDER_OPTIONS_BASE,
+        props: {
+          frontmatter: { title: "Playground" },
+          headings: [],
+        },
+        slots: { default: "<p>App</p>" },
+      });
+      expect(noHeadings).toContain('id="mobile-sidebar-toggle"');
+      expect(noHeadings).not.toContain('id="mobile-toc-toggle"');
+
+      const disabledToc = await container.renderToString(MarkdownLayout, {
+        ...RENDER_OPTIONS_BASE,
+        props: {
+          frontmatter: { tableOfContents: false, title: "No ToC" },
+          headings: [{ depth: 2, slug: "sec", text: "Section" }],
+        },
+        slots: { default: "<h2 id='sec'>Section</h2>" },
+      });
+      expect(disabledToc).not.toContain('id="mobile-toc-toggle"');
+    });
+  });
 });

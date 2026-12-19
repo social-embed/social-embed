@@ -97,7 +97,7 @@ const { items } = Astro.props;
     height: 100%;
     width: 16rem;
     max-width: 85vw;
-    background: var(--nav-bg);
+    background: var(--nav-panel-bg);
     z-index: 70;
     transform: translateX(100%);
     transition: transform 0.3s ease;
@@ -138,11 +138,9 @@ const { items } = Astro.props;
   }
 
   .mobile-toc-title {
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--nav-text-muted);
+    color: var(--nav-text);
     margin: 0;
   }
 
@@ -162,18 +160,21 @@ const { items } = Astro.props;
 
   @media (pointer: coarse) {
     .mobile-toc-close {
-      height: 2.75rem;
-      width: 2.75rem;
+      height: 44px;
+      width: 44px;
     }
   }
 
-  .mobile-toc-close:hover {
-    background: var(--color-slate-800);
+  .mobile-toc-close:active {
+    background: var(--nav-active-bg);
     color: var(--nav-text);
   }
 
-  :global([data-theme="light"]) .mobile-toc-close:hover {
-    background: var(--color-slate-100);
+  @media (hover: hover) {
+    .mobile-toc-close:hover {
+      background: var(--nav-hover-bg);
+      color: var(--nav-text);
+    }
   }
 
   .close-icon {
@@ -201,9 +202,20 @@ const { items } = Astro.props;
     transition: color 0.15s;
   }
 
-  .mobile-toc-link:hover,
-  .mobile-toc-sublink:hover {
-    color: var(--nav-text);
+  @media (hover: hover) {
+    .mobile-toc-link:hover,
+    .mobile-toc-sublink:hover {
+      color: var(--nav-text);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .mobile-toc-link,
+    .mobile-toc-sublink {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 
   .mobile-toc-sublist {

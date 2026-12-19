@@ -7,9 +7,6 @@
 ---
 
 <div class="header">
-  <div class="mobile-toggles">
-    <slot name="mobile-toggles" />
-  </div>
   <div class="title-wrapper">
     <slot name="logo" />
   </div>
@@ -36,53 +33,12 @@
     max-width: 100%;
   }
 
-  .mobile-toggles {
-    display: flex;
-    align-items: center;
-    padding-left: var(--nav-inner-pad, 1rem);
-    flex-shrink: 0;
-  }
-
-  .mobile-toggles:empty {
-    display: none;
-    padding: 0;
-  }
-
   .title-wrapper {
     display: flex;
     align-items: center;
     padding-left: var(--nav-inner-pad, 1rem);
     min-width: 0;
     flex-shrink: 0;
-  }
-
-  /* When mobile toggles present, reduce title padding */
-  .mobile-toggles:not(:empty) + .title-wrapper {
-    padding-left: 0.125rem;
-  }
-
-  /* At lg (1024px–1279px) when no ToC toggle exists, collapse empty toggle slot */
-  @media (min-width: 64rem) {
-    .mobile-toggles:not(:has(.toc-toggle)) {
-      display: none;
-      padding: 0;
-    }
-
-    .mobile-toggles:not(:has(.toc-toggle)) + .title-wrapper {
-      padding-left: var(--nav-inner-pad, 1rem);
-    }
-  }
-
-  /* At desktop >= 1280px both sidebar and ToC are visible, so collapse toggle slot completely */
-  @media (min-width: 80rem) {
-    .mobile-toggles {
-      display: none;
-      padding: 0;
-    }
-
-    .mobile-toggles:not(:empty) + .title-wrapper {
-      padding-left: var(--nav-inner-pad, 1rem);
-    }
   }
 
   .package-nav-area {
@@ -101,7 +57,7 @@
       align-self: center;
       height: 1.25rem;
       border-inline-start: 1px solid var(--nav-border);
-      margin-inline-end: 0.75rem;
+      margin-inline-end: 0.25rem;
       flex-shrink: 0;
     }
   }
@@ -140,7 +96,7 @@
   }
 
   /* Hide nav on mobile, show on md+ */
-  @media (max-width: 49.99rem) {
+  @media (max-width: 47.99rem) {
     .nav-area {
       display: none;
     }
@@ -151,14 +107,8 @@
     .header {
       gap: 0.25rem;
     }
-    .mobile-toggles {
-      padding-left: 0.5rem;
-    }
     .title-wrapper {
       padding-left: 0.5rem;
-    }
-    .mobile-toggles:not(:empty) + .title-wrapper {
-      padding-left: 0;
     }
     .right-group {
       gap: 0.25rem;
@@ -170,9 +120,6 @@
   @media (max-width: 22.49rem) {
     .header {
       gap: 0.125rem;
-    }
-    .mobile-toggles {
-      padding-left: 0.25rem;
     }
     .title-wrapper {
       padding-left: 0.25rem;

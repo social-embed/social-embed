@@ -148,8 +148,10 @@ const useMockData = import.meta.env.DEV;
     transition: background-color var(--search-transition-normal) ease-out;
   }
 
-  .search-result-default:hover {
-    background-color: var(--search-result-hover-bg);
+  @media (hover: hover) {
+    .search-result-default:hover {
+      background-color: var(--search-result-hover-bg);
+    }
   }
 
   .search-result-selected {
@@ -233,13 +235,13 @@ const useMockData = import.meta.env.DEV;
   @media (hover: none) and (pointer: coarse) {
     /* Increase touch targets to 44px minimum */
     .search-result-item > div {
-      min-height: 3rem;
+      min-height: 44px;
     }
 
     /* Increase clear button touch target to 44px */
     .search-clear-btn {
-      width: 2.75rem;
-      height: 2.75rem;
+      width: 44px;
+      height: 44px;
     }
 
     /* Remove hover states (they persist awkwardly on touch) */
@@ -308,12 +310,6 @@ const useMockData = import.meta.env.DEV;
   @media (hover: hover) {
     .search-trigger:hover {
       background-color: var(--nav-hover-bg);
-    }
-  }
-
-  @media (max-width: 22.49rem) {
-    .search-trigger {
-      min-width: 40px;
     }
   }
 
@@ -436,8 +432,10 @@ const useMockData = import.meta.env.DEV;
     color: var(--nav-text);
   }
 
-  .close-btn:hover {
-    background-color: var(--search-result-bg);
+  @media (hover: hover) {
+    .close-btn:hover {
+      background-color: var(--search-result-bg);
+    }
   }
 
   .search-container {

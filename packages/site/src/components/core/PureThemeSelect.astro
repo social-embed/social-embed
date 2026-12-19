@@ -6,7 +6,7 @@
  */
 
 const btnBase =
-  "h-7 px-2 inline-flex items-center justify-center rounded-md cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-700/40";
+  "h-full px-2 inline-flex items-center justify-center rounded-md cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-700/40";
 
 // CSS-based active states using html[data-theme-preference] attribute
 // Eliminates flicker because CSS reads the attribute set by inline script before JS runs
@@ -132,12 +132,6 @@ const activeDarkState =
   @media (hover: hover) {
     .theme-cycle-btn:hover {
       background-color: var(--nav-hover-bg);
-    }
-  }
-
-  @media (max-width: 22.49rem) {
-    .theme-cycle-btn {
-      width: 40px;
     }
   }
 

@@ -1,5 +1,4 @@
 ---
-import MobileNavToggle from "../components/docs/MobileNavToggle.astro";
 import MobileSidebar from "../components/docs/MobileSidebar.astro";
 import MobileToC from "../components/docs/MobileToC.astro";
 import TableOfContents from "../components/docs/TableOfContents.astro";
@@ -7,7 +6,7 @@ import { generateToC } from "../lib/generateToC";
 /**
  * Layout for documentation/markdown pages.
  * Provides 3-column layout: sidebar | content | table of contents
- * Mobile: slide-out panels for sidebar and ToC
+ * Below 1280px: DOM-ordered .docs-subbar and slide-out panels for sidebar and ToC
  */
 import BaseLayout from "./BaseLayout.astro";
 
@@ -43,9 +42,6 @@ const tocItems = showToC
   description={frontmatter.description}
   head={frontmatter.head}
 >
-  <!-- Mobile navigation toggles in header -->
-  <MobileNavToggle slot="mobile-toggles" showToC={tocItems.length > 0} />
-
   <!-- Mobile slide-out panels -->
   <div data-pagefind-ignore="all">
     <MobileSidebar currentPath={Astro.url.pathname} />
@@ -58,34 +54,104 @@ const tocItems = showToC
       <slot name="sidebar" />
     </div>
 
-    <!-- Main content area -->
-    <main id="main-content" tabindex="-1" class="main-content">
-      <article class="prose" data-pagefind-body>
-        <h1>{displayTitle}</h1>
-        <div class:list={[{ "skip-markdown-title": frontmatter.skipMarkdownTitle }]}>
-          <slot />
-        </div>
-      </article>
-    </main>
+    <div class="docs-body">
+      <!-- DOM-ordered docs sub-bar: Menu (left) + On this page (right) below 1024px;
+           only On this page right-aligned at 1024px–1279px when headings exist; hidden at 1280px+. -->
+      <div
+        class="docs-subbar"
+        data-has-toc={tocItems.length > 0 ? "" : undefined}
+        data-pagefind-ignore="all"
+      >
+        <button
+          id="mobile-sidebar-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-sidebar"
+          class="docs-subbar-btn docs-menu-btn"
+        >
+          <svg
+            aria-hidden="true"
+            class="docs-subbar-icon"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+          <span>Menu</span>
+        </button>
 
-    <!-- Table of Contents (right sidebar) -->
-    {
-      tocItems.length > 0 && (
-        <div class="sidebar-right" data-pagefind-ignore="all">
-          <TableOfContents items={tocItems} />
-        </div>
-      )
-    }
+        {
+          tocItems.length > 0 && (
+            <button
+              id="mobile-toc-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-toc"
+              class="docs-subbar-btn docs-toc-btn"
+            >
+              <svg
+                aria-hidden="true"
+                class="docs-subbar-icon"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 10h16M4 14h10M4 18h10"
+                />
+              </svg>
+              <span>On this page</span>
+            </button>
+          )
+        }
+      </div>
+
+      <div class="docs-content-row">
+        <!-- Main content area -->
+        <main id="main-content" tabindex="-1" class="main-content">
+          <article class="prose" data-pagefind-body>
+            <h1>{displayTitle}</h1>
+            <div class:list={[{ "skip-markdown-title": frontmatter.skipMarkdownTitle }]}>
+              <slot />
+            </div>
+          </article>
+        </main>
+
+        {
+          tocItems.length > 0 && (
+            <div class="sidebar-right" data-pagefind-ignore="all">
+              <TableOfContents items={tocItems} />
+            </div>
+          )
+        }
+      </div>
+    </div>
   </div>
 </BaseLayout>
 
 <style>
   .markdown-layout {
     display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 90rem;
     margin: 0 auto;
     min-height: calc(100vh - var(--nav-height));
+  }
+
+  @media (min-width: 1024px) {
+    .markdown-layout {
+      flex-direction: row;
+    }
   }
 
   /* Hide first h1 from imported markdown when skipMarkdownTitle is true */
@@ -112,6 +178,19 @@ const tocItems = showToC
     }
   }
 
+  .docs-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .docs-content-row {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+  }
+
   /* Main content */
   .main-content {
     flex: 1;
@@ -129,6 +208,127 @@ const tocItems = showToC
     .main-content {
       padding: 1.5rem 3rem 4rem;
     }
+  }
+
+  /* Docs sub-bar: flat hairline bar with borderless ghost buttons.
+     Static on short landscape (<= 30rem height), sticky when taller. */
+  .docs-subbar {
+    position: static;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-border);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  @media (height > 30rem) {
+    .docs-subbar {
+      position: sticky;
+      top: var(--nav-height);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .docs-subbar {
+      padding-inline: 2rem;
+    }
+  }
+
+  .docs-subbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    min-width: 44px;
+    padding: 0 0.5rem;
+    margin-inline: -0.5rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--nav-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .docs-subbar-btn:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .docs-subbar-btn:active {
+    background: var(--nav-active-bg);
+    color: var(--nav-text);
+  }
+
+  @media (hover: hover) {
+    .docs-subbar-btn:hover {
+      background: var(--nav-hover-bg);
+      color: var(--nav-text);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .docs-subbar {
+      min-height: 44px;
+    }
+
+    .docs-subbar-btn {
+      min-height: 44px;
+      padding-inline: 0.75rem;
+      margin-inline: -0.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .docs-subbar {
+      justify-content: flex-end;
+      padding-inline: 3rem;
+    }
+
+    .docs-subbar:not([data-has-toc]),
+    .docs-menu-btn {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .docs-subbar {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-subbar-btn {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .docs-subbar {
+      background: Canvas;
+      border-bottom: 1px solid CanvasText;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .docs-subbar-btn {
+      color: ButtonText;
+    }
+  }
+
+  .docs-subbar-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
   }
 
   /* Right sidebar (ToC) */
@@ -178,7 +378,7 @@ const tocItems = showToC
     margin-top: 2rem;
     margin-bottom: 0.75rem;
     color: var(--color-slate-900);
-    scroll-margin-top: calc(var(--nav-height) + 1rem);
+    scroll-margin-top: calc(var(--nav-height) + var(--docs-subbar-height, 0px) + 1rem);
   }
 
   :global([data-theme="dark"]) .prose :global(h2) {
@@ -193,7 +393,7 @@ const tocItems = showToC
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
     color: var(--color-slate-900);
-    scroll-margin-top: calc(var(--nav-height) + 1rem);
+    scroll-margin-top: calc(var(--nav-height) + var(--docs-subbar-height, 0px) + 1rem);
   }
 
   :global([data-theme="dark"]) .prose :global(h3) {
@@ -208,7 +408,7 @@ const tocItems = showToC
     margin-top: 1.25rem;
     margin-bottom: 0.5rem;
     color: var(--color-slate-900);
-    scroll-margin-top: calc(var(--nav-height) + 1rem);
+    scroll-margin-top: calc(var(--nav-height) + var(--docs-subbar-height, 0px) + 1rem);
   }
 
   :global([data-theme="dark"]) .prose :global(h4) {

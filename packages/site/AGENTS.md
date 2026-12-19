@@ -23,8 +23,8 @@ This site uses pure Astro with:
 Core header components in `src/components/core/`:
 - `CoreHeaderLayout.astro` - Header skeleton with slots
 - `PureSiteTitle.astro` - Logo and site name
-- `PurePackageNav.astro` - Package navigation ribbon (wc/lib)
-- `PureSocialIcons.astro` - Social icons + search button
+- `PurePackageNav.astro` - WAI-ARIA package dropdowns (wc/lib quick links)
+- `PureSocialIcons.astro` - Search button, GitHub link, and Packages & source dropdown
 - `PureThemeSelect.astro` - Theme toggle
 - `PureSearchButton.astro` - Pagefind search modal
 

@@ -159,7 +159,6 @@ const canonicalUrl = Astro.site
           style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
         >
           <CoreHeaderLayout>
-            <slot name="mobile-toggles" slot="mobile-toggles" />
             <PureSiteTitle slot="logo" />
             <PurePackageNav slot="package-nav" />
             <PureSocialIcons slot="social" />
@@ -190,6 +189,15 @@ const canonicalUrl = Astro.site
 
     <script>
       import { attachMermaidZoom } from "../lib/mermaidViewer";
+      import { initNavPickers } from "../lib/navPicker";
+
+      let cleanupPickers = initNavPickers();
+      document.addEventListener("astro:before-swap", () => {
+        cleanupPickers();
+      });
+      document.addEventListener("astro:after-swap", () => {
+        cleanupPickers = initNavPickers();
+      });
 
       let mermaidPromise: Promise<typeof import("mermaid")> | undefined;
       let initializedTheme: "default" | "dark" | undefined;

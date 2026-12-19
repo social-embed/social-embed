@@ -1,7 +1,11 @@
 ---
 /**
- * Package navigation ribbon for switching between packages (wc/lib).
- * Provides 2 menu items (Web Component, Library) with sub-links.
+ * Package navigation disclosures for switching between @social-embed/wc and
+ * @social-embed/lib and jumping directly to Overview, Examples, Playground,
+ * Installation, API/configuration docs, npm, and source.
+ *
+ * Uses native <details> progressively enhanced by navPicker.ts so every
+ * destination works as a plain link with or without JavaScript.
  */
 import GitHubIcon from "../icons/GitHubIcon.astro";
 import NpmIcon from "../icons/NpmIcon.astro";
@@ -9,104 +13,257 @@ import NpmIcon from "../icons/NpmIcon.astro";
 const pathname = Astro.url.pathname;
 const normalizedPath = pathname.replace(/\/$/, "") || "/";
 
-// Section-level active states
-const isWcSection = pathname.startsWith("/wc");
-const isLibSection = pathname.startsWith("/lib");
+const isWcSection = pathname.startsWith("/wc/") || normalizedPath === "/wc";
+const isLibSection = pathname.startsWith("/lib/") || normalizedPath === "/lib";
 
-// Exact page states for aria-current="page"
-const isWcIndex = normalizedPath === "/wc";
-const isLibIndex = normalizedPath === "/lib";
+const currentAttr = (href: string) => {
+  if (
+    href === "/wc/providers/youtube/" &&
+    pathname.startsWith("/wc/providers/")
+  ) {
+    return "page" as const;
+  }
+  return normalizedPath === href.replace(/\/$/, "")
+    ? ("page" as const)
+    : undefined;
+};
 
-// Sub-link active states
-const isWcPlayground = pathname.startsWith("/wc/playground");
-const isLibPlayground = pathname.startsWith("/lib/playground");
-const isWcPlaygroundExact = normalizedPath === "/wc/playground";
-const isLibPlaygroundExact = normalizedPath === "/lib/playground";
-
-// Styles
-const activeClass = "text-indigo-600 dark:text-indigo-400 font-medium";
-const inactiveClass =
-  "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200";
-const headingActiveClass =
-  "text-indigo-600 dark:text-indigo-400 font-semibold no-underline";
+const headingActiveClass = "text-indigo-700 dark:text-indigo-300 font-semibold";
 const headingInactiveClass =
-  "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-medium no-underline";
+  "text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white font-medium";
+
+const wcLinks = [
+  { href: "/wc/", icon: "home", label: "Overview" },
+  { href: "/wc/installation/", icon: "download", label: "Installation" },
+  { href: "/wc/providers/youtube/", icon: "grid", label: "Examples" },
+  { href: "/wc/playground/", icon: "play", label: "Playground" },
+  {
+    href: "/wc/playground/external/",
+    icon: "layers",
+    label: "External sandboxes",
+  },
+  {
+    href: "/wc/configuration/attributes-and-styling/",
+    icon: "sliders",
+    label: "Attributes & Styling",
+  },
+  { href: "/wc/framework-usage/", icon: "code", label: "Framework usage" },
+  { href: "/how-it-works/", icon: "flow", label: "How it works" },
+];
+
+const libLinks = [
+  { href: "/lib/", icon: "home", label: "Overview" },
+  { href: "/lib/installation/", icon: "download", label: "Installation" },
+  { href: "/lib/examples/", icon: "grid", label: "Examples" },
+  { href: "/lib/playground/", icon: "play", label: "Playground" },
+  {
+    href: "/lib/playground/external/",
+    icon: "layers",
+    label: "External sandboxes",
+  },
+  { href: "/lib/api-reference/", icon: "book", label: "API reference" },
+  { href: "/lib/providers/", icon: "list", label: "Providers" },
+  { href: "/how-it-works/", icon: "flow", label: "How it works" },
+];
+
+const iconPaths: Record<string, string> = {
+  book: "M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 5.5v15M6.5 18H19",
+  check: "m5 13 4 4L19 7",
+  code: "m8 7-5 5 5 5m8-10 5 5-5 5",
+  download: "M12 4v11m0 0-4-4m4 4 4-4M5 19h14",
+  flow: "M5 6h5v5H5zm9 7h5v5h-5zM10 8.5h4.5v4.5",
+  grid: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z",
+  home: "M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z",
+  layers: "m12 4 8 4.5-8 4.5-8-4.5zM4 12.5l8 4.5 8-4.5M4 16l8 4.5 8-4.5",
+  list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+  play: "m7 5 12 7-12 7z",
+  sliders: "M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4M8 15v4",
+};
 ---
 
 <nav class="package-nav" aria-label="Packages">
-  <!-- Navigation Ribbon -->
   <div class="nav-ribbon">
-    <!-- Web Component -->
+    <!-- Web Component Picker -->
     <div class="nav-item" data-active={isWcSection ? "true" : undefined}>
-      <a
-        href="/wc/"
-        class:list={["nav-heading", isWcSection ? headingActiveClass : headingInactiveClass]}
-        aria-current={isWcIndex ? "page" : undefined}
+      <details
+        class="nav-picker pkg-picker"
+        name="header-nav-picker"
+        data-nav-picker
       >
-        <span class="block md:hidden">wc</span>
-        <span class="hidden md:block lg:hidden">web component</span>
-        <span class="hidden lg:inline-flex items-baseline gap-[0.3em]">
-          <code>&lt;o-embed&gt;</code><span>component</span>
-        </span>
-      </a>
-      <span class="sub-links text-xs text-slate-600 dark:text-slate-400 no-underline">
-        <span class="text-links">
-          <a
-            href="/wc/"
-            aria-label="Web Component docs"
-            class:list={["no-underline hover:underline", isWcSection && !isWcPlayground ? activeClass : inactiveClass]}
-          >Docs</a> ·&#32;
-          <a
-            href="/wc/playground/"
-            aria-label="Web Component playground"
-            aria-current={isWcPlaygroundExact ? "page" : undefined}
-            class:list={["no-underline hover:underline", isWcPlayground ? activeClass : inactiveClass]}
-          >Playground</a>
-        </span>
-        <span class="icon-links">
-          <a href="https://github.com/social-embed/social-embed/tree/master/packages/wc" target="_blank" rel="noopener noreferrer" title="View Web Component source on GitHub" aria-label="View Web Component source on GitHub" class="icon-link text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
-            <GitHubIcon class="w-3.5 h-3.5" fill="currentColor" />
-          </a>
-          <a href="https://www.npmjs.com/package/@social-embed/wc" target="_blank" rel="noopener noreferrer" title="View @social-embed/wc on npm" aria-label="View @social-embed/wc on npm" class="icon-link text-slate-600 dark:text-slate-400 hover:text-[#cb3837] transition-colors">
-            <NpmIcon class="w-3.5 h-3.5" fill="currentColor" />
-          </a>
-        </span>
-      </span>
+        <summary
+          class:list={[
+            "nav-heading",
+            isWcSection ? headingActiveClass : headingInactiveClass,
+          ]}
+        >
+          <span class="block md:hidden">wc<span class="sr-only"> (Web Component)</span></span>
+          <span class="hidden md:block lg:hidden">web component</span>
+          <span class="hidden lg:inline-flex items-baseline gap-[0.3em]">
+            <code>&lt;o-embed&gt;</code><span>component</span>
+          </span>
+          <span class="sr-only"> documentation menu</span>
+          <svg
+            class="nav-picker-caret"
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </summary>
+
+        <div class="nav-picker-panel" data-picker-panel>
+          <div class="nav-picker-title">
+            <span>Web Component</span>
+            <span class="nav-picker-pkg">@social-embed/wc</span>
+          </div>
+          <div class="nav-picker-grid">
+            {
+              wcLinks.map((link) => (
+                <a
+                  href={link.href}
+                  class="nav-picker-option"
+                  data-picker-option
+                  aria-current={currentAttr(link.href)}
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={iconPaths[link.icon]} />
+                  </svg>
+                  <span>{link.label}</span>
+                </a>
+              ))
+            }
+          </div>
+          <div class="nav-picker-footer">
+            <a
+              href="https://www.npmjs.com/package/@social-embed/wc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-picker-option"
+              data-picker-option
+            >
+              <NpmIcon class="w-3.5 h-3.5" fill="currentColor" />
+              <span>npm</span>
+            </a>
+            <a
+              href="https://github.com/social-embed/social-embed/tree/master/packages/wc"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-picker-option"
+              data-picker-option
+            >
+              <GitHubIcon class="w-3.5 h-3.5" fill="currentColor" />
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </details>
     </div>
 
-    <!-- Library -->
+    <!-- Library Picker -->
     <div class="nav-item" data-active={isLibSection ? "true" : undefined}>
-      <a
-        href="/lib/"
-        class:list={["nav-heading", isLibSection ? headingActiveClass : headingInactiveClass]}
-        aria-current={isLibIndex ? "page" : undefined}
+      <details
+        class="nav-picker pkg-picker"
+        name="header-nav-picker"
+        data-nav-picker
       >
-        <span class="block md:hidden">lib</span>
-        <span class="hidden md:block">library</span>
-      </a>
-      <span class="sub-links text-xs text-slate-600 dark:text-slate-400">
-        <span class="text-links">
-          <a
-            href="/lib/"
-            aria-label="Library docs"
-            class:list={["no-underline hover:underline", isLibSection && !isLibPlayground ? activeClass : inactiveClass]}
-          >Docs</a> ·&#32;
-          <a
-            href="/lib/playground/"
-            aria-label="Library playground"
-            aria-current={isLibPlaygroundExact ? "page" : undefined}
-            class:list={["no-underline hover:underline", isLibPlayground ? activeClass : inactiveClass]}
-          >Playground</a>
-        </span>
-        <span class="icon-links">
-          <a href="https://github.com/social-embed/social-embed/tree/master/packages/lib" target="_blank" rel="noopener noreferrer" title="View Library source on GitHub" aria-label="View Library source on GitHub" class="icon-link text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
-            <GitHubIcon class="w-3.5 h-3.5" fill="currentColor" />
-          </a>
-          <a href="https://www.npmjs.com/package/@social-embed/lib" target="_blank" rel="noopener noreferrer" title="View @social-embed/lib on npm" aria-label="View @social-embed/lib on npm" class="icon-link text-slate-600 dark:text-slate-400 hover:text-[#cb3837] transition-colors">
-            <NpmIcon class="w-3.5 h-3.5" fill="currentColor" />
-          </a>
-        </span>
-      </span>
+        <summary
+          class:list={[
+            "nav-heading",
+            isLibSection ? headingActiveClass : headingInactiveClass,
+          ]}
+        >
+          <span class="block md:hidden">lib<span class="sr-only"> (library)</span></span>
+          <span class="hidden md:block">library</span>
+          <span class="sr-only"> documentation menu</span>
+          <svg
+            class="nav-picker-caret"
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </summary>
+
+        <div class="nav-picker-panel" data-picker-panel>
+          <div class="nav-picker-title">
+            <span>Library</span>
+            <span class="nav-picker-pkg">@social-embed/lib</span>
+          </div>
+          <div class="nav-picker-grid">
+            {
+              libLinks.map((link) => (
+                <a
+                  href={link.href}
+                  class="nav-picker-option"
+                  data-picker-option
+                  aria-current={currentAttr(link.href)}
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={iconPaths[link.icon]} />
+                  </svg>
+                  <span>{link.label}</span>
+                </a>
+              ))
+            }
+          </div>
+          <div class="nav-picker-footer">
+            <a
+              href="https://www.npmjs.com/package/@social-embed/lib"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-picker-option"
+              data-picker-option
+            >
+              <NpmIcon class="w-3.5 h-3.5" fill="currentColor" />
+              <span>npm</span>
+            </a>
+            <a
+              href="https://github.com/social-embed/social-embed/tree/master/packages/lib"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nav-picker-option"
+              data-picker-option
+            >
+              <GitHubIcon class="w-3.5 h-3.5" fill="currentColor" />
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </nav>
@@ -120,45 +277,38 @@ const headingInactiveClass =
     align-items: stretch;
   }
 
-  /* Keep nav items in a full-height row across all widths */
   .nav-ribbon {
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
     height: 100%;
-    gap: 0.25rem;
+    gap: 0.125rem;
   }
 
   .nav-item {
     position: relative;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     height: 100%;
   }
 
-  /* Flush bottom-edge active/hover indicator at ALL breakpoints (non-color cue, zero descender clash) */
+  .pkg-picker {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  /* Flush bottom-edge active/hover indicator across all breakpoints */
   .nav-item::after {
     content: "";
     position: absolute;
-    inset-inline: 0.5rem;
+    inset-inline: 0.375rem;
     bottom: -1px;
     height: 2px;
     border-radius: 2px 2px 0 0;
     background-color: transparent;
     transition: background-color 150ms ease;
     pointer-events: none;
-  }
-
-  @media (hover: hover) {
-    .nav-item:not([data-active]):hover::after {
-      background-color: var(--color-slate-300);
-    }
-
-    :global([data-theme="dark"]) .nav-item:not([data-active]):hover::after {
-      background-color: var(--color-slate-600);
-    }
   }
 
   .nav-item[data-active="true"]::after {
@@ -180,6 +330,7 @@ const headingInactiveClass =
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.25rem;
     min-height: var(--nav-control-size);
     min-width: var(--nav-control-size);
     padding-inline: 0.5rem;
@@ -190,8 +341,9 @@ const headingInactiveClass =
     transition: background-color 150ms ease, color 150ms ease;
   }
 
-  .nav-heading:active {
-    background-color: var(--nav-active-bg);
+  .nav-heading:active,
+  .pkg-picker[open] > .nav-heading {
+    background-color: var(--nav-hover-bg);
   }
 
   @media (hover: hover) {
@@ -201,34 +353,31 @@ const headingInactiveClass =
   }
 
   .nav-heading code {
-    font-size: 0.97em;
+    font-size: 0.875em;
     font-weight: inherit;
     line-height: inherit;
   }
 
-  /* Ultra-narrow phones (< 360px): slight min-width trim to preserve zero overflow */
   @media (max-width: 22.49rem) {
     .nav-heading {
-      min-width: 38px;
       padding-inline: 0.375rem;
+      gap: 0.125rem;
+      font-size: 0.875rem;
     }
-  }
-
-  /* Sub-links appear only on xl+ fine-pointer desktop (touch tablets keep crisp 44px single-row tabs) */
-  .sub-links {
-    display: none;
-    line-height: 1.25;
   }
 
   @media (min-width: 48rem) {
     .nav-ribbon {
       gap: 0.5rem;
     }
+
     .nav-item::after {
-      inset-inline: 0.75rem;
+      inset-inline: 0.625rem;
     }
+
     .nav-heading {
-      padding-inline: 0.75rem;
+      padding-inline: 0.625rem;
+      gap: 0.375rem;
     }
   }
 
@@ -238,51 +387,10 @@ const headingInactiveClass =
     }
   }
 
-  @media (min-width: 80rem) and (hover: hover) and (pointer: fine) {
-    .nav-ribbon {
-      gap: 1.5rem;
-    }
-    .nav-item::after {
-      inset-inline: 0;
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-item::after,
     .nav-heading {
-      min-height: 0;
-      min-width: 0;
-      padding-inline: 0;
-      font-size: 0.875rem;
+      transition: none;
     }
-    .nav-heading:hover,
-    .nav-heading:active {
-      background-color: transparent;
-    }
-    .sub-links {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.625rem;
-      width: 100%;
-    }
-  }
-
-  /* Compact landscape header: keep single line when viewport height is short */
-  @media (max-height: 30rem) {
-    .sub-links {
-      display: none !important;
-    }
-  }
-
-  .icon-links {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.125rem;
-  }
-
-  .icon-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    border-radius: 0.25rem;
   }
 </style>

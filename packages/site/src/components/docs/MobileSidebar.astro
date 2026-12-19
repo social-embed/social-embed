@@ -74,7 +74,7 @@ const { currentPath } = Astro.props;
     height: 100%;
     width: 18rem;
     max-width: 85vw;
-    background: var(--nav-bg);
+    background: var(--nav-panel-bg);
     z-index: 70;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
@@ -137,18 +137,21 @@ const { currentPath } = Astro.props;
 
   @media (pointer: coarse) {
     .mobile-sidebar-close {
-      height: 2.75rem;
-      width: 2.75rem;
+      height: 44px;
+      width: 44px;
     }
   }
 
-  .mobile-sidebar-close:hover {
-    background: var(--color-slate-800);
+  .mobile-sidebar-close:active {
+    background: var(--nav-active-bg);
     color: var(--nav-text);
   }
 
-  :global([data-theme="light"]) .mobile-sidebar-close:hover {
-    background: var(--color-slate-100);
+  @media (hover: hover) {
+    .mobile-sidebar-close:hover {
+      background: var(--nav-hover-bg);
+      color: var(--nav-text);
+    }
   }
 
   .close-icon {
@@ -233,7 +236,7 @@ const { currentPath } = Astro.props;
     desktopMq.addEventListener('change', mediaHandler);
 
     const FOCUSABLE_SELECTOR =
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
     keydownHandler = (e: KeyboardEvent) => {
       if (!sidebar?.classList.contains('active')) return;
