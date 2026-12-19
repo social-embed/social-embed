@@ -58,4 +58,6 @@ document.body.append(embed);
 
 Without the conversion, `<o-embed url="https://myplatform.com/video/abc123">` frames the video page itself, not the player.
 
+The converted URL still renders through the [generic fallback](/wc/providers/generic#security-attributes), so the iframe is sandboxed and has no `allowfullscreen` or `allow` permissions: the player cannot go fullscreen.
+
 See the [library extensibility docs](/lib/examples#5-adding-a-new-provider) for the full `EmbedProvider` interface.
