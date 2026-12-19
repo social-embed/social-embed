@@ -189,6 +189,8 @@ const canonicalUrl = Astro.site
     }
 
     <script>
+      import { attachMermaidZoom } from "../lib/mermaidViewer";
+
       let mermaidPromise: Promise<typeof import("mermaid")> | undefined;
       let initializedTheme: "default" | "dark" | undefined;
       const mermaidSources = new WeakMap<HTMLElement, string>();
@@ -368,6 +370,7 @@ const canonicalUrl = Astro.site
             await mermaid.run({ nodes });
             for (const node of nodes) {
               keepMermaidLabelFloor(node);
+              attachMermaidZoom(node);
               renderedThemes.set(node, theme);
             }
           } while (renderAgain);
