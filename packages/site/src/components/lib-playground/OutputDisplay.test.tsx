@@ -21,6 +21,7 @@ interface RenderProps {
   output: LibOutput | null;
   className?: string;
   compact?: boolean;
+  importSpecifier?: string;
 }
 
 function renderDisplay(props: RenderProps) {
@@ -92,13 +93,12 @@ describe("OutputDisplay", () => {
       providerId: "dQw4w9WgXcQ",
     };
 
-    test("displays provider icon and name", () => {
+    test("displays provider name", () => {
       renderDisplay({ output: validOutput });
       const display = container?.querySelector(
         '[data-testid="output-display"]',
       );
 
-      expect(display?.textContent).toContain("▶️");
       expect(display?.textContent).toContain("YouTube");
     });
 
@@ -200,7 +200,7 @@ describe("OutputDisplay", () => {
 
       // Should have copy buttons for each ID (2) + Embed URL (1) = 3 total
       const copyButtons = container?.querySelectorAll(
-        'button[aria-label="Copy to clipboard"]',
+        'button[aria-label^="Copy "]',
       );
       expect(copyButtons?.length).toBe(3);
     });
@@ -217,7 +217,7 @@ describe("OutputDisplay", () => {
 
       // Single array ID should use regular row (2 copy buttons: ID + Embed URL)
       const copyButtons = container?.querySelectorAll(
-        'button[aria-label="Copy to clipboard"]',
+        'button[aria-label^="Copy "]',
       );
       expect(copyButtons?.length).toBe(2);
     });
@@ -232,7 +232,7 @@ describe("OutputDisplay", () => {
   });
 
   describe("copy buttons", () => {
-    test("shows copy buttons for ID and Embed URL", () => {
+    test("shows contextual copy buttons for ID and Embed URL", () => {
       const output: LibOutput = {
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
         input: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
@@ -242,11 +242,33 @@ describe("OutputDisplay", () => {
       };
       renderDisplay({ output });
 
-      // Should have copy buttons for ID and Embed URL
-      const copyButtons = container?.querySelectorAll(
-        'button[aria-label="Copy to clipboard"]',
-      );
-      expect(copyButtons?.length).toBe(2);
+      expect(
+        container?.querySelector('button[aria-label="Copy ID"]'),
+      ).toBeTruthy();
+      expect(
+        container?.querySelector('button[aria-label="Copy Embed URL"]'),
+      ).toBeTruthy();
+    });
+
+    test("renders copyable import snippet when importSpecifier is provided", () => {
+      const output: LibOutput = {
+        embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        input: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        isValid: true,
+        provider: "youtube",
+        providerId: "dQw4w9WgXcQ",
+      };
+      renderDisplay({
+        compact: false,
+        importSpecifier: "https://esm.sh/@social-embed/lib",
+        output,
+      });
+
+      const pre = container?.querySelector("pre");
+      expect(pre?.textContent).toContain("https://esm.sh/@social-embed/lib");
+      expect(
+        container?.querySelector('button[aria-label="Copy usage snippet"]'),
+      ).toBeTruthy();
     });
   });
 });

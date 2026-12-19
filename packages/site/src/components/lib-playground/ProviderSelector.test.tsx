@@ -72,11 +72,10 @@ describe("ProviderSelector", () => {
       expect(select.value).toBe("spotify-track");
     });
 
-    test("shows icon and name in options", () => {
+    test("shows clean provider names without emoji prefixes for keyboard type-ahead", () => {
       const { select } = renderSelector();
       const youtubeOption = select.querySelector('option[value="youtube"]');
-      expect(youtubeOption?.textContent).toContain("▶️");
-      expect(youtubeOption?.textContent).toContain("YouTube");
+      expect(youtubeOption?.textContent).toBe("YouTube");
     });
   });
 

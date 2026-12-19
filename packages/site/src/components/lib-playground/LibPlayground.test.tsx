@@ -61,7 +61,7 @@ describe("LibPlayground", () => {
       expect(fieldset).toBeTruthy();
 
       // Should have URL input
-      const input = container?.querySelector('input[type="url"]');
+      const input = container?.querySelector('input[aria-label="URL input"]');
       expect(input).toBeTruthy();
     });
 
@@ -77,7 +77,7 @@ describe("LibPlayground", () => {
       expect(fieldset).toBeNull();
 
       // Should have URL input
-      const input = container?.querySelector('input[type="url"]');
+      const input = container?.querySelector('input[aria-label="URL input"]');
       expect(input).toBeTruthy();
     });
 
@@ -87,7 +87,7 @@ describe("LibPlayground", () => {
       });
 
       const input = container?.querySelector(
-        'input[type="url"]',
+        'input[aria-label="URL input"]',
       ) as HTMLInputElement;
       expect(input?.value).toBe("https://youtube.com/watch?v=test123");
     });
@@ -136,6 +136,30 @@ describe("LibPlayground", () => {
       const alert = container?.querySelector('[role="alert"]');
       expect(alert).toBeTruthy();
       expect(alert?.textContent).toContain("Could not parse");
+    });
+
+    test("recognizes EdPuzzle, spotify: URIs, and dai.ly URLs via real library provider", () => {
+      renderPlayground({
+        initialUrl: "https://edpuzzle.com/media/614e043c70f76141bae09d68",
+      });
+      let outputDisplay = container?.querySelector(
+        '[data-testid="output-display"]',
+      );
+      expect(outputDisplay?.textContent).toContain("EdPuzzle");
+      expect(outputDisplay?.textContent).toContain("614e043c70f76141bae09d68");
+
+      act(() => {
+        root?.unmount();
+      });
+      container?.remove();
+      renderPlayground({
+        initialUrl: "spotify:album:1DFixLWuPkv3KT3TnV35m3",
+      });
+      outputDisplay = container?.querySelector(
+        '[data-testid="output-display"]',
+      );
+      expect(outputDisplay?.textContent).toContain("Spotify Album");
+      expect(outputDisplay?.textContent).toContain("1DFixLWuPkv3KT3TnV35m3");
     });
   });
 

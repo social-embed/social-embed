@@ -79,9 +79,10 @@ describe("UrlInput", () => {
       expect(input.value).toBe("https://youtube.com/watch?v=abc");
     });
 
-    test("has correct input type", () => {
+    test("has text type with url inputMode for URI support", () => {
       const { input } = renderInput();
-      expect(input.type).toBe("url");
+      expect(input.type).toBe("text");
+      expect(input.getAttribute("inputmode")).toBe("url");
     });
 
     test("uses custom placeholder", () => {
@@ -93,7 +94,7 @@ describe("UrlInput", () => {
 
     test("uses default placeholder", () => {
       const { input } = renderInput();
-      expect(input.placeholder).toContain("Paste a video URL");
+      expect(input.placeholder).toContain("Paste a media URL");
     });
   });
 

@@ -5,6 +5,7 @@
 
 import {
   DEFAULT_LIB_SOURCE,
+  getProviderFilterOptions,
   LIB_SOURCE_ORDER,
   type LibSourceType,
   type ProviderFilter,
@@ -53,6 +54,13 @@ export const DEFAULT_STATE: LibPlaygroundState = {
  */
 function isValidLibSource(source: string): source is LibSourceType {
   return LIB_SOURCE_ORDER.includes(source as LibSourceType);
+}
+
+/**
+ * Check if a provider filter value is valid.
+ */
+function isValidProviderFilter(filter: string): filter is ProviderFilter {
+  return getProviderFilterOptions().includes(filter as ProviderFilter);
 }
 
 function toBase64Utf8(str: string): string {
@@ -131,7 +139,10 @@ export function decodeLibState(encoded: string): LibPlaygroundState {
         serialized.src && isValidLibSource(serialized.src)
           ? serialized.src
           : DEFAULT_LIB_SOURCE,
-      providerFilter: (serialized.p as ProviderFilter) || "all",
+      providerFilter:
+        serialized.p && isValidProviderFilter(serialized.p)
+          ? serialized.p
+          : "all",
       seed: serialized.s,
       url: serialized.u || DEFAULT_URL,
     };

@@ -24,8 +24,6 @@ export type ProviderFilter = ProviderType | "all";
 interface ProviderDisplayInfo {
   /** Human-readable name */
   name: string;
-  /** Emoji icon for quick recognition */
-  icon: string;
   /** Tailwind color class for badges/accents */
   colorClass: string;
 }
@@ -36,62 +34,54 @@ interface ProviderDisplayInfo {
 export const PROVIDER_DISPLAY: Record<ProviderType, ProviderDisplayInfo> = {
   dailymotion: {
     colorClass: "text-blue-700 dark:text-blue-400",
-    icon: "📺",
     name: "DailyMotion",
+  },
+  edpuzzle: {
+    colorClass: "text-indigo-700 dark:text-indigo-400",
+    name: "EdPuzzle",
   },
   loom: {
     colorClass: "text-purple-700 dark:text-purple-400",
-    icon: "🖥️",
     name: "Loom",
   },
   "spotify-album": {
     colorClass: "text-green-700 dark:text-green-400",
-    icon: "💿",
     name: "Spotify Album",
   },
   "spotify-artist": {
     colorClass: "text-green-700 dark:text-green-400",
-    icon: "🎤",
     name: "Spotify Artist",
   },
   "spotify-episode": {
     colorClass: "text-green-700 dark:text-green-400",
-    icon: "🎧",
     name: "Spotify Episode",
   },
   "spotify-playlist": {
     colorClass: "text-green-700 dark:text-green-400",
-    icon: "📋",
     name: "Spotify Playlist",
   },
   "spotify-show": {
     colorClass: "text-green-700 dark:text-green-400",
-    icon: "🎙️",
     name: "Spotify Show",
   },
   "spotify-track": {
     colorClass: "text-green-700 dark:text-green-400",
-    icon: "🎵",
     name: "Spotify Track",
   },
   vimeo: {
     colorClass: "text-blue-700 dark:text-blue-400",
-    icon: "🎬",
     name: "Vimeo",
   },
   wistia: {
     colorClass: "text-cyan-700 dark:text-cyan-400",
-    icon: "🎥",
     name: "Wistia",
   },
   youtube: {
     colorClass: "text-red-700 dark:text-red-400",
-    icon: "▶️",
     name: "YouTube",
   },
   "youtube-shorts": {
     colorClass: "text-red-700 dark:text-red-400",
-    icon: "📱",
     name: "YouTube Shorts",
   },
 };
@@ -112,7 +102,9 @@ export type LibSourceType =
 interface LibSourceConfig {
   /** Display label */
   label: string;
-  /** CDN URL pattern (null for local import) */
+  /** Module specifier used in generated import snippets */
+  importSpecifier: string;
+  /** CDN URL pattern (null for local/npm package specifier) */
   urlPattern: string | null;
   /** Description for tooltip */
   description: string;
@@ -130,34 +122,39 @@ function getGitBranch(): string {
 }
 
 /**
- * Library source configurations.
+ * Library import target configurations.
  * Order determines button display order in UI.
  */
 export const LIB_SOURCES: Record<LibSourceType, LibSourceConfig> = {
   "esm-sh": {
-    description: "esm.sh from npm (published package)",
+    description: "Import ESM directly from esm.sh",
+    importSpecifier: "https://esm.sh/@social-embed/lib",
     label: "esm.sh (npm)",
     urlPattern: "https://esm.sh/@social-embed/lib",
   },
   "esm-sh-gh": {
-    description: "esm.sh from GitHub (latest branch)",
+    description: "Import TypeScript source from GitHub via esm.sh",
+    importSpecifier: `https://esm.sh/gh/social-embed/social-embed@${getGitBranch()}/packages/lib/src/index.ts`,
     label: "esm.sh (GitHub)",
-    urlPattern: `https://esm.sh/gh/social-embed/social-embed@${getGitBranch()}/packages/lib/dist/index.js`,
+    urlPattern: `https://esm.sh/gh/social-embed/social-embed@${getGitBranch()}/packages/lib/src/index.ts`,
   },
   jsdelivr: {
-    description: "jsDelivr CDN (npm mirror)",
+    description: "Import ESM bundle from jsDelivr",
+    importSpecifier: "https://cdn.jsdelivr.net/npm/@social-embed/lib/+esm",
     label: "jsDelivr",
-    urlPattern: "https://cdn.jsdelivr.net/npm/@social-embed/lib",
+    urlPattern: "https://cdn.jsdelivr.net/npm/@social-embed/lib/+esm",
   },
   local: {
-    description: "Local monorepo build (development)",
-    label: "Local",
+    description: "Import from installed npm package (@social-embed/lib)",
+    importSpecifier: "@social-embed/lib",
+    label: "npm",
     urlPattern: null,
   },
   unpkg: {
-    description: "unpkg CDN (npm mirror)",
+    description: "Import ESM bundle from unpkg",
+    importSpecifier: "https://unpkg.com/@social-embed/lib/dist/lib.js",
     label: "unpkg",
-    urlPattern: "https://unpkg.com/@social-embed/lib",
+    urlPattern: "https://unpkg.com/@social-embed/lib/dist/lib.js",
   },
 };
 
@@ -200,7 +197,6 @@ export function getProviderDisplayInfo(
   if (provider === "all") {
     return {
       colorClass: "text-slate-600 dark:text-slate-400",
-      icon: "🌐",
       name: "All Providers",
     };
   }

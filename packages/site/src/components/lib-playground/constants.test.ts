@@ -19,7 +19,6 @@ describe("constants", () => {
       for (const provider of PROVIDER_CHECK_ORDER) {
         expect(PROVIDER_DISPLAY[provider]).toBeDefined();
         expect(PROVIDER_DISPLAY[provider].name).toBeTruthy();
-        expect(PROVIDER_DISPLAY[provider].icon).toBeTruthy();
         expect(PROVIDER_DISPLAY[provider].colorClass).toBeTruthy();
       }
     });
@@ -27,7 +26,6 @@ describe("constants", () => {
     it("has correct structure for YouTube", () => {
       expect(PROVIDER_DISPLAY.youtube).toEqual({
         colorClass: "text-red-700 dark:text-red-400",
-        icon: "▶️",
         name: "YouTube",
       });
     });
@@ -35,9 +33,12 @@ describe("constants", () => {
     it("has correct structure for Spotify Track", () => {
       expect(PROVIDER_DISPLAY["spotify-track"]).toEqual({
         colorClass: "text-green-700 dark:text-green-400",
-        icon: "🎵",
         name: "Spotify Track",
       });
+    });
+
+    it("includes EdPuzzle provider metadata", () => {
+      expect(PROVIDER_DISPLAY.edpuzzle.name).toBe("EdPuzzle");
     });
   });
 
@@ -54,14 +55,20 @@ describe("constants", () => {
       expect(LIB_SOURCES.local.urlPattern).toBeNull();
     });
 
-    it("CDN sources have URL patterns", () => {
+    it("CDN sources have valid ESM URL patterns", () => {
       expect(LIB_SOURCES["esm-sh"].urlPattern).toContain("esm.sh");
-      expect(LIB_SOURCES.unpkg.urlPattern).toContain("unpkg.com");
+      expect(LIB_SOURCES.unpkg.urlPattern).toContain(
+        "unpkg.com/@social-embed/lib/dist/lib.js",
+      );
       expect(LIB_SOURCES.jsdelivr.urlPattern).toContain("jsdelivr.net");
+      expect(LIB_SOURCES.jsdelivr.urlPattern).toContain("/+esm");
     });
 
-    it("esm-sh-gh source includes GitHub path", () => {
+    it("esm-sh-gh source points to TypeScript source entry on GitHub", () => {
       expect(LIB_SOURCES["esm-sh-gh"].urlPattern).toContain("esm.sh/gh/");
+      expect(LIB_SOURCES["esm-sh-gh"].urlPattern).toContain(
+        "/packages/lib/src/index.ts",
+      );
     });
   });
 
@@ -103,13 +110,11 @@ describe("constants", () => {
     it("returns display info for specific provider", () => {
       const info = getProviderDisplayInfo("youtube");
       expect(info.name).toBe("YouTube");
-      expect(info.icon).toBe("▶️");
     });
 
     it("returns fallback for 'all' filter", () => {
       const info = getProviderDisplayInfo("all");
       expect(info.name).toBe("All Providers");
-      expect(info.icon).toBe("🌐");
     });
   });
 

@@ -63,10 +63,10 @@ describe("LibSourcePicker", () => {
       }
     });
 
-    test("shows local as selected by default", () => {
+    test("shows local (npm) as selected by default", () => {
       const { buttons } = renderPicker({ value: "local" });
       const localButton = Array.from(buttons).find(
-        (btn) => btn.textContent === "Local",
+        (btn) => btn.textContent === LIB_SOURCES.local.label,
       );
       expect(localButton?.getAttribute("aria-pressed")).toBe("true");
     });

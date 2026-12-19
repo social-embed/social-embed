@@ -28,7 +28,7 @@ export function UrlInput({
   value,
   onChange,
   onSubmit,
-  placeholder = "Paste a video URL (YouTube, Vimeo, Spotify, etc.)",
+  placeholder = "Paste a media URL (YouTube, Vimeo, Spotify, etc.)",
   className = "",
   disabled = false,
 }: UrlInputProps) {
@@ -87,12 +87,14 @@ export function UrlInput({
           ${value ? "pr-9" : ""}
         `}
         disabled={disabled}
+        inputMode="url"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
         placeholder={placeholder}
         ref={inputRef}
-        type="url"
+        spellCheck={false}
+        type="text"
         value={value}
       />
 
