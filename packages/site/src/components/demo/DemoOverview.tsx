@@ -37,11 +37,36 @@ export function DemoOverview() {
           preview={
             <div
               aria-hidden="true"
-              className="flex items-center gap-3 text-3xl"
+              className="flex items-center gap-3 text-slate-600 dark:text-slate-400"
             >
-              <span>🎮</span>
-              <span className="text-slate-600 dark:text-slate-400">+</span>
-              <span>📝</span>
+              <svg
+                className="w-7 h-7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                viewBox="0 0 24 24"
+              >
+                <rect height="12" rx="2" width="18" x="3" y="6" />
+                <path
+                  d="m10 9 5 3-5 3V9Z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="text-lg">+</span>
+              <svg
+                className="w-7 h-7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="m8 9-3 3 3 3m8-6 3 3-3 3m-5-9-2 12"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
           }
           title="Widgets"
