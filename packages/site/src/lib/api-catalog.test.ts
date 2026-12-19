@@ -1,0 +1,53 @@
+// @vitest-environment node
+
+import { describe, expect, it } from "vitest";
+import {
+  ALL_API_PAGES,
+  API_SYMBOL_LINKS,
+  LIB_API_BUCKETS,
+  WC_API_BUCKETS,
+} from "./api-catalog";
+
+describe("api-catalog", () => {
+  it("separates lib exports by provider and orders primary objects and kinds first", () => {
+    const wistia = LIB_API_BUCKETS.find((b) => b.provider === "wistia");
+    expect(wistia?.pages.map((p) => p.name)).toEqual([
+      "WistiaProvider",
+      "getWistiaEmbedUrlFromId",
+      "getWistiaIdFromUrl",
+      "wistiaUrlRegex",
+    ]);
+
+    const registry = LIB_API_BUCKETS.find((b) => b.id === "registry");
+    expect(registry?.pages.map((p) => p.name).slice(0, 3)).toEqual([
+      "EmbedProviderRegistry",
+      "EmbedProvider",
+      "defaultProviders",
+    ]);
+  });
+
+  it("separates wc members by provider and orders methods before static defaults", () => {
+    const vimeo = WC_API_BUCKETS.find((b) => b.provider === "vimeo");
+    expect(vimeo?.pages.map((p) => p.name)).toEqual([
+      "renderVimeo",
+      "vimeoDefaultDimensions",
+    ]);
+
+    const element = WC_API_BUCKETS.find((b) => b.id === "element");
+    expect(element?.pages[0]?.name).toBe("OEmbedElement");
+  });
+
+  it("gives every page a unique canonical href and links owner members", () => {
+    const hrefs = ALL_API_PAGES.map((p) => p.href);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    expect(API_SYMBOL_LINKS.get("EmbedProvider")?.href).toBe(
+      "/lib/api-reference/registry/EmbedProvider/",
+    );
+    expect(API_SYMBOL_LINKS.get("OEmbedElement.renderVimeo")?.href).toBe(
+      "/wc/api-reference/providers/vimeo/renderVimeo/",
+    );
+    expect(API_SYMBOL_LINKS.get("--social-embed-iframe-width")?.href).toBe(
+      "/wc/api-reference/css-properties/social-embed-iframe-width/",
+    );
+  });
+});
