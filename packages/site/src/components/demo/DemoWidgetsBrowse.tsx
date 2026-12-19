@@ -7,9 +7,9 @@ export function DemoWidgetsBrowse() {
   return (
     <div className="space-y-8 p-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Widgets
-        </h2>
+        </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Embeddable, self-contained components for testing and showcasing
           social-embed features.
@@ -21,9 +21,12 @@ export function DemoWidgetsBrowse() {
           description="Interactive playgrounds for web component and library testing"
           href="/demo/widgets/playground"
           preview={
-            <div className="flex items-center gap-3 text-4xl">
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-3 text-4xl"
+            >
               <span>🎮</span>
-              <span className="text-slate-400">+</span>
+              <span className="text-slate-600 dark:text-slate-400">+</span>
               <span>📝</span>
             </div>
           }
@@ -33,7 +36,10 @@ export function DemoWidgetsBrowse() {
           description="Custom search modal with configurable sub-result display modes"
           href="/demo/widgets/search"
           preview={
-            <div className="flex items-center gap-3 text-4xl">
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-3 text-4xl"
+            >
               <span>🔍</span>
             </div>
           }

@@ -16,19 +16,22 @@ const useMockData = import.meta.env.DEV;
     aria-keyshortcuts="Control+K"
     class="search-trigger"
   >
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <circle cx="11" cy="11" r="8"></circle>
       <path d="m21 21-4.35-4.35"></path>
     </svg>
     <span class="search-label">Search</span>
-    <kbd class="search-kbd" style="display: none;">
+    <kbd class="search-kbd">
       <kbd class="platform-key">Ctrl</kbd><kbd>K</kbd>
     </kbd>
   </button>
 
   <dialog class="search-dialog" aria-label="Search">
     <div class="dialog-frame">
-      <button data-close-modal class="close-btn">Cancel</button>
+      <div class="mobile-dialog-bar">
+        <span class="mobile-dialog-title">Search</span>
+        <button data-close-modal type="button" class="close-btn">Cancel</button>
+      </div>
       <div class="search-container">
         <SearchModal
           client:load
@@ -70,17 +73,24 @@ const useMockData = import.meta.env.DEV;
       const dialogFrame = find('.dialog-frame');
 
       const onClick = (event: MouseEvent) => {
-        const isLink = 'href' in (event.target || {});
+        const target = event.target as Element | null;
+        const isLink = Boolean(target?.closest('a[href]'));
         if (
           isLink ||
-          (document.body.contains(event.target as Node) &&
-            !dialogFrame.contains(event.target as Node))
+          (target && document.body.contains(target) &&
+            !dialogFrame.contains(target))
         ) {
           closeModal();
         }
       };
 
+      let previousFocus: HTMLElement | null = null;
+
       const openModal = (event?: MouseEvent) => {
+        previousFocus =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
         dialog.showModal();
         document.body.toggleAttribute('data-search-modal-open', true);
         this.querySelector('input')?.focus();
@@ -97,17 +107,30 @@ const useMockData = import.meta.env.DEV;
       dialog.addEventListener('close', () => {
         document.body.toggleAttribute('data-search-modal-open', false);
         window.removeEventListener('click', onClick);
+        const returnTarget =
+          previousFocus && document.body.contains(previousFocus)
+            ? previousFocus
+            : openBtn;
+        previousFocus = null;
+        returnTarget.focus();
       });
 
-      // Keyboard shortcuts: Ctrl+K / Cmd+K
-      window.addEventListener('keydown', (e) => {
-        if ((e.metaKey === true || e.ctrlKey === true) && e.key === 'k') {
+      // Keyboard shortcuts: Ctrl+K / Cmd+K (case-insensitive for Caps Lock / Shift)
+      const onKeyDown = (e: KeyboardEvent) => {
+        if ((e.metaKey === true || e.ctrlKey === true) && e.key.toLowerCase() === 'k') {
           if (dialog.open) closeModal();
           else openModal();
           e.preventDefault();
         }
-      });
+      };
+      window.addEventListener('keydown', onKeyDown);
+      this._cleanup = () => window.removeEventListener('keydown', onKeyDown);
+    }
 
+    _cleanup?: () => void;
+
+    disconnectedCallback() {
+      this._cleanup?.();
     }
   }
   customElements.define('pure-search', PureSearch);
@@ -125,8 +148,10 @@ const useMockData = import.meta.env.DEV;
     transition: background-color var(--search-transition-normal) ease-out;
   }
 
-  .search-result-default:hover {
-    background-color: var(--search-result-hover-bg);
+  @media (hover: hover) {
+    .search-result-default:hover {
+      background-color: var(--search-result-hover-bg);
+    }
   }
 
   .search-result-selected {
@@ -137,7 +162,7 @@ const useMockData = import.meta.env.DEV;
   /* Search excerpt mark highlighting */
   .search-excerpt mark {
     background-color: var(--search-mark-bg);
-    color: inherit;
+    color: var(--nav-text);
     padding: 0.125rem 0.25rem;
     border-radius: 0.1875rem;
     font-weight: 600;
@@ -153,24 +178,12 @@ const useMockData = import.meta.env.DEV;
     min-width: 1.25rem;
     height: 1.25rem;
     padding: 0 0.25rem;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-family: inherit;
+    color: var(--search-kbd-text);
     background-color: var(--search-kbd-bg);
     border-radius: 0.25rem;
     border: 1px solid var(--nav-border);
-  }
-
-  /* Screen reader only utility */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   /* Search results animation - respects reduced motion preference */
@@ -222,13 +235,13 @@ const useMockData = import.meta.env.DEV;
   @media (hover: none) and (pointer: coarse) {
     /* Increase touch targets to 44px minimum */
     .search-result-item > div {
-      min-height: 3rem;
+      min-height: 44px;
     }
 
     /* Increase clear button touch target to 44px */
     .search-clear-btn {
-      width: 2.75rem;
-      height: 2.75rem;
+      width: 44px;
+      height: 44px;
     }
 
     /* Remove hover states (they persist awkwardly on touch) */
@@ -236,9 +249,10 @@ const useMockData = import.meta.env.DEV;
       background-color: var(--search-result-bg);
     }
 
-    /* Hide keyboard shortcuts on touch */
+    /* Hide keyboard shortcuts & hint row on touch */
     .search-kbd,
-    .search-kbd-small {
+    .search-kbd-small,
+    .search-kbd-hints {
       display: none !important;
     }
   }
@@ -271,13 +285,32 @@ const useMockData = import.meta.env.DEV;
   .search-trigger {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     border: 0;
+    border-radius: var(--nav-control-radius);
     background-color: transparent;
     color: var(--search-icon);
     cursor: pointer;
-    height: 2.5rem;
+    height: var(--nav-control-size);
+    min-width: var(--nav-control-size);
+    padding: 0;
     font-size: 1.25rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .search-trigger:disabled {
+    cursor: wait;
+  }
+
+  .search-trigger:active {
+    background-color: var(--nav-active-bg);
+  }
+
+  @media (hover: hover) {
+    .search-trigger:hover {
+      background-color: var(--nav-hover-bg);
+    }
   }
 
   .search-trigger svg {
@@ -290,13 +323,13 @@ const useMockData = import.meta.env.DEV;
     display: none;
   }
 
-  /* Desktop: show full search button */
-  @media (min-width: 58rem) {
+  /* Desktop (lg+): show full search pill aligned in height and radius with theme control */
+  @media (min-width: 64rem) {
     .search-trigger {
+      justify-content: flex-start;
       border: 1px solid var(--search-border);
-      border-radius: 0.5rem;
-      padding-inline-start: 0.75rem;
-      padding-inline-end: 0.5rem;
+      border-radius: var(--nav-control-radius);
+      padding-inline: 0.625rem;
       background-color: var(--search-bg);
       color: var(--search-text);
       font-size: 0.875rem;
@@ -307,9 +340,12 @@ const useMockData = import.meta.env.DEV;
       height: 1rem;
     }
 
-    .search-trigger:hover {
-      border-color: var(--search-hover-border);
-      color: var(--search-hover-text);
+    @media (hover: hover) {
+      .search-trigger:hover {
+        background-color: var(--search-bg);
+        border-color: var(--search-hover-border);
+        color: var(--search-hover-text);
+      }
     }
 
     .search-label {
@@ -327,6 +363,7 @@ const useMockData = import.meta.env.DEV;
     font-size: 0.75rem;
     gap: 0.25em;
     padding-inline: 0.375rem;
+    color: var(--search-kbd-text);
     background-color: var(--search-kbd-bg);
     font-family: inherit;
   }
@@ -363,22 +400,42 @@ const useMockData = import.meta.env.DEV;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    gap: 1rem;
+    gap: 0;
     padding: 0;
   }
 
-  .close-btn {
-    position: absolute;
-    z-index: 1;
-    align-self: flex-end;
+  .mobile-dialog-bar {
     display: flex;
     align-items: center;
-    height: 64px;
-    padding: 0.25rem;
-    border: 0;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--nav-border);
+  }
+
+  .mobile-dialog-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--nav-text);
+  }
+
+  .close-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--nav-control-size);
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--nav-border);
+    border-radius: 0.375rem;
     background: transparent;
     cursor: pointer;
-    color: var(--nav-text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--nav-text);
+  }
+
+  @media (hover: hover) {
+    .close-btn:hover {
+      background-color: var(--search-result-bg);
+    }
   }
 
   .search-container {
@@ -404,7 +461,7 @@ const useMockData = import.meta.env.DEV;
       padding: 0;
     }
 
-    .close-btn {
+    .mobile-dialog-bar {
       display: none;
     }
   }

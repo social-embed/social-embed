@@ -1,11 +1,12 @@
 ---
 title: Integration patterns
 slug: integration-patterns
+description: Patterns for storing media URLs and rendering <o-embed> across rich text editors, Markdown, MDX, databases, and CMS platforms.
 sidebar:
   order: 3
 ---
 
-social-embed integrates with content systems through one simple pattern: store the URL, render `<o-embed>`. Here are concrete examples.
+social-embed integrates with content systems through one pattern: store the URL, render `<o-embed>`.
 
 ## Rich text editors
 
@@ -37,11 +38,11 @@ const OEmbed = Node.create({
 });
 ```
 
-When a user pastes a media URL, the editor wraps it in a single node. The serialized output is always `<o-embed url="..."></o-embed>` — one shape, regardless of provider.
+When a user pastes a media URL, the editor wraps it in a single node. The serialized output is always `<o-embed url="..."></o-embed>`: one shape, regardless of provider.
 
 ## Markdown and MDX
 
-`<o-embed>` tags work inline in markdown because HTML passes through most parsers:
+`<o-embed>` tags work inline in Markdown because raw HTML passes through most parsers:
 
 ```md
 Watch the demo:
@@ -51,36 +52,42 @@ Watch the demo:
 Continue reading...
 ```
 
-This renders in any markdown pipeline that preserves HTML (Astro, Jekyll, MDX). Hugo strips raw HTML by default; set `markup.goldmark.renderer.unsafe = true` to keep it. The social-embed docs site itself uses this pattern — every provider page contains live `<o-embed>` tags.
+This renders in any Markdown pipeline that preserves HTML (Astro, Jekyll, MDX). Hugo strips raw HTML by default; set `markup.goldmark.renderer.unsafe = true` to keep it.
 
-**Sanitizer note:** Some markdown renderers strip unknown HTML tags by default (notably `react-markdown` and DOMPurify). Add `<o-embed>` to your sanitizer's allow list:
+**Sanitizer note:** HTML sanitizers and `react-markdown` strip unknown tags by default (`react-markdown` also requires `rehype-raw` to parse raw HTML). Add `<o-embed>` and its attributes to your allowlist:
 
 ```ts
-// DOMPurify
-DOMPurify.sanitize(html, {
+import DOMPurify from "dompurify";
+
+const clean = DOMPurify.sanitize(html, {
   ADD_TAGS: ["o-embed"],
-  ADD_ATTR: ["url"],
+  ADD_ATTR: ["url", "width", "height", "allowfullscreen", "title"],
 });
 ```
 
-## Database / CMS content
+See [Security & validation](/security-and-validation/#sanitizer-allowlists) for `rehype-sanitize` and `react-markdown` examples.
 
-Store embeds as part of your content — either as tags in HTML content or as raw URLs in structured fields:
+## Database and CMS content
+
+Store embeds either as `<o-embed>` tags inside HTML columns or as raw URLs in structured fields.
+
+Store the tag in an HTML body column:
 
 ```sql
--- Option A: Store the tag in HTML content
 INSERT INTO posts (body) VALUES (
   '<p>Check this out:</p><o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>'
 );
+```
 
--- Option B: Store just the URL in a structured field
+Or store the raw URL in a dedicated column and render `<o-embed url="...">` in your template:
+
+```sql
 INSERT INTO posts (embed_url) VALUES (
   'https://youtu.be/Bd8_vO5zrjo'
 );
--- Render <o-embed url="..."> in the template
 ```
 
-At render time, load the web component once and every `<o-embed>` on the page resolves automatically.
+At render time, load `@social-embed/wc` once and every `<o-embed>` on the page resolves automatically.
 
 ## Server-side validation
 
@@ -95,4 +102,4 @@ function validateEmbedUrl(url: string): boolean {
 }
 ```
 
-This restricts embeds to known providers. The web component's generic fallback renders any valid URL — server-side validation is where the allowlist lives. See [Security & validation](/security-and-validation) for CSP configuration, sanitizer allowlists, and privacy considerations.
+This restricts embeds to known providers. The web component's generic fallback renders any valid URL, so server-side validation is where the allowlist lives. See [Security & validation](/security-and-validation/) for CSP configuration, sanitizer allowlists, and privacy considerations.

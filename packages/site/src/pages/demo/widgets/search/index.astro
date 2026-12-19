@@ -8,7 +8,7 @@ import { SearchModal } from "../../../../components/search/SearchModal";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Search Demo" description="Test the custom search modal component" hideFooter>
+<BaseLayout title="Search Demo" description="Test the custom search modal component" hideFooter noindex>
   <div class="demo-container">
     <DemoLayout currentPath="/demo/widgets/search" client:only="react">
       <div class="demo-page">
@@ -196,7 +196,7 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
   /* Display modes grid */
   .display-modes-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
     gap: 1.5rem;
   }
 
@@ -221,25 +221,29 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
     align-items: center;
     padding: 0.125rem 0.5rem;
     border-radius: 9999px;
-    font-size: 0.6875rem;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.025em;
   }
 
   .mode-badge-inline {
     background-color: color-mix(in srgb, var(--color-mv-green) 20%, transparent);
-    color: var(--color-mv-green);
+    color: var(--aside-tip-ink);
   }
 
   .mode-badge-toggle {
     background-color: color-mix(in srgb, var(--color-mv-blue) 20%, transparent);
-    color: var(--color-mv-blue);
+    color: var(--aside-note-ink);
   }
 
   .mode-badge-breadcrumbs {
     background-color: color-mix(in srgb, var(--color-mv-purple) 20%, transparent);
-    color: var(--color-mv-purple);
+    color: var(--color-mv-purple-700);
+  }
+
+  :global([data-theme="dark"]) .mode-badge-breadcrumbs {
+    color: var(--color-mv-purple-300);
   }
 
   .mode-description {
@@ -259,8 +263,8 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
   }
 
   .search-demo-compact {
-    min-height: 20rem;
-    max-height: 28rem;
+    height: 26rem;
+    overflow: hidden;
   }
 
   .test-queries {

@@ -1,6 +1,7 @@
 ---
 title: Migration notes
 slug: migration
+description: Breaking changes and upgrade guides for @social-embed/lib and @social-embed/wc.
 sidebar:
   order: 45
 ---
@@ -39,4 +40,4 @@ Shipped in `@social-embed/lib` `0.1.0-next.10` and `@social-embed/wc` `0.1.0-nex
 
 ---
 
-For detailed changelogs, see the [Library release notes](/lib/release-notes) and [Web Component release notes](/wc/release-notes).
+For detailed changelogs, see the [Library release notes](/lib/release-notes/) and [Web Component release notes](/wc/release-notes/).

@@ -119,6 +119,7 @@ export function SearchResultItem({
           href={result.url}
           onClick={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             onClick();
           }}
         >

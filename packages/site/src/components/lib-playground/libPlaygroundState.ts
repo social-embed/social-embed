@@ -5,6 +5,7 @@
 
 import {
   DEFAULT_LIB_SOURCE,
+  getProviderFilterOptions,
   LIB_SOURCE_ORDER,
   type LibSourceType,
   type ProviderFilter,
@@ -56,6 +57,28 @@ function isValidLibSource(source: string): source is LibSourceType {
 }
 
 /**
+ * Check if a provider filter value is valid.
+ */
+function isValidProviderFilter(filter: string): filter is ProviderFilter {
+  return getProviderFilterOptions().includes(filter as ProviderFilter);
+}
+
+function toBase64Utf8(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+function fromBase64Utf8(encoded: string): string {
+  const binary = atob(encoded);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/**
  * Encode state to a URL-safe base64 string.
  * Optimizes by omitting default values.
  */
@@ -87,7 +110,11 @@ export function encodeLibState(state: LibPlaygroundState): string {
     return "";
   }
 
-  return btoa(JSON.stringify(serialized));
+  try {
+    return toBase64Utf8(JSON.stringify(serialized));
+  } catch {
+    return "";
+  }
 }
 
 /**
@@ -99,7 +126,7 @@ export function decodeLibState(encoded: string): LibPlaygroundState {
   }
 
   try {
-    const serialized: SerializedState = JSON.parse(atob(encoded));
+    const serialized: SerializedState = JSON.parse(fromBase64Utf8(encoded));
 
     // Version check for future compatibility
     if (serialized.v !== STATE_VERSION) {
@@ -112,7 +139,10 @@ export function decodeLibState(encoded: string): LibPlaygroundState {
         serialized.src && isValidLibSource(serialized.src)
           ? serialized.src
           : DEFAULT_LIB_SOURCE,
-      providerFilter: (serialized.p as ProviderFilter) || "all",
+      providerFilter:
+        serialized.p && isValidProviderFilter(serialized.p)
+          ? serialized.p
+          : "all",
       seed: serialized.s,
       url: serialized.u || DEFAULT_URL,
     };

@@ -14,6 +14,7 @@ export type ProviderType =
   | "spotify-show"
   | "spotify-episode"
   | "dailymotion"
+  | "edpuzzle"
   | "loom"
   | "wistia";
 
@@ -33,6 +34,7 @@ export const URL_POOLS: Record<ProviderType, readonly string[]> = {
     "https://www.dailymotion.com/video/x4tuvv",
     "https://www.dailymotion.com/video/x4tuox",
   ],
+  edpuzzle: ["https://edpuzzle.com/media/614e043c70f76141bae09d68"],
   loom: [
     "https://www.loom.com/share/6670e3eba3c84dc09ada8306c7138075",
     // TODO: Add more Loom URLs
@@ -99,7 +101,8 @@ export const URL_POOLS: Record<ProviderType, readonly string[]> = {
  * URL patterns for detecting provider type from a URL.
  */
 export const PROVIDER_PATTERNS: Record<ProviderType, RegExp> = {
-  dailymotion: /dailymotion\.com\/video\//i,
+  dailymotion: /(?:dailymotion\.com\/video\/|dai\.ly\/)/i,
+  edpuzzle: /edpuzzle\.com\/media\//i,
   loom: /loom\.com\/share\//i,
   "spotify-album": /open\.spotify\.com\/album\//i,
   "spotify-artist": /open\.spotify\.com\/artist\//i,
@@ -127,6 +130,7 @@ export const PROVIDER_CHECK_ORDER: readonly ProviderType[] = [
   "spotify-show",
   "spotify-track",
   "dailymotion",
+  "edpuzzle",
   "loom",
   "wistia",
 ];

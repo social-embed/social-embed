@@ -1,201 +1,387 @@
 ---
 /**
- * Pure Astro homepage - NO Starlight components or classes.
- * Uses Font component for fonts, core components for header.
+ * Pure Astro homepage sharing BaseLayout for canonical, OG tags, header, and footer.
  */
-import "../tailwind.css";
-import { Font } from "astro:assets";
-// Core header components
-import CoreHeaderLayout from "../components/core/CoreHeaderLayout.astro";
-import PurePackageNav from "../components/core/PurePackageNav.astro";
-import PureSiteTitle from "../components/core/PureSiteTitle.astro";
-import PureSocialIcons from "../components/core/PureSocialIcons.astro";
-import PureThemeSelect from "../components/core/PureThemeSelect.astro";
-import GitPullLogo from "../components/GitPullLogo.astro";
+import { Code } from "astro-expressive-code/components";
+import NpmIcon from "../components/icons/NpmIcon.astro";
 import { LibPlayground } from "../components/lib-playground/LibPlayground";
 import { MiniPlayground } from "../components/playground/MiniPlayground";
-import { ReadonlyCode } from "../components/playground/ReadonlyCode";
----
+import BaseLayout from "../layouts/BaseLayout.astro";
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="One tag to rule all embeds. Store URLs, not embed code." />
-    <title>social-embed</title>
-    <link rel="icon" href="/favicon.ico" />
-
-    <!-- Load fonts via Astro experimental fonts API -->
-    <Font cssVariable="--font-ibm-plex-sans" preload />
-    <Font cssVariable="--font-ibm-plex-mono" preload />
-
-    <!-- Theme script (inline to prevent flash) -->
-    <script is:inline>
-      (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('starlight-theme');
-        } catch {
-          // localStorage unavailable (private browsing, security restrictions)
-        }
-        // Preference: what the user selected (light/auto/dark)
-        const preference = stored === 'light' ? 'light'
-                         : stored === 'dark' ? 'dark'
-                         : 'auto';
-        // Resolved: actual theme to apply (light/dark)
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const resolved = preference === 'auto'
-                       ? (prefersDark ? 'dark' : 'light')
-                       : preference;
-        document.documentElement.dataset.themePreference = preference;
-        document.documentElement.dataset.theme = resolved;
-      })();
-    </script>
-  </head>
-  <body class="min-h-screen bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans">
-    <!-- Header using core components -->
-    <header class="sticky top-0 z-50" style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);">
-      <CoreHeaderLayout>
-        <PureSiteTitle slot="logo" />
-        <PurePackageNav slot="package-nav" />
-        <PureSocialIcons slot="social" />
-        <PureThemeSelect slot="theme" />
-      </CoreHeaderLayout>
-    </header>
-
-    <main class="px-4 md:px-8 py-6 max-w-7xl mx-auto">
-      <!-- Hero -->
-      <div class="text-center mb-10">
-        <h1 class="text-3xl font-bold mb-2">social-embed</h1>
-        <p class="text-lg text-slate-700 dark:text-slate-300 mb-4 max-w-2xl mx-auto">
-          One tag to rule all embeds. Store URLs, not embed code.
-        </p>
-        <div class="flex justify-center gap-3 mb-8">
-          <a href="/getting-started" class="inline-flex items-center gap-1 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
-            Get started <span aria-hidden="true">&rarr;</span>
-          </a>
-          <a href="/how-it-works" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 px-4 py-2 rounded-lg text-sm font-medium border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors">
-            How it works
-          </a>
-        </div>
-      </div>
-
-      <!-- Trust signals -->
-      <div class="flex flex-wrap justify-center gap-6 mb-12 text-sm text-slate-600 dark:text-slate-400">
-        <span>7 built-in providers</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>~2 kB lib · ~10 kB component</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>Zero dependencies (lib)</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>Framework-agnostic</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>No backend required</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>SSR ready</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>CLS guidance</span>
-      </div>
-
-      <!-- Before / After -->
-      <div class="mb-12">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Before — stored in your database</p>
-            <ReadonlyCode
-              client:only="react"
-              code={`<iframe width="560" height="315"
+const beforeCode = `<iframe width="560" height="315"
   src="https://www.youtube.com/embed/Bd8_vO5zrjo"
   frameborder="0"
   allow="accelerometer; autoplay;
     clipboard-write; encrypted-media;
     gyroscope; picture-in-picture"
-  allowfullscreen></iframe>`}
-            />
-          </div>
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">After — stored now</p>
-            <ReadonlyCode
-              client:only="react"
-              code={`<o-embed
+  allowfullscreen></iframe>`;
+
+const afterCode = `<o-embed
   url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"
-></o-embed>`}
-            />
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-              The URL is the data. Provider detection, embed URL construction, and rendering happen at render time. <a href="#playground" class="text-indigo-600 dark:text-indigo-400 hover:underline">See example</a>
+></o-embed>`;
+
+const trustSignals = [
+  "Supports popular providers (YouTube, Spotify)",
+  "Zero dependencies (lib)",
+  "~2 kB lib",
+  "~10 kB component",
+  "Framework-agnostic",
+  "No backend required",
+];
+
+const description =
+  "Paste a media URL, store one portable <o-embed> tag, and render the right embed across YouTube, Vimeo, Spotify, and more.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      description,
+      name: "social-embed",
+      url: "https://social-embed.org/",
+    },
+    {
+      "@type": "SoftwareApplication",
+      applicationCategory: "DeveloperApplication",
+      codeRepository: "https://github.com/social-embed/social-embed",
+      description,
+      license: "https://opensource.org/licenses/MIT",
+      name: "social-embed",
+      operatingSystem: "Any",
+      programmingLanguage: ["TypeScript", "JavaScript", "HTML"],
+      url: "https://social-embed.org/",
+    },
+  ],
+};
+---
+
+<BaseLayout title="social-embed" description={description}>
+  <script
+    is:inline
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+  />
+  <main id="main-content" tabindex="-1" data-pagefind-body class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Hero -->
+    <section class="text-center mb-8 sm:mb-10">
+      <h1 class="font-bold tracking-tight text-balance mb-3 text-slate-900 dark:text-slate-100" style="font-size: var(--text-hero); line-height: 1.12;">
+        social-embed
+      </h1>
+      <p class="text-slate-600 dark:text-slate-300 mb-6 max-w-2xl mx-auto text-pretty" style="font-size: var(--text-hero-lead); line-height: 1.5;">
+        Web component to store and render embeds. Swiss-army knife library for embeddable providers.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a
+          href="/getting-started/"
+          class="inline-flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium border border-transparent hover:bg-indigo-700 transition-colors"
+        >
+          Get started <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="/how-it-works/"
+          class="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 px-4 py-2.5 rounded-lg text-sm font-medium border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
+        >
+          How it works
+        </a>
+      </div>
+    </section>
+
+    <!-- Capabilities: even 2-col grid on mobile, quiet typographic strip on sm+ -->
+    <ul
+      aria-label="Capabilities"
+      class="trust-strip list-none m-0 mb-10 sm:mb-12 py-3.5 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-y-2 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-300"
+    >
+      {
+        trustSignals.map((label) => (
+          <li class="trust-item min-w-0">
+            <span>{label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Before / After comparison -->
+    <section aria-label="Before and after comparison" class="max-w-2xl lg:max-w-none mx-auto mb-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
+            <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Before: raw iframe HTML
             </p>
           </div>
+          <div class="code-compare-body flex-1">
+            <Code code={beforeCode} lang="html" frame="none" />
+          </div>
+        </div>
+
+        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-slate-950 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
+            <p class="m-0 text-xs font-medium text-indigo-800 dark:text-indigo-200">
+              Store <code class="font-mono">&lt;o-embed&gt;</code> in backend
+            </p>
+          </div>
+          <div class="code-compare-body flex-1 flex flex-col justify-center">
+            <Code code={afterCode} lang="html" frame="none" />
+          </div>
+          <p class="m-0 px-4 py-2.5 border-t border-slate-200/90 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Browser-compatible via <code class="font-mono">customElements</code> (<a
+              href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >MDN</a>,{" "}
+            <a
+              href="https://github.com/WICG/webcomponents"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >WICG</a>,{" "}
+            <a
+              href="https://caniuse.com/?search=Custom+Elements"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >caniuse</a>).
+          </p>
         </div>
       </div>
 
-      <!-- Use cases -->
-      <div class="max-w-4xl mx-auto mb-12">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <a href="/integration-patterns#rich-text-editors" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Rich text editors</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">One TipTap/ProseMirror node for every provider.</p>
-          </a>
-          <a href="/integration-patterns#markdown-and-mdx" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Markdown & MDX</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Survives parsing, renders in the browser.</p>
-          </a>
-          <a href="/integration-patterns#database--cms-content" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">CMS & databases</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Update the library, not your data.</p>
-          </a>
-          <a href="/getting-started#have-30-seconds" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Sandboxes</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">One CDN script, zero configuration.</p>
-          </a>
+      <!-- Live rendered output of the After tag above -->
+      <div
+        id="rendered-output"
+        class="mt-5 lg:mt-6 max-w-2xl mx-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/70 overflow-hidden"
+      >
+        <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
+          <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
+            Render <code class="font-mono">&lt;o-embed&gt;</code> directly in the browser via{" "}
+            <a
+              href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >Custom Element</a>{" "}
+            with{" "}
+            <a
+              href="https://lit.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+            >Lit</a>
+          </p>
+        </div>
+        <div class="relative w-full aspect-video bg-slate-950">
+          <o-embed
+            url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"
+            title="YouTube video rendered by social-embed"
+            class="rendered-demo-embed"
+          >
+            <a href="https://www.youtube.com/watch?v=Bd8_vO5zrjo" class="sr-only">
+              Watch on YouTube
+            </a>
+          </o-embed>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use cases: calm typographic 4-column row separated by hairlines -->
+    <section aria-label="Integration use cases" class="mb-12 border-y border-slate-200/80 dark:border-slate-800 py-6">
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-5 max-w-3xl text-pretty leading-relaxed">
+        Use <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs font-mono">&lt;o-embed&gt;</code> to store embeds consistently, then render the same <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs font-mono">&lt;o-embed&gt;</code> natively with browser-supported, standards-compliant{" "}
+        <a
+          href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2"
+        >Custom Elements</a>.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <a href="/integration-patterns/#rich-text-editors" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Rich text editors</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One TipTap/ProseMirror node for every provider.</p>
+        </a>
+        <a href="/integration-patterns/#markdown-and-mdx" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Markdown &amp; MDX</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Survives parsing, renders in the browser.</p>
+        </a>
+        <a href="/integration-patterns/#database-and-cms-content" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">CMS &amp; databases</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Update the library, not your data.</p>
+        </a>
+        <a href="/getting-started/#cdn-quick-start" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--color-link)] group-hover:underline underline-offset-2">Static HTML &amp; CDN</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One CDN script, zero configuration.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Two packages -->
+    <section aria-label="Interactive package playgrounds" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- Web Component -->
+      <div id="playground" class="flex flex-col scroll-mt-20">
+        <div class="mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-1">
+            <h2 class="font-semibold text-slate-900 dark:text-slate-100" style="font-size: var(--text-section-h2);">
+              Web Component
+            </h2>
+            <nav aria-label="Web Component links" class="quick-links flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
+              <a
+                href="/wc/"
+                aria-label="Docs for Web Component"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Docs</a>
+              <a
+                href="/wc/providers/youtube/"
+                aria-label="Examples for Web Component"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Examples</a>
+              <a
+                href="/wc/playground/"
+                aria-label="Playground for Web Component"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Playground</a>
+              <a
+                href="https://www.npmjs.com/package/@social-embed/wc"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="npm package @social-embed/wc"
+                class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-[var(--color-link)] hover:underline underline-offset-2"
+              >
+                <NpmIcon class="w-3 h-3" fill="currentColor" />
+                <span>npm</span>
+              </a>
+            </nav>
+          </div>
+          <p class="text-slate-600 dark:text-slate-400 text-sm">
+            Render media iframes from one <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs">&lt;o-embed&gt;</code> tag.
+          </p>
+        </div>
+        <div class="min-h-[420px] sm:min-h-[600px]">
+          <MiniPlayground client:only="react" className="h-full" codeHeight="220px" iframeHeight="340px" />
+          <noscript>
+            <p class="p-4 text-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl">
+              Enable JavaScript to use the interactive playground, or browse the <a href="/wc/providers/youtube/" class="text-[var(--color-link)] underline">provider examples</a>.
+            </p>
+          </noscript>
         </div>
       </div>
 
-      <!-- Two packages -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Web Component -->
-        <section id="playground" class="flex flex-col scroll-mt-20">
-          <div class="mb-3">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-lg font-semibold">Web Component</h2>
-              <a href="/wc/" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline text-sm font-medium">
-                Get started <span aria-hidden="true">→</span>
+      <!-- Library -->
+      <div class="flex flex-col">
+        <div class="mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-1">
+            <h2 class="font-semibold text-slate-900 dark:text-slate-100" style="font-size: var(--text-section-h2);">
+              Library
+            </h2>
+            <nav aria-label="Library links" class="quick-links flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
+              <a
+                href="/lib/"
+                aria-label="Docs for Library"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Docs</a>
+              <a
+                href="/lib/examples/"
+                aria-label="Examples for Library"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Examples</a>
+              <a
+                href="/lib/playground/"
+                aria-label="Playground for Library"
+                class="inline-flex items-center text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline underline-offset-2"
+              >Playground</a>
+              <a
+                href="https://www.npmjs.com/package/@social-embed/lib"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="npm package @social-embed/lib"
+                class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-[var(--color-link)] hover:underline underline-offset-2"
+              >
+                <NpmIcon class="w-3 h-3" fill="currentColor" />
+                <span>npm</span>
               </a>
-            </div>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">
-              Drop <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded text-xs">&lt;o-embed&gt;</code> anywhere.
-            </p>
+            </nav>
           </div>
-          <div class="flex-1">
-            <MiniPlayground client:only="react" className="h-full" codeHeight="275px" iframeHeight="425px" />
+          <p class="text-slate-600 dark:text-slate-400 text-sm">
+            Extract IDs, generate embed URLs, detect providers.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[260px]">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5">
+            <code class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
+              @social-embed/lib
+            </code>
+            <a
+              href="/lib/playground/"
+              class="text-xs font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline"
+            >
+              Full playground <span aria-hidden="true">&rarr;</span>
+            </a>
           </div>
-        </section>
-
-        <!-- Library -->
-        <section class="flex flex-col">
-          <div class="mb-3">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-lg font-semibold">Library</h2>
-              <a href="/lib/" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline text-sm font-medium">
-                Get started <span aria-hidden="true">→</span>
-              </a>
-            </div>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">
-              Extract IDs, generate embed URLs, detect providers.
-            </p>
-          </div>
-          <div class="flex-1">
+          <div class="p-3 sm:p-4">
             <LibPlayground client:only="react" mode="mini" />
+            <noscript>
+              <p class="text-sm text-slate-600 dark:text-slate-300">
+                Enable JavaScript to use the interactive playground, or browse the <a href="/lib/examples/" class="text-[var(--color-link)] underline">library examples</a>.
+              </p>
+            </noscript>
           </div>
-        </section>
+        </div>
       </div>
-    </main>
+    </section>
+  </main>
+</BaseLayout>
 
-    <!-- Footer -->
-    <footer class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700">
-      <div>
-        © 2021-{new Date().getFullYear()} <a href="https://tony.sh" class="hover:underline">Tony Narlock</a>
-      </div>
-      <GitPullLogo />
-    </footer>
-  </body>
-</html>
+<style>
+  @media (min-width: 640px) {
+    .trust-strip {
+      gap: 0.5rem 0;
+    }
+
+    .trust-item + .trust-item::before {
+      content: "·";
+      margin-inline: 0.625rem;
+      color: var(--color-slate-400);
+    }
+
+    :global([data-theme="dark"]) .trust-item + .trust-item::before {
+      color: var(--color-slate-600);
+    }
+  }
+
+  .code-compare-body :global(.expressive-code) {
+    margin: 0;
+  }
+
+  .code-compare-body :global(.expressive-code .frame) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .code-compare-body :global(.expressive-code pre) {
+    border: 0;
+    border-radius: 0;
+    font-size: 0.8125rem;
+  }
+
+  @media (pointer: coarse) {
+    .quick-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 0.25rem;
+      margin-block: -0.375rem;
+    }
+  }
+
+  .rendered-demo-embed {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    --social-embed-iframe-width: 100%;
+    --social-embed-iframe-height: 100%;
+  }
+</style>

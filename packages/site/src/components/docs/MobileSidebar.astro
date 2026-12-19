@@ -16,21 +16,29 @@ const { currentPath } = Astro.props;
 <div
   id="mobile-sidebar-overlay"
   class="mobile-sidebar-overlay"
+  aria-hidden="true"
 ></div>
 
 <!-- Mobile Sidebar -->
-<aside id="mobile-sidebar" class="mobile-sidebar">
+<aside
+  id="mobile-sidebar"
+  class="mobile-sidebar"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="mobile-sidebar-title"
+  inert
+>
   <div class="mobile-sidebar-inner">
     <!-- Header with close button -->
     <div class="mobile-sidebar-header">
-      <h2 class="mobile-sidebar-title">Navigation</h2>
+      <h2 id="mobile-sidebar-title" class="mobile-sidebar-title">Navigation</h2>
       <button
         id="mobile-sidebar-close"
         type="button"
         aria-label="Close navigation menu"
         class="mobile-sidebar-close"
       >
-        <svg class="close-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden="true" class="close-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
@@ -48,7 +56,7 @@ const { currentPath } = Astro.props;
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 40;
+    z-index: 60;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.2s ease, visibility 0.2s ease;
@@ -66,12 +74,19 @@ const { currentPath } = Astro.props;
     height: 100%;
     width: 18rem;
     max-width: 85vw;
-    background: var(--nav-bg);
-    z-index: 50;
+    background: var(--nav-panel-bg);
+    z-index: 70;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
     overflow-y: auto;
     border-right: 1px solid var(--nav-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-sidebar-overlay,
+    .mobile-sidebar {
+      transition: none;
+    }
   }
 
   .mobile-sidebar.active {
@@ -110,8 +125,8 @@ const { currentPath } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 2rem;
-    width: 2rem;
+    height: 2.5rem;
+    width: 2.5rem;
     border-radius: 0.375rem;
     border: none;
     background: transparent;
@@ -120,37 +135,52 @@ const { currentPath } = Astro.props;
     transition: background-color 0.15s, color 0.15s;
   }
 
-  .mobile-sidebar-close:hover {
-    background: var(--color-slate-800);
+  @media (pointer: coarse) {
+    .mobile-sidebar-close {
+      height: 44px;
+      width: 44px;
+    }
+  }
+
+  .mobile-sidebar-close:active {
+    background: var(--nav-active-bg);
     color: var(--nav-text);
   }
 
-  :global([data-theme="light"]) .mobile-sidebar-close:hover {
-    background: var(--color-slate-100);
+  @media (hover: hover) {
+    .mobile-sidebar-close:hover {
+      background: var(--nav-hover-bg);
+      color: var(--nav-text);
+    }
   }
 
   .close-icon {
     width: 1.25rem;
     height: 1.25rem;
   }
-
-  .mobile-sidebar-content {
-    /* Content styles handled by Sidebar component */
-  }
 </style>
 
 <script>
-  // Store references for cleanup on view transitions
   let keydownHandler: ((e: KeyboardEvent) => void) | null = null;
+  let closeAllHandler: ((e: Event) => void) | null = null;
+  let mediaHandler: ((e: MediaQueryListEvent) => void) | null = null;
+  let desktopMq: MediaQueryList | null = null;
   let linkClickHandlers: Array<{ link: HTMLAnchorElement; handler: () => void }> = [];
 
   function destroyMobileSidebar() {
-    // Remove document-level keydown listener
     if (keydownHandler) {
       document.removeEventListener('keydown', keydownHandler);
       keydownHandler = null;
     }
-    // Remove link click handlers
+    if (closeAllHandler) {
+      window.removeEventListener('close-mobile-drawers', closeAllHandler);
+      closeAllHandler = null;
+    }
+    if (desktopMq && mediaHandler) {
+      desktopMq.removeEventListener('change', mediaHandler);
+      mediaHandler = null;
+      desktopMq = null;
+    }
     for (const { link, handler } of linkClickHandlers) {
       link.removeEventListener('click', handler);
     }
@@ -158,7 +188,6 @@ const { currentPath } = Astro.props;
   }
 
   function initMobileSidebar() {
-    // Clean up previous listeners before re-initializing
     destroyMobileSidebar();
 
     const toggleButton = document.getElementById('mobile-sidebar-toggle');
@@ -167,45 +196,84 @@ const { currentPath } = Astro.props;
     const overlay = document.getElementById('mobile-sidebar-overlay');
 
     function openSidebar() {
-      if (sidebar && overlay) {
-        sidebar.classList.add('active');
-        overlay.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
+      if (!sidebar || !overlay) return;
+      window.dispatchEvent(new CustomEvent('close-mobile-drawers', { detail: { except: 'sidebar' } }));
+      sidebar.removeAttribute('inert');
+      sidebar.classList.add('active');
+      overlay.classList.add('active');
+      toggleButton?.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeButton?.focus();
     }
 
-    function closeSidebar() {
-      if (sidebar && overlay) {
-        sidebar.classList.remove('active');
-        overlay.classList.remove('active');
+    function closeSidebar(restoreFocus = false) {
+      if (!sidebar || !overlay) return;
+      const wasActive = sidebar.classList.contains('active');
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      sidebar.setAttribute('inert', '');
+      toggleButton?.setAttribute('aria-expanded', 'false');
+      if (wasActive) {
         document.body.style.overflow = '';
+        if (restoreFocus) toggleButton?.focus();
       }
     }
 
-    // Event listeners
     toggleButton?.addEventListener('click', openSidebar);
-    closeButton?.addEventListener('click', closeSidebar);
-    overlay?.addEventListener('click', closeSidebar);
+    closeButton?.addEventListener('click', () => closeSidebar(true));
+    overlay?.addEventListener('click', () => closeSidebar(true));
 
-    // Close on escape key (store reference for cleanup)
+    closeAllHandler = (e: Event) => {
+      const detail = (e as CustomEvent<{ except?: string }>).detail;
+      if (detail?.except !== 'sidebar') closeSidebar(false);
+    };
+    window.addEventListener('close-mobile-drawers', closeAllHandler);
+
+    desktopMq = window.matchMedia('(min-width: 1024px)');
+    mediaHandler = (e: MediaQueryListEvent) => {
+      if (e.matches) closeSidebar(false);
+    };
+    desktopMq.addEventListener('change', mediaHandler);
+
+    const FOCUSABLE_SELECTOR =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
     keydownHandler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && sidebar?.classList.contains('active')) {
-        closeSidebar();
+      if (!sidebar?.classList.contains('active')) return;
+      if (e.key === 'Escape') {
+        closeSidebar(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = Array.from(
+          sidebar.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter(
+          (el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0,
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !sidebar.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !sidebar.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener('keydown', keydownHandler);
 
-    // Close sidebar when clicking on a link (store references for cleanup)
     sidebar?.querySelectorAll('a').forEach((link) => {
-      const handler = () => closeSidebar();
+      const handler = () => closeSidebar(false);
       link.addEventListener('click', handler);
       linkClickHandlers.push({ link: link as HTMLAnchorElement, handler });
     });
   }
 
-  // Initialize on first load
   initMobileSidebar();
-
-  // Re-initialize after view transitions
   document.addEventListener('astro:after-swap', initMobileSidebar);
 </script>

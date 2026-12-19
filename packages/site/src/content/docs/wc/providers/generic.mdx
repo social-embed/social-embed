@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside } from '../../../../components/mdx';
 
-`<o-embed>` is a **universal embed tag**. Any valid HTTP or HTTPS URL renders as an iframe — known providers get smart defaults (dimensions, permissions, aspect ratios), while unrecognized URLs fall back to a sandboxed iframe. This makes `<o-embed>` useful even for platforms that are not built-in providers.
+`<o-embed>` is a **universal embed tag**. Any valid HTTP or HTTPS URL renders as an iframe: known providers get smart defaults (dimensions, permissions, aspect ratios), while unrecognized URLs fall back to a sandboxed iframe. This makes `<o-embed>` useful even for platforms that are not built-in providers.
 
 ## How it works
 
@@ -31,7 +31,7 @@ Generic fallback iframes are sandboxed to limit their capabilities:
 | `allowfullscreen` | (not set) | Fullscreen is **not** enabled for generic embeds, unlike provider-specific ones. |
 
 <Aside type="caution">
-  **For user-generated content, always validate server-side.** The generic fallback will render *any* valid URL as an iframe. Use `getProviderFromUrl()` from `@social-embed/lib` to restrict embeds to known providers before storing user-submitted URLs. See the [security & validation](/security-and-validation) guide.
+  **For user-generated content, always validate server-side.** The generic fallback will render *any* valid URL as an iframe. Use `getProviderFromUrl()` from `@social-embed/lib` to restrict embeds to known providers before storing user-submitted URLs. See the [security & validation](/security-and-validation/) guide.
 </Aside>
 
 ## Library vs component behavior
@@ -49,8 +49,8 @@ This means the library is strict (no match = no output) while the component is p
 
 Some sites prevent iframe embedding via HTTP headers:
 
-- `X-Frame-Options: DENY` or `SAMEORIGIN` — The browser will refuse to render the page in an iframe
-- `Content-Security-Policy: frame-ancestors 'none'` — Same effect via CSP
+- `X-Frame-Options: DENY` or `SAMEORIGIN`: The browser will refuse to render the page in an iframe
+- `Content-Security-Policy: frame-ancestors 'none'`: Same effect via CSP
 
 The generic fallback cannot work around these restrictions. If an embedded site blocks framing, the iframe will show an error or blank page.
 
@@ -80,4 +80,7 @@ URL: https://netlify.com
 <o-embed url="https://en.wikipedia.org" class="full"></o-embed>
 ```
 
-<o-embed url="https://en.wikipedia.org" style={{height:'450px',width:'100%'}} class="full"></o-embed>
+<o-embed
+  url="https://en.wikipedia.org"
+  style="--social-embed-iframe-width: 100%; --social-embed-iframe-height: 100%; width: 100%; height: 450px;"
+></o-embed>

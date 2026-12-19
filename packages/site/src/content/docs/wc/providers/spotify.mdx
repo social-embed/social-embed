@@ -1,13 +1,13 @@
 ---
 id: spotify
 title: Spotify
-description: Spotify widget support for <o-embed> component.
+description: Spotify track, album, playlist, artist, show, and episode embed support for <o-embed>.
 ---
 
 import { Aside } from '../../../../components/mdx';
 
-<Aside type="caution">
-🔇 Turn your volume down a bit, the previews can be loud!
+<Aside type="caution" title="Audio preview volume">
+  Lower your volume before playing Spotify previews.
 </Aside>
 
 ## Supported URL formats
@@ -18,19 +18,11 @@ import { Aside } from '../../../../components/mdx';
 | Spotify URI | `spotify:{type}:{id}` |
 | Embed URL | `https://embed.spotify.com/{type}/{id}` |
 
-Supported content types: **track**, **album**, **playlist**, **artist**, **show**, **episode**.
-
-@social-embed/wc supports **tracks**, **albums**, **playlists**, **artists**, **shows**, and **episodes** from Spotify.
-
-<br />
+Supported content types: **track**, **album**, **playlist**, **artist**, **show**, and **episode**.
 
 ## Tracks
 
-### URL style
-
-#### HTML
-
-URL: https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs?si=_AayG1M6SkiRSomgoM_Vxg
+### Web URL
 
 ```html
 <o-embed
@@ -38,13 +30,9 @@ URL: https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs?si=_AayG1M6SkiRSomgoM
 ></o-embed>
 ```
 
-(Careful: Loud!)
-
 <o-embed url="https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs?si=_AayG1M6SkiRSomgoM_Vxg"></o-embed>
 
 ### Spotify URI
-
-#### HTML
 
 ```html
 <o-embed url="spotify:track:1w4etUoKfql47wtTFq031f"></o-embed>
@@ -52,13 +40,9 @@ URL: https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs?si=_AayG1M6SkiRSomgoM
 
 <o-embed url="spotify:track:1w4etUoKfql47wtTFq031f"></o-embed>
 
----
-
 ## Playlists
 
-### URL style
-
-#### HTML
+### Web URL
 
 ```html
 <o-embed
@@ -70,21 +54,15 @@ URL: https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs?si=_AayG1M6SkiRSomgoM
 
 ### Spotify URI
 
-#### HTML
-
 ```html
 <o-embed url="spotify:playlist:37i9dQZF1DZ06evO0AI4xi"></o-embed>
 ```
 
 <o-embed url="spotify:playlist:37i9dQZF1DZ06evO0AI4xi"></o-embed>
 
----
-
 ## Album
 
-### URL style
-
-#### HTML
+### Web URL
 
 ```html
 <o-embed
@@ -96,23 +74,17 @@ URL: https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs?si=_AayG1M6SkiRSomgoM
 
 ### Spotify URI
 
-#### HTML
-
 ```html
 <o-embed url="spotify:album:4hg4cR8QMbE0xuvoxoA6DX"></o-embed>
 ```
 
 <o-embed url="spotify:album:4hg4cR8QMbE0xuvoxoA6DX"></o-embed>
-
----
 
 ## Artist
 
-An artist embed displays the artist’s profile and top tracks.
+An artist embed displays the artist profile and top tracks.
 
-### URL style
-
-#### HTML
+### Web URL
 
 ```html
 <o-embed url="https://open.spotify.com/artist/16s0YTFcyjP4kgFwt7ktrY"></o-embed>
@@ -122,23 +94,17 @@ An artist embed displays the artist’s profile and top tracks.
 
 ### Spotify URI
 
-#### HTML
-
 ```html
 <o-embed url="spotify:artist:16s0YTFcyjP4kgFwt7ktrY"></o-embed>
 ```
 
 <o-embed url="spotify:artist:16s0YTFcyjP4kgFwt7ktrY"></o-embed>
-
----
 
 ## Show (Podcast)
 
-A “show” is a podcast channel on Spotify.
+A show is a podcast channel on Spotify.
 
-### URL style
-
-#### HTML
+### Web URL
 
 ```html
 <o-embed url="https://open.spotify.com/show/2MAi0BvDc6GTFvKFPXnkCL"></o-embed>
@@ -148,23 +114,17 @@ A “show” is a podcast channel on Spotify.
 
 ### Spotify URI
 
-#### HTML
-
 ```html
 <o-embed url="spotify:show:2MAi0BvDc6GTFvKFPXnkCL"></o-embed>
 ```
 
 <o-embed url="spotify:show:2MAi0BvDc6GTFvKFPXnkCL"></o-embed>
-
----
 
 ## Episode (Podcast Episode)
 
-An “episode” is a single podcast installment.
+An episode is a single podcast installment.
 
-### URL style
-
-#### HTML
+### Web URL
 
 ```html
 <o-embed url="https://open.spotify.com/episode/0Bx6gWK755bUoM238X2Ma1"></o-embed>
@@ -174,21 +134,15 @@ An “episode” is a single podcast installment.
 
 ### Spotify URI
 
-#### HTML
-
 ```html
 <o-embed url="spotify:episode:0Bx6gWK755bUoM238X2Ma1"></o-embed>
 ```
 
 <o-embed url="spotify:episode:0Bx6gWK755bUoM238X2Ma1"></o-embed>
-
----
 
 ## Compact size
 
-### HTML
-
-For any of the above combinations, add `height="152"` to the `<o-embed>` tag. Example:
+For any Spotify content type, set `height="152"` for the compact player layout:
 
 ```html
 <o-embed url="spotify:playlist:37i9dQZF1DZ06evO0AI4xi" height="152"></o-embed>
@@ -196,6 +150,4 @@ For any of the above combinations, add `height="152"` to the `<o-embed>` tag. Ex
 
 <o-embed url="spotify:playlist:37i9dQZF1DZ06evO0AI4xi" height="152"></o-embed>
 
-<br />
-
-This ensures a more compact player. You can also experiment with `width="300"` or other sizes to fit your site’s design.
+You can also adjust `width` (or `--social-embed-iframe-width`) to fit narrow sidebars.

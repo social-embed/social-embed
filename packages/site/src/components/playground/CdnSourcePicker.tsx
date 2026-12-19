@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CDN_SOURCE_DESCRIPTIONS,
   CDN_SOURCE_LABELS,
@@ -89,12 +89,21 @@ export function CdnSourcePicker({
   const urls = getCdnUrls(value);
 
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleCopyUrl = useCallback(async () => {
+    if (!urls.wc.trim()) return;
     try {
       await navigator.clipboard.writeText(urls.wc);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error("Failed to copy CDN URL:", err);
     }
@@ -104,7 +113,8 @@ export function CdnSourcePicker({
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {/* Source type dropdown */}
       <select
-        className="h-[26px] px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 focus:outline-none focus:border-slate-500 dark:focus:border-slate-400 cursor-pointer select-none"
+        aria-label="CDN source"
+        className="h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
         onChange={(e) => handleSourceChange(e.target.value as CdnSourceType)}
         value={value.type}
       >
@@ -118,25 +128,30 @@ export function CdnSourcePicker({
       {/* Custom URL input */}
       {value.type === "custom" && (
         <input
-          className="flex-1 min-w-[200px] px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 focus:outline-none focus:border-slate-500 dark:focus:border-slate-400"
+          aria-label="Custom CDN URL"
+          className="flex-1 min-w-[180px] h-7 [@media(pointer:coarse)]:min-h-[44px] px-2 py-1 text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600"
           onChange={(e) => handleCustomUrlChange(e.target.value)}
-          placeholder="Enter lib URL (comma-separate for lib,wc)"
+          placeholder="https://esm.sh/@social-embed/wc"
           type="text"
           value={value.url}
         />
       )}
 
       {/* Resolved URL display */}
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-1 ml-2">
-        <code className="truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-700 dark:text-slate-400 font-mono">
-          {urls.wc}
-        </code>
+      <div className="flex min-w-0 flex-1 items-center sm:justify-end gap-1.5">
+        {urls.wc.trim() && (
+          <code className="truncate rounded bg-slate-200/80 px-1.5 py-0.5 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-200 font-mono">
+            {urls.wc}
+          </code>
+        )}
         <button
-          className={`h-[22px] w-[22px] shrink-0 inline-flex items-center justify-center rounded border-0 bg-transparent cursor-pointer transition-colors ${
+          aria-label={copied ? "Copied CDN URL" : "Copy CDN URL"}
+          className={`h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] shrink-0 inline-flex items-center justify-center rounded border-0 bg-transparent cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
             copied
-              ? "text-green-600 dark:text-green-400"
-              : "text-slate-400 hover:bg-slate-200 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+              ? "text-green-700 dark:text-green-400"
+              : "text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
           }`}
+          disabled={!urls.wc.trim()}
           onClick={() => {
             void handleCopyUrl();
           }}
@@ -144,6 +159,9 @@ export function CdnSourcePicker({
           type="button"
         >
           <CopyIcon copied={copied} />
+          <span aria-live="polite" className="sr-only">
+            {copied ? "Copied CDN URL" : ""}
+          </span>
         </button>
       </div>
     </div>

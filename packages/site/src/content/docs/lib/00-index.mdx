@@ -1,13 +1,14 @@
 ---
 title: Overview
 pageTitle: "@social-embed/lib"
+description: Zero-dependency TypeScript library for detecting media platforms, extracting IDs, and generating embed URLs across browsers, Node.js, and edge runtimes.
 tableOfContents: true
 slug: lib
 sidebar:
   order: 1
 ---
 
-`@social-embed/lib` is a zero-dependency JavaScript library for detecting media platforms, extracting IDs from URLs, and generating embeddable URLs. It runs in any JavaScript environment — browsers, Node.js, edge workers.
+`@social-embed/lib` is a zero-dependency TypeScript library for detecting media platforms, extracting IDs from URLs, and generating embeddable URLs. It runs in browsers, Node.js 22+, Bun, Deno, and edge workers.
 
 ```ts
 import { convertUrlToEmbedUrl } from "@social-embed/lib";
@@ -16,25 +17,28 @@ convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
 // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ```
 
-## Key features
+## What it does
 
-- **Universal conversion** — `convertUrlToEmbedUrl()` handles all providers in one call
-- **Provider detection** — `getProviderFromUrl()` identifies which platform a URL belongs to
-- **Extensible registry** — Add custom providers with `defaultRegistry.register()`
-- **Zero dependencies** — No npm dependencies, no DOM requirement
-- **Type-safe** — Full TypeScript with exported `EmbedProvider` type and `EmbedProviderRegistry` class
+- **Universal conversion**: `convertUrlToEmbedUrl()` handles all registered providers in one call.
+- **Provider detection**: `getProviderFromUrl()` identifies which platform a URL belongs to.
+- **Extensible registry**: Add custom providers with `defaultRegistry.register()`.
+- **Zero dependencies**: No npm dependencies and no DOM requirement.
+- **Type-safe**: Full TypeScript with exported `EmbedProvider` type and `EmbedProviderRegistry` class.
 
 ## What to read next
 
-- [Installation](/lib/installation) — npm, CDN, and bundler setup
-- [Examples](/lib/examples) — Universal conversion, per-provider functions, custom providers
-- [API reference](/lib/api-reference) — All exports, types, and function signatures
-- [Providers](/lib/providers) — The `EmbedProvider` interface and registry system
+- [Installation](/lib/installation/): npm, CDN, and runtime setup
+- [Examples](/lib/examples/): Universal conversion, per-provider functions, and detection
+- [API reference](/lib/api-reference/): All exports, types, and function signatures
+- [Providers](/lib/providers/): The `EmbedProvider` interface and custom providers
+- [Interactive playground](/lib/playground/): Test URL parsing live in your browser
+- [External sandboxes](/lib/playground/external/): Open starter templates on CodePen, JSFiddle, and StackBlitz
+- [`@social-embed/lib` on npm](https://www.npmjs.com/package/@social-embed/lib): Package details and version history
 
 ## How it fits
 
-This library handles steps 1-3 of the social-embed pipeline (detect → extract → build). It is used internally by the [`<o-embed>` web component](/wc/), but you can use it standalone for:
+This library handles steps 1 to 3 of the social-embed pipeline (detect, extract, build). It is used internally by the [`<o-embed>` web component](/wc/), and works standalone for:
 
-- **Server-side URL validation** — Check if a URL is from a recognized provider before storing it
-- **Custom renderers** — Build your own embed UI in React, Vue, Svelte, or any framework
-- **Content pipelines** — Transform URLs in batch processing, API endpoints, or build steps
+- **Server-side URL validation**: Check whether a URL matches a recognized provider before storing it.
+- **Custom renderers**: Build your own embed UI in React, Vue, Svelte, or any framework.
+- **Content pipelines**: Transform URLs in batch processing, API endpoints, or build steps.

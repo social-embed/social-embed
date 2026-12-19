@@ -1,29 +1,27 @@
 ---
 id: examples
 title: Examples
-description: How to parse and embed various media URLs with @social-embed/lib
+description: Universal conversion, URL validation, and per-provider ID extraction examples for @social-embed/lib.
 sidebar:
   order: 25
 ---
 
-@social-embed/lib unifies URL detection and parsing for various services (YouTube, Vimeo, Spotify, etc.). It offers both:
+`@social-embed/lib` unifies URL detection and parsing across YouTube, Vimeo, Spotify, DailyMotion, Loom, EdPuzzle, and Wistia. It offers both:
 
-1. **Universal** – using `convertUrlToEmbedUrl(url)` to handle most providers automatically.
-2. **Provider-specific** – extracting IDs manually with functions like `getYouTubeIdFromUrl`, `getDailyMotionIdFromUrl`, etc.
+1. **Universal conversion** with `convertUrlToEmbedUrl(url)` to handle all registered providers automatically.
+2. **Provider-specific helpers** like `getYouTubeIdFromUrl()` and `getSpotifyIdAndTypeFromUrl()` when you want direct control.
 
-## Quick Overview
+## Quick overview
 
-| Function                       | Description                                                                                                                                         |
-|--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `convertUrlToEmbedUrl(url)`    | Converts a recognized media URL into its `<iframe>`-friendly URL. Returns `""` if unrecognized or invalid.                                         |
-| `isValidUrl(url)`              | Checks if the string is a syntactically valid URL.                                                                                                 |
-| `getYouTubeIdFromUrl(url)`     | Extracts a YouTube video ID (e.g. `FTQbiNvZqaY`) from various YouTube link forms.                                                                  |
-| `getYouTubeEmbedUrlFromId(id)` | Builds `https://www.youtube.com/embed/<id>`                                                                                                        |
-| … (DailyMotion, Spotify, etc.) | Similar patterns for DailyMotion, Spotify, Vimeo, Loom, Wistia, EdPuzzle, etc. See details below.                                                  |
+| Function | Description |
+|---|---|
+| `convertUrlToEmbedUrl(url)` | Converts a recognized media URL into its `<iframe>`-friendly embed URL. Returns `""` if unrecognized or invalid. |
+| `getProviderFromUrl(url)` | Returns the matching `EmbedProvider` object, or `undefined` if no provider matches. |
+| `isValidUrl(url)` | Checks whether a string is a syntactically valid `http:` or `https:` URL. |
+| `getYouTubeIdFromUrl(url)` | Extracts a YouTube video ID (e.g. `FTQbiNvZqaY`) from standard, short, or Shorts links. |
+| `getYouTubeEmbedUrlFromId(id)` | Builds `https://www.youtube.com/embed/<id>`. |
 
----
-
-## 1. Universal Conversion
+## Universal conversion
 
 ### `convertUrlToEmbedUrl(url)`
 
@@ -35,88 +33,81 @@ console.log(embedUrl);
 // "https://www.youtube.com/embed/FTQbiNvZqaY"
 ```
 
-- **What it does**  
-  - Detects the provider (YouTube, Vimeo, Spotify, Loom, etc.) by testing known URL patterns  
-  - Extracts the necessary ID(s)  
-  - Returns a fully embeddable URL (e.g. `https://www.youtube.com/embed/FTQbiNvZqaY`)
+- Detects the provider, extracts its ID(s), and returns the embeddable URL.
+- Returns `""` for valid URLs from unrecognized services.
+- Accepts shorthand strings matching a provider pattern, such as `youtu.be/FTQbiNvZqaY` or a `spotify:album:` URI. Anything else returns `""`.
 
-- **Invalid or Unrecognized**
-  - If the URL is valid but from an unknown service, `convertUrlToEmbedUrl` returns `""`.
-  - A string that is not a full URL still converts when it matches a provider pattern, such as `youtu.be/FTQbiNvZqaY` or a `spotify:album:` URI. Anything else returns `""`.
-
-#### Example: Spotify
+#### Spotify
 
 ```ts
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("spotify:album:1DFixLWuPkv3KT3TnV35m3"));
 // "https://open.spotify.com/embed/album/1DFixLWuPkv3KT3TnV35m3"
 ```
 
-#### Example: DailyMotion
+#### DailyMotion
 
 ```ts
-console.log(convertUrlToEmbedUrl("http://dailymotion.com/video/x7znrd0"));
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
+console.log(convertUrlToEmbedUrl("https://www.dailymotion.com/video/x7znrd0"));
 // "https://www.dailymotion.com/embed/video/x7znrd0"
 ```
 
-#### Example: Vimeo
+#### Vimeo
 
 ```ts
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("vimeo.com/channels/staffpicks/134668506"));
 // "https://player.vimeo.com/video/134668506"
 ```
 
-An unlisted Vimeo video keeps its privacy hash. The ID and hash here are made up:
+Unlisted Vimeo videos preserve their privacy hash (example ID and hash are placeholders):
 
 ```ts
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("https://vimeo.com/123456789/0a1b2c3d4e"));
 // "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e"
 ```
 
-#### Example: EdPuzzle
+#### EdPuzzle
 
 ```ts
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(
-  convertUrlToEmbedUrl("edpuzzle.com/media/606b413369971e424ec6021e"),
+  convertUrlToEmbedUrl("https://edpuzzle.com/media/606b413369971e424ec6021e"),
 );
 // "https://edpuzzle.com/embed/media/606b413369971e424ec6021e"
 ```
 
----
-
-## 2. URL Validation
+## URL validation
 
 ### `isValidUrl(url)`
+
+Checks whether a string parses with `new URL()` and uses the `http:` or `https:` protocol:
 
 ```ts
 import { isValidUrl } from "@social-embed/lib";
 
-console.log(isValidUrl("https://apple.com")); // true
-console.log(isValidUrl("notaurl"));           // false
+console.log(isValidUrl("https://example.com")); // true
+console.log(isValidUrl("ftp://example.com"));   // false
+console.log(isValidUrl("notaurl"));             // false
 ```
 
-- **What it does**  
-  - Uses `new URL()` internally to verify if the string is a syntactically valid URL.  
-  - Returns `true` or `false`.
+## Provider-specific functions
 
----
-
-## 3. Provider-Specific Functions
-
-If you need more control, each provider offers a “get ID” and “build embed URL” approach. For example:
+Each provider exports dedicated ID extraction and embed URL construction helpers.
 
 ### YouTube
 
-- **`getYouTubeIdFromUrl(url: string): string`**  
-  Extracts a short ID (e.g. `"FTQbiNvZqaY"`) from YouTube links.  
-- **`getYouTubeEmbedUrlFromId(id: string): string`**  
-  Builds `"https://www.youtube.com/embed/<id>"`.
-
-**Example**:
-
 ```ts
 import {
-  getYouTubeIdFromUrl,
   getYouTubeEmbedUrlFromId,
+  getYouTubeIdFromUrl,
 } from "@social-embed/lib";
 
 const id = getYouTubeIdFromUrl("https://youtu.be/FTQbiNvZqaY");
@@ -126,12 +117,31 @@ const embedUrl = getYouTubeEmbedUrlFromId(id);
 // "https://www.youtube.com/embed/FTQbiNvZqaY"
 ```
 
+### Spotify
+
+`getSpotifyIdAndTypeFromUrl()` returns a `[id, type]` tuple for both web URLs and `spotify:` URIs:
+
+```ts
+import {
+  getSpotifyEmbedUrlFromIdAndType,
+  getSpotifyIdAndTypeFromUrl,
+} from "@social-embed/lib";
+
+const [id, type] = getSpotifyIdAndTypeFromUrl(
+  "https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs",
+);
+// ["7Ca8EuTCyU3pjJR4TNOXqs", "track"]
+
+const embedUrl = getSpotifyEmbedUrlFromIdAndType(id, type);
+// "https://open.spotify.com/embed/track/7Ca8EuTCyU3pjJR4TNOXqs"
+```
+
 ### DailyMotion
 
 ```ts
 import {
-  getDailyMotionIdFromUrl,
   getDailyMotionEmbedFromId,
+  getDailyMotionIdFromUrl,
 } from "@social-embed/lib";
 
 const dmId = getDailyMotionIdFromUrl("dailymotion.com/video/x7znrd0");
@@ -145,8 +155,8 @@ const embedUrl = getDailyMotionEmbedFromId(dmId);
 
 ```ts
 import {
-  getVimeoIdFromUrl,
   getVimeoEmbedUrlFromId,
+  getVimeoIdFromUrl,
 } from "@social-embed/lib";
 
 const vimeoId = getVimeoIdFromUrl("vimeo.com/channels/staffpicks/134668506");
@@ -156,7 +166,7 @@ const embedUrl = getVimeoEmbedUrlFromId(vimeoId);
 // "https://player.vimeo.com/video/134668506"
 ```
 
-For an unlisted video, read the privacy hash with `getVimeoHashFromUrl()` and pass it as the second argument. It returns an empty string for a URL without a hash:
+For an unlisted video, read the privacy hash with `getVimeoHashFromUrl()` and pass it as the second argument. It returns `""` when no hash is present:
 
 ```ts
 import {
@@ -166,7 +176,6 @@ import {
 } from "@social-embed/lib";
 
 const unlistedUrl = "https://vimeo.com/123456789/0a1b2c3d4e";
-
 const hash = getVimeoHashFromUrl(unlistedUrl);
 // "0a1b2c3d4e"
 
@@ -180,10 +189,10 @@ const unlistedEmbedUrl = getVimeoEmbedUrlFromId(
 ### Loom
 
 ```ts
-import { getLoomIdFromUrl, getLoomEmbedUrlFromId } from "@social-embed/lib";
+import { getLoomEmbedUrlFromId, getLoomIdFromUrl } from "@social-embed/lib";
 
 const loomId = getLoomIdFromUrl(
-  "loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+  "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
 );
 // "e883f70b219a49f6ba7fbeac71a72604"
 
@@ -195,12 +204,12 @@ const embedUrl = getLoomEmbedUrlFromId(loomId);
 
 ```ts
 import {
-  getEdPuzzleIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
+  getEdPuzzleIdFromUrl,
 } from "@social-embed/lib";
 
 const edPuzzleId = getEdPuzzleIdFromUrl(
-  "edpuzzle.com/media/606b413369971e424ec6021e",
+  "https://edpuzzle.com/media/606b413369971e424ec6021e",
 );
 // "606b413369971e424ec6021e"
 
@@ -212,8 +221,8 @@ const embedUrl = getEdPuzzleEmbedUrlFromId(edPuzzleId);
 
 ```ts
 import {
-  getWistiaIdFromUrl,
   getWistiaEmbedUrlFromId,
+  getWistiaIdFromUrl,
 } from "@social-embed/lib";
 
 const wistiaId = getWistiaIdFromUrl(
@@ -225,90 +234,34 @@ const embedUrl = getWistiaEmbedUrlFromId(wistiaId);
 // "https://fast.wistia.net/embed/iframe/26sk4lmiix"
 ```
 
----
+## Detecting a provider
 
-## 4. `getProviderFromUrl(url)`
+Call `getProviderFromUrl(url)` to detect the matching provider before converting. Because `getIdFromUrl()` returns `string | string[]`, narrow the value before passing it to `getEmbedUrlFromId()`:
 
-If you’d like to detect the provider without immediately converting the URL, call **`getProviderFromUrl(url)`**. It returns an **object** with `.name`, `.getIdFromUrl()`, and `.getEmbedUrlFromId()` methods:
-
-````ts
+```ts
 import { getProviderFromUrl } from "@social-embed/lib";
 
-const provider = getProviderFromUrl("https://youtu.be/FTQbiNvZqaY");
-/*
-{
-  name: "YouTube",
-  canParseUrl: [Function],
-  getIdFromUrl: [Function],
-  getEmbedUrlFromId: [Function]
-}
-*/
+const url = "https://youtu.be/FTQbiNvZqaY";
+const provider = getProviderFromUrl(url);
 
 if (provider) {
-  // Extract the video ID or IDs
-  const extractedId = provider.getIdFromUrl("https://youtu.be/FTQbiNvZqaY");
-  // => "FTQbiNvZqaY"
+  const extractedId = provider.getIdFromUrl(url);
+  const [mediaId, ...extra] = Array.isArray(extractedId)
+    ? extractedId
+    : [extractedId];
+  const embedUrl = provider.getEmbedUrlFromId(mediaId, ...extra);
 
-  // Build the final embed URL
-  const embedUrl = provider.getEmbedUrlFromId(extractedId);
-  // => "https://www.youtube.com/embed/FTQbiNvZqaY"
-
-  console.log(`Embed URL: ${embedUrl}`);
+  console.log(`${provider.name}: ${embedUrl}`);
+  // "YouTube: https://www.youtube.com/embed/FTQbiNvZqaY"
 } else {
-  console.log("No recognized provider!");
+  console.log("No recognized provider");
 }
-````
+```
 
-- **If** `getProviderFromUrl(url)` returns `undefined`, it means no known provider was detected.
+If no provider matches, `getProviderFromUrl(url)` returns `undefined`.
 
----
+## Custom providers
 
-## 5. Adding a New Provider
+To add support for your own platform, implement `EmbedProvider` and register it on `defaultRegistry` (or an isolated `EmbedProviderRegistry`). See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full guide.
 
-If you have a custom service (e.g. **MyCustom**), you can implement your own detection and embed logic.
-
-1. **Implement** an object with these fields:
-   ```ts
-   export const MyCustomProvider: EmbedProvider = {
-     name: "MyCustom", // a unique string name
-     canParseUrl(url: string): boolean {
-       return /mycustom\.example\.com\/video\//.test(url);
-     },
-     getIdFromUrl(url: string): string {
-       // e.g. last path segment is the ID
-       return url.split("/").pop() || "";
-     },
-     getEmbedUrlFromId(id: string, ...args: unknown[]): string {
-       // Return a valid embed URL
-       return `https://mycustom.example.com/embed/${id}`;
-     },
-   };
-   ```
-
-2. **Register** it in a registry, or if you’re using `convertUrlToEmbedUrl`, add your provider to the **default registry** (in `@social-embed/lib` code or your own code):
-   ```ts
-   import { defaultRegistry } from "@social-embed/lib";
-   import { MyCustomProvider } from "./MyCustomProvider";
-
-   defaultRegistry.register(MyCustomProvider);
-
-   // Now convertUrlToEmbedUrl() can parse MyCustom URLs.
-   console.log(
-     convertUrlToEmbedUrl("https://mycustom.example.com/video/xyz123"),
-   );
-   // "https://mycustom.example.com/embed/xyz123"
-   ```
-
-3. **Done**. The library will detect “MyCustom” for your custom URL pattern. If you prefer, you can keep a separate registry if you don’t want to modify the default one.
-
----
-
-## Summary
-
-- **Universal** approach: `convertUrlToEmbedUrl(url)`.  
-- **Manual** approach: provider-specific ID extraction + embed link building.  
-- **Custom providers**: add them via the registry or use your own logic.  
-
-If you run into any issues or want to extend coverage (e.g., new services like `Bandcamp`, `SoundCloud`), feel free to open a PR or an issue.
-
-Check out the [tests on GitHub](https://github.com/social-embed/social-embed) or the [Playground](/lib/playground/) for more real-world usage.
+Try these functions interactively in the [Library Playground](/lib/playground/), or inspect the [provider test suites on GitHub](https://github.com/social-embed/social-embed/tree/master/packages/lib/src).

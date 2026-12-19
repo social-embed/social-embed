@@ -21,7 +21,7 @@ describe("ToC Integration", () => {
     const headingTexts = headings.map(
       (h: { depth: number; slug: string; text: string }) => h.text,
     );
-    expect(headingTexts).toContain("Key features");
+    expect(headingTexts).toContain("What it does");
     expect(headingTexts).toContain("What to read next");
   });
 
@@ -37,7 +37,7 @@ describe("ToC Integration", () => {
     const headingTexts = headings.map(
       (h: { depth: number; slug: string; text: string }) => h.text,
     );
-    expect(headingTexts).toContain("Key features");
+    expect(headingTexts).toContain("What it does");
     expect(headingTexts).toContain("What to read next");
   });
 });

@@ -43,7 +43,11 @@ export function satteriHeadingAnchors() {
               type: "element",
             },
           ],
-          properties: { className: ["anchor-link"], href: `#${slug}` },
+          properties: {
+            ariaLabel: `Link to ${text.trim()}`,
+            className: ["anchor-link"],
+            href: `#${slug}`,
+          },
           tagName: "a",
           type: "element",
         });

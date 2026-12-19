@@ -105,6 +105,12 @@ describe("libPlaygroundState", () => {
       expect(decoded.libSource).toBe("local"); // Falls back to default
     });
 
+    it("rejects invalid provider filter", () => {
+      const invalid = btoa(JSON.stringify({ p: "not-a-provider", v: 1 }));
+      const decoded = decodeLibState(invalid);
+      expect(decoded.providerFilter).toBe("all");
+    });
+
     it("handles version mismatch gracefully", () => {
       const wrongVersion = btoa(
         JSON.stringify({ u: "https://example.com", v: 999 }),
@@ -168,6 +174,15 @@ describe("libPlaygroundState", () => {
       const url = createShareableUrl(state);
       expect(url).toContain("/lib/playground/");
       expect(url).toContain("?state=");
+    });
+
+    it("round-trips Unicode URLs without throwing", () => {
+      const state: LibPlaygroundState = {
+        ...DEFAULT_STATE,
+        url: "https://example.com/café-🎬",
+      };
+      const encoded = encodeLibState(state);
+      expect(decodeLibState(encoded).url).toBe(state.url);
     });
   });
 });

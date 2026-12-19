@@ -18,7 +18,7 @@ export function SearchInput({
   controlsId,
 }: SearchInputProps) {
   return (
-    <div className="relative">
+    <div className="relative focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--focus-ring)]">
       {/* Search icon (left) */}
       <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
         <svg
@@ -46,7 +46,7 @@ export function SearchInput({
         aria-label="Search documentation"
         autoComplete="off"
         className="
-          w-full h-12 pl-10 pr-10 text-base
+          w-full h-12 pl-10 pr-11 text-base
           bg-transparent border-0
           text-[var(--nav-text)]
           placeholder:text-[var(--nav-text-muted)]
@@ -63,7 +63,7 @@ export function SearchInput({
       />
 
       {/* Right side: loading spinner or clear button */}
-      <div className="absolute right-3 top-1/2 -translate-y-1/2">
+      <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
         {isLoading ? (
           <LoadingSpinner />
         ) : value ? (
@@ -71,13 +71,12 @@ export function SearchInput({
             aria-label="Clear search"
             className="
               search-clear-btn
-              flex items-center justify-center w-6 h-6
+              flex items-center justify-center w-7 h-7
               bg-transparent border-0 cursor-pointer rounded
               text-[var(--nav-text-muted)] hover:text-[var(--nav-text)]
               transition-colors
             "
             onClick={() => onChange("")}
-            tabIndex={-1}
             type="button"
           >
             <svg
@@ -108,7 +107,7 @@ function LoadingSpinner() {
   return (
     <div className="w-5 h-5 relative">
       <div className="absolute inset-0 border-2 border-[var(--nav-border)] rounded-full" />
-      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full animate-spin" />
+      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full motion-safe:animate-spin" />
     </div>
   );
 }

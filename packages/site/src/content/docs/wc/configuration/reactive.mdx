@@ -5,7 +5,7 @@ sidebar:
   order: 15
 ---
 
-The `url` attribute on `<o-embed>` is reactive. Changing it dynamically re-renders the embed without any DOM manipulation — the component detects the new provider and swaps the iframe automatically.
+The `url` attribute on `<o-embed>` is reactive. Changing it dynamically re-renders the embed without any DOM manipulation; the component detects the new provider and swaps the iframe automatically.
 
 ## JavaScript
 
@@ -17,7 +17,7 @@ embed.url = "https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs";
 
 ## Framework bindings
 
-Because `<o-embed>` is a standard Web Component with reactive properties, it works with framework attribute/property binding. For detailed per-framework setup (TypeScript types, Vue config, React 18, SSR), see [Framework usage](/wc/framework-usage).
+Because `<o-embed>` is a standard Web Component with reactive properties, it works with framework attribute/property binding. For detailed per-framework setup (TypeScript types, Vue config, React 18, SSR), see [Framework usage](/wc/framework-usage/).
 
 **React (19+):**
 ```jsx
@@ -40,17 +40,25 @@ function MediaEmbed({ url }) {
 
 ## Preview-as-you-type
 
-Reactive binding enables live preview patterns — useful in editors and CMS interfaces:
+Reactive binding enables live preview patterns in editors and CMS interfaces. Debounce input updates so the iframe does not reload on every keystroke:
 
 ```html
-<input id="url-input" placeholder="Paste a media URL..." />
+<label for="url-input">Media URL</label>
+<input id="url-input" type="url" placeholder="Paste a media URL..." />
 <o-embed id="preview"></o-embed>
 
-<script>
+<script type="module">
+  import "https://esm.sh/@social-embed/wc";
+
   const input = document.getElementById("url-input");
   const preview = document.getElementById("preview");
-  input.addEventListener("input", () => {
-    preview.url = input.value;
+  let timer;
+
+  input?.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (preview) preview.url = input.value.trim();
+    }, 300);
   });
 </script>
 ```

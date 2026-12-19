@@ -11,14 +11,20 @@ const headings = [
   { depth: 2, slug: "stackblitz", text: "StackBlitz" },
   { depth: 2, slug: "codesandbox", text: "CodeSandbox" },
   { depth: 2, slug: "codepen", text: "CodePen" },
+  {
+    depth: 3,
+    slug: "codepen-with-console",
+    text: "CodePen (with console)",
+  },
   { depth: 2, slug: "jsfiddle", text: "JSFiddle" },
 ];
 ---
 
 <MarkdownLayout
   frontmatter={{
-    title: "External Sandboxes",
-    description: "Try @social-embed/lib in external code playgrounds",
+    title: "Library External Sandboxes",
+    description:
+      "Try @social-embed/lib in StackBlitz, CodeSandbox, CodePen, and JSFiddle.",
     tableOfContents: true,
   }}
   headings={headings}
@@ -32,8 +38,8 @@ const headings = [
   <LinkButton
     href="/lib/playground/"
     variant="primary"
-    icon="rocket"
-    iconPlacement="start"
+    icon="arrow"
+    iconPlacement="end"
   >
     Interactive Playground
   </LinkButton>
@@ -55,7 +61,7 @@ const headings = [
     Launch on StackBlitz
   </LinkButton>
 
-  <iframe src="https://stackblitz.com/edit/vitejs-vite-utf8vxjo?ctl=1&embed=1&file=src%2Fapp.ts" width="100%" height="600" style="border: 0; margin-top: 1rem; border-radius: 0.5rem;"></iframe>
+  <iframe title="Example of @social-embed/lib on StackBlitz" src="https://stackblitz.com/edit/vitejs-vite-utf8vxjo?ctl=1&embed=1&file=src%2Fapp.ts" width="100%" height="600" style="border: 0; margin-top: 1rem; border-radius: 0.5rem;" loading="lazy"></iframe>
 
   <h2 id="codesandbox">CodeSandbox</h2>
 
@@ -71,6 +77,7 @@ const headings = [
   <iframe src="https://codesandbox.io/embed/3gntvf?view=editor+%2B+preview&module=%2Fsrc%2FApp.tsx&hidenavigation=1"
     style="width:100%; height: 500px; border:0; border-radius: 4px; overflow:hidden; margin-top: 1rem;"
     title="Example of @social-embed/lib"
+    loading="lazy"
     allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
     sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
   ></iframe>
@@ -93,7 +100,7 @@ const headings = [
   </p>
   <script is:inline async src="https://public.codepenassets.com/embed/index.js"></script>
 
-  <h3>CodePen (with console)</h3>
+  <h3 id="codepen-with-console">CodePen (with console)</h3>
 
   <LinkButton
     href="https://codepen.io/attachment/pen/poRRpdp?editors=0010"
@@ -121,5 +128,5 @@ const headings = [
     Launch on JSFiddle
   </LinkButton>
 
-  <iframe width="100%" height="600" src="//jsfiddle.net/gitpull/pcLagbsm/embedded/result,js/" style="border: 0; margin-top: 1rem; border-radius: 0.5rem;" loading="lazy" allowfullscreen="true"></iframe>
+  <iframe title="Example of @social-embed/lib on JSFiddle" width="100%" height="600" src="https://jsfiddle.net/gitpull/pcLagbsm/embedded/result,js/" style="border: 0; margin-top: 1rem; border-radius: 0.5rem;" loading="lazy" allowfullscreen="true"></iframe>
 </MarkdownLayout>

@@ -1,7 +1,7 @@
 ---
 id: installation
 title: Installation
-description: Instructions for installing the @social-embed/lib URL parsing library.
+description: Install @social-embed/lib with npm, pnpm, yarn, Bun, Deno, or load it directly from an ESM CDN.
 sidebar:
   order: 5
 ---
@@ -9,60 +9,74 @@ sidebar:
 import { Aside, Tabs, TabItem } from '../../../components/mdx';
 
 <Aside type="tip">
-Looking for the `<o-embed></o-embed>` Web Component library? Check out [@social-embed/wc](/wc/) for more details.
+  Looking for the `<o-embed>` Web Component? See [@social-embed/wc](/wc/).
 </Aside>
 
-## Quick Start
+## Package managers
 
-### Installing via Package Managers
+Requires Node.js 22 or newer (ESM-only package).
 
 <Tabs syncKey="pkg">
-<TabItem label="npm">
-
-```bash
-npm i @social-embed/lib
-```
-
-</TabItem>
-
-<TabItem label="yarn">
-
-```bash
-yarn add @social-embed/lib
-```
-
-</TabItem>
-
-<TabItem label="pnpm">
-
-```bash
-pnpm add @social-embed/lib
-```
-
-</TabItem>
+  <TabItem label="npm">
+    ```console
+    $ npm install @social-embed/lib
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```console
+    $ pnpm add @social-embed/lib
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```console
+    $ yarn add @social-embed/lib
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```console
+    $ bun add @social-embed/lib
+    ```
+  </TabItem>
+  <TabItem label="deno">
+    ```console
+    $ deno add npm:@social-embed/lib
+    ```
+  </TabItem>
 </Tabs>
 
-### Using a CDN
+Import named exports directly:
 
-For environments that support ES modules from remote sources (e.g., online sandbox environments), you can import the library directly:
+```ts
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
+const embedUrl = convertUrlToEmbedUrl("https://youtu.be/Bd8_vO5zrjo");
+// "https://www.youtube.com/embed/Bd8_vO5zrjo"
+```
+
+## ESM CDN
+
+In browsers or sandboxes without a bundler, import directly from an ESM CDN:
 
 <Tabs syncKey="cdn">
-<TabItem label="unpkg">
-
-```typescript
-import { getYouTubeIdFromUrl } from "https://www.unpkg.com/@social-embed/lib?module";
-```
-
-</TabItem>
-<TabItem label="jsDelivr">
-
-```typescript
-import { getYouTubeIdFromUrl } from "https://cdn.jsdelivr.net/npm/@social-embed/lib/+esm";
-```
-
-</TabItem>
+  <TabItem label="esm.sh">
+    ```ts
+    import { convertUrlToEmbedUrl } from "https://esm.sh/@social-embed/lib";
+    ```
+  </TabItem>
+  <TabItem label="jsDelivr">
+    ```ts
+    import { convertUrlToEmbedUrl } from "https://cdn.jsdelivr.net/npm/@social-embed/lib/+esm";
+    ```
+  </TabItem>
+  <TabItem label="unpkg">
+    ```ts
+    import { convertUrlToEmbedUrl } from "https://unpkg.com/@social-embed/lib/dist/lib.js";
+    ```
+  </TabItem>
 </Tabs>
 
-## Where to Next?
+## Next steps
 
-- Head over to the **Playground** section to explore demos and examples.
+- Try URL transformations live in the [Library Playground](/lib/playground/).
+- Read the [Examples](/lib/examples/) for universal and per-provider usage.
+- Browse the [API reference](/lib/api-reference/) for all exports and types.

@@ -1,90 +1,74 @@
 ---
 id: providers
 title: Providers
-description: Extending providers
+description: How EmbedProvider and EmbedProviderRegistry work in @social-embed/lib, and how to register custom providers.
 sidebar:
   order: 20
 ---
 
-A **Provider** is an object that tells the library how to detect and embed a specific media service (e.g., YouTube, Vimeo, Spotify, or your own custom platform). Each Provider has a common interface with methods to:
+import { defaultProviders } from "@social-embed/lib";
 
-1. **Check** if a URL can be parsed (e.g., `canParseUrl(url)`).
-2. **Extract** relevant identifiers from that URL (e.g., `getIdFromUrl(url)`).
-3. **Generate** an “embed-ready” URL from those identifiers (e.g., `getEmbedUrlFromId(id, ...args)`).
+A **provider** tells `@social-embed/lib` how to detect and embed a specific media service. Each provider implements three operations:
 
-## What Is a Provider?
+1. Check whether a URL matches (`canParseUrl(url)`).
+2. Extract identifiers from that URL (`getIdFromUrl(url)`).
+3. Build an embed URL from those identifiers (`getEmbedUrlFromId(id, ...args)`).
 
-Each provider implements the [`EmbedProvider` interface](/lib/api-reference#embedprovider-interface):
+## What is a provider?
+
+Each provider implements the [`EmbedProvider` interface](/lib/api-reference/#embedprovider-interface):
 
 | Member | Description |
 |--------|-------------|
 | `name` | Unique identifier (e.g., `"YouTube"`, `"Spotify"`) |
 | `canParseUrl(url)` | Returns `true` if this provider can handle the URL |
 | `getIdFromUrl(url)` | Extracts the media ID (or `[id, type]` for Spotify, `[id, hash]` for an unlisted Vimeo video) |
-| `getEmbedUrlFromId(id, ...args)` | Builds the embed-ready URL from the ID and any extra values `getIdFromUrl` returned |
+| `getEmbedUrlFromId(id, ...args)` | Builds the embed URL from the ID and any extra values `getIdFromUrl` returned |
 
-See the [API reference](/lib/api-reference#embedprovider-interface) for the full type definition.
+See the [API reference](/lib/api-reference/#embedprovider-interface) for the full type definition.
 
-## Built-in Providers
+## Built-in providers
 
-@social-embed/lib ships with built-in providers for:
-- **YouTube**
-- **Vimeo**
-- **Spotify**
-- **Loom**
-- **Wistia**
-- **EdPuzzle**
-- **DailyMotion**
-  
-For each, the library has a default implementation that can detect (regex) and parse typical URL forms. This is how `convertUrlToEmbedUrl(url)` automatically recognizes, for instance, a YouTube or Vimeo link.
+`@social-embed/lib` ships with {defaultProviders.length} built-in providers: {defaultProviders.map((p) => p.name).join(", ")}.
 
-## Adding a Custom Provider
+Each built-in provider is pre-registered in `defaultRegistry`, which powers `convertUrlToEmbedUrl()` and `getProviderFromUrl()`.
 
-If you want to support a media service that @social-embed/lib doesn’t cover out-of-the-box, you can implement a custom provider object.
+## Adding a custom provider
 
-### 1. Write Your Provider
+To support a media service not covered out of the box, implement `EmbedProvider` and register it.
 
-Here’s a minimal example for a hypothetical “MyCustom” service:
+### 1. Implement `EmbedProvider`
 
 ```ts
 import type { EmbedProvider } from "@social-embed/lib";
 
 export const MyCustomProvider: EmbedProvider = {
   name: "MyCustom",
-  
-  // Return true if URL matches your domain/format
+
   canParseUrl(url: string) {
-    // e.g. "https://mycustom.example.com/video/<id>"
     return /mycustom\.example\.com\/video\//.test(url);
   },
 
-  // Extract the ID from the URL. In this example, we assume the last path segment is the ID.
   getIdFromUrl(url: string) {
     const segments = url.split("/");
     return segments.pop() ?? "";
   },
 
-  // Construct the final embed URL from the ID plus any optional arguments
-  getEmbedUrlFromId(id: string, ...args: unknown[]) {
-    // For example, "https://mycustom.example.com/embed/<id>"
+  getEmbedUrlFromId(id: string) {
     return `https://mycustom.example.com/embed/${id}`;
   },
 };
 ```
 
-### 2. Register It in the Default Registry
+### 2. Register in `defaultRegistry`
 
-**If** you want your custom provider to work with `convertUrlToEmbedUrl(url)` or other “automatic” detection calls, you can register it in the **default registry**:
+Registering on `defaultRegistry` makes `convertUrlToEmbedUrl()` and `getProviderFromUrl()` recognize your provider automatically:
 
 ```ts
-import { defaultRegistry } from "@social-embed/lib";
+import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";
 import { MyCustomProvider } from "./MyCustomProvider";
 
-// Register your new provider
 defaultRegistry.register(MyCustomProvider);
-
-// Now `convertUrlToEmbedUrl()` should handle MyCustom links
-import { convertUrlToEmbedUrl } from "@social-embed/lib";
 
 console.log(
   convertUrlToEmbedUrl("https://mycustom.example.com/video/xyz123"),
@@ -92,9 +76,9 @@ console.log(
 // "https://mycustom.example.com/embed/xyz123"
 ```
 
-### 3. Or Use a Separate Registry (Optional)
+### 3. Or use an isolated registry
 
-If you don’t want to modify the default registry, you can create your own `EmbedProviderRegistry` instance:
+If you do not want to mutate the shared `defaultRegistry`, create a dedicated `EmbedProviderRegistry`:
 
 ```ts
 import { EmbedProviderRegistry } from "@social-embed/lib";
@@ -103,31 +87,20 @@ import { MyCustomProvider } from "./MyCustomProvider";
 const myRegistry = new EmbedProviderRegistry();
 myRegistry.register(MyCustomProvider);
 
-// Then do something like:
-const provider = myRegistry.findProviderByUrl("https://mycustom.example.com/video/xyz123");
+const url = "https://mycustom.example.com/video/xyz123";
+const provider = myRegistry.findProviderByUrl(url);
 if (provider) {
-  const id = provider.getIdFromUrl("https://mycustom.example.com/video/xyz123");
-  // ...
+  const extractedId = provider.getIdFromUrl(url);
+  const [mediaId, ...extra] = Array.isArray(extractedId)
+    ? extractedId
+    : [extractedId];
+  const embedUrl = provider.getEmbedUrlFromId(mediaId, ...extra);
+  console.log(embedUrl);
 }
 ```
 
-This approach can be useful if you’re building a specialized environment or want to keep built-in providers separate from your custom ones.
+## Further reading
 
-## Typical Workflow
-
-1. **`canParseUrl(url) => boolean`**  
-   - The library checks each registered provider in turn until one returns `true`.  
-2. **`getIdFromUrl(url) => string|string[]`**  
-   - Once we know which provider matches, we call this to extract the crucial bits (e.g. `["id", "type"]`).  
-3. **`getEmbedUrlFromId(id, ...args) => string`**  
-   - Finally, we build the actual `iframe` link from the ID and any optional arguments.
-
-## Further Reading
-
-- [Examples](/lib/examples): Real code samples for built-in providers  
-- [Registry Tests](https://github.com/social-embed/social-embed/tree/master/packages/lib/test): Where you can see how we test provider detection and embed URL generation  
-- [@social-embed/wc](https://social-embed.org/wc/): A web component (`<o-embed>`) that uses these providers under the hood
-
----
-
-**In short:** A **Provider** is basically a “plugin” that knows how to detect a certain service’s URLs and generate embed-friendly links. You can rely on built-in providers for mainstream services or create your own for any custom media flow!
+- [Examples](/lib/examples/): Universal conversion and per-provider helpers
+- [Registry tests on GitHub](https://github.com/social-embed/social-embed/blob/master/packages/lib/src/registry.test.ts): Provider detection and embed URL test cases
+- [`@social-embed/wc`](/wc/): The `<o-embed>` web component built on this registry

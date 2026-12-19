@@ -111,7 +111,7 @@ export function SearchEmptyState({
       <p className="text-sm text-[var(--nav-text-muted)]">
         Type to search documentation
       </p>
-      <div className="mt-4 flex items-center gap-4 text-xs text-[var(--search-breadcrumb)]">
+      <div className="search-kbd-hints mt-4 flex items-center gap-4 text-xs text-[var(--search-breadcrumb)]">
         <span className="flex items-center gap-1">
           <kbd className="search-kbd-small">↑</kbd>
           <kbd className="search-kbd-small">↓</kbd>
@@ -138,7 +138,7 @@ function LoadingSpinner() {
   return (
     <div className="relative w-8 h-8">
       <div className="absolute inset-0 border-2 border-[var(--nav-border)] rounded-full" />
-      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full animate-spin" />
+      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full motion-safe:animate-spin" />
     </div>
   );
 }

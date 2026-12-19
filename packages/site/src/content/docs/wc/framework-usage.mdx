@@ -1,6 +1,6 @@
 ---
 title: Framework usage
-description: Using <o-embed> with React, Vue, Svelte, Angular, and SSR frameworks
+description: Using <o-embed> with React 18/19, Vue 3, Svelte 5, Angular, TypeScript, and SSR frameworks.
 sidebar:
   order: 8
 ---
@@ -9,7 +9,11 @@ import { Aside, Tabs, TabItem } from '../../../components/mdx';
 
 `<o-embed>` is a standard Web Component and works with any framework. This page covers framework-specific setup, TypeScript configuration, and SSR considerations.
 
-For reactive URL binding patterns (dynamic updates, preview-as-you-type), see [Reactive URL binding](/wc/configuration/reactive).
+For reactive URL binding patterns (dynamic updates, preview-as-you-type), see [Reactive URL binding](/wc/configuration/reactive/).
+
+<Aside type="note" title="Sizing with property-binding frameworks">
+  React 19, Vue 3, and Svelte 5 bind matching properties directly on custom elements rather than setting HTML attributes. For reliable sizing across all frameworks, set `--social-embed-iframe-width` and `--social-embed-iframe-height` in CSS instead of binding `width` or `height` props.
+</Aside>
 
 ## TypeScript
 
@@ -39,12 +43,12 @@ This means `document.querySelector("o-embed")` returns `OEmbedElement`. The `JSX
 
 ### React 19+
 
-React 19 natively supports custom element properties. Direct attribute binding works:
+React 19 natively supports custom element properties. Direct binding works:
 
-```jsx
+```tsx
 import "@social-embed/wc";
 
-function MediaEmbed({ url }) {
+export function MediaEmbed({ url }: { url: string }) {
   return <o-embed url={url}></o-embed>;
 }
 ```
@@ -56,7 +60,7 @@ React 18 sets props on a custom element as HTML attributes. Every `<o-embed>` at
 ```jsx
 import "@social-embed/wc";
 
-function MediaEmbed({ url }) {
+export function MediaEmbed({ url }) {
   return <o-embed url={url}></o-embed>;
 }
 ```
@@ -68,12 +72,13 @@ The package's `JSX.IntrinsicElements` declaration is global. `@types/react` 19 r
 ```ts
 // global.d.ts
 import type { OEmbedElement } from "@social-embed/wc";
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
 
 declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-embed": React.DetailedHTMLProps<
-        React.HTMLAttributes<OEmbedElement> & {
+      "o-embed": DetailedHTMLProps<
+        HTMLAttributes<OEmbedElement> & {
           url?: string;
           width?: string;
           height?: string;
@@ -89,9 +94,15 @@ declare module "react" {
 
 ## Vue 3
 
-Vue handles custom elements natively with property binding:
+Vue handles custom elements natively:
 
 ```vue
+<script setup lang="ts">
+import "@social-embed/wc";
+
+defineProps<{ mediaUrl: string }>();
+</script>
+
 <template>
   <o-embed :url="mediaUrl"></o-embed>
 </template>
@@ -119,12 +130,16 @@ To suppress the `"Failed to resolve component: o-embed"` warning, configure the 
     ```
   </TabItem>
   <TabItem label="Vue app config">
-    Vue reads this option only when it compiles templates in the browser, with the full build. With Vite and single-file components, use the Vite config.
+    Vue reads this option only when it compiles templates in the browser with the full build. With Vite and single-file components, use the Vite config.
 
     ```ts
     // main.ts
+    import { createApp } from "vue";
+    import App from "./App.vue";
+
     const app = createApp(App);
     app.config.compilerOptions.isCustomElement = (tag) => tag === "o-embed";
+    app.mount("#app");
     ```
   </TabItem>
 </Tabs>
@@ -134,37 +149,47 @@ To suppress the `"Failed to resolve component: o-embed"` warning, configure the 
 Svelte passes attributes directly to custom elements:
 
 ```svelte
-<script>
+<script lang="ts">
   import "@social-embed/wc";
-  let { url } = $props();
+  let { url }: { url: string } = $props();
 </script>
 
-<o-embed url={url}></o-embed>
+<o-embed {url}></o-embed>
 ```
 
 ## Angular
 
-Add `CUSTOM_ELEMENTS_SCHEMA` to your module or standalone component:
+Add `CUSTOM_ELEMENTS_SCHEMA` to your standalone component or module. When using Angular SSR, load `@social-embed/wc` inside `afterNextRender()` so it runs only in the browser:
 
 ```ts
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from "@angular/core";
-import "@social-embed/wc";
+import {
+  afterNextRender,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+} from "@angular/core";
 
 @Component({
   selector: "app-embed",
+  standalone: true,
   template: `<o-embed [attr.url]="mediaUrl"></o-embed>`,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class EmbedComponent {
   mediaUrl = "https://youtu.be/Bd8_vO5zrjo";
+
+  constructor() {
+    afterNextRender(() => {
+      void import("@social-embed/wc");
+    });
+  }
 }
 ```
 
 ## SSR (Next.js, Nuxt, SvelteKit, Astro)
 
-`<o-embed>` is a Web Component that registers itself via `customElements.define()`. This must happen on the client side — the element will not render during server-side rendering.
+`<o-embed>` registers itself via `customElements.define()`, which requires the browser DOM. Do not import `@social-embed/wc` during server-side rendering.
 
-**The HTML tag is safe to include in SSR output.** The browser treats `<o-embed>` as an unknown element until the JavaScript loads and upgrades it. Use slot content as a fallback:
+**The HTML tag is safe to include in SSR output.** The browser treats `<o-embed>` as an unknown element until JavaScript loads and upgrades it. Use slot content as a fallback:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -184,7 +209,7 @@ Import `@social-embed/wc` on the client side only:
 
     export function MediaEmbed({ url }: { url: string }) {
       useEffect(() => {
-        import("@social-embed/wc");
+        void import("@social-embed/wc");
       }, []);
 
       return <o-embed url={url}></o-embed>;
@@ -192,10 +217,29 @@ Import `@social-embed/wc` on the client side only:
     ```
   </TabItem>
   <TabItem label="Nuxt">
+    Configure `vue.compilerOptions.isCustomElement` in `nuxt.config.ts`:
+
+    ```ts
+    // nuxt.config.ts
+    export default defineNuxtConfig({
+      vue: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag === "o-embed",
+        },
+      },
+    });
+    ```
+
+    Then import `@social-embed/wc` inside `onMounted()`:
+
     ```vue
-    <script setup>
+    <script setup lang="ts">
+    import { onMounted } from "vue";
+
+    defineProps<{ mediaUrl: string }>();
+
     onMounted(() => {
-      import("@social-embed/wc");
+      void import("@social-embed/wc");
     });
     </script>
 
@@ -206,13 +250,13 @@ Import `@social-embed/wc` on the client side only:
   </TabItem>
   <TabItem label="SvelteKit">
     ```svelte
-    <script>
-    import { onMount } from "svelte";
-    let { url } = $props();
+    <script lang="ts">
+      import { onMount } from "svelte";
+      let { url }: { url: string } = $props();
 
-    onMount(() => {
-      import("@social-embed/wc");
-    });
+      onMount(() => {
+        void import("@social-embed/wc");
+      });
     </script>
 
     <o-embed {url}></o-embed>
@@ -220,7 +264,7 @@ Import `@social-embed/wc` on the client side only:
   </TabItem>
   <TabItem label="Astro">
     ```astro
-    <!-- No dynamic import needed — use a script tag -->
+    <!-- Client script runs only in the browser -->
     <script>
       import "@social-embed/wc";
     </script>

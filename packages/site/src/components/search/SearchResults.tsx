@@ -36,10 +36,15 @@ export function SearchResults({
         const itemRect = itemEl.getBoundingClientRect();
 
         // Check if item is outside visible area
+        const scrollBehavior: ScrollBehavior = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches
+          ? "auto"
+          : "smooth";
         if (itemRect.top < listRect.top) {
-          itemEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          itemEl.scrollIntoView({ behavior: scrollBehavior, block: "start" });
         } else if (itemRect.bottom > listRect.bottom) {
-          itemEl.scrollIntoView({ behavior: "smooth", block: "end" });
+          itemEl.scrollIntoView({ behavior: scrollBehavior, block: "end" });
         }
       }
     }
@@ -125,11 +130,6 @@ export function SearchResults({
             />
           </div>
         ))}
-      </div>
-
-      {/* Results count - polite announcement for screen readers */}
-      <div aria-live="polite" className="sr-only">
-        {results.length} result{results.length !== 1 ? "s" : ""} found
       </div>
     </div>
   );

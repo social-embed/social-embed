@@ -99,10 +99,10 @@ export function CopyLinkButton({
   return (
     <button
       aria-label={copied ? "Link copied" : "Copy shareable link"}
-      className={`h-[22px] px-2 inline-flex items-center gap-1.5 rounded text-xs font-medium transition-colors cursor-pointer border-0 ${
+      className={`h-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1.5 rounded text-xs font-medium transition-colors cursor-pointer border-0 ${
         copied
-          ? "bg-green-100 dark:bg-green-500/10 text-green-700 dark:text-green-400"
-          : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600"
+          ? "bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300"
+          : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600"
       } ${className}`}
       onClick={() => {
         void handleCopy();
@@ -111,7 +111,9 @@ export function CopyLinkButton({
       type="button"
     >
       <Icon className="w-3.5 h-3.5" />
-      {copied && <span className="sr-only">Copied!</span>}
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Copied!" : ""}
+      </span>
     </button>
   );
 }

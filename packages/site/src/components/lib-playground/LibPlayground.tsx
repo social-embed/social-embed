@@ -6,13 +6,14 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createRng, generateSeed } from "../../lib/seededRng";
 import { RerollButton } from "../playground/RerollButton";
-import { detectProvider } from "../playground/urlReplacer";
 import { CopyLinkButton } from "./CopyLinkButton";
 import {
   getProviderFilterOptions,
   getUrlPoolForFilter,
+  LIB_SOURCES,
   type LibSourceType,
   type ProviderFilter,
+  type ProviderType,
 } from "./constants";
 import { LibSourcePicker } from "./LibSourcePicker";
 import {
@@ -34,6 +35,53 @@ interface LibPlaygroundProps {
   initialProvider?: ProviderFilter;
   /** Additional CSS classes */
   className?: string;
+}
+
+/**
+ * Resolve a UI ProviderType from the real @social-embed/lib provider instance,
+ * covering every URL format the library supports (including spotify: URIs,
+ * dai.ly, wi.st, youtube-nocookie, and EdPuzzle).
+ */
+function resolveProviderType(
+  providerName: string,
+  providerId: string | string[],
+  isShorts: boolean,
+): ProviderType | null {
+  switch (providerName.toLowerCase()) {
+    case "youtube":
+      return isShorts ? "youtube-shorts" : "youtube";
+    case "vimeo":
+      return "vimeo";
+    case "dailymotion":
+      return "dailymotion";
+    case "edpuzzle":
+      return "edpuzzle";
+    case "loom":
+      return "loom";
+    case "wistia":
+      return "wistia";
+    case "spotify": {
+      const spotifyKind = Array.isArray(providerId) ? providerId[1] : "";
+      switch (spotifyKind) {
+        case "album":
+          return "spotify-album";
+        case "artist":
+          return "spotify-artist";
+        case "episode":
+          return "spotify-episode";
+        case "playlist":
+          return "spotify-playlist";
+        case "show":
+          return "spotify-show";
+        case "track":
+          return "spotify-track";
+        default:
+          return "spotify-track";
+      }
+    }
+    default:
+      return null;
+  }
 }
 
 /**
@@ -66,7 +114,6 @@ function transformUrl(url: string): LibOutput {
 
     const providerId = provider.getIdFromUrl(url);
     const embedUrl = convertUrlToEmbedUrl(url);
-
     const isShorts = isYouTubeShortsUrl(url);
 
     return {
@@ -74,8 +121,9 @@ function transformUrl(url: string): LibOutput {
       input: url,
       isShorts,
       isValid: true,
-      provider: detectProvider(url),
+      provider: resolveProviderType(provider.name, providerId, isShorts),
       providerId,
+      providerName: provider.name,
     };
   } catch (err) {
     return {
@@ -148,7 +196,18 @@ export function LibPlayground({
   }, []);
 
   const handleProviderChange = useCallback((providerFilter: ProviderFilter) => {
-    setState((prev) => ({ ...prev, providerFilter, seed: undefined }));
+    setState((prev) => {
+      if (providerFilter === "all") {
+        return { ...prev, providerFilter, seed: undefined };
+      }
+      const pool = getUrlPoolForFilter(providerFilter);
+      return {
+        ...prev,
+        providerFilter,
+        seed: undefined,
+        url: pool[0] ?? prev.url,
+      };
+    });
   }, []);
 
   const handleLibSourceChange = useCallback((libSource: LibSourceType) => {
@@ -173,7 +232,12 @@ export function LibPlayground({
             value={state.providerFilter}
           />
           {canReroll && (
-            <RerollButton onClick={handleReroll} showLabel variant="xs" />
+            <RerollButton
+              className="!h-7"
+              onClick={handleReroll}
+              showLabel
+              variant="sm"
+            />
           )}
           <div className="flex-1" />
           <CopyLinkButton getUrl={() => createShareableUrl(state)} />
@@ -188,7 +252,7 @@ export function LibPlayground({
           placeholder={
             isMini
               ? "Paste a URL..."
-              : "Paste a video URL (YouTube, Vimeo, Spotify, etc.)"
+              : "Paste a media URL (YouTube, Vimeo, Spotify, etc.)"
           }
           value={state.url}
         />
@@ -198,13 +262,19 @@ export function LibPlayground({
       </div>
 
       {/* Output Display */}
-      <OutputDisplay compact={isMini} output={output} />
+      <OutputDisplay
+        compact={isMini}
+        importSpecifier={
+          isMini ? undefined : LIB_SOURCES[state.libSource].importSpecifier
+        }
+        output={output}
+      />
 
-      {/* Library source picker - full mode only */}
+      {/* Import snippet target picker - full mode only */}
       {!isMini && (
         <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
-            Library source:
+          <p className="text-xs text-slate-600 dark:text-slate-300 mb-2">
+            Import snippet target:
           </p>
           <LibSourcePicker
             onChange={handleLibSourceChange}

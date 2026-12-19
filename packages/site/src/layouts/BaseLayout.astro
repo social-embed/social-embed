@@ -25,24 +25,36 @@ interface Props {
   hideHeader?: boolean;
   /** Hide the footer */
   hideFooter?: boolean;
+  /** Whether to load /cdn/o-embed.js web component (default: true) */
+  loadWebComponent?: boolean;
+  /** Exclude page from search engine and Pagefind indexing */
+  noindex?: boolean;
   /** Custom body class */
   bodyClass?: string;
 }
 
 const {
   title,
-  description = "One tag to rule all embeds. Store URLs, not embed code.",
+  description = "Turn media URLs into embedded players with one <o-embed> web component or zero-dependency TypeScript library.",
   head = [],
   hideHeader = false,
   hideFooter = false,
+  loadWebComponent = true,
+  noindex = false,
   bodyClass = "",
 } = Astro.props;
 
 const fullTitle = title === "social-embed" ? title : `${title} | social-embed`;
 
-// Generate canonical URL - fallback to request URL if site not configured
+// Normalize canonical pathname with trailing slash for HTML routes
+const normalizedPathname =
+  Astro.url.pathname === "/" ||
+  Astro.url.pathname.endsWith("/") ||
+  /\.[^/]+$/.test(Astro.url.pathname)
+    ? Astro.url.pathname
+    : `${Astro.url.pathname}/`;
 const canonicalUrl = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).href
+  ? new URL(normalizedPathname, Astro.site).href
   : Astro.url.href;
 ---
 
@@ -54,12 +66,23 @@ const canonicalUrl = Astro.site
     <title>{fullTitle}</title>
     <link rel="icon" href="/favicon.ico" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="social-embed" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Hold first paint until sticky header finishes parsing (prevents streaming header CLS) -->
+    {!hideHeader && <link rel="expect" href="#site-header-end" blocking="render" />}
 
     <!-- Load fonts via Astro experimental fonts API -->
     <Font cssVariable="--font-ibm-plex-sans" preload />
@@ -68,28 +91,34 @@ const canonicalUrl = Astro.site
     <!-- Theme script (inline to prevent flash) -->
     <script is:inline>
       (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('starlight-theme');
-        } catch {
-          // localStorage unavailable (private browsing, security restrictions)
-        }
-        // Preference: what the user selected (light/auto/dark)
-        const preference = stored === 'light' ? 'light'
-                         : stored === 'dark' ? 'dark'
-                         : 'auto';
-        // Resolved: actual theme to apply (light/dark)
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const resolved = preference === 'auto'
-                       ? (prefersDark ? 'dark' : 'light')
-                       : preference;
-        document.documentElement.dataset.themePreference = preference;
-        document.documentElement.dataset.theme = resolved;
+        const applyTheme = () => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem('starlight-theme');
+          } catch {
+            // localStorage unavailable (private browsing, security restrictions)
+          }
+          // Preference: what the user selected (light/auto/dark)
+          const preference = stored === 'light' ? 'light'
+                           : stored === 'dark' ? 'dark'
+                           : 'auto';
+          // Resolved: actual theme to apply (light/dark)
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const resolved = preference === 'auto'
+                         ? (prefersDark ? 'dark' : 'light')
+                         : preference;
+          document.documentElement.dataset.themePreference = preference;
+          document.documentElement.dataset.theme = resolved;
+        };
+        applyTheme();
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) applyTheme();
+        });
       })();
     </script>
 
     <!-- Web component for o-embed -->
-    <script is:inline src="/cdn/o-embed.js" type="module"></script>
+    {loadWebComponent && <script is:inline src="/cdn/o-embed.js" type="module"></script>}
 
     <!-- Custom head elements -->
     {
@@ -114,20 +143,22 @@ const canonicalUrl = Astro.site
   </head>
 
   <body
+    data-pagefind-ignore={noindex ? "all" : undefined}
     class:list={[
       "min-h-screen flex flex-col bg-white text-slate-900 font-sans",
       "dark:bg-slate-900 dark:text-slate-100",
       bodyClass,
     ]}
   >
+    <a href="#main-content" class="skip-link" data-pagefind-ignore="all">Skip to content</a>
     {
       !hideHeader && (
         <header
+          data-pagefind-ignore="all"
           class="sticky top-0 z-50"
           style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
         >
           <CoreHeaderLayout>
-            <slot name="mobile-toggles" slot="mobile-toggles" />
             <PureSiteTitle slot="logo" />
             <PurePackageNav slot="package-nav" />
             <PureSocialIcons slot="social" />
@@ -141,7 +172,10 @@ const canonicalUrl = Astro.site
 
     {
       !hideFooter && (
-        <footer class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-500 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700">
+        <footer
+          data-pagefind-ignore="all"
+          class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-600 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700"
+        >
           <div>
             &copy; 2021-{new Date().getFullYear()}{" "}
             <a href="https://tony.sh" class="hover:underline">
@@ -152,5 +186,229 @@ const canonicalUrl = Astro.site
         </footer>
       )
     }
+
+    <script>
+      import { attachMermaidZoom } from "../lib/mermaidViewer";
+      import { initNavPickers } from "../lib/navPicker";
+
+      let cleanupPickers = initNavPickers();
+      document.addEventListener("astro:before-swap", () => {
+        cleanupPickers();
+      });
+      document.addEventListener("astro:after-swap", () => {
+        cleanupPickers = initNavPickers();
+      });
+
+      let mermaidPromise: Promise<typeof import("mermaid")> | undefined;
+      let initializedTheme: "default" | "dark" | undefined;
+      const mermaidSources = new WeakMap<HTMLElement, string>();
+      const renderedThemes = new WeakMap<HTMLElement, string>();
+      const scrollWatched = new WeakSet<HTMLElement>();
+      let rendering = false;
+      let renderAgain = false;
+
+      // Focusable stop and soft fade cues only while the diagram scrolls horizontally.
+      function watchMermaidScroll(node: HTMLElement) {
+        const track = () => {
+          const more = node.scrollWidth - node.clientWidth;
+          node.toggleAttribute("data-more-left", node.scrollLeft > 1);
+          node.toggleAttribute("data-more-right", node.scrollLeft < more - 1);
+        };
+        const update = () => {
+          if (node.scrollWidth > node.clientWidth) {
+            node.tabIndex = 0;
+            node.setAttribute("role", "region");
+            if (!node.getAttribute("aria-label")) {
+              node.setAttribute("aria-label", "Scrollable diagram");
+            }
+          } else {
+            node.removeAttribute("tabindex");
+            if (node.getAttribute("role") === "region") {
+              node.removeAttribute("role");
+            }
+          }
+          track();
+        };
+        update();
+        if (scrollWatched.has(node)) return;
+        scrollWatched.add(node);
+        node.addEventListener("scroll", track, { passive: true });
+        if (typeof ResizeObserver === "function") {
+          new ResizeObserver(update).observe(node);
+        }
+      }
+
+      // Keep the smallest SVG text label at or above 11px; narrower columns scroll sideways.
+      function keepMermaidLabelFloor(node: HTMLElement) {
+        const svg = node.querySelector("svg");
+        const width = Number(
+          svg?.getAttribute("viewBox")?.trim().split(/[\s,]+/)[2],
+        );
+        if (!svg || !(width > 0)) return;
+        let smallest = Number.POSITIVE_INFINITY;
+        for (const label of svg.querySelectorAll("text, foreignObject *")) {
+          if (
+            ![...label.childNodes].some(
+              (child) => child.nodeType === 3 && child.textContent?.trim(),
+            )
+          ) {
+            continue;
+          }
+          smallest = Math.min(
+            smallest,
+            Number.parseFloat(getComputedStyle(label).fontSize) || smallest,
+          );
+        }
+        svg.style.minWidth = Number.isFinite(smallest)
+          ? `${Math.ceil((width * 11) / smallest)}px`
+          : "";
+        watchMermaidScroll(node);
+      }
+
+      const MERMAID_SANS =
+        '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif';
+      const MERMAID_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
+      function getMermaidThemeCss(isDark: boolean) {
+        const codeColor = isDark ? "#c7d2fe" : "#3730a3";
+        return [
+          `.cmd .nodeLabel, code { font-family: ${MERMAID_MONO} !important; }`,
+          `code { font-size: 0.88em !important; font-weight: 500 !important; color: ${codeColor} !important; background: transparent !important; padding: 0 !important; }`,
+          `.cluster-label code { font-weight: 600 !important; }`,
+          `.nodeLabel, .nodeLabel p, .cluster-label span, .cluster-label p { text-align: center !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }`,
+          `.node foreignObject > div, .cluster-label foreignObject > div { display: table !important; margin: 0 auto !important; }`,
+        ].join(" ");
+      }
+
+      async function renderMermaid() {
+        if (rendering) {
+          renderAgain = true;
+          return;
+        }
+        if (!document.querySelector("pre.mermaid")) return;
+
+        rendering = true;
+        try {
+          // Wait for IBM Plex Sans/Mono so Mermaid measures final glyph widths.
+          if (document.fonts?.ready) await document.fonts.ready;
+          mermaidPromise ??= import("mermaid");
+          const { default: mermaid } = await mermaidPromise;
+          do {
+            renderAgain = false;
+            const theme =
+              document.documentElement.dataset.theme === "light"
+                ? "default"
+                : "dark";
+            const isDark = theme === "dark";
+            const nodes = Array.from(
+              document.querySelectorAll<HTMLElement>("pre.mermaid"),
+            ).filter(
+              (node) =>
+                !node.querySelector("svg") ||
+                renderedThemes.get(node) !== theme,
+            );
+            if (nodes.length === 0) continue;
+
+            for (const node of nodes) {
+              if (!mermaidSources.has(node)) {
+                mermaidSources.set(node, node.textContent ?? "");
+              }
+              node.textContent = mermaidSources.get(node) ?? "";
+              node.removeAttribute("data-processed");
+            }
+            if (initializedTheme !== theme) {
+              mermaid.initialize({
+                flowchart: {
+                  htmlLabels: true,
+                  minNodeWidth: 0,
+                  nodeSpacing: 24,
+                  padding: 12,
+                  rankSpacing: 32,
+                  wrappingWidth: 360,
+                },
+                fontFamily: MERMAID_SANS,
+                layout: "dagre",
+                look: "neo",
+                securityLevel: "strict",
+                startOnLoad: false,
+                theme: "base",
+                themeCSS: getMermaidThemeCss(isDark),
+                themeVariables: isDark
+                  ? {
+                      background: "#0f172a",
+                      clusterBkg: "#1e293b",
+                      clusterBorder: "#475569",
+                      dropShadow: "none",
+                      edgeLabelBackground: "#1e293b",
+                      fontFamily: MERMAID_SANS,
+                      fontSize: "13px",
+                      lineColor: "#94a3b8",
+                      nodeBorder: "#6366f1",
+                      primaryBorderColor: "#6366f1",
+                      primaryColor: "#172033",
+                      primaryTextColor: "#f1f5f9",
+                      radius: 6,
+                      secondaryColor: "#1e293b",
+                      tertiaryColor: "#1e293b",
+                      textColor: "#e2e8f0",
+                      useGradient: false,
+                    }
+                  : {
+                      background: "#ffffff",
+                      clusterBkg: "#f8fafc",
+                      clusterBorder: "#cbd5e1",
+                      dropShadow: "none",
+                      edgeLabelBackground: "#f8fafc",
+                      fontFamily: MERMAID_SANS,
+                      fontSize: "13px",
+                      lineColor: "#475569",
+                      nodeBorder: "#6366f1",
+                      primaryBorderColor: "#6366f1",
+                      primaryColor: "#eef2ff",
+                      primaryTextColor: "#0f172a",
+                      radius: 6,
+                      secondaryColor: "#f8fafc",
+                      tertiaryColor: "#f8fafc",
+                      textColor: "#0f172a",
+                      useGradient: false,
+                    },
+              });
+              initializedTheme = theme;
+            }
+            await mermaid.run({ nodes });
+            for (const node of nodes) {
+              keepMermaidLabelFloor(node);
+              attachMermaidZoom(node);
+              renderedThemes.set(node, theme);
+            }
+          } while (renderAgain);
+        } catch (error) {
+          console.error("Unable to render Mermaid diagrams.", error);
+        } finally {
+          rendering = false;
+          if (renderAgain) {
+            renderAgain = false;
+            await renderMermaid();
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+          void renderMermaid();
+        });
+      } else {
+        void renderMermaid();
+      }
+      document.addEventListener("astro:page-load", () => {
+        void renderMermaid();
+      });
+      new MutationObserver(() => {
+        void renderMermaid();
+      }).observe(document.documentElement, {
+        attributeFilter: ["data-theme"],
+        attributes: true,
+      });
+    </script>
   </body>
 </html>

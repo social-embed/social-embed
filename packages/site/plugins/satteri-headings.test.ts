@@ -8,15 +8,20 @@ import { mdxToJs } from "satteri";
 import { beforeAll, describe, expect, it } from "vitest";
 import { satteriHeadingAnchors } from "./satteri-heading-anchors";
 import { satteriSkipFirstHeading } from "./satteri-skip-first-heading";
+import { satteriTableWrapper } from "./satteri-table-wrapper";
 
-// Drive the real Sätteri processor with our two hast plugins, in the same
+// Drive the real Sätteri processor with our hast plugins, in the same
 // order astro.config.ts wires them, so the built-in heading-ids plugin runs
 // last (reusing the ids we set and collecting the table of contents).
 let processor: Awaited<ReturnType<typeof createSatteriMarkdownProcessor>>;
 
 beforeAll(async () => {
   processor = await createSatteriMarkdownProcessor({
-    hastPlugins: [satteriSkipFirstHeading, satteriHeadingAnchors],
+    hastPlugins: [
+      satteriSkipFirstHeading,
+      satteriHeadingAnchors,
+      satteriTableWrapper,
+    ],
   });
 });
 
@@ -70,7 +75,9 @@ describe("satteriHeadingAnchors", () => {
   it("sets a github-slugger id and appends a hover anchor", async () => {
     const { code, metadata } = await render("## Hello World!\n");
     expect(code).toContain('id="hello-world"');
-    expect(code).toContain('<a class="anchor-link" href="#hello-world">');
+    expect(code).toContain(
+      '<a aria-label="Link to Hello World!" class="anchor-link" href="#hello-world">',
+    );
     expect(code).toContain('class="anchor-icon"');
     // The anchor's `#` is CSS-only, so the ToC label stays clean.
     expect(metadata.headings).toEqual([
@@ -102,5 +109,21 @@ describe("satteriHeadingAnchors", () => {
       { slug: "the-frontmatter-title", text: "The Frontmatter Title" },
       { slug: "frontmattertitle", text: "frontmatter.title" },
     ]);
+  });
+});
+
+describe("satteriTableWrapper", () => {
+  it("wraps Markdown tables in a focusable scroll container", async () => {
+    const { code } = await render("| A | B |\n| - | - |\n| 1 | 2 |\n");
+    expect(code).toMatch(
+      /<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>[\s\S]*<\/table><\/div>/,
+    );
+  });
+
+  it("does not double-wrap tables already inside .table-scroll", async () => {
+    const { code } = await render(
+      '<div class="table-scroll"><table><tr><td>1</td></tr></table></div>\n',
+    );
+    expect(code.match(/table-scroll/g)?.length).toBe(1);
   });
 });

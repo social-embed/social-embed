@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { SearchModal } from "./SearchModal";
+import { highlightTerms } from "./usePagefindSearch";
 
 let root: Root | null = null;
 let container: HTMLElement | null = null;
@@ -225,6 +226,32 @@ describe("SearchModal", () => {
       });
 
       expect(onClose).toHaveBeenCalled();
+    });
+
+    test("escape closes host <dialog> when onClose prop is omitted", () => {
+      container = document.createElement("div");
+      const dialog = document.createElement("dialog");
+      dialog.setAttribute("open", "");
+      const closeSpy = vi.fn(() => {
+        dialog.removeAttribute("open");
+      });
+      dialog.close = closeSpy;
+      container.appendChild(dialog);
+      document.body.appendChild(container);
+
+      root = createRoot(dialog);
+      act(() => {
+        root?.render(<SearchModal useMockData />);
+      });
+
+      const input = dialog.querySelector("input");
+      act(() => {
+        input?.dispatchEvent(
+          new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }),
+        );
+      });
+
+      expect(closeSpy).toHaveBeenCalled();
     });
   });
 
@@ -560,5 +587,28 @@ describe("SearchModal", () => {
 
       expect(onNavigate).toHaveBeenCalledWith(expect.stringContaining("/"));
     });
+  });
+});
+
+describe("highlightTerms", () => {
+  test("escapes HTML without corrupting entities when query overlaps entity names", () => {
+    expect(highlightTerms("<o-embed> component", "t")).toBe(
+      "&lt;o-embed&gt; componen<mark>t</mark>",
+    );
+    expect(highlightTerms("<o-embed> component", "lt")).toBe(
+      "&lt;o-embed&gt; component",
+    );
+    expect(highlightTerms("Markdown & MDX", "a")).toBe(
+      "M<mark>a</mark>rkdown &amp; MDX",
+    );
+    expect(highlightTerms("Markdown & MDX", "amp")).toBe("Markdown &amp; MDX");
+  });
+
+  test("escapes injected script markup safely", () => {
+    const out = highlightTerms('<script>alert("x")</script>', "alert");
+    expect(out).toBe(
+      "&lt;script&gt;<mark>alert</mark>(&quot;x&quot;)&lt;/script&gt;",
+    );
+    expect(out).not.toContain("<script>");
   });
 });

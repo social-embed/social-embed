@@ -9,7 +9,7 @@ import { Aside } from '../../../../components/mdx';
 
 `<o-embed>` builds embed URLs for the built-in providers only. A provider you register with `defaultRegistry.register()` changes what `@social-embed/lib` returns to your code. It does not change what `<o-embed>` renders: the published `@social-embed/wc` bundle carries its own copy of the library, and the element never calls a custom provider's `getEmbedUrlFromId()`.
 
-A URL that no built-in provider matches goes to the [generic fallback](/wc/providers/generic), which uses the URL unchanged as the iframe `src`. To embed a custom provider, convert the URL with the library and give `<o-embed>` the result.
+A URL that no built-in provider matches goes to the [generic fallback](/wc/providers/generic/), which uses the URL unchanged as the iframe `src`. To embed a custom provider, convert the URL with the library and give `<o-embed>` the result.
 
 ## Default dimensions
 
@@ -41,6 +41,7 @@ o-embed {
 Register the provider, convert the page URL to its embed URL, and set that as the element's `url`:
 
 ```ts
+import "@social-embed/wc";
 import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";
 
 defaultRegistry.register({
@@ -58,6 +59,6 @@ document.body.append(embed);
 
 Without the conversion, `<o-embed url="https://myplatform.com/video/abc123">` frames the video page itself, not the player.
 
-The converted URL still renders through the [generic fallback](/wc/providers/generic#security-attributes), so the iframe is sandboxed and has no `allowfullscreen` or `allow` permissions: the player cannot go fullscreen.
+The converted URL still renders through the [generic fallback](/wc/providers/generic/#security-attributes), so the iframe is sandboxed and has no `allowfullscreen` or `allow` permissions: the player cannot go fullscreen.
 
-See the [library extensibility docs](/lib/examples#5-adding-a-new-provider) for the full `EmbedProvider` interface.
+See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full `EmbedProvider` interface.

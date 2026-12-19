@@ -7,6 +7,8 @@ export interface LibOutput {
   input: string;
   /** Detected provider type */
   provider: ProviderType | null;
+  /** Fallback display name directly from @social-embed/lib */
+  providerName?: string;
   /** Extracted ID(s) */
   providerId: string | string[] | null;
   /** Generated embed URL */
@@ -26,6 +28,8 @@ interface OutputDisplayProps {
   className?: string;
   /** Compact mode for mini display */
   compact?: boolean;
+  /** Optional import specifier to render a copyable usage snippet */
+  importSpecifier?: string;
 }
 
 interface OutputRowProps {
@@ -36,7 +40,7 @@ interface OutputRowProps {
   colorClass?: string;
 }
 
-function CopyButton({ value }: { value: string }) {
+function CopyButton({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
 
   // Reset copied state after 1500ms with proper cleanup
@@ -55,16 +59,16 @@ function CopyButton({ value }: { value: string }) {
 
   return (
     <button
-      aria-label={copied ? "Copied!" : "Copy to clipboard"}
-      className={`shrink-0 h-6 w-6 inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
+      aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
+      className={`shrink-0 h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
         copied
-          ? "text-green-600 dark:text-green-400"
-          : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+          ? "text-green-700 dark:text-green-400"
+          : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
       }`}
       onClick={() => {
         void handleCopy();
       }}
-      title={copied ? "Copied!" : "Copy"}
+      title={copied ? `Copied ${label}` : `Copy ${label}`}
       type="button"
     >
       {copied ? (
@@ -98,6 +102,9 @@ function CopyButton({ value }: { value: string }) {
           />
         </svg>
       )}
+      <span aria-live="polite" className="sr-only">
+        {copied ? `Copied ${label}` : ""}
+      </span>
     </button>
   );
 }
@@ -115,20 +122,20 @@ function OutputRow({
 
   return (
     <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2 group">
-      <span className="text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[80px] shrink-0">
+      <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0">
         {label}:
       </span>
       <div className="flex items-start gap-1 min-w-0 flex-1">
         <span
-          className={`text-sm break-all ${
+          className={`text-sm [overflow-wrap:anywhere] ${
             isCode
-              ? "font-mono text-slate-700 dark:text-slate-300"
+              ? "font-mono text-slate-800 dark:text-slate-200"
               : colorClass || "text-slate-900 dark:text-slate-100"
           }`}
         >
           {value}
         </span>
-        {copyable && <CopyButton value={value} />}
+        {copyable && <CopyButton label={label} value={value} />}
       </div>
     </div>
   );
@@ -142,13 +149,14 @@ export function OutputDisplay({
   output,
   className = "",
   compact = false,
+  importSpecifier,
 }: OutputDisplayProps) {
   if (!output) {
     return (
       <div
         className={`p-4 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 ${className}`}
       >
-        <p className="text-sm text-slate-400 dark:text-slate-500 text-center">
+        <p className="text-sm text-slate-600 dark:text-slate-300 text-center">
           Enter a URL above to see the transformation output
         </p>
       </div>
@@ -162,14 +170,25 @@ export function OutputDisplay({
         role="alert"
       >
         <div className="flex items-start gap-2">
-          <span aria-label="Error" className="text-red-500" role="img">
-            ⚠️
-          </span>
+          <svg
+            aria-hidden="true"
+            className="w-5 h-5 shrink-0 mt-0.5 text-red-700 dark:text-red-400"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <path
+              d="M12 9v3.75m0 3.75h.008v.008H12v-.008zm9.303-1.124L13.732 4.5a2 2 0 00-3.464 0L2.697 15.376A2 2 0 004.429 18.5h15.142a2 2 0 001.732-3.124z"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <div>
-            <p className="text-sm font-medium text-red-700 dark:text-red-400">
+            <p className="text-sm font-medium text-red-800 dark:text-red-300">
               Could not parse URL
             </p>
-            <p className="text-xs text-red-600 dark:text-red-500 mt-1">
+            <p className="text-xs text-red-700 dark:text-red-300 mt-1">
               {output.error || "No matching provider found for this URL"}
             </p>
           </div>
@@ -180,7 +199,12 @@ export function OutputDisplay({
 
   const providerInfo = output.provider
     ? getProviderDisplayInfo(output.provider)
-    : null;
+    : output.providerName
+      ? {
+          colorClass: "text-slate-900 dark:text-slate-100",
+          name: output.providerName,
+        }
+      : null;
 
   // Check if providerId is an array with multiple values
   const isArrayId =
@@ -196,25 +220,28 @@ export function OutputDisplay({
       })
     : [];
 
+  const snippet =
+    !compact && importSpecifier
+      ? `import { convertUrlToEmbedUrl } from "${importSpecifier}";\n\nconst embedUrl = convertUrlToEmbedUrl(${JSON.stringify(output.input)});`
+      : null;
+
+  const containerClass = compact
+    ? `pt-3 border-t border-slate-200 dark:border-slate-700 ${className}`
+    : `p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 ${className}`;
+
   return (
-    <div
-      className={`p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 ${className}`}
-      data-testid="output-display"
-    >
+    <div className={containerClass} data-testid="output-display">
       <div className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`}>
         {/* Provider */}
         {providerInfo && (
           <div className="flex items-center gap-2">
-            <span aria-label={providerInfo.name} className="text-lg" role="img">
-              {providerInfo.icon}
-            </span>
             <span
               className={`text-sm font-semibold ${providerInfo.colorClass}`}
             >
               {providerInfo.name}
             </span>
             {output.isShorts && (
-              <span className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 rounded">
+              <span className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded">
                 Shorts
               </span>
             )}
@@ -224,18 +251,18 @@ export function OutputDisplay({
         {/* ID - with individual copy buttons for array values */}
         {isArrayId ? (
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:gap-2 group">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[80px] shrink-0">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300 min-w-[80px] shrink-0">
               ID:
             </span>
             <div className="flex items-start gap-1 min-w-0 flex-1 flex-wrap">
               {idItems.map(({ id, key }, index) => (
                 <span className="inline-flex items-center gap-0.5" key={key}>
-                  <span className="text-sm font-mono text-slate-700 dark:text-slate-300">
+                  <span className="text-sm font-mono text-slate-800 dark:text-slate-200">
                     {id}
                   </span>
-                  <CopyButton value={id} />
+                  <CopyButton label={`ID part ${index + 1}`} value={id} />
                   {index < idItems.length - 1 && (
-                    <span className="text-slate-400 dark:text-slate-500 mr-1">
+                    <span className="text-slate-500 dark:text-slate-400 mr-1">
                       ,
                     </span>
                   )}
@@ -261,6 +288,21 @@ export function OutputDisplay({
 
         {/* Original URL (only in non-compact mode) */}
         {!compact && <OutputRow isCode label="Input" value={output.input} />}
+
+        {/* Copyable JS/TS snippet reflecting the selected import target */}
+        {snippet && (
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Usage snippet
+              </span>
+              <CopyButton label="usage snippet" value={snippet} />
+            </div>
+            <pre className="m-0 p-2.5 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
+              <code>{snippet}</code>
+            </pre>
+          </div>
+        )}
       </div>
     </div>
   );

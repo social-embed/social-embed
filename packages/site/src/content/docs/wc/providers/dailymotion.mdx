@@ -2,7 +2,7 @@
 id: dailymotion
 title: DailyMotion
 sidebar_label: DailyMotion
-description: DailyMotion video player support for <o-embed> component.
+description: DailyMotion video player support for the <o-embed> web component.
 sidebar:
   order: 45
   badge:
@@ -10,7 +10,7 @@ sidebar:
     variant: caution
 ---
 
-import { Badge } from '../../../../components/mdx';
+import { Aside } from '../../../../components/mdx';
 
 ## Supported URL formats
 
@@ -20,11 +20,11 @@ import { Badge } from '../../../../components/mdx';
 | Embed | `https://www.dailymotion.com/embed/video/x7znrd0` |
 | Short link | `https://dai.ly/x7znrd0` |
 | Without www | `https://dailymotion.com/video/x7znrd0` |
-| With playlist | `https://dailymotion.com/video/x7znrd0?playlist=x5nmbq` |
+| With query parameters (embeds single video) | `https://dailymotion.com/video/x7znrd0?playlist=x5nmbq` |
 
-:::caution[Autoplay issues]
-<Badge text="Known Issue" variant="caution"/> As of March 2025, autoplay support via iframes is broken for DailyMotion videos. For more information, see ["How to work with autostart"](https://developers.dailymotion.com/docs/autostart) in the DailyMotion developer documentation.
-:::
+<Aside type="caution" title="Autoplay issues">
+  Iframe autoplay is restricted for DailyMotion embeds. See ["How to work with autostart"](https://developers.dailymotion.com/docs/autostart) in the DailyMotion developer documentation.
+</Aside>
 
 ## Default dimensions
 
@@ -48,7 +48,7 @@ URL: https://www.dailymotion.com/video/x7znrd0
 
 <o-embed url="https://www.dailymotion.com/video/x7znrd0" width="1080" height="536"></o-embed>
 
-## Custom dimensions (more)
+## Responsive container sizing
 
 ```html
 <style>
@@ -62,4 +62,7 @@ URL: https://www.dailymotion.com/video/x7znrd0
 <o-embed url="https://www.dailymotion.com/video/x7znrd0" class="full"></o-embed>
 ```
 
-<o-embed url="https://www.dailymotion.com/video/x7znrd0" style={{height:'450px',width:'100%'}} class="full"></o-embed>
+<o-embed
+  url="https://www.dailymotion.com/video/x7znrd0"
+  style="--social-embed-iframe-width: 100%; --social-embed-iframe-height: 100%; width: 100%; height: 450px;"
+></o-embed>

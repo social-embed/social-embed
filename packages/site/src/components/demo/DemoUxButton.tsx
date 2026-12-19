@@ -8,9 +8,9 @@ export function DemoUxButton() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 p-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Button
-        </h2>
+        </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Button styles for actions, including animated action buttons.
         </p>
@@ -24,48 +24,80 @@ export function DemoUxButton() {
         <div className="space-y-6">
           {/* Icon only row */}
           <div>
-            <div className="mb-2 text-xs font-medium text-slate-500">
+            <div className="mb-2 text-xs font-medium text-slate-600 dark:text-slate-300">
               Icon only
             </div>
             <div className="flex flex-wrap items-end gap-4">
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xxs</span>
-                <div className="text-[10px] text-slate-400">20px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xxs
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  20px
+                </div>
                 <RerollButton showLabel={false} variant="xxs" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xs</span>
-                <div className="text-[10px] text-slate-400">22px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xs
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  22px
+                </div>
                 <RerollButton showLabel={false} variant="xs" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">sm</span>
-                <div className="text-[10px] text-slate-400">24px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  sm
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  24px
+                </div>
                 <RerollButton showLabel={false} variant="sm" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">md</span>
-                <div className="text-[10px] text-slate-400">32px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  md
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  32px
+                </div>
                 <RerollButton showLabel={false} variant="md" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">lg</span>
-                <div className="text-[10px] text-slate-400">36px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  lg
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  36px
+                </div>
                 <RerollButton showLabel={false} variant="lg" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xl</span>
-                <div className="text-[10px] text-slate-400">40px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xl
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  40px
+                </div>
                 <RerollButton showLabel={false} variant="xl" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xxl</span>
-                <div className="text-[10px] text-slate-400">44px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xxl
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  44px
+                </div>
                 <RerollButton showLabel={false} variant="xxl" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xxxl</span>
-                <div className="text-[10px] text-slate-400">48px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xxxl
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  48px
+                </div>
                 <RerollButton showLabel={false} variant="xxxl" />
               </div>
             </div>
@@ -73,48 +105,80 @@ export function DemoUxButton() {
 
           {/* Icon + label row */}
           <div>
-            <div className="mb-2 text-xs font-medium text-slate-500">
+            <div className="mb-2 text-xs font-medium text-slate-600 dark:text-slate-300">
               Icon + label
             </div>
             <div className="flex flex-wrap items-end gap-4">
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xxs</span>
-                <div className="text-[10px] text-slate-400">20px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xxs
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  20px
+                </div>
                 <RerollButton showLabel variant="xxs" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xs</span>
-                <div className="text-[10px] text-slate-400">22px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xs
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  22px
+                </div>
                 <RerollButton showLabel variant="xs" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">sm</span>
-                <div className="text-[10px] text-slate-400">24px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  sm
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  24px
+                </div>
                 <RerollButton showLabel variant="sm" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">md</span>
-                <div className="text-[10px] text-slate-400">32px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  md
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  32px
+                </div>
                 <RerollButton showLabel variant="md" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">lg</span>
-                <div className="text-[10px] text-slate-400">36px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  lg
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  36px
+                </div>
                 <RerollButton showLabel variant="lg" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xl</span>
-                <div className="text-[10px] text-slate-400">40px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xl
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  40px
+                </div>
                 <RerollButton showLabel variant="xl" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xxl</span>
-                <div className="text-[10px] text-slate-400">44px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xxl
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  44px
+                </div>
                 <RerollButton showLabel variant="xxl" />
               </div>
               <div className="space-y-1 text-center">
-                <span className="text-xs text-slate-500">xxxl</span>
-                <div className="text-[10px] text-slate-400">48px</div>
+                <span className="text-xs text-slate-600 dark:text-slate-300">
+                  xxxl
+                </span>
+                <div className="text-xs text-slate-600 dark:text-slate-400">
+                  48px
+                </div>
                 <RerollButton showLabel variant="xxxl" />
               </div>
             </div>
@@ -129,13 +193,15 @@ export function DemoUxButton() {
       >
         <div className="flex flex-wrap items-end gap-4">
           <div className="space-y-1">
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-600 dark:text-slate-300">
               default (no animation)
             </span>
             <RerollButton variant="sm" />
           </div>
           <div className="space-y-1">
-            <span className="text-xs text-slate-500">animateOnMount</span>
+            <span className="text-xs text-slate-600 dark:text-slate-300">
+              animateOnMount
+            </span>
             <RerollButton animateOnMount variant="sm" />
           </div>
         </div>

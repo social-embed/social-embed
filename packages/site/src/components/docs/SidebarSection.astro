@@ -77,21 +77,26 @@ const hasActiveChild = items.some((item) => {
   }
 
   .section-label {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-slate-500);
+    color: var(--color-slate-700);
   }
 
   :global([data-theme="dark"]) .section-label {
-    color: var(--color-slate-400);
+    color: var(--color-slate-300);
+  }
+
+  @media (pointer: coarse) {
+    details.sidebar-section > summary {
+      min-height: 44px;
+    }
   }
 
   /* details/summary reset for collapsible sections */
   details.sidebar-section > summary {
     list-style: none;
     cursor: pointer;
+    border-radius: 0.375rem;
   }
 
   details.sidebar-section > summary::-webkit-details-marker {
@@ -104,11 +109,11 @@ const hasActiveChild = items.some((item) => {
   }
 
   details.sidebar-section > summary .section-label::after {
-    content: " ▸";
-    font-size: 0.625rem;
+    content: " ▸" / "";
+    font-size: 0.75rem;
   }
 
   details.sidebar-section[open] > summary .section-label::after {
-    content: " ▾";
+    content: " ▾" / "";
   }
 </style>

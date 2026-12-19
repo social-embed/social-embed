@@ -1,6 +1,7 @@
 ---
 title: Getting started
 slug: getting-started
+description: Install @social-embed/wc or @social-embed/lib via CDN or npm and embed your first media URL.
 tableOfContents: true
 sidebar:
   order: 1
@@ -8,23 +9,25 @@ sidebar:
 
 import { Tabs, TabItem } from '../../components/mdx';
 
-social-embed turns media URLs into embeddable content. Instead of storing platform-specific iframe HTML, you store one portable tag:
+social-embed turns media URLs into embedded players. Instead of storing platform-specific iframe HTML:
 
 ```html
-<!-- What you used to store -->
 <iframe width="560" height="315"
   src="https://www.youtube.com/embed/Bd8_vO5zrjo"
   frameborder="0"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media"
   allowfullscreen></iframe>
+```
 
-<!-- What you store now -->
+Store one portable tag:
+
+```html
 <o-embed url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"></o-embed>
 ```
 
-The URL is the canonical data. Provider detection, embed URL construction, and rendering happen automatically at render time. See [How it works](/how-it-works) for the full pipeline.
+The URL is the canonical data. Provider detection, embed URL construction, and rendering happen at render time. See [How it works](/how-it-works/) for the full pipeline.
 
-**Note:** `<o-embed>` requires JavaScript to render. Child content shows on its own when JavaScript is off, and after the iframe when it runs, so a link to the original reads well either way:
+`<o-embed>` requires JavaScript to render. Child content shows on its own when JavaScript is off, and after the iframe when it runs, so a link to the original reads well either way:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -32,79 +35,89 @@ The URL is the canonical data. Provider detection, embed URL construction, and r
 </o-embed>
 ```
 
-## Have 30 seconds?
+## CDN quick start
 
-Add one script tag and one `<o-embed>` element — that's it:
+Add one module script and one `<o-embed>` element. No build step, bundler, or framework is required:
 
 ```html
-<script type="module" src="https://unpkg.com/@social-embed/wc?module"></script>
+<script type="module" src="https://esm.sh/@social-embed/wc"></script>
 
 <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
 ```
 
-No build step, no bundler, no framework.
+## Choosing a package
 
-## Which package do I need?
+| Goal                                  | Package                      |
+|---------------------------------------|------------------------------|
+| Embed media in HTML, Markdown, or CMS | [`@social-embed/wc`](/wc/)   |
+| Validate or transform URLs server-side | [`@social-embed/lib`](/lib/) |
+| Build a custom embed renderer         | [`@social-embed/lib`](/lib/) |
+| Validate server-side and render in UI | Both packages together       |
 
-| I want to...                          | Use                                     |
-|---------------------------------------|-----------------------------------------|
-| Embed media in HTML, Markdown, or CMS | [`@social-embed/wc`](/wc/)              |
-| Validate or transform URLs server-side | [`@social-embed/lib`](/lib/)           |
-| Build a custom embed renderer          | [`@social-embed/lib`](/lib/)           |
-| Both validate and render               | Both packages together                  |
+## Install the web component
 
-## Building something?
+Requires Node.js 22 or newer for bundled projects.
 
-Install the web component for drop-in embedding:
-
-<Tabs>
+<Tabs syncKey="pkg">
   <TabItem label="npm">
-    ```bash
-    npm i @social-embed/wc
+    ```console
+    $ npm install @social-embed/wc
     ```
   </TabItem>
   <TabItem label="pnpm">
-    ```bash
-    pnpm add @social-embed/wc
+    ```console
+    $ pnpm add @social-embed/wc
     ```
   </TabItem>
   <TabItem label="yarn">
-    ```bash
-    yarn add @social-embed/wc
+    ```console
+    $ yarn add @social-embed/wc
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```console
+    $ bun add @social-embed/wc
     ```
   </TabItem>
 </Tabs>
 
-Then import and use:
+Import the package once to register the custom element:
 
 ```js
 import "@social-embed/wc";
 ```
 
+Then place `<o-embed>` anywhere in your HTML:
+
 ```html
 <o-embed url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"></o-embed>
 ```
 
-See the [web component docs](/wc/) for [attributes and styling](/wc/configuration/attributes-and-styling), [framework setup](/wc/framework-usage), and per-provider examples.
+See the [web component docs](/wc/) for [attributes and styling](/wc/configuration/attributes-and-styling/), [framework setup](/wc/framework-usage/), and per-provider examples.
 
-## Just need URL parsing?
+## Install the core library
 
-Use the core library for server-side validation, custom renderers, or programmatic URL handling:
+Use `@social-embed/lib` for server-side validation, custom renderers, or programmatic URL handling:
 
-<Tabs>
+<Tabs syncKey="pkg">
   <TabItem label="npm">
-    ```bash
-    npm i @social-embed/lib
+    ```console
+    $ npm install @social-embed/lib
     ```
   </TabItem>
   <TabItem label="pnpm">
-    ```bash
-    pnpm add @social-embed/lib
+    ```console
+    $ pnpm add @social-embed/lib
     ```
   </TabItem>
   <TabItem label="yarn">
-    ```bash
-    yarn add @social-embed/lib
+    ```console
+    $ yarn add @social-embed/lib
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```console
+    $ bun add @social-embed/lib
     ```
   </TabItem>
 </Tabs>
@@ -119,12 +132,10 @@ const provider = getProviderFromUrl("https://youtu.be/Bd8_vO5zrjo");
 // { name: "YouTube", canParseUrl, getIdFromUrl, getEmbedUrlFromId }
 ```
 
-See the [library docs](/lib/) for examples and the full API.
+See the [library docs](/lib/) for [examples](/lib/examples/) and the [API reference](/lib/api-reference/).
 
-## Good to know
+## Limits and requirements
 
-**social-embed is a client-side URL parser, not an oEmbed protocol client.** Despite the name similarity, it does not make HTTP requests to oEmbed endpoints. It derives embed URLs locally using static pattern matching — no API keys, no server, no network requests for the URL conversion step.
-
-**It is not a security boundary.** The generic fallback renders any valid URL as an iframe. If you accept user-submitted URLs, validate them server-side with `getProviderFromUrl()` to restrict to known providers.
-
-**Requires JavaScript to render.** `<o-embed>` is a Web Component — it needs JS to upgrade and display the iframe. Without it, only the child content shows (see above).
+- **Client-side URL parser, not an oEmbed protocol client.** Despite the name similarity, social-embed does not make HTTP requests to oEmbed endpoints. It derives embed URLs locally using static pattern matching: no API keys, no server, and no network requests for URL conversion.
+- **Not a security boundary.** The [generic fallback](/wc/providers/generic/) renders any valid URL as an iframe. If you accept user-submitted URLs, validate them server-side with `getProviderFromUrl()` to restrict to known providers.
+- **Requires JavaScript to render.** `<o-embed>` is a Web Component that needs JavaScript to upgrade and render the iframe. Without JavaScript, only the child fallback content displays.

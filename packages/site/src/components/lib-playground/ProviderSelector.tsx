@@ -34,13 +34,13 @@ export function ProviderSelector({
         aria-label="Select provider filter"
         className={`
           appearance-none
-          h-[26px] pl-2 pr-7 py-1 text-xs rounded border
+          h-7 [@media(pointer:coarse)]:h-[44px] pl-2 pr-7 py-0 leading-normal text-xs rounded border
           transition-colors cursor-pointer select-none
           bg-white dark:bg-slate-800
           text-slate-700 dark:text-slate-300
           border-slate-300 dark:border-slate-600
           hover:border-slate-400 dark:hover:border-slate-500
-          focus:outline-none focus:ring-1 focus:ring-slate-500
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]
           disabled:opacity-50 disabled:cursor-not-allowed
         `}
         disabled={disabled}
@@ -52,7 +52,7 @@ export function ProviderSelector({
           const info = getProviderDisplayInfo(provider);
           return (
             <option key={provider} value={provider}>
-              {info.icon} {info.name}
+              {info.name}
             </option>
           );
         })}

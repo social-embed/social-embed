@@ -6,32 +6,49 @@
 import logoSrc from "../../assets/img/logo.svg";
 ---
 
-<a href="/" class="site-title">
-  <img src={logoSrc.src} alt="" class="h-8 w-[2.93rem] max-w-full object-contain object-left" />
+<a href="/" class="site-title" aria-label="social-embed home">
+  <img src={logoSrc.src} alt="" width="47" height="32" class="h-8 w-[2.93rem] max-w-full object-contain object-left shrink-0" />
   <span class="title">social-embed</span>
 </a>
 
 <style>
   .site-title {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--nav-gap, 1rem);
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--nav-control-size);
+    min-width: var(--nav-control-size);
     font-weight: 600;
     color: var(--nav-text);
     text-decoration: none;
     white-space: nowrap;
-    min-width: 0;
+    border-radius: 0.375rem;
   }
 
   .title {
-    font-size: 1.125rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     overflow: hidden;
   }
 
-  /* Hide title on small screens */
-  @media (max-width: 23rem) {
+  /* Visually hide wordmark below 520px (32.5rem) so 320–519px coarse headers stay uncrowded */
+  @media (max-width: 32.49rem) {
+    .site-title {
+      gap: 0;
+      min-width: var(--nav-control-size);
+    }
     .title {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
     }
   }
 </style>

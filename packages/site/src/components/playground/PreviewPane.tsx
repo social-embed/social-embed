@@ -5,6 +5,7 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
 } from "react";
 
 export interface ConsoleEntry {
@@ -97,28 +98,29 @@ function getConsoleCaptureScript(): string {
 }
 
 /**
- * Generate the full srcdoc HTML with WC URL replaced and scripts injected.
+ * Generate the full srcdoc HTML with WC URL replaced, theme-matched surface defaults,
+ * and console capture script injected.
  */
-function generateSrcdoc(code: string, wcUrl: string): string {
+function generateSrcdoc(code: string, wcUrl: string, isDark: boolean): string {
   // Replace {{WC_URL}} placeholder with actual WC URL
   let processedCode = code.replace(/\{\{WC_URL\}\}/g, wcUrl);
 
-  // Inject console capture script after <head> tag
-  const consoleCaptureScript = getConsoleCaptureScript();
+  // Zero-specificity surface default prevents a white iframe flash in dark mode
+  // while allowing any CSS in the user's snippet to override freely.
+  const themeStyle = isDark
+    ? "<style>:where(html){color-scheme:dark;background:#0f172a;color:#f1f5f9;}</style>"
+    : "<style>:where(html){color-scheme:light;background:#ffffff;color:#0f172a;}</style>";
+
+  // Inject console capture script + theme default after <head> tag
+  const injectedHead = `${themeStyle}\n${getConsoleCaptureScript()}`;
 
   if (processedCode.includes("<head>")) {
-    processedCode = processedCode.replace(
-      "<head>",
-      `<head>\n${consoleCaptureScript}`,
-    );
+    processedCode = processedCode.replace("<head>", `<head>\n${injectedHead}`);
   } else if (processedCode.includes("<body>")) {
-    processedCode = processedCode.replace(
-      "<body>",
-      `<body>\n${consoleCaptureScript}`,
-    );
+    processedCode = processedCode.replace("<body>", `<body>\n${injectedHead}`);
   } else {
     // Fallback: prepend
-    processedCode = `${consoleCaptureScript}\n${processedCode}`;
+    processedCode = `${injectedHead}\n${processedCode}`;
   }
 
   return processedCode;
@@ -130,6 +132,25 @@ function generateSrcdoc(code: string, wcUrl: string): string {
 export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
   function PreviewPane({ code, wcUrl, onConsoleMessage, className = "" }, ref) {
     const iframeRef = useRef<HTMLIFrameElement>(null);
+    const [isDark, setIsDark] = useState(() =>
+      typeof document !== "undefined"
+        ? document.documentElement.dataset.theme === "dark"
+        : false,
+    );
+
+    useEffect(() => {
+      if (typeof document === "undefined") return;
+      const syncTheme = () => {
+        setIsDark(document.documentElement.dataset.theme === "dark");
+      };
+      syncTheme();
+      const observer = new MutationObserver(syncTheme);
+      observer.observe(document.documentElement, {
+        attributeFilter: ["data-theme"],
+        attributes: true,
+      });
+      return () => observer.disconnect();
+    }, []);
 
     // Expose updateAttribute method to parent via ref
     const updateAttribute = useCallback(
@@ -150,7 +171,10 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
     useImperativeHandle(ref, () => ({ updateAttribute }), [updateAttribute]);
 
     // Generate srcdoc from inputs
-    const srcdoc = useMemo(() => generateSrcdoc(code, wcUrl), [code, wcUrl]);
+    const srcdoc = useMemo(
+      () => generateSrcdoc(code, wcUrl, isDark),
+      [code, wcUrl, isDark],
+    );
 
     // Listen for postMessage from iframe
     const handleMessage = useCallback(
@@ -162,9 +186,14 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
 
         const data = event.data;
         if (data?.type === "console" && onConsoleMessage) {
+          const entryId =
+            typeof crypto !== "undefined" &&
+            typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
           onConsoleMessage({
             args: data.args,
-            id: crypto.randomUUID(),
+            id: entryId,
             timestamp: data.timestamp,
             type: data.method,
           });
@@ -179,11 +208,14 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
     }, [handleMessage]);
 
     return (
-      <div className={`relative h-full bg-white ${className}`}>
+      <div
+        className={`relative h-full bg-white dark:bg-slate-900 ${className}`}
+      >
         <iframe
+          allow="fullscreen; encrypted-media; picture-in-picture"
           className="h-full w-full border-0"
           ref={iframeRef}
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           srcDoc={srcdoc}
           title="Preview"
         />

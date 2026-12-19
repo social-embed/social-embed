@@ -67,7 +67,7 @@ function Select<T extends string>({
         {options.map((opt) => (
           <option key={opt} value={opt}>
             {opt}
-            {descriptions?.[opt] ? ` — ${descriptions[opt]}` : ""}
+            {descriptions?.[opt] ? `: ${descriptions[opt]}` : ""}
           </option>
         ))}
       </select>
@@ -106,10 +106,10 @@ function SegmentedControl<T extends string>({
           const isDefault = defaultValue === opt;
           return (
             <label
-              className={`relative flex-1 px-2 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer select-none text-center ${
+              className={`relative flex-1 px-2 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer select-none text-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] ${
                 isSelected
                   ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                  : "text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
               }`}
               key={opt}
             >
@@ -192,7 +192,7 @@ function IconStylePicker({
 
           return (
             <label
-              className={`relative flex items-center justify-center w-8 h-8 rounded-md transition-colors cursor-pointer select-none ${
+              className={`relative flex items-center justify-center w-9 h-9 rounded-md transition-colors cursor-pointer select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] ${
                 isSelected
                   ? "bg-white shadow-sm dark:bg-slate-700"
                   : "hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -208,8 +208,14 @@ function IconStylePicker({
                 type="radio"
                 value={opt}
               />
+              <span className="sr-only">
+                {opt}
+                {isDefault ? " (default)" : ""}
+              </span>
               {opt === "auto" ? (
-                <span className="text-sm leading-none">✨</span>
+                <span aria-hidden="true" className="text-sm leading-none">
+                  ✨
+                </span>
               ) : (
                 <span
                   className={`inline-flex items-center justify-center ${
@@ -284,7 +290,7 @@ function IconSizePicker({
 
           return (
             <label
-              className={`relative flex items-center justify-center w-8 h-8 rounded-md transition-colors cursor-pointer select-none ${
+              className={`relative flex items-center justify-center w-9 h-9 rounded-md transition-colors cursor-pointer select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] ${
                 isSelected
                   ? "bg-white shadow-sm dark:bg-slate-700"
                   : "hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -300,8 +306,14 @@ function IconSizePicker({
                 type="radio"
                 value={opt}
               />
+              <span className="sr-only">
+                {opt}
+                {isDefault ? " (default)" : ""}
+              </span>
               {opt === "auto" ? (
-                <span className="text-sm leading-none">✨</span>
+                <span aria-hidden="true" className="text-sm leading-none">
+                  ✨
+                </span>
               ) : (
                 <svg
                   aria-hidden="true"
@@ -368,7 +380,7 @@ export function AsidePlayground(): ReactNode {
             value={variant}
           />
           <TypePicker onChange={setType} value={type} />
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <IconStylePicker
               defaultStyle={variantDefaults[variant].iconStyle}
               onChange={setIconStyleOverride}
@@ -386,7 +398,7 @@ export function AsidePlayground(): ReactNode {
       {/* Preview */}
       <div className="aside-preview min-w-0 flex-1">
         {/* Code pills above preview */}
-        <div className="mb-2 flex flex-wrap gap-1.5 text-[11px]">
+        <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
           <code className="rounded bg-slate-200 px-1.5 py-0.5 dark:bg-slate-700">
             variant="{variant}"
           </code>

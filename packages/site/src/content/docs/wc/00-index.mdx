@@ -1,39 +1,45 @@
 ---
 title: Overview
 pageTitle: "<o-embed> Web Component"
+description: Drop-in <o-embed> custom element that turns media URLs into responsive embedded players with provider-specific defaults.
 tableOfContents: true
 slug: wc
 sidebar:
   order: 1
 ---
 
-`<o-embed>` is a Web Component that turns media URLs into embedded players with a single HTML tag. It uses `@social-embed/lib` internally for URL detection and conversion, then renders the correct `<iframe>` with provider-specific defaults.
+import { defaultProviders } from "@social-embed/lib";
+
+`<o-embed>` is a Web Component that turns media URLs into embedded players with a single HTML tag. It uses `@social-embed/lib` internally for URL detection and conversion, then renders the right `<iframe>` with provider-specific defaults.
 
 ```html
-<script type="module" src="https://unpkg.com/@social-embed/wc?module"></script>
+<script type="module" src="https://esm.sh/@social-embed/wc"></script>
 
 <o-embed url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"></o-embed>
 ```
 
-## Key features
+## What it does
 
-- **One tag** — `<o-embed url="...">` is all you need. No configuration.
-- **7 built-in providers** — YouTube, Spotify, Vimeo, DailyMotion, Loom, EdPuzzle, Wistia
-- **Generic fallback** — Any valid URL renders as a plain iframe
-- **CSS custom properties** — `--social-embed-iframe-width` and `--social-embed-iframe-height` for responsive sizing
-- **Slot content** — Add child elements for captions or JS-off fallback
-- **Reactive** — Changing the `url` attribute re-renders the embed dynamically
-- **Accessible** — Auto-generates iframe titles from provider name; override with the `title` attribute
-- **Built with [Lit](https://lit.dev/)** — Lightweight, standards-based web component framework
+- **One tag**: `<o-embed url="...">` renders the embed with no configuration.
+- **Built-in providers**: {defaultProviders.map((p) => p.name).join(", ")}.
+- **Generic fallback**: Any valid URL renders as a sandboxed iframe.
+- **CSS custom properties**: `--social-embed-iframe-width` and `--social-embed-iframe-height` control responsive sizing.
+- **Slot content**: Child elements render as captions or no-JS fallbacks.
+- **Reactive**: Changing the `url` attribute re-renders the embed dynamically.
+- **Accessible**: Auto-generates iframe titles from the provider name; override with the `title` attribute.
+- **Framework-agnostic**: Standards-based custom element that works in plain HTML, React, Vue, Svelte, and Angular.
 
 ## What to read next
 
-- [Installation](/wc/installation) — npm, CDN, and framework setup
-- [Attributes & Styling](/wc/configuration/attributes-and-styling) — All attributes, CSS custom properties, CLS prevention
-- [Framework usage](/wc/framework-usage) — React, Vue, Svelte, Angular, and SSR setup
-- [Provider examples](/wc/providers/youtube) — Per-platform demos with live embeds
-- [Accessibility & fallbacks](/wc/accessibility) — Iframe titles, slot fallback, no-JS strategies
+- [Installation](/wc/installation/): npm, CDN, and script setup
+- [Attributes & Styling](/wc/configuration/attributes-and-styling/): All attributes, CSS custom properties, and CLS prevention
+- [Framework usage](/wc/framework-usage/): React, Vue, Svelte, Angular, and SSR setup
+- [Provider examples](/wc/providers/youtube/): Per-platform demos with live embeds
+- [Accessibility & fallbacks](/wc/accessibility/): Iframe titles, slot fallback, and no-JS strategies
+- [Interactive playground](/wc/playground/): Edit HTML and preview embeds live
+- [External sandboxes](/wc/playground/external/): Open starter templates on CodePen, JSFiddle, and StackBlitz
+- [`@social-embed/wc` on npm](https://www.npmjs.com/package/@social-embed/wc): Package details and version history
 
 ## How it fits
 
-`<o-embed>` handles the full pipeline — detect provider, extract ID, build embed URL, render iframe. If you need just URL parsing without rendering (for server-side validation or custom UIs), see [`@social-embed/lib`](/lib/).
+`<o-embed>` handles the full pipeline: detect provider, extract ID, build embed URL, render iframe. If you need URL parsing without rendering (for server-side validation or custom UIs), see [`@social-embed/lib`](/lib/).

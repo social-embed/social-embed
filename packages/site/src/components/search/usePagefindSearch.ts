@@ -52,17 +52,43 @@ function escapeRegExp(str: string): string {
 }
 
 /**
- * Add <mark> tags around matching terms in text.
- * Uses single-pass regex with alternation to avoid nested <mark> tags.
+ * Escape HTML special characters so tags like `<o-embed>` display as literal text.
  */
-function highlightTerms(text: string, query: string): string {
-  if (!query.trim()) return text;
-  const terms = query.toLowerCase().trim().split(/\s+/);
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Add <mark> tags around matching terms in text.
+ * Matches raw text first and escapes each segment so HTML entities like
+ * `&lt;` or `&amp;` are never split by query terms (e.g., `"t"`, `"a"`).
+ */
+export function highlightTerms(text: string, query: string): string {
+  if (!query.trim()) return escapeHtml(text);
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return escapeHtml(text);
   // Sort by length descending to match longer terms first
   const sortedTerms = [...terms].sort((a, b) => b.length - a.length);
   const pattern = sortedTerms.map(escapeRegExp).join("|");
   const regex = new RegExp(`(${pattern})`, "gi");
-  return text.replace(regex, "<mark>$1</mark>");
+  let out = "";
+  let lastIndex = 0;
+  for (const match of text.matchAll(regex)) {
+    const start = match.index ?? 0;
+    if (start > lastIndex) {
+      out += escapeHtml(text.slice(lastIndex, start));
+    }
+    out += `<mark>${escapeHtml(match[0])}</mark>`;
+    lastIndex = start + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    out += escapeHtml(text.slice(lastIndex));
+  }
+  return out;
 }
 
 /** Initial search state */
