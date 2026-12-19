@@ -1,0 +1,45 @@
+---
+interface Props {
+  compact?: boolean;
+  kind:
+    | "attribute"
+    | "class"
+    | "const"
+    | "cssprop"
+    | "function"
+    | "interface"
+    | "method"
+    | "property"
+    | "slot";
+}
+
+const MARKS: Record<Props["kind"], string> = {
+  attribute: "a",
+  class: "C",
+  const: "k",
+  cssprop: "c",
+  function: "f",
+  interface: "I",
+  method: "m",
+  property: "p",
+  slot: "s",
+};
+
+const { compact = false, kind } = Astro.props;
+const mark = MARKS[kind];
+---
+
+{
+  compact ? (
+    <span class={`api-mark api-kind-${kind}`} aria-hidden="true">
+      {mark}
+    </span>
+  ) : (
+    <span class={`api-leg api-kind-${kind}`}>
+      <span class="api-leg-m" aria-hidden="true">
+        {mark}
+      </span>
+      <span class="api-leg-w">{kind}</span>
+    </span>
+  )
+}

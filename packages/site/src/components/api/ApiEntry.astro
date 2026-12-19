@@ -1,0 +1,255 @@
+---
+import { execFileSync } from "node:child_process";
+import { Code } from "astro-expressive-code/components";
+import ApiBadge from "./ApiBadge.astro";
+import ApiType from "./ApiType.astro";
+
+function resolveSourceRef(): string {
+  const envSha =
+    process.env.GITHUB_SHA?.slice(0, 7) ||
+    process.env.CF_PAGES_COMMIT_SHA?.slice(0, 7);
+  if (envSha) return envSha;
+  try {
+    return execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    return "master";
+  }
+}
+
+const sourceRef = resolveSourceRef();
+
+interface Param {
+  description: string;
+  name: string;
+  optional?: boolean;
+  type?: string;
+}
+
+interface Member {
+  description: string;
+  name: string;
+  signature: string;
+}
+
+interface Props {
+  anchor: string;
+  compatAnchor?: string;
+  defaultValue?: string;
+  exampleLang?: "html" | "ts";
+  examples?: string[];
+  keyword?: string;
+  kind:
+    | "attribute"
+    | "class"
+    | "const"
+    | "cssprop"
+    | "function"
+    | "interface"
+    | "method"
+    | "property"
+    | "slot";
+  member?: boolean;
+  members?: Member[];
+  name: string;
+  params?: Param[];
+  returns?: string;
+  returnType?: string;
+  source?: { file: string; line: number };
+  summary?: string;
+  symbolLinks: ReadonlyMap<string, string>;
+  throws?: string;
+  valueType?: string;
+}
+
+const {
+  anchor,
+  compatAnchor,
+  defaultValue,
+  exampleLang = "ts",
+  examples = [],
+  keyword,
+  kind,
+  member = false,
+  members = [],
+  name,
+  params = [],
+  returns,
+  returnType,
+  source,
+  summary,
+  symbolLinks,
+  throws,
+  valueType,
+} = Astro.props;
+
+const sourceHref = source
+  ? `https://github.com/social-embed/social-embed/blob/${sourceRef}/${source.file}#L${source.line}`
+  : undefined;
+
+const showParamsInSig = kind === "function" || kind === "method";
+const hasBody =
+  Boolean(summary) ||
+  params.some((p) => Boolean(p.description || p.type)) ||
+  Boolean(returns) ||
+  Boolean(throws) ||
+  members.length > 0 ||
+  examples.length > 0;
+---
+
+<dl class:list={["api-entry", member && "api-entry--member"]} id={anchor}>
+  <dt class="api-sig-header">
+    {compatAnchor && <span id={compatAnchor} class="api-anchor-alias" />}
+    <div class="api-sig-layout">
+      <div class="api-sig-code">
+        {keyword && (
+          <>
+            <span class="api-sig-keyword">{keyword}</span>{" "}
+          </>
+        )}
+        <span class="api-sig-name">{name}</span>
+        {showParamsInSig && (
+          <>
+            <span class="api-sig-punct">(</span>
+            {params.map((p, i) => (
+              <>
+                <a class="api-sig-param" href={`#${anchor}.param.${p.name}`}>
+                  {p.name}
+                </a>
+                {p.optional && <span class="api-sig-punct">?</span>}
+                {p.type && (
+                  <>
+                    <span class="api-sig-punct">: </span>
+                    <ApiType type={p.type} symbolLinks={symbolLinks} />
+                  </>
+                )}
+                {i < params.length - 1 && <span class="api-sig-punct">, </span>}
+              </>
+            ))}
+            <span class="api-sig-punct">)</span>
+            {returnType && (
+              <>
+                <span class="api-sig-punct">: </span>
+                <ApiType type={returnType} symbolLinks={symbolLinks} />
+              </>
+            )}
+          </>
+        )}
+        {!showParamsInSig && valueType && (
+          <>
+            <span class="api-sig-punct">: </span>
+            <ApiType type={valueType} symbolLinks={symbolLinks} />
+          </>
+        )}
+        {defaultValue && (
+          <>
+            <span class="api-sig-punct"> = </span>
+            <span class="api-sig-string">{defaultValue}</span>
+          </>
+        )}
+        <a
+          class="api-permalink"
+          href={`#${anchor}`}
+          aria-label={`Permalink to ${name}`}
+        >
+          #
+        </a>
+      </div>
+      <div class="api-sig-toolbar">
+        <ApiBadge kind={kind} />
+        {sourceHref && (
+          <a
+            class="api-leg api-leg--source"
+            href={sourceHref}
+            rel="noopener"
+            aria-label={`Source for ${name} on GitHub`}
+          >
+            <span class="api-leg-m" aria-hidden="true">
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5l3.5 3.5-3.5 3.5" />
+              </svg>
+            </span>
+            <span class="api-leg-w">source</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </dt>
+
+  {hasBody && (
+    <dd class="api-entry-body">
+      {summary && <p>{summary}</p>}
+      {(params.some((p) => Boolean(p.description || p.type)) ||
+        returns ||
+        throws ||
+        members.length > 0) && (
+        <dl class="api-field-list">
+          {params.some((p) => Boolean(p.description || p.type)) && (
+            <>
+              <dt>Parameters</dt>
+              <dd>
+                <ul>
+                  {params.map((p) => (
+                    <li id={`${anchor}.param.${p.name}`}>
+                      <code>{p.name}</code>
+                      {p.optional && "?"}
+                      {p.type && (
+                        <>
+                          {" "}
+                          (<code>
+                            <ApiType type={p.type} symbolLinks={symbolLinks} />
+                          </code>)
+                        </>
+                      )}
+                      {p.description && ` — ${p.description}`}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )}
+          {returns && (
+            <>
+              <dt>Returns</dt>
+              <dd>{returns}</dd>
+            </>
+          )}
+          {throws && (
+            <>
+              <dt>Throws</dt>
+              <dd>{throws}</dd>
+            </>
+          )}
+          {members.length > 0 && (
+            <>
+              <dt>Members</dt>
+              <dd>
+                <ul>
+                  {members.map((m) => (
+                    <li>
+                      <code>
+                        <ApiType type={m.signature} symbolLinks={symbolLinks} />
+                      </code>
+                      {m.description && ` — ${m.description}`}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          )}
+        </dl>
+      )}
+      {examples.map((ex) => (
+        <Code code={ex} lang={exampleLang} />
+      ))}
+    </dd>
+  )}
+</dl>

@@ -185,7 +185,10 @@ export async function getSidebarItems(
   );
 
   if (section === "lib") {
-    const libItems = await getItemsFromDirectory("lib");
+    const libItems = [
+      ...(await getItemsFromDirectory("lib")),
+      { href: "/lib/api-reference/", label: "API reference", order: 40 },
+    ];
     return [
       ...rootSection,
       {
@@ -203,7 +206,10 @@ export async function getSidebarItems(
   }
 
   if (section === "wc") {
-    const wcItems = await getItemsFromDirectory("wc");
+    const wcItems = [
+      ...(await getItemsFromDirectory("wc")),
+      { href: "/wc/api-reference/", label: "API reference", order: 40 },
+    ];
     const wcGroups = await getGroupedItems("wc");
     return [
       ...rootSection,
@@ -223,8 +229,14 @@ export async function getSidebarItems(
   }
 
   // No section filter — return everything (root pages, homepage)
-  const libItems = await getItemsFromDirectory("lib");
-  const wcItems = await getItemsFromDirectory("wc");
+  const libItems = [
+    ...(await getItemsFromDirectory("lib")),
+    { href: "/lib/api-reference/", label: "API reference", order: 40 },
+  ];
+  const wcItems = [
+    ...(await getItemsFromDirectory("wc")),
+    { href: "/wc/api-reference/", label: "API reference", order: 40 },
+  ];
   const wcGroups = await getGroupedItems("wc");
 
   return [
