@@ -16,7 +16,7 @@ const useMockData = import.meta.env.DEV;
     aria-keyshortcuts="Control+K"
     class="search-trigger"
   >
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <circle cx="11" cy="11" r="8"></circle>
       <path d="m21 21-4.35-4.35"></path>
     </svg>
@@ -84,7 +84,13 @@ const useMockData = import.meta.env.DEV;
         }
       };
 
+      let previousFocus: HTMLElement | null = null;
+
       const openModal = (event?: MouseEvent) => {
+        previousFocus =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
         dialog.showModal();
         document.body.toggleAttribute('data-search-modal-open', true);
         this.querySelector('input')?.focus();
@@ -101,6 +107,12 @@ const useMockData = import.meta.env.DEV;
       dialog.addEventListener('close', () => {
         document.body.toggleAttribute('data-search-modal-open', false);
         window.removeEventListener('click', onClick);
+        const returnTarget =
+          previousFocus && document.body.contains(previousFocus)
+            ? previousFocus
+            : openBtn;
+        previousFocus = null;
+        returnTarget.focus();
       });
 
       // Keyboard shortcuts: Ctrl+K / Cmd+K (case-insensitive for Caps Lock / Shift)
@@ -321,8 +333,7 @@ const useMockData = import.meta.env.DEV;
       justify-content: flex-start;
       border: 1px solid var(--search-border);
       border-radius: var(--nav-control-radius);
-      padding-inline-start: 0.75rem;
-      padding-inline-end: 0.5rem;
+      padding-inline: 0.625rem;
       background-color: var(--search-bg);
       color: var(--search-text);
       font-size: 0.875rem;

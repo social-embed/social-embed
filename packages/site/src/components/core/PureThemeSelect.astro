@@ -6,7 +6,7 @@
  */
 
 const btnBase =
-  "h-7 px-2 mx-0.5 inline-flex items-center justify-center rounded-md cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-700/40";
+  "h-7 px-2 inline-flex items-center justify-center rounded-md cursor-pointer bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-700/40";
 
 // CSS-based active states using html[data-theme-preference] attribute
 // Eliminates flicker because CSS reads the attribute set by inline script before JS runs
@@ -24,7 +24,7 @@ const activeDarkState =
     <div
       role="group"
       aria-label="Select theme"
-      class="theme-segmented inline-flex items-center justify-center p-0.5 rounded-lg bg-slate-50/95 dark:bg-slate-900 border border-[var(--control-border)]"
+      class="theme-segmented inline-flex items-center justify-center gap-0.5 p-[3px] rounded-lg bg-slate-50/95 dark:bg-slate-900 border border-[var(--control-border)]"
     >
       <button
         data-theme-value="light"
@@ -149,6 +149,13 @@ const activeDarkState =
 
     .theme-mobile {
       display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .theme-desktop [data-theme-value][aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 </style>

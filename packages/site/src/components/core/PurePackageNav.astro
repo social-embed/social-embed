@@ -142,7 +142,7 @@ const headingInactiveClass =
   .nav-item::after {
     content: "";
     position: absolute;
-    inset-inline: 0.375rem;
+    inset-inline: 0.5rem;
     bottom: -1px;
     height: 2px;
     border-radius: 2px 2px 0 0;
@@ -167,6 +167,13 @@ const headingInactiveClass =
 
   :global([data-theme="dark"]) .nav-item[data-active="true"]::after {
     background-color: var(--color-indigo-400);
+  }
+
+  @media (forced-colors: active) {
+    .nav-item[data-active="true"]::after {
+      background-color: Highlight;
+      border-bottom: 2px solid Highlight;
+    }
   }
 
   .nav-heading {
@@ -216,6 +223,12 @@ const headingInactiveClass =
   @media (min-width: 48rem) {
     .nav-ribbon {
       gap: 0.5rem;
+    }
+    .nav-item::after {
+      inset-inline: 0.75rem;
+    }
+    .nav-heading {
+      padding-inline: 0.75rem;
     }
   }
 
