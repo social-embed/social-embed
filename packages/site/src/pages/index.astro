@@ -1,201 +1,216 @@
 ---
 /**
- * Pure Astro homepage - NO Starlight components or classes.
- * Uses Font component for fonts, core components for header.
+ * Pure Astro homepage sharing BaseLayout for canonical, OG tags, header, and footer.
  */
-import "../tailwind.css";
-import { Font } from "astro:assets";
-// Core header components
-import CoreHeaderLayout from "../components/core/CoreHeaderLayout.astro";
-import PurePackageNav from "../components/core/PurePackageNav.astro";
-import PureSiteTitle from "../components/core/PureSiteTitle.astro";
-import PureSocialIcons from "../components/core/PureSocialIcons.astro";
-import PureThemeSelect from "../components/core/PureThemeSelect.astro";
-import GitPullLogo from "../components/GitPullLogo.astro";
+import { Code } from "astro-expressive-code/components";
 import { LibPlayground } from "../components/lib-playground/LibPlayground";
 import { MiniPlayground } from "../components/playground/MiniPlayground";
-import { ReadonlyCode } from "../components/playground/ReadonlyCode";
----
+import BaseLayout from "../layouts/BaseLayout.astro";
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="One tag to rule all embeds. Store URLs, not embed code." />
-    <title>social-embed</title>
-    <link rel="icon" href="/favicon.ico" />
-
-    <!-- Load fonts via Astro experimental fonts API -->
-    <Font cssVariable="--font-ibm-plex-sans" preload />
-    <Font cssVariable="--font-ibm-plex-mono" preload />
-
-    <!-- Theme script (inline to prevent flash) -->
-    <script is:inline>
-      (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('starlight-theme');
-        } catch {
-          // localStorage unavailable (private browsing, security restrictions)
-        }
-        // Preference: what the user selected (light/auto/dark)
-        const preference = stored === 'light' ? 'light'
-                         : stored === 'dark' ? 'dark'
-                         : 'auto';
-        // Resolved: actual theme to apply (light/dark)
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const resolved = preference === 'auto'
-                       ? (prefersDark ? 'dark' : 'light')
-                       : preference;
-        document.documentElement.dataset.themePreference = preference;
-        document.documentElement.dataset.theme = resolved;
-      })();
-    </script>
-  </head>
-  <body class="min-h-screen bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans">
-    <!-- Header using core components -->
-    <header class="sticky top-0 z-50" style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);">
-      <CoreHeaderLayout>
-        <PureSiteTitle slot="logo" />
-        <PurePackageNav slot="package-nav" />
-        <PureSocialIcons slot="social" />
-        <PureThemeSelect slot="theme" />
-      </CoreHeaderLayout>
-    </header>
-
-    <main class="px-4 md:px-8 py-6 max-w-7xl mx-auto">
-      <!-- Hero -->
-      <div class="text-center mb-10">
-        <h1 class="text-3xl font-bold mb-2">social-embed</h1>
-        <p class="text-lg text-slate-700 dark:text-slate-300 mb-4 max-w-2xl mx-auto">
-          One tag to rule all embeds. Store URLs, not embed code.
-        </p>
-        <div class="flex justify-center gap-3 mb-8">
-          <a href="/getting-started" class="inline-flex items-center gap-1 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
-            Get started <span aria-hidden="true">&rarr;</span>
-          </a>
-          <a href="/how-it-works" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 px-4 py-2 rounded-lg text-sm font-medium border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors">
-            How it works
-          </a>
-        </div>
-      </div>
-
-      <!-- Trust signals -->
-      <div class="flex flex-wrap justify-center gap-6 mb-12 text-sm text-slate-600 dark:text-slate-400">
-        <span>7 built-in providers</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>~2 kB lib · ~10 kB component</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>Zero dependencies (lib)</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>Framework-agnostic</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>No backend required</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>SSR ready</span>
-        <span class="text-slate-300 dark:text-slate-600" aria-hidden="true">|</span>
-        <span>CLS guidance</span>
-      </div>
-
-      <!-- Before / After -->
-      <div class="mb-12">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Before — stored in your database</p>
-            <ReadonlyCode
-              client:only="react"
-              code={`<iframe width="560" height="315"
+const beforeCode = `<iframe width="560" height="315"
   src="https://www.youtube.com/embed/Bd8_vO5zrjo"
   frameborder="0"
   allow="accelerometer; autoplay;
     clipboard-write; encrypted-media;
     gyroscope; picture-in-picture"
-  allowfullscreen></iframe>`}
-            />
-          </div>
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">After — stored now</p>
-            <ReadonlyCode
-              client:only="react"
-              code={`<o-embed
+  allowfullscreen></iframe>`;
+
+const afterCode = `<o-embed
   url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"
-></o-embed>`}
+></o-embed>`;
+
+const trustSignals = [
+  { label: "7 built-in providers", wide: false },
+  { label: "Zero dependencies (lib)", wide: false },
+  { label: "~2 kB lib · ~10 kB component", wide: true },
+  { label: "Framework-agnostic", wide: false },
+  { label: "No backend required", wide: false },
+  { label: "SSR ready", wide: false },
+  { label: "CLS guidance", wide: false },
+];
+---
+
+<BaseLayout title="social-embed" loadWebComponent={false}>
+  <main id="main-content" tabindex="-1" class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Hero -->
+    <section class="text-center mb-8 sm:mb-10">
+      <h1 class="font-bold tracking-tight text-balance mb-3 text-slate-900 dark:text-slate-100" style="font-size: var(--text-hero); line-height: 1.12;">
+        social-embed
+      </h1>
+      <p class="text-slate-600 dark:text-slate-300 mb-6 max-w-2xl mx-auto text-pretty" style="font-size: var(--text-hero-lead); line-height: 1.5;">
+        One tag to rule all embeds. Store URLs, not embed code.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a
+          href="/getting-started/"
+          class="inline-flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+        >
+          Get started <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="/how-it-works/"
+          class="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 px-4 py-2.5 rounded-lg text-sm font-medium border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
+        >
+          How it works
+        </a>
+      </div>
+    </section>
+
+    <!-- Trust signals: structured 2-col spec grid on small displays, clean centered strip on sm+ -->
+    <ul
+      aria-label="Key capabilities"
+      class="list-none m-0 mb-10 sm:mb-12 py-3.5 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-5 sm:gap-y-2 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-300"
+    >
+      {
+        trustSignals.map((item) => (
+          <li
+            class:list={[
+              "inline-flex items-center gap-2 min-w-0",
+              item.wide && "col-span-2 sm:col-span-1",
+            ]}
+          >
+            <span
+              aria-hidden="true"
+              class="size-1.5 rounded-full bg-indigo-500/75 dark:bg-indigo-400/75 shrink-0"
             />
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-              The URL is the data. Provider detection, embed URL construction, and rendering happen at render time. <a href="#playground" class="text-indigo-600 dark:text-indigo-400 hover:underline">See example</a>
+            <span>{item.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Before / After (build-time highlighted: 0 CLS, crisp framing in light & dark) -->
+    <section aria-label="Before and after comparison" class="max-w-2xl lg:max-w-none mx-auto mb-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#24292e] overflow-hidden shadow-xs">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
+            <p class="m-0 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Before — stored in your database
             </p>
           </div>
+          <div class="code-compare-body flex-1">
+            <Code code={beforeCode} lang="html" frame="none" />
+          </div>
+        </div>
+
+        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-[#24292e] overflow-hidden shadow-xs">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
+            <p class="m-0 text-xs font-semibold uppercase tracking-wider text-indigo-800 dark:text-indigo-200">
+              After — stored now
+            </p>
+          </div>
+          <div class="code-compare-body flex-1 flex flex-col justify-center">
+            <Code code={afterCode} lang="html" frame="none" />
+          </div>
+          <p class="m-0 px-4 py-2.5 border-t border-slate-200/90 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-900/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            The URL is the data. Provider detection, embed URL construction, and rendering happen at render time.{" "}
+            <a href="#playground" class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2">
+              See example
+            </a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use cases -->
+    <section aria-label="Integration use cases" class="mb-12">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <a href="/integration-patterns/#rich-text-editors" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Rich text editors</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One TipTap/ProseMirror node for every provider.</p>
+        </a>
+        <a href="/integration-patterns/#markdown-and-mdx" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Markdown &amp; MDX</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Survives parsing, renders in the browser.</p>
+        </a>
+        <a href="/integration-patterns/#database--cms-content" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">CMS &amp; databases</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">Update the library, not your data.</p>
+        </a>
+        <a href="/getting-started/#have-30-seconds" class="group block rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/50 p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Sandboxes</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">One CDN script, zero configuration.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Two packages -->
+    <section aria-label="Interactive package playgrounds" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- Web Component -->
+      <div id="playground" class="flex flex-col scroll-mt-20">
+        <div class="mb-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 class="font-semibold text-slate-900 dark:text-slate-100" style="font-size: var(--text-section-h2);">
+              Web Component
+            </h2>
+            <a
+              href="/wc/"
+              aria-label="Web Component docs"
+              class="inline-flex items-center gap-1 text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline text-sm font-medium"
+            >
+              Docs <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+          <p class="text-slate-600 dark:text-slate-400 text-sm">
+            Drop <code class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded text-xs">&lt;o-embed&gt;</code> anywhere.
+          </p>
+        </div>
+        <div class="min-h-[420px] sm:min-h-[600px]">
+          <MiniPlayground client:only="react" className="h-full" codeHeight="220px" iframeHeight="340px" />
         </div>
       </div>
 
-      <!-- Use cases -->
-      <div class="max-w-4xl mx-auto mb-12">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <a href="/integration-patterns#rich-text-editors" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Rich text editors</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">One TipTap/ProseMirror node for every provider.</p>
-          </a>
-          <a href="/integration-patterns#markdown-and-mdx" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Markdown & MDX</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Survives parsing, renders in the browser.</p>
-          </a>
-          <a href="/integration-patterns#database--cms-content" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">CMS & databases</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Update the library, not your data.</p>
-          </a>
-          <a href="/getting-started#have-30-seconds" class="group block rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Sandboxes</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">One CDN script, zero configuration.</p>
-          </a>
+      <!-- Library -->
+      <div class="flex flex-col">
+        <div class="mb-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 class="font-semibold text-slate-900 dark:text-slate-100" style="font-size: var(--text-section-h2);">
+              Library
+            </h2>
+            <a
+              href="/lib/"
+              aria-label="Library docs"
+              class="inline-flex items-center gap-1 text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline text-sm font-medium"
+            >
+              Docs <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+          <p class="text-slate-600 dark:text-slate-400 text-sm">
+            Extract IDs, generate embed URLs, detect providers.
+          </p>
         </div>
-      </div>
-
-      <!-- Two packages -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Web Component -->
-        <section id="playground" class="flex flex-col scroll-mt-20">
-          <div class="mb-3">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-lg font-semibold">Web Component</h2>
-              <a href="/wc/" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline text-sm font-medium">
-                Get started <span aria-hidden="true">→</span>
-              </a>
-            </div>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">
-              Drop <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded text-xs">&lt;o-embed&gt;</code> anywhere.
-            </p>
+        <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[260px]">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5">
+            <a
+              href="/lib/playground/"
+              class="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+            >
+              @social-embed/lib <span class="font-normal text-slate-600 dark:text-slate-400">(playground)</span>
+            </a>
           </div>
-          <div class="flex-1">
-            <MiniPlayground client:only="react" className="h-full" codeHeight="275px" iframeHeight="425px" />
-          </div>
-        </section>
-
-        <!-- Library -->
-        <section class="flex flex-col">
-          <div class="mb-3">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="text-lg font-semibold">Library</h2>
-              <a href="/lib/" class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline text-sm font-medium">
-                Get started <span aria-hidden="true">→</span>
-              </a>
-            </div>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">
-              Extract IDs, generate embed URLs, detect providers.
-            </p>
-          </div>
-          <div class="flex-1">
+          <div class="p-3 sm:p-4">
             <LibPlayground client:only="react" mode="mini" />
           </div>
-        </section>
+        </div>
       </div>
-    </main>
+    </section>
+  </main>
+</BaseLayout>
 
-    <!-- Footer -->
-    <footer class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700">
-      <div>
-        © 2021-{new Date().getFullYear()} <a href="https://tony.sh" class="hover:underline">Tony Narlock</a>
-      </div>
-      <GitPullLogo />
-    </footer>
-  </body>
-</html>
+<style>
+  .code-compare-body :global(.expressive-code) {
+    margin: 0;
+  }
+
+  .code-compare-body :global(.expressive-code .frame) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .code-compare-body :global(.expressive-code pre) {
+    border: 0;
+    border-radius: 0;
+    font-size: 0.8125rem;
+  }
+</style>
