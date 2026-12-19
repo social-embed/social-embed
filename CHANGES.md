@@ -11,6 +11,8 @@ Here you can find project-wide changes. For more detailed changes:
 
 `0.1` is published as `0.1.0-next.N` prereleases. No final `0.1.0` has been released.
 
+_Edited: this section was headed "0.1 (unreleased)". A duplicate "Minimum Node.js version to v18+ (#12)" entry was removed, and the README overhaul entry's `#x` was corrected to `#39`._
+
 ### Features and Improvements
 
 - Testing: Add type checking support to test suites (#42)
