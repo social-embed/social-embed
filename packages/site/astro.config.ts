@@ -7,9 +7,11 @@ import tailwindcss from "@tailwindcss/vite";
 import type { ViteUserConfig } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
+import { codeStylesheetIntegration } from "./plugins/astro-code-stylesheet";
 import { pagefindIntegration } from "./plugins/astro-pagefind-integration";
 import { satteriHeadingAnchors } from "./plugins/satteri-heading-anchors";
 import { satteriSkipFirstHeading } from "./plugins/satteri-skip-first-heading";
+import { satteriTableWrapper } from "./plugins/satteri-table-wrapper";
 import { localCdnPlugin } from "./plugins/vite-plugin-local-cdn";
 import { viteMdxMergeHeadings } from "./plugins/vite-plugin-mdx-merge-headings";
 
@@ -52,7 +54,7 @@ export default defineConfig({
       options: {
         variants: [
           {
-            display: "swap",
+            display: "block",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
@@ -62,7 +64,27 @@ export default defineConfig({
             weight: "400",
           },
           {
-            display: "swap",
+            display: "block",
+            src: [
+              {
+                url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2",
+              },
+            ],
+            style: "italic",
+            weight: "400",
+          },
+          {
+            display: "block",
+            src: [
+              {
+                url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
+              },
+            ],
+            style: "normal",
+            weight: "500",
+          },
+          {
+            display: "block",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2",
@@ -70,6 +92,16 @@ export default defineConfig({
             ],
             style: "normal",
             weight: "600",
+          },
+          {
+            display: "block",
+            src: [
+              {
+                url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2",
+              },
+            ],
+            style: "normal",
+            weight: "700",
           },
         ],
       },
@@ -84,7 +116,7 @@ export default defineConfig({
       options: {
         variants: [
           {
-            display: "swap",
+            display: "block",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
@@ -94,7 +126,17 @@ export default defineConfig({
             weight: "400",
           },
           {
-            display: "swap",
+            display: "block",
+            src: [
+              {
+                url: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-italic.woff2",
+              },
+            ],
+            style: "italic",
+            weight: "400",
+          },
+          {
+            display: "block",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2",
@@ -109,23 +151,11 @@ export default defineConfig({
     },
   ],
   integrations: [
-    expressiveCode({
-      styleOverrides: {
-        borderRadius: "0.5rem",
-        codeFontFamily: "var(--font-mono)",
-        codeFontSize: "0.875rem",
-        codePaddingBlock: "1rem",
-        codePaddingInline: "1rem",
-        frames: {
-          shadowColor: "transparent",
-        },
-      },
-      themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
-      themes: ["github-dark", "github-light"],
-    }),
+    expressiveCode(),
     mdx(),
     react(),
     pagefindIntegration(),
+    codeStylesheetIntegration(),
   ],
   // Markdown processing for pure Astro pages.
   // Astro 7's native Rust Markdown processor. Heading ids are built in;
@@ -134,7 +164,11 @@ export default defineConfig({
   // skip-first-heading runs first so a dropped title gets no anchor or ToC entry.
   markdown: {
     processor: satteri({
-      hastPlugins: [satteriSkipFirstHeading, satteriHeadingAnchors],
+      hastPlugins: [
+        satteriSkipFirstHeading,
+        satteriHeadingAnchors,
+        satteriTableWrapper,
+      ],
     }),
   },
   redirects: {
