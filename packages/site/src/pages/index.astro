@@ -20,13 +20,14 @@ const afterCode = `<o-embed
 ></o-embed>`;
 
 const trustSignals = [
-  { label: "7 built-in providers", wide: false },
-  { label: "Zero dependencies (lib)", wide: false },
-  { label: "~2 kB lib · ~10 kB component", wide: true },
-  { label: "Framework-agnostic", wide: false },
-  { label: "No backend required", wide: false },
-  { label: "SSR ready", wide: false },
-  { label: "CLS guidance", wide: false },
+  "7 built-in providers",
+  "Zero dependencies (lib)",
+  "~2 kB lib",
+  "~10 kB component",
+  "Framework-agnostic",
+  "No backend required",
+  "SSR ready",
+  "CLS guidance",
 ];
 ---
 
@@ -62,18 +63,13 @@ const trustSignals = [
       class="list-none m-0 mb-10 sm:mb-12 py-3.5 border-y border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-5 sm:gap-y-2 text-xs sm:text-[0.8125rem] text-slate-600 dark:text-slate-300"
     >
       {
-        trustSignals.map((item) => (
-          <li
-            class:list={[
-              "inline-flex items-center gap-2 min-w-0",
-              item.wide && "col-span-2 sm:col-span-1",
-            ]}
-          >
+        trustSignals.map((label) => (
+          <li class="inline-flex items-center gap-2 min-w-0">
             <span
               aria-hidden="true"
               class="size-1.5 rounded-full bg-indigo-500/75 dark:bg-indigo-400/75 shrink-0"
             />
-            <span>{item.label}</span>
+            <span>{label}</span>
           </li>
         ))
       }
