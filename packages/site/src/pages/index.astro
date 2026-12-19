@@ -32,7 +32,7 @@ const trustSignals = [
 ];
 ---
 
-<BaseLayout title="social-embed" loadWebComponent={false}>
+<BaseLayout title="social-embed">
   <main id="main-content" tabindex="-1" class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
     <!-- Hero -->
     <section class="text-center mb-8 sm:mb-10">
@@ -102,9 +102,35 @@ const trustSignals = [
           <p class="m-0 px-4 py-2.5 border-t border-slate-200/90 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-900/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             The URL is the data. Provider detection, embed URL construction, and rendering happen at render time.{" "}
             <a href="#playground" class="font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] underline underline-offset-2">
-              See example
+              Try the playground
             </a>
           </p>
+        </div>
+      </div>
+
+      <!-- Live rendered output of the After tag above -->
+      <div
+        id="rendered-output"
+        class="mt-5 lg:mt-6 max-w-2xl mx-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/70 overflow-hidden shadow-xs"
+      >
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
+          <p class="m-0 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            Rendered output
+          </p>
+          <code class="text-[0.75rem] font-mono text-slate-600 dark:text-slate-400">
+            &lt;o-embed&gt;
+          </code>
+        </div>
+        <div class="relative w-full aspect-video bg-slate-950">
+          <o-embed
+            url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"
+            title="YouTube video rendered by social-embed"
+            class="rendered-demo-embed"
+          >
+            <a href="https://www.youtube.com/watch?v=Bd8_vO5zrjo" class="sr-only">
+              Watch on YouTube
+            </a>
+          </o-embed>
         </div>
       </div>
     </section>
@@ -209,5 +235,15 @@ const trustSignals = [
     border: 0;
     border-radius: 0;
     font-size: 0.8125rem;
+  }
+
+  .rendered-demo-embed {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    --social-embed-iframe-width: 100%;
+    --social-embed-iframe-height: 100%;
   }
 </style>
