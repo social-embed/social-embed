@@ -500,7 +500,7 @@ const tocItems = showToC
   }
 
   /* Inline code styling - exclude Expressive Code blocks and Mermaid diagrams */
-  :where(.prose) code:not(.expressive-code *, pre.mermaid *) {
+  :where(.prose) code:not(.expressive-code *, pre *) {
     font-family: var(--font-mono);
     font-size: 0.875em;
     background: var(--color-slate-100);
@@ -508,7 +508,7 @@ const tocItems = showToC
     border-radius: 0.25rem;
   }
 
-  :where([data-theme="dark"] .prose) code:not(.expressive-code *, pre.mermaid *) {
+  :where([data-theme="dark"] .prose) code:not(.expressive-code *, pre *) {
     background: var(--color-slate-800);
   }
 
@@ -529,7 +529,7 @@ const tocItems = showToC
     overscroll-behavior-x: contain;
     text-align: start;
     font-family: var(--font-sans);
-    min-height: 9rem;
+    min-height: clamp(354px, 338px + 4.3vw, 378px);
   }
 
   :where(.prose) pre.mermaid:is([data-more-left], [data-more-right]) {
@@ -559,7 +559,7 @@ const tocItems = showToC
   :where(.prose) pre.mermaid:not([data-processed]) {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    height: clamp(344px, 333px + 3vw, 376px);
+    height: clamp(354px, 338px + 4.3vw, 378px);
     overflow: hidden;
     color: transparent;
   }
@@ -807,7 +807,7 @@ const tocItems = showToC
     overflow-wrap: anywhere;
   }
 
-  :where(.prose) code:not(.expressive-code *, pre.mermaid *) {
+  :where(.prose) code:not(.expressive-code *, pre *) {
     overflow-wrap: anywhere;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;

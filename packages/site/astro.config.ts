@@ -50,6 +50,7 @@ export default defineConfig({
     // IBM Plex Sans
     {
       cssVariable: "--font-ibm-plex-sans",
+      display: "block",
       fallbacks: [
         "ui-sans-serif",
         "Apple Color Emoji",
@@ -62,7 +63,6 @@ export default defineConfig({
       options: {
         variants: [
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
@@ -72,7 +72,6 @@ export default defineConfig({
             weight: "400",
           },
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-italic.woff2",
@@ -82,7 +81,6 @@ export default defineConfig({
             weight: "400",
           },
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
@@ -92,7 +90,6 @@ export default defineConfig({
             weight: "500",
           },
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2",
@@ -102,7 +99,6 @@ export default defineConfig({
             weight: "600",
           },
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2",
@@ -118,13 +114,13 @@ export default defineConfig({
     // IBM Plex Mono
     {
       cssVariable: "--font-ibm-plex-mono",
+      display: "block",
       fallbacks: ["ui-monospace", "monospace"],
       name: "IBM Plex Mono",
       optimizedFallbacks: true,
       options: {
         variants: [
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
@@ -134,7 +130,6 @@ export default defineConfig({
             weight: "400",
           },
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-italic.woff2",
@@ -144,7 +139,6 @@ export default defineConfig({
             weight: "400",
           },
           {
-            display: "optional",
             src: [
               {
                 url: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2",

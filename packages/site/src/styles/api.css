@@ -1110,8 +1110,7 @@ ul.api-member-list > li:is(:hover, :focus-within) .api-mark {
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
-    padding-inline: 0.25rem;
-    margin-inline: -0.25rem;
+    padding-inline: 2px;
     padding-bottom: 1rem;
   }
 }
