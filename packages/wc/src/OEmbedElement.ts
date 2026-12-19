@@ -163,6 +163,8 @@ export class OEmbedElement extends LitElement {
           border: 0;
         }
         iframe {
+          display: block;
+          border: 0;
           width: var(--social-embed-iframe-width, ${widthWithUnits});
           height: var(--social-embed-iframe-height, ${heightWithUnits});
         }

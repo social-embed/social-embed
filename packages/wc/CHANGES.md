@@ -7,7 +7,9 @@ sidebar:
 
 ## Upcoming release
 
-<!-- _Enter the most recent changes here_ -->
+### Bug fixes
+
+- **Shadow iframe baseline gap**: Render the shadow `<iframe>` with `display: block; border: 0` to eliminate the ~6–8px inline baseline gap and layout shift below `<o-embed>` elements (and phantom vertical scrollbars inside fixed-height `overflow-x: auto` containers).
 
 ## 0.1.0-next.15 (2026-12-18)
 
