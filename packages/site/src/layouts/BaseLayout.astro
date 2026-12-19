@@ -14,6 +14,7 @@ import PureSocialIcons from "../components/core/PureSocialIcons.astro";
 import PureThemeSelect from "../components/core/PureThemeSelect.astro";
 import GitPullLogo from "../components/GitPullLogo.astro";
 import BrandIcons from "../components/seo/BrandIcons.astro";
+import { markdownPath } from "../lib/docs-paths";
 import {
   buildSeoGraph,
   DEFAULT_DESCRIPTION,
@@ -27,6 +28,8 @@ interface Props {
   description?: string;
   /** Open Graph type (default: "website"; use "article" for docs pages) */
   ogType?: "website" | "article";
+  /** Whether this page is a directory index (writes `<dir>/index.md` twin) */
+  isIndex?: boolean;
   /** Add custom elements to head */
   head?: Array<{
     tag: string;
@@ -49,6 +52,7 @@ const {
   title,
   description = DEFAULT_DESCRIPTION,
   ogType = "website",
+  isIndex = false,
   head = [],
   hideHeader = false,
   hideFooter = false,
@@ -81,6 +85,9 @@ const seoGraph = buildSeoGraph({
   pathname: normalizedPathname,
   title,
 });
+const twinHref = noindex
+  ? undefined
+  : markdownPath(normalizedPathname, isIndex);
 ---
 
 <html lang="en">
@@ -92,6 +99,7 @@ const seoGraph = buildSeoGraph({
     <BrandIcons />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    {twinHref && <link rel="alternate" type="text/markdown" href={twinHref} />}
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
 
     <!-- Open Graph -->
@@ -239,6 +247,22 @@ const seoGraph = buildSeoGraph({
               Tony Narlock
             </a>
           </div>
+          <nav aria-label="Machine-readable documentation" class="flex flex-wrap justify-center gap-3">
+            {twinHref && (
+              <a href={twinHref} class="hover:underline">
+                Markdown
+              </a>
+            )}
+            <a href="/docs.json" class="hover:underline">
+              docs.json
+            </a>
+            <a href="/llms.txt" class="hover:underline">
+              llms.txt
+            </a>
+            <a href="/llms-full.txt" class="hover:underline">
+              llms-full.txt
+            </a>
+          </nav>
           <GitPullLogo />
         </footer>
       )
