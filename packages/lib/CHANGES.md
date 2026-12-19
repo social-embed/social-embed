@@ -9,6 +9,10 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Bug fixes
+
+- **Wistia**: `convertUrlToEmbedUrl()` and `wistiaUrlRegex` now match single-label account subdomains (such as `https://acme.wistia.com/medias/26sk4lmiix`) and `https://fast.wistia.net/embed/iframe/26sk4lmiix` embed URLs, so converting an already-converted embed URL stays idempotent. `/embed/iframe` without an ID no longer captures `"iframe"` as the media ID, and malformed schemes (`http:wistia.com/...`), invalid DNS labels, and extra path segments are rejected ([#78](https://github.com/social-embed/social-embed/issues/78)).
+
 ## 0.1.0-next.16 (2026-12-19)
 
 ### Documentation
