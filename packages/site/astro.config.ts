@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import type { ViteUserConfig } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
@@ -155,6 +156,9 @@ export default defineConfig({
     expressiveCode(),
     mdx(),
     react(),
+    sitemap({
+      filter: (page) => !page.includes("/demo/"),
+    }),
     pagefindIntegration(),
     codeStylesheetIntegration(),
   ],
@@ -182,6 +186,7 @@ export default defineConfig({
     "/wc/configuration/url/": "/wc/configuration/attributes-and-styling/",
   },
   site: "https://social-embed.org",
+  trailingSlash: "always",
   vite: {
     define: {
       __GIT_BRANCH__: JSON.stringify(getGitBranch()),

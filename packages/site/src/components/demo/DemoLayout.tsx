@@ -13,27 +13,27 @@ type DemoLayoutProps = {
 };
 
 const navigation: DemoNavItem[] = [
-  { href: "/demo", label: "Overview" },
+  { href: "/demo/", label: "Overview" },
   {
-    href: "/demo/ux",
+    href: "/demo/ux/",
     items: [
-      { href: "/demo/ux/button", label: "Button" },
-      { href: "/demo/ux/aside", label: "Aside" },
+      { href: "/demo/ux/button/", label: "Button" },
+      { href: "/demo/ux/aside/", label: "Aside" },
     ],
     label: "UX Components",
   },
   {
-    href: "/demo/widgets",
+    href: "/demo/widgets/",
     items: [
       {
-        href: "/demo/widgets/playground",
+        href: "/demo/widgets/playground/",
         items: [
-          { href: "/demo/widgets/playground/wc", label: "WC Playground" },
-          { href: "/demo/widgets/playground/lib", label: "Lib Playground" },
+          { href: "/demo/widgets/playground/wc/", label: "WC Playground" },
+          { href: "/demo/widgets/playground/lib/", label: "Lib Playground" },
         ],
         label: "Playground",
       },
-      { href: "/demo/widgets/search", label: "Search" },
+      { href: "/demo/widgets/search/", label: "Search" },
     ],
     label: "Widgets",
   },
@@ -128,7 +128,7 @@ export function DemoLayout({
   return (
     <div className="flex h-full min-h-0">
       {/* Sidebar */}
-      <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50 md:block">
+      <div className="hidden w-56 shrink-0 border-r border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50 md:block">
         <div className="sticky top-0 flex h-full flex-col overflow-y-auto p-4">
           <p className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
             {title}
@@ -143,7 +143,7 @@ export function DemoLayout({
             ))}
           </nav>
         </div>
-      </aside>
+      </div>
 
       {/* Mobile bar + content */}
       <div className="flex flex-1 flex-col min-w-0">

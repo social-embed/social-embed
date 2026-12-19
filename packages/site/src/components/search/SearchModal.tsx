@@ -313,8 +313,29 @@ export function SearchModal({
   const showEmptyState =
     !hasResults && (status !== "idle" || query.trim() === "");
 
+  const statusAnnouncement =
+    status === "loading"
+      ? "Searching documentation..."
+      : status === "error"
+        ? `Search error: ${error || "An unexpected error occurred."}`
+        : status === "success" && query.trim()
+          ? results.length > 0
+            ? `${results.length} result${results.length !== 1 ? "s" : ""} found`
+            : `No results found for "${query.trim()}"`
+          : "";
+
   return (
     <div className="search-modal-content flex flex-col max-h-full">
+      {/* Persistent polite live region so screen readers hear loading, empty, error, and result updates */}
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        className="sr-only"
+        role="status"
+      >
+        {statusAnnouncement}
+      </div>
+
       {/* Search input with border */}
       <div className="search-input-container border-b border-[var(--nav-border)]">
         <SearchInput

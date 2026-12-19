@@ -24,7 +24,12 @@ export function satteriTableWrapper() {
         }
         ctx.wrapNode(node, {
           children: [],
-          properties: { className: ["table-scroll"], tabIndex: 0 },
+          properties: {
+            ariaLabel: "Scrollable table",
+            className: ["table-scroll"],
+            role: "region",
+            tabIndex: 0,
+          },
           tagName: "div",
           type: "element",
         });

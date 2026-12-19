@@ -116,7 +116,7 @@ describe("satteriTableWrapper", () => {
   it("wraps Markdown tables in a focusable scroll container", async () => {
     const { code } = await render("| A | B |\n| - | - |\n| 1 | 2 |\n");
     expect(code).toMatch(
-      /<div class="table-scroll" tabindex="0"><table>[\s\S]*<\/table><\/div>/,
+      /<div aria-label="Scrollable table" class="table-scroll" role="region" tabindex="0"><table>[\s\S]*<\/table><\/div>/,
     );
   });
 

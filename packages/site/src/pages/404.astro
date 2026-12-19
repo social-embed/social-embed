@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The requested page could not be found on social-embed.org."
+  noindex
+  loadWebComponent={false}
+>
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center"
+  >
+    <p class="text-sm font-mono font-medium text-slate-500 dark:text-slate-400 mb-2">
+      404
+    </p>
+    <h1 class="font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-3" style="font-size: var(--text-doc-h1); line-height: 1.2;">
+      Page not found
+    </h1>
+    <p class="text-slate-600 dark:text-slate-300 mb-8 text-pretty">
+      The page you requested does not exist or may have moved.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium border border-transparent hover:bg-indigo-700 transition-colors"
+      >
+        Back to home
+      </a>
+      <a
+        href="/getting-started/"
+        class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+      >
+        Getting started
+      </a>
+      <a
+        href="/wc/"
+        class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+      >
+        Web Component
+      </a>
+      <a
+        href="/lib/"
+        class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 px-4 py-2.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+      >
+        Library
+      </a>
+    </div>
+  </main>
+</BaseLayout>

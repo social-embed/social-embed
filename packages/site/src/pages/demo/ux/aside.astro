@@ -14,16 +14,15 @@ const types = ["note", "tip", "caution", "danger"] as const;
 
 const variantDescriptions: Record<(typeof variants)[number], string> = {
   card: "Full bordered card with colored icon badge, no left border",
-  classic: "Simple left border with flat background",
-  hybrid:
-    "Recommended - Gradient background with left accent + solid icon badge",
+  classic: "Default - Flat background with left accent border",
+  hybrid: "Gradient background with left accent and solid icon badge",
   minimal: "Top border only, uppercase title, ultra-subtle editorial style",
   refined:
     "Gradient background fading right + icon with subtle pill background",
 };
 ---
 
-<BaseLayout title="Aside Variants" description="Demo page for aside/admonition style variants" hideFooter>
+<BaseLayout title="Aside Variants" description="Demo page for aside/admonition style variants" hideFooter noindex>
   <div class="demo-wrapper">
     <DemoLayout currentPath="/demo/ux/aside" client:load>
       <div class="demo-container">
@@ -46,7 +45,7 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
       variants.map((variant) => (
         <section class="variant-section">
           <div class="variant-header">
-            <h2 class="variant-title">{variant}</h2>
+            <h3 class="variant-title">{variant}</h3>
             <p class="variant-desc">{variantDescriptions[variant]}</p>
           </div>
 

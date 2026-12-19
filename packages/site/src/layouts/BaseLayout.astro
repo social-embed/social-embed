@@ -27,25 +27,34 @@ interface Props {
   hideFooter?: boolean;
   /** Whether to load /cdn/o-embed.js web component (default: true) */
   loadWebComponent?: boolean;
+  /** Exclude page from search engine and Pagefind indexing */
+  noindex?: boolean;
   /** Custom body class */
   bodyClass?: string;
 }
 
 const {
   title,
-  description = "One tag to rule all embeds. Store URLs, not embed code.",
+  description = "Turn media URLs into embedded players with one <o-embed> web component or zero-dependency TypeScript library.",
   head = [],
   hideHeader = false,
   hideFooter = false,
   loadWebComponent = true,
+  noindex = false,
   bodyClass = "",
 } = Astro.props;
 
 const fullTitle = title === "social-embed" ? title : `${title} | social-embed`;
 
-// Generate canonical URL - fallback to request URL if site not configured
+// Normalize canonical pathname with trailing slash for HTML routes
+const normalizedPathname =
+  Astro.url.pathname === "/" ||
+  Astro.url.pathname.endsWith("/") ||
+  /\.[^/]+$/.test(Astro.url.pathname)
+    ? Astro.url.pathname
+    : `${Astro.url.pathname}/`;
 const canonicalUrl = Astro.site
-  ? new URL(Astro.url.pathname, Astro.site).href
+  ? new URL(normalizedPathname, Astro.site).href
   : Astro.url.href;
 ---
 
@@ -57,12 +66,20 @@ const canonicalUrl = Astro.site
     <title>{fullTitle}</title>
     <link rel="icon" href="/favicon.ico" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="social-embed" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
 
     <!-- Hold first paint until sticky header finishes parsing (prevents streaming header CLS) -->
     {!hideHeader && <link rel="expect" href="#site-header-end" blocking="render" />}
@@ -126,16 +143,18 @@ const canonicalUrl = Astro.site
   </head>
 
   <body
+    data-pagefind-ignore={noindex ? "all" : undefined}
     class:list={[
       "min-h-screen flex flex-col bg-white text-slate-900 font-sans",
       "dark:bg-slate-900 dark:text-slate-100",
       bodyClass,
     ]}
   >
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link" data-pagefind-ignore="all">Skip to content</a>
     {
       !hideHeader && (
         <header
+          data-pagefind-ignore="all"
           class="sticky top-0 z-50"
           style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
         >
@@ -154,7 +173,10 @@ const canonicalUrl = Astro.site
 
     {
       !hideFooter && (
-        <footer class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-600 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700">
+        <footer
+          data-pagefind-ignore="all"
+          class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-600 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700"
+        >
           <div>
             &copy; 2021-{new Date().getFullYear()}{" "}
             <a href="https://tony.sh" class="hover:underline">
@@ -183,8 +205,18 @@ const canonicalUrl = Astro.site
           node.toggleAttribute("data-more-right", node.scrollLeft < more - 1);
         };
         const update = () => {
-          if (node.scrollWidth > node.clientWidth) node.tabIndex = 0;
-          else node.removeAttribute("tabindex");
+          if (node.scrollWidth > node.clientWidth) {
+            node.tabIndex = 0;
+            node.setAttribute("role", "region");
+            if (!node.getAttribute("aria-label")) {
+              node.setAttribute("aria-label", "Scrollable diagram");
+            }
+          } else {
+            node.removeAttribute("tabindex");
+            if (node.getAttribute("role") === "region") {
+              node.removeAttribute("role");
+            }
+          }
           track();
         };
         update();

@@ -8,11 +8,12 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="Playground"
-  description="Interactive playground for testing social-embed components"
+  title="Web Component Playground"
+  description="Interactive playground for testing the <o-embed> web component with live HTML preview and console output."
   hideFooter
 >
-  <main id="main-content" tabindex="-1" class="playground-container">
+  <main id="main-content" tabindex="-1" data-pagefind-body class="playground-container">
+    <h1 class="sr-only">Web Component Playground</h1>
     <PlaygroundComponent client:only="react" />
   </main>
 </BaseLayout>

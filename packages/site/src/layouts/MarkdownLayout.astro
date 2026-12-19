@@ -47,18 +47,20 @@ const tocItems = showToC
   <MobileNavToggle slot="mobile-toggles" showToC={tocItems.length > 0} />
 
   <!-- Mobile slide-out panels -->
-  <MobileSidebar currentPath={Astro.url.pathname} />
-  {tocItems.length > 0 && <MobileToC items={tocItems} />}
+  <div data-pagefind-ignore="all">
+    <MobileSidebar currentPath={Astro.url.pathname} />
+    {tocItems.length > 0 && <MobileToC items={tocItems} />}
+  </div>
 
   <div class="markdown-layout">
     <!-- Left sidebar (populated by page or parent) -->
-    <aside class="sidebar-left">
+    <div class="sidebar-left" data-pagefind-ignore="all">
       <slot name="sidebar" />
-    </aside>
+    </div>
 
     <!-- Main content area -->
     <main id="main-content" tabindex="-1" class="main-content">
-      <article class="prose">
+      <article class="prose" data-pagefind-body>
         <h1>{displayTitle}</h1>
         <div class:list={[{ "skip-markdown-title": frontmatter.skipMarkdownTitle }]}>
           <slot />
@@ -69,9 +71,9 @@ const tocItems = showToC
     <!-- Table of Contents (right sidebar) -->
     {
       tocItems.length > 0 && (
-        <aside class="sidebar-right">
+        <div class="sidebar-right" data-pagefind-ignore="all">
           <TableOfContents items={tocItems} />
-        </aside>
+        </div>
       )
     }
   </div>

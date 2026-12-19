@@ -334,6 +334,7 @@
   left: 0.5rem;
   z-index: 100;
   padding: 0.5rem 1rem;
+  border: 2px solid transparent;
   border-radius: 0.375rem;
   background-color: var(--color-accent-bg);
   color: #fff;
@@ -342,6 +343,12 @@
   text-decoration: none;
   transform: translateY(calc(-100% - 1rem));
   transition: transform 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
 }
 
 .skip-link:focus-visible {

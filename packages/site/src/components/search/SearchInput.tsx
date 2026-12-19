@@ -107,7 +107,7 @@ function LoadingSpinner() {
   return (
     <div className="w-5 h-5 relative">
       <div className="absolute inset-0 border-2 border-[var(--nav-border)] rounded-full" />
-      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full animate-spin" />
+      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full motion-safe:animate-spin" />
     </div>
   );
 }
