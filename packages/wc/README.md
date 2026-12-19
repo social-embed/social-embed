@@ -1,20 +1,22 @@
 # &lt;o-embed&gt; Web Component
 
-> A portable embed primitive — store `<o-embed url="...">`, render the right player. ~10 kB gzipped.
+> Store `<o-embed url="...">` consistently, then render the same tag natively with standards-compliant [Custom Elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements). ~10 kB gzipped.
 
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/social-embed/social-embed/blob/master/LICENSE) 
+[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/social-embed/social-embed/blob/master/LICENSE)
 [![npm version](https://img.shields.io/npm/v/@social-embed/wc.svg?style=flat)](https://www.npmjs.com/package/@social-embed/wc)
 [![Bundle size](https://img.shields.io/bundlephobia/minzip/@social-embed/wc)](https://bundlephobia.com/package/@social-embed/wc)
 
-A [Web Component](https://developer.mozilla.org/en-US/docs/Web/Web_Components) that turns URLs from popular media platforms (YouTube, Spotify, Vimeo, etc.) into fully functional embedded players. Just add a single tag to your HTML:
+`<o-embed>` turns URLs from YouTube, YouTube Shorts, Vimeo, Spotify, Loom, Wistia, EdPuzzle, and DailyMotion into embedded players. Built on [Lit](https://lit.dev/) and the zero-dependency, ~2 kB gzipped [`@social-embed/lib`](https://social-embed.org/lib/) parser. No API key, no backend required.
 
-Before — a raw link your users can't interact with:
+Browser-compatible via `customElements` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), [WICG](https://github.com/WICG/webcomponents), [caniuse](https://caniuse.com/?search=Custom+Elements)).
 
-```
+Before (raw link or brittle `<iframe>` HTML blob):
+
+```text
 https://www.youtube.com/watch?v=G_QhTdzWBJk
 ```
 
-After — an interactive embedded player:
+After (one portable tag):
 
 ```html
 <o-embed url="https://www.youtube.com/watch?v=G_QhTdzWBJk"></o-embed>
@@ -22,131 +24,110 @@ After — an interactive embedded player:
 
 ## Demo & Examples
 
-See it in action:
-- [Try on CodeSandbox](https://codepen.io/attachment/pen/poRRwdy)
+- [Try on CodePen](https://codepen.io/attachment/pen/poRRwdy)
 - [Try on JSFiddle](https://jsfiddle.net/gitpull/vc13Lhkz/)
+- [Interactive Playground](https://social-embed.org/wc/playground/)
 
 ### Live Examples by Platform
 
-- [YouTube](https://social-embed.org/wc/providers/youtube)
-- [Spotify](https://social-embed.org/wc/providers/spotify)
-- [Vimeo](https://social-embed.org/wc/providers/vimeo)
-- [DailyMotion](https://social-embed.org/wc/providers/dailymotion)
+- [YouTube](https://social-embed.org/wc/providers/youtube/)
+- [Vimeo](https://social-embed.org/wc/providers/vimeo/)
+- [Spotify](https://social-embed.org/wc/providers/spotify/)
+- [Loom](https://social-embed.org/wc/providers/loom/)
+- [Wistia](https://social-embed.org/wc/providers/wistia/)
+- [EdPuzzle](https://social-embed.org/wc/providers/edpuzzle/)
+- [DailyMotion](https://social-embed.org/wc/providers/dailymotion/)
 
-## Key Features
+## Highlights
 
-- **Zero configuration** - Just drop in the tag with a URL
-- **No server** - Everything processes in the browser
-- **Framework-agnostic** - Works with any web technology
-- **Standards-based** - Uses native Web Components
-- **Responsive** - Adapts to container width
-- **Lightweight** - Minimal impact on page load
-- **Automatic platform detection** - Supports multiple content providers
+- **Portable storage**: store `<o-embed url="...">` instead of provider-specific `<iframe>` HTML.
+- **No API key, no server**: URL conversion runs locally with static pattern matching.
+- **Framework-agnostic**: works in plain HTML, React, Vue, Svelte, Astro, and Markdown/MDX.
+- **Standards-based**: native [Custom Elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements).
+- **Lightweight**: ~10 kB gzipped including Lit, powered by the zero-dependency ~2 kB `@social-embed/lib` parser.
+- **Responsive**: adapts to container width via attributes and CSS custom properties.
 
 ## Quick Start
 
 ### 1. Install
 
-**NPM:**
+**npm:**
 ```bash
 npm i @social-embed/wc
 ```
 
-**Yarn:**
-```bash
-yarn add @social-embed/wc
-```
-
-**PNPM:**
+**pnpm:**
 ```bash
 pnpm add @social-embed/wc
 ```
 
-### 2. Add to your project
-
-**Option A: Via Script Tag**
-
-```html
-<script type="module" src="https://unpkg.com/@social-embed/wc?module"></script>
+**yarn:**
+```bash
+yarn add @social-embed/wc
 ```
 
+### 2. Add to your project
+
+**Via CDN script tag:**
+
 ```html
+<script type="module" src="https://esm.sh/@social-embed/wc"></script>
 <o-embed url="https://www.youtube.com/watch?v=G_QhTdzWBJk"></o-embed>
 ```
 
-**Option B: Via Import**
-
-In your JavaScript/TypeScript file:
+**Via module import:**
 
 ```js
 import "@social-embed/wc";
 ```
 
-Then in your HTML:
-
-```js
-document.body.innerHTML = `
-  <o-embed url="https://youtu.be/Bd8_vO5zrjo" allowfullscreen></o-embed>
-`;
+```html
+<o-embed url="https://youtu.be/Bd8_vO5zrjo" allowfullscreen></o-embed>
 ```
 
 ## Supported Media Platforms
 
 | Platform | Example URL |
-|----------|-------------|
-| YouTube | youtube.com/watch?v=ID, youtu.be/ID |
-| Spotify | open.spotify.com/track/ID, spotify:album:ID |
-| Vimeo | vimeo.com/ID, vimeo.com/channels/name/ID |
-| DailyMotion | dailymotion.com/video/ID |
-| Loom | loom.com/share/ID |
-| EdPuzzle | edpuzzle.com/media/ID |
-| Wistia | support.wistia.com/medias/ID |
+| --- | --- |
+| YouTube | `youtube.com/watch?v=ID`, `youtu.be/ID`, `youtube.com/shorts/ID` |
+| Vimeo | `vimeo.com/ID`, `vimeo.com/ID/HASH` (unlisted), `vimeo.com/channels/name/ID` |
+| Spotify | `open.spotify.com/track/ID`, `spotify:album:ID` |
+| Loom | `loom.com/share/ID` |
+| Wistia | `support.wistia.com/medias/ID`, `fast.wistia.net/embed/iframe/ID` |
+| EdPuzzle | `edpuzzle.com/media/ID` |
+| DailyMotion | `dailymotion.com/video/ID` |
+
+## What It Is Not For
+
+- **Social post embeds**: Twitter/X, Instagram, and TikTok are not supported.
+- **oEmbed network fetching**: makes no HTTP requests to oEmbed endpoints and does not fetch metadata or thumbnails.
+- **Untrusted URL boundary**: unknown syntactically valid URLs fall back to a plain `<iframe>`. Validate user-submitted URLs server-side with `getProviderFromUrl()` from `@social-embed/lib`.
 
 ## Common Use Cases
 
-- **CMS Systems** - Enable media embeds in user-generated content
-- **Markdown/WYSIWYG Editors** - Automatically transform URLs into embeds
-- **Blogs & Documentation** - Easily add media examples
-- **Social Platforms** - Turn shared links into rich interactive content
-- **Educational Sites** - Embed instructional videos with minimal effort
+- **CMS and database content**: store one tag per embed instead of HTML blobs.
+- **Rich text editors**: pair with Tiptap, ProseMirror, or CKEditor 5 (`mediaEmbed: { elementName: "o-embed" }`).
+- **Markdown and MDX**: stays readable in source and upgrades in the browser.
+- **Blogs, docs, and LMS pages**: embed instructional videos with one tag.
 
-## Advanced Usage
-
-### Attributes
+## Attributes
 
 | Attribute | Default | Description |
-|-----------|---------|-------------|
-| `url` | — | The media URL to embed (required) |
+| --- | --- | --- |
+| `url` | (required) | The media URL to embed |
 | `width` | `"560"` | Width of the embed |
 | `height` | `"315"` | Height of the embed |
 | `allowfullscreen` | `"true"` | Enable fullscreen button |
 | `frameborder` | `"0"` | Iframe border width |
-| `title` | (auto-generated) | Accessible iframe title. Auto-generated from provider name (e.g. `"YouTube embed"`) if not set. Falls back to `"Embedded content"` for unknown providers. |
-
-Set custom dimensions:
+| `title` | (auto-generated) | Accessible iframe title. Defaults to provider name (for example, `"YouTube embed"`) or `"Embedded content"` for unknown providers. |
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo" width="640" height="360"></o-embed>
 ```
 
-Enable fullscreen button:
-
-```html
-<o-embed url="https://youtu.be/Bd8_vO5zrjo" allowfullscreen></o-embed>
-```
-
 ### CSS Custom Properties
 
-Control embed dimensions globally with CSS custom properties:
-
-```css
-o-embed {
-  --social-embed-iframe-width: 100%;
-  --social-embed-iframe-height: 400px;
-}
-```
-
-This is useful for responsive layouts and preventing Cumulative Layout Shift (CLS):
+Control dimensions and reserve space to avoid Cumulative Layout Shift (CLS):
 
 ```css
 o-embed {
@@ -159,7 +140,7 @@ o-embed {
 
 ### Slot Content
 
-You can add child content inside `<o-embed>` — it renders after the iframe via a `<slot>`. This can be used for captions or as a fallback when JavaScript is unavailable:
+Content placed inside `<o-embed>` renders via a `<slot>` for captions or non-JS fallbacks:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -169,30 +150,25 @@ You can add child content inside `<o-embed>` — it renders after the iframe via
 
 ### Generic Fallback
 
-Any valid URL — even from unsupported platforms — renders as a plain `<iframe>`. This makes `<o-embed>` a universal embed tag that happens to have smart defaults for known providers.
+Any syntactically valid URL from an unsupported platform renders as a plain `<iframe>`. If you accept untrusted input, validate allowed providers first with `@social-embed/lib`.
+
+## How It Compares
+
+| Tool | Tradeoff vs `@social-embed/wc` |
+| --- | --- |
+| **Iframely / Embedly** | Hosted services that require an API key and network requests; `@social-embed/wc` runs locally with static pattern matching. |
+| **react-player** | React-only component library; `<o-embed>` works in any framework or plain HTML. |
+| **get-video-id** | Extracts IDs only (no rendering component); `@social-embed/lib` extracts IDs and builds embed URLs, and `@social-embed/wc` renders them. |
+| **Per-provider editor nodes** | Require one extension per platform (for example, separate YouTube and Vimeo nodes); `<o-embed>` handles every supported provider with one tag. |
 
 ## Technical Details
 
-Built with:
-- [**Lit**](https://lit.dev/) - Lightweight web component framework
-- [**TypeScript**](https://www.typescriptlang.org/) - Type-safe JavaScript
-- [**@social-embed/lib**](https://social-embed.org/lib/) - URL parsing engine
+- [**Lit**](https://lit.dev/): lightweight Web Component base class
+- [**TypeScript**](https://www.typescriptlang.org/): type-safe source and declarations
+- [**@social-embed/lib**](https://social-embed.org/lib/): zero-dependency URL parser (~2 kB gzipped)
 
-## Alternative Solutions
-
-- [embed.ly](https://embed.ly/) / [iframely](https://iframely.com/) - Commercial embed services
-- [plyr](https://plyr.io/) - Custom video/audio player
-- Other web components - [Angular](https://github.com/ckeditor/ckeditor5/issues/2737#issuecomment-471326090), [thangman22](https://github.com/thangman22/oembed-component)
-
-_Want just the URL parsing without the component? Check out [@social-embed/lib](https://social-embed.org/lib/)._
+Want only URL parsing, ID extraction, or embed URL conversion without the component? Use [`@social-embed/lib`](https://social-embed.org/lib/).
 
 ## License
 
 MIT
-
-[codesandbox]: https://codepen.io/attachment/pen/poRRwdy
-[jsfiddle]: https://jsfiddle.net/gitpull/vc13Lhkz/
-[youtube]: https://social-embed.org/wc/providers/youtube
-[spotify]: https://social-embed.org/wc/providers/spotify
-[dailymotion]: https://social-embed.org/wc/providers/dailymotion
-[vimeo]: https://social-embed.org/wc/providers/vimeo
