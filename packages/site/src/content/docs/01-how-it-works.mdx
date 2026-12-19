@@ -9,8 +9,18 @@ social-embed processes media URLs through a four-step pipeline. The first three 
 
 ## The pipeline
 
-```
-URL → Detect Provider → Extract ID → Build Embed URL → Render iframe
+```mermaid
+flowchart TB
+  url["URL"] --> lib
+  subgraph lib ["<code>@social-embed/lib</code>"]
+    direction LR
+    detect["1. Detect provider<br/><code>canParseUrl()</code>"] --> extract["2. Extract ID<br/><code>getIdFromUrl()</code>"] --> build["3. Build embed URL<br/><code>getEmbedUrlFromId()</code>"]
+  end
+  subgraph wc ["<code>@social-embed/wc</code>"]
+    direction LR
+    render["4. Render iframe<br/><code>&lt;o-embed&gt;</code>"]
+  end
+  lib --> wc
 ```
 
 ### 1. Detect provider
@@ -73,9 +83,9 @@ YouTube Shorts get portrait dimensions. Spotify gets full-width. Vimeo gets wide
 
 ## The provider interface
 
-Every provider implements the [`EmbedProvider` interface](/lib/api-reference#embedprovider-interface) — four members: a `name`, `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
+Every provider implements the [`EmbedProvider` interface](/lib/api-reference#embedprovider-interface) with four members: a `name`, `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
 
-Seven providers are built-in. You can [add your own](/lib/examples#5-adding-a-new-provider) with `defaultRegistry.register()`.
+Built-in providers work out of the box. You can [add your own](/lib/examples#5-adding-a-new-provider) with `defaultRegistry.register()`.
 
 ## Two packages, one pipeline
 

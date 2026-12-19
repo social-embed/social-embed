@@ -10,6 +10,7 @@ import expressiveCode from "astro-expressive-code";
 import { codeStylesheetIntegration } from "./plugins/astro-code-stylesheet";
 import { pagefindIntegration } from "./plugins/astro-pagefind-integration";
 import { satteriHeadingAnchors } from "./plugins/satteri-heading-anchors";
+import { satteriMermaidCodeBlocks } from "./plugins/satteri-mermaid-code-blocks";
 import { satteriSkipFirstHeading } from "./plugins/satteri-skip-first-heading";
 import { satteriTableWrapper } from "./plugins/satteri-table-wrapper";
 import { localCdnPlugin } from "./plugins/vite-plugin-local-cdn";
@@ -165,6 +166,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       hastPlugins: [
+        satteriMermaidCodeBlocks,
         satteriSkipFirstHeading,
         satteriHeadingAnchors,
         satteriTableWrapper,

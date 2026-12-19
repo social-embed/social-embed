@@ -238,8 +238,8 @@ const tocItems = showToC
     color: var(--color-link-hover);
   }
 
-  /* Inline code styling - exclude code blocks handled by Expressive Code */
-  .prose :global(code:not(.expressive-code *)) {
+  /* Inline code styling - exclude Expressive Code blocks and Mermaid diagrams */
+  .prose :global(code:not(.expressive-code *, pre.mermaid *)) {
     font-family: var(--font-mono);
     font-size: 0.875em;
     background: var(--color-slate-100);
@@ -247,13 +247,82 @@ const tocItems = showToC
     border-radius: 0.25rem;
   }
 
-  :global([data-theme="dark"]) .prose :global(code:not(.expressive-code *)) {
+  :global([data-theme="dark"]) .prose :global(code:not(.expressive-code *, pre.mermaid *)) {
     background: var(--color-slate-800);
   }
 
   /* Expressive Code handles padding/bg/radius, keep margin only */
   .prose :global(.expressive-code) {
     margin: 1.5rem 0;
+  }
+
+  /* Mermaid diagrams rendered from fenced ```mermaid blocks */
+  .prose :global(pre.mermaid) {
+    margin: 1.5rem 0;
+    padding: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-slate-200);
+    background: var(--color-slate-50);
+    color: var(--color-slate-700);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    text-align: start;
+    font-family: var(--font-sans);
+    min-height: 9rem;
+  }
+
+  .prose :global(pre.mermaid:is([data-more-left], [data-more-right])) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--mermaid-fade-left, 0px),
+      black calc(100% - var(--mermaid-fade-right, 0px)),
+      transparent
+    );
+  }
+
+  .prose :global(pre.mermaid[data-more-left]) {
+    --mermaid-fade-left: 1.25rem;
+  }
+
+  .prose :global(pre.mermaid[data-more-right]) {
+    --mermaid-fade-right: 1.25rem;
+  }
+
+  :global([data-theme="dark"]) .prose :global(pre.mermaid) {
+    border-color: var(--color-slate-700);
+    background: rgb(15 23 42 / 0.7);
+    color: var(--color-slate-200);
+  }
+
+  .prose :global(pre.mermaid:not([data-processed])) {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .prose :global(pre.mermaid svg) {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* Let Mermaid own foreignObject label typography inside prose */
+  .prose :global(pre.mermaid p) {
+    color: inherit;
+    margin: 0;
+    max-width: none;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  @media print, (forced-colors: active) {
+    .prose :global(pre.mermaid:is([data-more-left], [data-more-right])) {
+      mask-image: none;
+    }
   }
 
   /* Hide copy button when printing */

@@ -165,5 +165,207 @@ const canonicalUrl = Astro.site
         </footer>
       )
     }
+
+    <script>
+      let mermaidPromise: Promise<typeof import("mermaid")> | undefined;
+      let initializedTheme: "default" | "dark" | undefined;
+      const mermaidSources = new WeakMap<HTMLElement, string>();
+      const renderedThemes = new WeakMap<HTMLElement, string>();
+      const scrollWatched = new WeakSet<HTMLElement>();
+      let rendering = false;
+      let renderAgain = false;
+
+      // Focusable stop and soft fade cues only while the diagram scrolls horizontally.
+      function watchMermaidScroll(node: HTMLElement) {
+        const track = () => {
+          const more = node.scrollWidth - node.clientWidth;
+          node.toggleAttribute("data-more-left", node.scrollLeft > 1);
+          node.toggleAttribute("data-more-right", node.scrollLeft < more - 1);
+        };
+        const update = () => {
+          if (node.scrollWidth > node.clientWidth) node.tabIndex = 0;
+          else node.removeAttribute("tabindex");
+          track();
+        };
+        update();
+        if (scrollWatched.has(node)) return;
+        scrollWatched.add(node);
+        node.addEventListener("scroll", track, { passive: true });
+        if (typeof ResizeObserver === "function") {
+          new ResizeObserver(update).observe(node);
+        }
+      }
+
+      // Keep the smallest SVG text label at or above 11px; narrower columns scroll sideways.
+      function keepMermaidLabelFloor(node: HTMLElement) {
+        const svg = node.querySelector("svg");
+        const width = Number(
+          svg?.getAttribute("viewBox")?.trim().split(/[\s,]+/)[2],
+        );
+        if (!svg || !(width > 0)) return;
+        let smallest = Number.POSITIVE_INFINITY;
+        for (const label of svg.querySelectorAll("text, foreignObject *")) {
+          if (
+            ![...label.childNodes].some(
+              (child) => child.nodeType === 3 && child.textContent?.trim(),
+            )
+          ) {
+            continue;
+          }
+          smallest = Math.min(
+            smallest,
+            Number.parseFloat(getComputedStyle(label).fontSize) || smallest,
+          );
+        }
+        svg.style.minWidth = Number.isFinite(smallest)
+          ? `${Math.ceil((width * 11) / smallest)}px`
+          : "";
+        watchMermaidScroll(node);
+      }
+
+      const MERMAID_SANS =
+        '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif';
+      const MERMAID_MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
+      function getMermaidThemeCss(isDark: boolean) {
+        const codeColor = isDark ? "#c7d2fe" : "#3730a3";
+        return [
+          `.cmd .nodeLabel, code { font-family: ${MERMAID_MONO} !important; }`,
+          `code { font-size: 0.88em !important; font-weight: 500 !important; color: ${codeColor} !important; background: transparent !important; padding: 0 !important; }`,
+          `.cluster-label code { font-weight: 600 !important; }`,
+          `.nodeLabel, .nodeLabel p, .cluster-label span, .cluster-label p { text-align: center !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }`,
+          `.node foreignObject > div, .cluster-label foreignObject > div { display: table !important; margin: 0 auto !important; }`,
+        ].join(" ");
+      }
+
+      async function renderMermaid() {
+        if (rendering) {
+          renderAgain = true;
+          return;
+        }
+        if (!document.querySelector("pre.mermaid")) return;
+
+        rendering = true;
+        try {
+          // Wait for IBM Plex Sans/Mono so Mermaid measures final glyph widths.
+          if (document.fonts?.ready) await document.fonts.ready;
+          mermaidPromise ??= import("mermaid");
+          const { default: mermaid } = await mermaidPromise;
+          do {
+            renderAgain = false;
+            const theme =
+              document.documentElement.dataset.theme === "light"
+                ? "default"
+                : "dark";
+            const isDark = theme === "dark";
+            const nodes = Array.from(
+              document.querySelectorAll<HTMLElement>("pre.mermaid"),
+            ).filter(
+              (node) =>
+                !node.querySelector("svg") ||
+                renderedThemes.get(node) !== theme,
+            );
+            if (nodes.length === 0) continue;
+
+            for (const node of nodes) {
+              if (!mermaidSources.has(node)) {
+                mermaidSources.set(node, node.textContent ?? "");
+              }
+              node.textContent = mermaidSources.get(node) ?? "";
+              node.removeAttribute("data-processed");
+            }
+            if (initializedTheme !== theme) {
+              mermaid.initialize({
+                flowchart: {
+                  htmlLabels: true,
+                  minNodeWidth: 0,
+                  nodeSpacing: 24,
+                  padding: 12,
+                  rankSpacing: 32,
+                  wrappingWidth: 360,
+                },
+                fontFamily: MERMAID_SANS,
+                layout: "dagre",
+                look: "neo",
+                securityLevel: "strict",
+                startOnLoad: false,
+                theme: "base",
+                themeCSS: getMermaidThemeCss(isDark),
+                themeVariables: isDark
+                  ? {
+                      background: "#0f172a",
+                      clusterBkg: "#1e293b",
+                      clusterBorder: "#475569",
+                      dropShadow: "none",
+                      edgeLabelBackground: "#1e293b",
+                      fontFamily: MERMAID_SANS,
+                      fontSize: "13px",
+                      lineColor: "#94a3b8",
+                      nodeBorder: "#6366f1",
+                      primaryBorderColor: "#6366f1",
+                      primaryColor: "#172033",
+                      primaryTextColor: "#f1f5f9",
+                      radius: 6,
+                      secondaryColor: "#1e293b",
+                      tertiaryColor: "#1e293b",
+                      textColor: "#e2e8f0",
+                      useGradient: false,
+                    }
+                  : {
+                      background: "#ffffff",
+                      clusterBkg: "#f8fafc",
+                      clusterBorder: "#cbd5e1",
+                      dropShadow: "none",
+                      edgeLabelBackground: "#f8fafc",
+                      fontFamily: MERMAID_SANS,
+                      fontSize: "13px",
+                      lineColor: "#475569",
+                      nodeBorder: "#6366f1",
+                      primaryBorderColor: "#6366f1",
+                      primaryColor: "#eef2ff",
+                      primaryTextColor: "#0f172a",
+                      radius: 6,
+                      secondaryColor: "#f8fafc",
+                      tertiaryColor: "#f8fafc",
+                      textColor: "#0f172a",
+                      useGradient: false,
+                    },
+              });
+              initializedTheme = theme;
+            }
+            await mermaid.run({ nodes });
+            for (const node of nodes) {
+              keepMermaidLabelFloor(node);
+              renderedThemes.set(node, theme);
+            }
+          } while (renderAgain);
+        } catch (error) {
+          console.error("Unable to render Mermaid diagrams.", error);
+        } finally {
+          rendering = false;
+          if (renderAgain) {
+            renderAgain = false;
+            await renderMermaid();
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+          void renderMermaid();
+        });
+      } else {
+        void renderMermaid();
+      }
+      document.addEventListener("astro:page-load", () => {
+        void renderMermaid();
+      });
+      new MutationObserver(() => {
+        void renderMermaid();
+      }).observe(document.documentElement, {
+        attributeFilter: ["data-theme"],
+        attributes: true,
+      });
+    </script>
   </body>
 </html>
