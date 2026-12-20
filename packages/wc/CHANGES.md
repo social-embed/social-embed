@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.1.0-next.17 (2026-12-19)
+
 ### Enhancements
 
 - **Type exports**: Export the `Dimensions` interface from `@social-embed/wc` so TypeScript callers can type custom default-dimension objects passed to `OEmbedElement.calculateDefaultDimensions()` ([#88](https://github.com/social-embed/social-embed/pull/88)).
