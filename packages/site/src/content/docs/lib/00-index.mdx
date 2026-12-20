@@ -37,7 +37,7 @@ convertUrlToEmbedUrl(url); // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ## Current limits
 
 - **Start-time query parameters**: timestamps such as YouTube `?t=95` are not currently preserved in converted embed URLs.
-- **Custom provider scope**: registering a provider on `defaultRegistry` extends `@social-embed/lib` in your app; it does not automatically extend the published `<o-embed>` CDN bundle.
+- **Custom provider scope**: registering a provider on `defaultRegistry` extends `@social-embed/lib` in your app; it does not automatically extend the published `<o-embed>` CDN bundle. See [Custom providers in the web component](/wc/configuration/custom-providers/).
 - **Unsupported platforms**: Twitter/X, Instagram, and TikTok are not included, and no external oEmbed HTTP requests are made.
 
 ## What to read next
@@ -53,8 +53,8 @@ convertUrlToEmbedUrl(url); // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 
 ## How it fits
 
-This library handles steps 1 to 3 of the social-embed pipeline (detect, extract, build). It powers the [`<o-embed>` Web Component](/wc/), and works standalone for:
+This library handles steps 1 to 3 of the [social-embed pipeline](/how-it-works/) (detect, extract, build). It powers the [`<o-embed>` Web Component](/wc/), and works standalone for:
 
-- **Server-side URL validation**: check whether a URL matches a recognized provider before storing it.
+- **[Server-side URL validation](/security-and-validation/)**: check whether a URL matches a recognized provider before storing it.
 - **Custom renderers**: build your own embed UI in React, Vue, Svelte, or any framework.
 - **Content pipelines**: transform URLs in batch processing, API endpoints, or build steps.

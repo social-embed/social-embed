@@ -7,11 +7,11 @@ sidebar:
 
 ## Iframe title
 
-Every `<iframe>` rendered by `<o-embed>` has a `title` attribute for screen readers. The title is resolved in this order:
+Every `<iframe>` rendered by `<o-embed>` has a [`title`](/wc/api-reference/attributes/title/) attribute for screen readers. The title is resolved in this order:
 
-1. **Explicit `title` attribute**: If you set `title="..."` on the element, that value is used
+1. **Explicit [`title`](/wc/api-reference/attributes/title/) attribute**: If you set `title="..."` on the element, that value is used
 2. **Provider name**: For known providers: `"YouTube embed"`, `"Spotify embed"`, `"Vimeo embed"`, etc.
-3. **Generic fallback**: For unrecognized URLs: `"Embedded content"`
+3. **[Generic fallback](/wc/providers/generic/)**: For unrecognized URLs: `"Embedded content"`
 
 Override the auto-generated title for more descriptive labels:
 
@@ -26,11 +26,11 @@ Override the auto-generated title for more descriptive labels:
 
 Embedded iframes receive focus in the normal tab order. When a user tabs into an `<o-embed>` element, focus enters the iframe, and the embedded player's keyboard controls take over (play/pause, volume, seek). Tabbing out returns focus to the host page.
 
-No additional ARIA attributes are needed: the `title` attribute gives the iframe its accessible name.
+No additional ARIA attributes are needed: the [`title`](/wc/api-reference/attributes/title/) attribute gives the iframe its accessible name.
 
 ## Slot fallback
 
-`<o-embed>` renders child content after the iframe, through a `<slot>`. When it renders no iframe, because `url` is empty or invalid, the child content is hidden too. Use child content for:
+`<o-embed>` renders child content after the iframe, through a [`<slot>`](/wc/api-reference/slots/default/). When it renders no iframe, because [`url`](/wc/api-reference/attributes/url/) is empty or invalid, the child content is hidden too. Use child content for:
 
 **Accessible fallback links**: Give screen readers and non-JS contexts a usable alternative:
 

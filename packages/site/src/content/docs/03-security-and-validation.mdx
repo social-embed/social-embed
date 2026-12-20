@@ -22,13 +22,13 @@ Embedding third-party iframes requires the appropriate `frame-src` directive in 
 
 | Provider | Embed domain(s) |
 |----------|-----------------|
-| YouTube | `youtube.com`, `www.youtube.com` |
-| Spotify | `open.spotify.com` |
-| Vimeo | `player.vimeo.com` |
-| DailyMotion | `www.dailymotion.com` |
-| Loom | `www.loom.com` |
-| EdPuzzle | `edpuzzle.com` |
-| Wistia | `fast.wistia.net` |
+| [YouTube](/wc/providers/youtube/) | `youtube.com`, `www.youtube.com` |
+| [Spotify](/wc/providers/spotify/) | `open.spotify.com` |
+| [Vimeo](/wc/providers/vimeo/) | `player.vimeo.com` |
+| [DailyMotion](/wc/providers/dailymotion/) | `www.dailymotion.com` |
+| [Loom](/wc/providers/loom/) | `www.loom.com` |
+| [EdPuzzle](/wc/providers/edpuzzle/) | `edpuzzle.com` |
+| [Wistia](/wc/providers/wistia/) | `fast.wistia.net` |
 
 Example CSP header allowing all built-in providers:
 
@@ -85,7 +85,7 @@ app.post("/api/embeds", async (req, res) => {
 
 ## Sanitizer allowlists
 
-Some HTML sanitizers strip unknown tags by default. Add `<o-embed>` and its attributes to your sanitizer's allowlist.
+Some HTML sanitizers strip unknown tags by default. Add `<o-embed>` and its attributes to your sanitizer's allowlist (see also [Markdown and MDX](/integration-patterns/#markdown-and-mdx)).
 
 ### DOMPurify
 
@@ -164,7 +164,7 @@ Third-party embeds (YouTube, Spotify, etc.) load external resources that may:
 
 In GDPR jurisdictions, this may require user consent before the embed loads.
 
-**Click-to-load:** `<o-embed>` renders its iframe as soon as it has a `url`, and its slot content appears after the iframe, so slot content cannot hold the request back. Load `@social-embed/wc` and insert the element only once the user agrees:
+**Click-to-load:** `<o-embed>` renders its iframe as soon as it has a [`url`](/wc/api-reference/attributes/url/), and its [default slot](/wc/api-reference/slots/default/) content appears after the iframe, so slot content cannot hold the request back. Load [`@social-embed/wc`](/wc/) and insert the element only once the user agrees:
 
 ```html
 <div id="yt-consent">
@@ -184,4 +184,4 @@ In GDPR jurisdictions, this may require user consent before the embed loads.
 
 Nothing is requested from YouTube until the click.
 
-**Privacy-respecting domains:** YouTube offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic/), with its sandbox and without fullscreen.
+**Privacy-respecting domains:** [YouTube](/wc/providers/youtube/) offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic/), with its sandbox and without fullscreen.

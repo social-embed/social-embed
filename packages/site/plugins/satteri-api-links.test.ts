@@ -33,9 +33,42 @@ describe("satteriApiLinks", () => {
       hastPlugins: [satteriApiLinks],
     });
     const { code } = await processor.render(
-      "## `convertUrlToEmbedUrl`\n\n[Keep `convertUrlToEmbedUrl`](/x)\n\nGeneric `url` and `width`.\n\n```ts\nconvertUrlToEmbedUrl('x')\n```\n",
+      "## `convertUrlToEmbedUrl`\n\n[Keep `convertUrlToEmbedUrl`](/x)\n\nGeneric `url`, `width`, `height`, and `name`.\n\nCall `convertUrlToEmbedUrl(\"https://youtu.be/abc\")`.\n\n```ts\nconvertUrlToEmbedUrl('x')\n```\n",
     );
     expect(code).not.toContain('class="api-mention"');
+  });
+
+  it("links parameterized signatures, unambiguous members, instance aliases, and WC types", async () => {
+    const processor = await createSatteriMarkdownProcessor({
+      hastPlugins: [satteriApiLinks],
+    });
+    const { code } = await processor.render(
+      "Use `convertUrlToEmbedUrl(url)`, `getEmbedUrlFromId(id, ...args)`, `canParseUrl()`, `getIdFromUrl()`, `defaultRegistry.register()`, `provider.getIdFromUrl(url)`, `VimeoProvider.getIdFromUrl()`, and `Dimensions`.\n",
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/universal/convertUrlToEmbedUrl/"><code>convertUrlToEmbedUrl(url)</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/registry/EmbedProvider/getEmbedUrlFromId/"><code>getEmbedUrlFromId(id, ...args)</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/registry/EmbedProvider/canParseUrl/"><code>canParseUrl()</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/registry/EmbedProvider/getIdFromUrl/"><code>getIdFromUrl()</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/registry/EmbedProviderRegistry/register/"><code>defaultRegistry.register()</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/registry/EmbedProvider/getIdFromUrl/"><code>provider.getIdFromUrl(url)</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/lib/api-reference/registry/EmbedProvider/getIdFromUrl/"><code>VimeoProvider.getIdFromUrl()</code></a>',
+    );
+    expect(code).toContain(
+      '<a class="api-mention" href="/wc/api-reference/types/Dimensions/"><code>Dimensions</code></a>',
+    );
   });
 
   it("links symbols inside MDX and records dangling api: references", () => {

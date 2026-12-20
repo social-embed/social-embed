@@ -8,8 +8,8 @@
 
 `social-embed` ships two focused packages:
 
-- **`@social-embed/lib`** (~2 kB gzipped, zero dependencies): media URL parser, ID extractor, and embed URL converter for JavaScript and TypeScript.
-- **`@social-embed/wc`** (~10 kB gzipped, built with [Lit](https://lit.dev/)): `<o-embed>` Custom Element to store embeds consistently and render them natively via standards-compliant [Custom Elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements) ([WICG](https://github.com/WICG/webcomponents), [caniuse](https://caniuse.com/?search=Custom+Elements)).
+- **[`@social-embed/lib`](https://social-embed.org/lib/)** (~2 kB gzipped, zero dependencies): media URL parser, ID extractor, and embed URL converter for JavaScript and TypeScript.
+- **[`@social-embed/wc`](https://social-embed.org/wc/)** (~10 kB gzipped, built with [Lit](https://lit.dev/)): [`<o-embed>`](https://social-embed.org/wc/api-reference/OEmbedElement/) Custom Element to store embeds consistently and render them natively via standards-compliant [Custom Elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements) ([WICG](https://github.com/WICG/webcomponents), [caniuse](https://caniuse.com/?search=Custom+Elements)).
 
 Both packages work offline with static pattern matching: no API key, no server, and no oEmbed network calls.
 
@@ -56,7 +56,7 @@ $ npm install @social-embed/wc
 import "@social-embed/wc";
 ```
 
-[Try it on CodePen](https://codepen.io/attachment/pen/poRRwdy) | [Live Examples](https://social-embed.org/wc/) | [URL Parser Playground](https://social-embed.org/lib/playground/)
+[Try it on CodePen](https://codepen.io/attachment/pen/poRRwdy) | [Live Examples](https://social-embed.org/wc/) | [Web Component Playground](https://social-embed.org/wc/playground/) | [URL Parser Playground](https://social-embed.org/lib/playground/) | [API Reference](https://social-embed.org/lib/api-reference/)
 
 ## Store URLs, Not Embed Code
 
@@ -94,42 +94,42 @@ Keeping the original URL means existing content benefits automatically when pars
 - **Zero dependencies (`@social-embed/lib`)**: ~2 kB gzipped parser; ~10 kB gzipped for `@social-embed/wc` (includes Lit).
 - **Framework-agnostic**: native Custom Elements work in plain HTML, React, Vue, Svelte, Astro, and Markdown/MDX.
 - **Portable storage**: store `<o-embed url="...">` instead of raw `<iframe>` HTML blobs.
-- **Extensible parser**: register custom providers in `@social-embed/lib` by implementing the `EmbedProvider` interface.
+- **Extensible parser**: register [custom providers](https://social-embed.org/lib/providers/#adding-a-custom-provider) in `@social-embed/lib` by implementing the [`EmbedProvider`](https://social-embed.org/lib/api-reference/registry/EmbedProvider/) interface.
 
 ## What It Is Not For
 
 - **Social post embeds**: Twitter/X, Instagram, and TikTok are not supported.
 - **oEmbed protocol fetching**: despite the name, `social-embed` does not call external oEmbed APIs or fetch titles, descriptions, or thumbnails.
-- **Untrusted URL sandboxing**: the generic fallback in `<o-embed>` renders syntactically valid URLs as iframes. Validate user-submitted URLs server-side with `getProviderFromUrl()` to allow only known providers.
-- **No-JS rendering**: `<o-embed>` requires JavaScript to upgrade and render the iframe. Put fallback links inside the default slot for non-JS contexts.
+- **Untrusted URL sandboxing**: the [generic fallback](https://social-embed.org/wc/providers/generic/) in `<o-embed>` renders syntactically valid URLs as iframes. Validate user-submitted URLs server-side with [`getProviderFromUrl()`](https://social-embed.org/lib/api-reference/universal/getProviderFromUrl/) to allow only known providers. See [Security & validation](https://social-embed.org/security-and-validation/).
+- **No-JS rendering**: `<o-embed>` requires JavaScript to upgrade and render the iframe. Put fallback links inside the [default slot](https://social-embed.org/wc/api-reference/slots/default/) for non-JS contexts. See [Accessibility & fallbacks](https://social-embed.org/wc/accessibility/).
 
 ## Supported Platforms
 
 | Platform | URL Examples |
 | --- | --- |
-| YouTube | `youtube.com/watch?v=ID`, `youtu.be/ID`, `youtube.com/shorts/ID` |
-| Vimeo | `vimeo.com/ID`, `vimeo.com/ID/HASH` (unlisted), `vimeo.com/channels/staff/ID` |
-| Spotify | `open.spotify.com/track/ID`, `spotify:track:ID` |
-| Loom | `loom.com/share/ID` |
-| Wistia | `support.wistia.com/medias/ID`, `fast.wistia.net/embed/iframe/ID` |
-| EdPuzzle | `edpuzzle.com/media/ID` |
-| DailyMotion | `dailymotion.com/video/ID` |
+| [YouTube](https://social-embed.org/wc/providers/youtube/) | `youtube.com/watch?v=ID`, `youtu.be/ID`, `youtube.com/shorts/ID` |
+| [Vimeo](https://social-embed.org/wc/providers/vimeo/) | `vimeo.com/ID`, `vimeo.com/ID/HASH` (unlisted), `vimeo.com/channels/staff/ID` |
+| [Spotify](https://social-embed.org/wc/providers/spotify/) | `open.spotify.com/track/ID`, `spotify:track:ID` |
+| [Loom](https://social-embed.org/wc/providers/loom/) | `loom.com/share/ID` |
+| [Wistia](https://social-embed.org/wc/providers/wistia/) | `support.wistia.com/medias/ID`, `fast.wistia.net/embed/iframe/ID` |
+| [EdPuzzle](https://social-embed.org/wc/providers/edpuzzle/) | `edpuzzle.com/media/ID` |
+| [DailyMotion](https://social-embed.org/wc/providers/dailymotion/) | `dailymotion.com/video/ID` |
 
-See the full provider reference at [social-embed.org](https://social-embed.org/).
+See the full [provider reference](https://social-embed.org/wc/providers/youtube/) and [API reference](https://social-embed.org/lib/api-reference/) at [social-embed.org](https://social-embed.org/).
 
 ## Packages
 
 | Package | Description | Status | Links |
 | --- | --- | --- | --- |
-| **@social-embed/lib** | URL parsing, ID extraction, and embed URL generation | API in development | [Docs](https://social-embed.org/lib/) · [npm](https://www.npmjs.com/package/@social-embed/lib) |
-| **@social-embed/wc** | `<o-embed>` Custom Element for rendering embeds | Stable | [Docs](https://social-embed.org/wc/) · [npm](https://www.npmjs.com/package/@social-embed/wc) |
+| **@social-embed/lib** | URL parsing, ID extraction, and embed URL generation | API in development | [Docs](https://social-embed.org/lib/) · [API](https://social-embed.org/lib/api-reference/) · [Playground](https://social-embed.org/lib/playground/) · [npm](https://www.npmjs.com/package/@social-embed/lib) |
+| **@social-embed/wc** | `<o-embed>` Custom Element for rendering embeds | Stable | [Docs](https://social-embed.org/wc/) · [API](https://social-embed.org/wc/api-reference/) · [Playground](https://social-embed.org/wc/playground/) · [npm](https://www.npmjs.com/package/@social-embed/wc) |
 
 ## Use Cases
 
-- **Rich text editors**: one Tiptap, ProseMirror, or CKEditor 5 node (`mediaEmbed: { elementName: "o-embed" }`) instead of one extension per provider.
-- **Markdown and MDX**: `<o-embed>` survives parsing, stays readable in source, and upgrades in the browser.
-- **CMS and database content**: store one tag or plain URL column. Update the library instead of migrating stored HTML.
-- **Static HTML and demos**: load from a CDN with zero build configuration.
+- **[Rich text editors](https://social-embed.org/integration-patterns/#rich-text-editors)**: one Tiptap, ProseMirror, or CKEditor 5 node (`mediaEmbed: { elementName: "o-embed" }`) instead of one extension per provider.
+- **[Markdown and MDX](https://social-embed.org/integration-patterns/#markdown-and-mdx)**: `<o-embed>` survives parsing, stays readable in source, and upgrades in the browser.
+- **[CMS and database content](https://social-embed.org/integration-patterns/#database-and-cms-content)**: store one tag or plain URL column. Update the library instead of migrating stored HTML.
+- **[Static HTML and demos](https://social-embed.org/getting-started/#cdn-quick-start)**: load from a CDN with zero build configuration.
 
 ## Browser Support
 

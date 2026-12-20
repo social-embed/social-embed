@@ -12,7 +12,7 @@ import { Aside, Tabs, TabItem } from '../../../components/mdx';
 For reactive URL binding patterns (dynamic updates, preview-as-you-type), see [Reactive URL binding](/wc/configuration/reactive/).
 
 <Aside type="note" title="Sizing with property-binding frameworks">
-  React 19, Vue 3, and Svelte 5 bind matching properties directly on custom elements rather than setting HTML attributes. For reliable sizing across all frameworks, set `--social-embed-iframe-width` and `--social-embed-iframe-height` in CSS instead of binding `width` or `height` props.
+  React 19, Vue 3, and Svelte 5 bind matching properties directly on custom elements rather than setting HTML attributes. For reliable sizing across all frameworks, set `--social-embed-iframe-width` and `--social-embed-iframe-height` in CSS instead of binding [`width`](/wc/api-reference/attributes/width/) or [`height`](/wc/api-reference/attributes/height/) props. See [Attributes & Styling](/wc/configuration/attributes-and-styling/#iframe-size-css-custom-properties).
 </Aside>
 
 ## TypeScript
@@ -187,9 +187,9 @@ export class EmbedComponent {
 
 ## SSR (Next.js, Nuxt, SvelteKit, Astro)
 
-`<o-embed>` registers itself via `customElements.define()`, which requires the browser DOM. Do not import `@social-embed/wc` during server-side rendering.
+`<o-embed>` registers itself via `customElements.define()`, which requires the browser DOM. Do not import `@social-embed/wc` during server-side rendering (use [`@social-embed/lib`](/lib/) if you need embed URLs on the server).
 
-**The HTML tag is safe to include in SSR output.** The browser treats `<o-embed>` as an unknown element until JavaScript loads and upgrades it. Use slot content as a fallback:
+**The HTML tag is safe to include in SSR output.** The browser treats `<o-embed>` as an unknown element until JavaScript loads and upgrades it. Use [slot content](/wc/accessibility/#slot-fallback) as a fallback:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">

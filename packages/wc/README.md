@@ -31,6 +31,8 @@ After (store the original URL in one `<o-embed>` tag):
 - [Try on CodePen](https://codepen.io/attachment/pen/poRRwdy)
 - [Try on JSFiddle](https://jsfiddle.net/gitpull/vc13Lhkz/)
 - [Interactive Playground](https://social-embed.org/wc/playground/)
+- [API Reference](https://social-embed.org/wc/api-reference/)
+- [Attributes & Styling](https://social-embed.org/wc/configuration/attributes-and-styling/)
 
 ### Live Examples by Platform
 
@@ -93,37 +95,37 @@ import "@social-embed/wc";
 
 | Platform | Example URL |
 | --- | --- |
-| YouTube | `youtube.com/watch?v=ID`, `youtu.be/ID`, `youtube.com/shorts/ID` |
-| Vimeo | `vimeo.com/ID`, `vimeo.com/ID/HASH` (unlisted), `vimeo.com/channels/name/ID` |
-| Spotify | `open.spotify.com/track/ID`, `spotify:album:ID` |
-| Loom | `loom.com/share/ID` |
-| Wistia | `support.wistia.com/medias/ID`, `fast.wistia.net/embed/iframe/ID` |
-| EdPuzzle | `edpuzzle.com/media/ID` |
-| DailyMotion | `dailymotion.com/video/ID` |
+| [YouTube](https://social-embed.org/wc/providers/youtube/) | `youtube.com/watch?v=ID`, `youtu.be/ID`, `youtube.com/shorts/ID` |
+| [Vimeo](https://social-embed.org/wc/providers/vimeo/) | `vimeo.com/ID`, `vimeo.com/ID/HASH` (unlisted), `vimeo.com/channels/name/ID` |
+| [Spotify](https://social-embed.org/wc/providers/spotify/) | `open.spotify.com/track/ID`, `spotify:album:ID` |
+| [Loom](https://social-embed.org/wc/providers/loom/) | `loom.com/share/ID` |
+| [Wistia](https://social-embed.org/wc/providers/wistia/) | `support.wistia.com/medias/ID`, `fast.wistia.net/embed/iframe/ID` |
+| [EdPuzzle](https://social-embed.org/wc/providers/edpuzzle/) | `edpuzzle.com/media/ID` |
+| [DailyMotion](https://social-embed.org/wc/providers/dailymotion/) | `dailymotion.com/video/ID` |
 
 ## What It Is Not For
 
 - **Social post embeds**: Twitter/X, Instagram, and TikTok are not supported.
 - **oEmbed network fetching**: makes no HTTP requests to oEmbed endpoints and does not fetch metadata or thumbnails.
-- **Untrusted URL boundary**: unknown syntactically valid URLs fall back to a plain `<iframe>`. Validate user-submitted URLs server-side with `getProviderFromUrl()` from `@social-embed/lib`.
+- **Untrusted URL boundary**: unknown syntactically valid URLs fall back to a plain `<iframe>`. Validate user-submitted URLs server-side with [`getProviderFromUrl()`](https://social-embed.org/lib/api-reference/universal/getProviderFromUrl/) from `@social-embed/lib`. See [Security & validation](https://social-embed.org/security-and-validation/).
 
 ## Common Use Cases
 
-- **CMS and database content**: store one tag per embed instead of HTML blobs.
-- **Rich text editors**: pair with Tiptap, ProseMirror, or CKEditor 5 (`mediaEmbed: { elementName: "o-embed" }`).
-- **Markdown and MDX**: stays readable in source and upgrades in the browser.
+- **[CMS and database content](https://social-embed.org/integration-patterns/#database-and-cms-content)**: store one tag per embed instead of HTML blobs.
+- **[Rich text editors](https://social-embed.org/integration-patterns/#rich-text-editors)**: pair with Tiptap, ProseMirror, or CKEditor 5 (`mediaEmbed: { elementName: "o-embed" }`).
+- **[Markdown and MDX](https://social-embed.org/integration-patterns/#markdown-and-mdx)**: stays readable in source and upgrades in the browser.
 - **Blogs, docs, and LMS pages**: embed instructional videos with one tag.
 
 ## Attributes
 
 | Attribute | Default | Description |
 | --- | --- | --- |
-| `url` | (required) | The media URL to embed |
-| `width` | `"560"` | Width of the embed |
-| `height` | `"315"` | Height of the embed |
-| `allowfullscreen` | `"true"` | Enable fullscreen button |
-| `frameborder` | `"0"` | Iframe border width |
-| `title` | (auto-generated) | Accessible iframe title. Defaults to provider name (for example, `"YouTube embed"`) or `"Embedded content"` for unknown providers. |
+| [`url`](https://social-embed.org/wc/api-reference/attributes/url/) | (required) | The media URL to embed |
+| [`width`](https://social-embed.org/wc/api-reference/attributes/width/) | `"560"` | Width of the embed |
+| [`height`](https://social-embed.org/wc/api-reference/attributes/height/) | `"315"` | Height of the embed |
+| [`allowfullscreen`](https://social-embed.org/wc/api-reference/attributes/allowfullscreen/) | `"true"` | Enable fullscreen button |
+| [`frameborder`](https://social-embed.org/wc/api-reference/attributes/frameborder/) | `"0"` | Iframe border width |
+| [`title`](https://social-embed.org/wc/api-reference/attributes/title/) | (auto-generated) | Accessible iframe title. Defaults to provider name (for example, `"YouTube embed"`) or `"Embedded content"` for unknown providers. |
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo" width="640" height="360"></o-embed>
@@ -131,7 +133,7 @@ import "@social-embed/wc";
 
 ### CSS Custom Properties
 
-Control dimensions and reserve space to avoid Cumulative Layout Shift (CLS):
+Control dimensions with [`--social-embed-iframe-width`](https://social-embed.org/wc/api-reference/css-properties/social-embed-iframe-width/) and [`--social-embed-iframe-height`](https://social-embed.org/wc/api-reference/css-properties/social-embed-iframe-height/) and reserve space to avoid Cumulative Layout Shift (CLS). See [Attributes & Styling](https://social-embed.org/wc/configuration/attributes-and-styling/#preventing-layout-shift-cls):
 
 ```css
 o-embed {
@@ -144,7 +146,7 @@ o-embed {
 
 ### Slot Content
 
-Content placed inside `<o-embed>` renders via a `<slot>` for captions or non-JS fallbacks:
+Content placed inside `<o-embed>` renders via a [`<slot>`](https://social-embed.org/wc/api-reference/slots/default/) for captions or non-JS fallbacks. See [Accessibility & fallbacks](https://social-embed.org/wc/accessibility/):
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -154,7 +156,7 @@ Content placed inside `<o-embed>` renders via a `<slot>` for captions or non-JS 
 
 ### Generic Fallback
 
-Any syntactically valid URL from an unsupported platform renders as a plain `<iframe>`. If you accept untrusted input, validate allowed providers first with `@social-embed/lib`.
+Any syntactically valid URL from an unsupported platform renders as a plain `<iframe>` through the [generic fallback](https://social-embed.org/wc/providers/generic/). If you accept untrusted input, validate allowed providers first with `@social-embed/lib`. See [Security & validation](https://social-embed.org/security-and-validation/).
 
 ## How It Compares
 

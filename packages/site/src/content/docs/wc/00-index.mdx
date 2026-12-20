@@ -25,19 +25,19 @@ Browser-compatible via `customElements` ([MDN](https://developer.mozilla.org/en-
 - **Store `<o-embed>`, not raw `<iframe>` HTML**: keep the canonical URL in your database, CMS, or Markdown and derive the iframe at render time.
 - **No API key, no server**: conversion runs locally with static pattern matching.
 - **Built-in providers**: {defaultProviders.map((p) => p.name).join(", ")}.
-- **Generic fallback**: any valid URL renders as a sandboxed iframe.
+- **[Generic fallback](/wc/providers/generic/)**: any valid URL renders as a sandboxed iframe.
 - **CSS custom properties**: `--social-embed-iframe-width` and `--social-embed-iframe-height` control responsive sizing.
-- **Slot content**: child elements render as captions or no-JS fallbacks.
-- **Reactive**: changing the `url` attribute re-renders the embed dynamically.
-- **Accessible**: auto-generates iframe titles from the provider name; override with the `title` attribute.
-- **Framework-agnostic**: native Custom Element for plain HTML, React, Vue, Svelte, and Angular.
-- **SSR behavior**: generate embed URLs server-side with `@social-embed/lib`; `<o-embed>` upgrades in the browser when JavaScript runs.
+- **[Slot content](/wc/accessibility/#slot-fallback)**: child elements render as captions or no-JS fallbacks.
+- **[Reactive](/wc/configuration/reactive/)**: changing the [`url`](/wc/api-reference/attributes/url/) attribute re-renders the embed dynamically.
+- **[Accessible](/wc/accessibility/)**: auto-generates iframe titles from the provider name; override with the [`title`](/wc/api-reference/attributes/title/) attribute.
+- **[Framework-agnostic](/wc/framework-usage/)**: native Custom Element for plain HTML, React, Vue, Svelte, and Angular.
+- **[SSR behavior](/wc/framework-usage/#ssr-nextjs-nuxt-sveltekit-astro)**: generate embed URLs server-side with [`@social-embed/lib`](/lib/); `<o-embed>` upgrades in the browser when JavaScript runs.
 
 ## What it is not for
 
 - **Social post embeds**: Twitter/X, Instagram, and TikTok are not supported.
 - **oEmbed metadata fetching**: makes no HTTP requests to oEmbed endpoints and does not fetch titles or thumbnails.
-- **Untrusted URL boundary**: unknown valid URLs fall back to a plain `<iframe>`. Validate user-submitted URLs server-side with `getProviderFromUrl()` from `@social-embed/lib`.
+- **Untrusted URL boundary**: unknown valid URLs fall back to a plain `<iframe>`. Validate user-submitted URLs server-side with `getProviderFromUrl()` from [`@social-embed/lib`](/lib/). See [Security & validation](/security-and-validation/).
 
 ## How it compares
 

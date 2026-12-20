@@ -45,11 +45,36 @@ const PROVIDER_SLUG_BY_GROUP: Record<string, string> = {
 const pluginDir = path.dirname(fileURLToPath(import.meta.url));
 const modelPath = path.resolve(pluginDir, "../src/data/api-model.json");
 
+const GENERIC_MEMBER_NAMES = new Set([
+  "allowfullscreen",
+  "default",
+  "frameborder",
+  "height",
+  "name",
+  "provider",
+  "title",
+  "url",
+  "width",
+]);
+
 function loadSymbolMap(customPath?: string): Map<string, string> {
   const model = JSON.parse(
     readFileSync(customPath ?? modelPath, "utf8"),
   ) as ApiModelLinks;
   const map = new Map<string, string>();
+  const membersByName = new Map<
+    string,
+    Array<{ href: string; isMethod: boolean }>
+  >();
+  const recordMember = (name: string, href: string, isMethod: boolean) => {
+    const list = membersByName.get(name) ?? [];
+    list.push({ href, isMethod });
+    membersByName.set(name, list);
+  };
+  let registryMembers: Array<{ kind?: string; name: string }> = [];
+  let providerMembers: Array<{ kind?: string; name: string }> = [];
+  const providerExportNames: string[] = [];
+
   for (const exp of model.lib.exports) {
     const providerSlug = PROVIDER_SLUG_BY_GROUP[exp.group];
     const baseSlug = providerSlug
@@ -58,11 +83,40 @@ function loadSymbolMap(customPath?: string): Map<string, string> {
         ? `universal/${exp.name}`
         : `registry/${exp.name}`;
     map.set(exp.name, `/lib/api-reference/${baseSlug}/`);
+    if (exp.name === "EmbedProviderRegistry") {
+      registryMembers = exp.members ?? [];
+    } else if (exp.name === "EmbedProvider") {
+      providerMembers = exp.members ?? [];
+    } else if (providerSlug && exp.name.endsWith("Provider")) {
+      providerExportNames.push(exp.name);
+    }
     for (const m of exp.members ?? []) {
       const mHref = `/lib/api-reference/${baseSlug}/${m.name}/`;
+      const isMethod = m.kind === "method";
       map.set(`${exp.name}.${m.name}`, mHref);
-      if (m.kind === "method") {
+      if (isMethod) {
         map.set(`${exp.name}.${m.name}()`, mHref);
+      }
+      recordMember(m.name, mHref, isMethod);
+    }
+  }
+  for (const m of registryMembers) {
+    const href = `/lib/api-reference/registry/EmbedProviderRegistry/${m.name}/`;
+    map.set(`defaultRegistry.${m.name}`, href);
+    if (m.kind === "method") {
+      map.set(`defaultRegistry.${m.name}()`, href);
+    }
+  }
+  for (const m of providerMembers) {
+    const href = `/lib/api-reference/registry/EmbedProvider/${m.name}/`;
+    map.set(`provider.${m.name}`, href);
+    if (m.kind === "method") {
+      map.set(`provider.${m.name}()`, href);
+    }
+    for (const provName of providerExportNames) {
+      map.set(`${provName}.${m.name}`, href);
+      if (m.kind === "method") {
+        map.set(`${provName}.${m.name}()`, href);
       }
     }
   }
@@ -79,34 +133,46 @@ function loadSymbolMap(customPath?: string): Map<string, string> {
       : `/wc/api-reference/methods/${method.name}/`;
     map.set(`${model.wc.className}.${method.name}`, href);
     map.set(`${model.wc.className}.${method.name}()`, href);
+    recordMember(method.name, href, true);
   }
   for (const attr of model.wc.attributes) {
-    map.set(
-      `${model.wc.className}.${attr.name}`,
-      `/wc/api-reference/attributes/${attr.name}/`,
-    );
+    const href = `/wc/api-reference/attributes/${attr.name}/`;
+    map.set(`${model.wc.className}.${attr.name}`, href);
+    recordMember(attr.name, href, false);
   }
   for (const prop of model.wc.properties ?? []) {
-    map.set(
-      `${model.wc.className}.${prop.name}`,
-      `/wc/api-reference/properties/${prop.name}/`,
-    );
+    const href = `/wc/api-reference/properties/${prop.name}/`;
+    map.set(`${model.wc.className}.${prop.name}`, href);
+    recordMember(prop.name, href, false);
   }
   for (const def of model.wc.staticDefaults ?? []) {
     const href = def.provider
       ? `/wc/api-reference/providers/${def.provider}/${def.name}/`
       : `/wc/api-reference/methods/${def.name}/`;
     map.set(`${model.wc.className}.${def.name}`, href);
+    recordMember(def.name, href, false);
   }
   for (const t of model.wc.types ?? []) {
     const baseHref = `/wc/api-reference/types/${t.name}/`;
     map.set(t.name, baseHref);
     for (const m of t.members ?? []) {
       const mHref = `/wc/api-reference/types/${t.name}/${m.name}/`;
+      const isMethod = m.kind === "method";
       map.set(`${t.name}.${m.name}`, mHref);
-      if (m.kind === "method") {
+      if (isMethod) {
         map.set(`${t.name}.${m.name}()`, mHref);
       }
+      recordMember(m.name, mHref, isMethod);
+    }
+  }
+  for (const [name, hits] of membersByName.entries()) {
+    if (hits.length !== 1 || map.has(name) || GENERIC_MEMBER_NAMES.has(name)) {
+      continue;
+    }
+    const { href, isMethod } = hits[0];
+    map.set(name, href);
+    if (isMethod) {
+      map.set(`${name}()`, href);
     }
   }
   return map;
@@ -178,7 +244,9 @@ export function createSatteriApiLinks(options: ApiLinkOptions = {}) {
             return;
           }
 
-          const lookupKey = raw.replace(/\(\)$/, "");
+          const callMatch =
+            /^([A-Za-z_$][A-Za-z0-9_$.]*)\([A-Za-z0-9_$,.\s?:]*\)$/.exec(raw);
+          const lookupKey = callMatch ? callMatch[1] : raw;
           const href = symbols.get(raw) ?? symbols.get(lookupKey);
           if (!href) return;
           ctx.wrapNode(node, {

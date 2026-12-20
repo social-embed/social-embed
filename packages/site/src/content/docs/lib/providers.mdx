@@ -17,16 +17,16 @@ A **provider** tells `@social-embed/lib` how to detect and embed a specific medi
 
 ## What is a provider?
 
-Each provider implements the [`EmbedProvider` interface](/lib/api-reference/#embedprovider-interface):
+Each provider implements the [`EmbedProvider` interface](/lib/api-reference/registry/EmbedProvider/):
 
 | Member | Description |
 |--------|-------------|
-| `name` | Unique identifier (e.g., `"YouTube"`, `"Spotify"`) |
+| [`name`](/lib/api-reference/registry/EmbedProvider/name/) | Unique identifier (e.g., `"YouTube"`, `"Spotify"`) |
 | `canParseUrl(url)` | Returns `true` if this provider can handle the URL |
 | `getIdFromUrl(url)` | Extracts the media ID (or `[id, type]` for Spotify, `[id, hash]` for an unlisted Vimeo video) |
 | `getEmbedUrlFromId(id, ...args)` | Builds the embed URL from the ID and any extra values `getIdFromUrl` returned |
 
-See the [API reference](/lib/api-reference/#embedprovider-interface) for the full type definition.
+See the [API reference](/lib/api-reference/registry/EmbedProvider/) for the full type definition.
 
 ## Built-in providers
 
@@ -65,7 +65,7 @@ export const MyCustomProvider: EmbedProvider = {
 
 Registering on `defaultRegistry` makes `convertUrlToEmbedUrl()` and `getProviderFromUrl()` recognize your provider automatically:
 
-> **Note:** Registering on `defaultRegistry` extends `@social-embed/lib` in your application code. It does not automatically extend the published `<o-embed>` bundle loaded from a CDN unless you bundle `@social-embed/wc` against the same registry instance.
+> **Note:** Registering on `defaultRegistry` extends `@social-embed/lib` in your application code. It does not automatically extend the published `<o-embed>` bundle loaded from a CDN unless you bundle [`@social-embed/wc`](/wc/) against the same registry instance. See [Custom providers in the web component](/wc/configuration/custom-providers/).
 
 ```ts
 import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";

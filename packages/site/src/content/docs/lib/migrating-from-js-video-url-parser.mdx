@@ -84,6 +84,8 @@ getVimeoHashFromUrl("https://vimeo.com/123456789/0a1b2c3d4e");
 ## Compatibility gaps to check before switching
 
 - **Timestamp parsing**: `@social-embed/lib` does not currently preserve start-time query parameters such as YouTube `?t=95`.
-- **Extra platforms**: `@social-embed/lib` ships built-in support for YouTube (including Shorts), Vimeo (including unlisted privacy hashes), Spotify, Loom, Wistia, EdPuzzle, and DailyMotion. If you rely on other providers from `js-video-url-parser`, register custom entries via [`EmbedProviderRegistry`](/lib/providers/) or keep a fallback parser for those domains.
+- **Extra platforms**: `@social-embed/lib` ships built-in support for YouTube (including Shorts), Vimeo (including unlisted privacy hashes), Spotify, Loom, Wistia, EdPuzzle, and DailyMotion. If you rely on other providers from `js-video-url-parser`, [register custom entries](/lib/providers/#adding-a-custom-provider) via `EmbedProviderRegistry` or keep a fallback parser for those domains.
 - **Image/thumbnail URL generation**: `@social-embed/lib` generates embed URLs only, not thumbnail URLs or API metadata.
 - **Need rendered HTML?**: pair with [`@social-embed/wc`](/wc/) to render `<o-embed url="...">` natively in the browser.
+
+Test URL conversions live in the [Library Playground](/lib/playground/) or browse the [API reference](/lib/api-reference/).

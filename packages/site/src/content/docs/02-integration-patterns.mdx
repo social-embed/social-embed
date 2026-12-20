@@ -15,7 +15,7 @@ In editors like Tiptap, ProseMirror, CKEditor 5, or Slate, define one embed elem
 
 ### Tiptap / ProseMirror
 
-Define a single `oEmbed` node and add a paste handler using `getProviderFromUrl` from `@social-embed/lib` so pasting a supported URL inserts `<o-embed url="...">` automatically:
+Define a single `oEmbed` node and add a paste handler using `getProviderFromUrl` from [`@social-embed/lib`](/lib/) so pasting a supported URL inserts `<o-embed url="...">` automatically:
 
 ```ts
 import { Node, mergeAttributes } from "@tiptap/core";
@@ -74,13 +74,13 @@ ClassicEditor.create(document.querySelector("#editor")!, {
 });
 ```
 
-On the published page, load `@social-embed/wc` once so every `<o-embed url="...">` upgrades into a responsive player:
+On the published page, load [`@social-embed/wc`](/wc/) once so every `<o-embed url="...">` upgrades into a responsive player:
 
 ```html
 <script type="module" src="https://esm.sh/@social-embed/wc"></script>
 ```
 
-Check that your CKEditor media provider list matches the platforms supported by `@social-embed/lib` (YouTube, Vimeo, Spotify, Loom, Wistia, EdPuzzle, and DailyMotion). If you have existing `<oembed url="...">` records stored in your database, either convert the tag name to `<o-embed>` when rendering/migrating or map `oembed` tags server-side before sending HTML to the browser.
+Check that your CKEditor media provider list matches the platforms supported by [`@social-embed/lib`](/lib/) (YouTube, Vimeo, Spotify, Loom, Wistia, EdPuzzle, and DailyMotion). If you have existing `<oembed url="...">` records stored in your database, either convert the tag name to `<o-embed>` when rendering/migrating or map `oembed` tags server-side before sending HTML to the browser.
 
 ## Markdown and MDX
 
@@ -129,14 +129,14 @@ INSERT INTO posts (embed_url) VALUES (
 );
 ```
 
-Storing the original URL avoids losing playback parameters that an ID-only column drops. For example, unlisted Vimeo URLs include a privacy hash required by the player:
+Storing the original URL avoids losing playback parameters that an ID-only column drops. For example, [unlisted Vimeo videos](/wc/providers/vimeo/#unlisted-videos) include a privacy hash required by the player:
 
 ```text
 Stored URL: https://vimeo.com/123456789/0a1b2c3d4e
 Embed src:  https://player.vimeo.com/video/123456789?h=0a1b2c3d4e
 ```
 
-At render time, load `@social-embed/wc` once and every `<o-embed>` on the page resolves automatically.
+At render time, load [`@social-embed/wc`](/wc/) once and every `<o-embed>` on the page resolves automatically.
 
 ## Server-side validation
 
@@ -151,4 +151,4 @@ function validateEmbedUrl(url: string): boolean {
 }
 ```
 
-This restricts embeds to known providers. The web component's generic fallback renders any valid URL, so server-side validation is where the allowlist lives. See [Security & validation](/security-and-validation/) for CSP configuration, sanitizer allowlists, and privacy considerations.
+This restricts embeds to known providers. The web component's [generic fallback](/wc/providers/generic/) renders any valid URL, so server-side validation is where the allowlist lives. See [Security & validation](/security-and-validation/) for CSP configuration, sanitizer allowlists, and privacy considerations.

@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '../../../../components/mdx';
 
-`<o-embed>` builds embed URLs for the built-in providers only. A provider you register with `defaultRegistry.register()` changes what `@social-embed/lib` returns to your code. It does not change what `<o-embed>` renders: the published `@social-embed/wc` bundle carries its own copy of the library, and the element never calls a custom provider's `getEmbedUrlFromId()`.
+`<o-embed>` builds embed URLs for the built-in providers only. A provider you register with `defaultRegistry.register()` changes what [`@social-embed/lib`](/lib/) returns to your code. It does not change what `<o-embed>` renders: the published [`@social-embed/wc`](/wc/) bundle carries its own copy of the library, and the element never calls a custom provider's `getEmbedUrlFromId()`.
 
 A URL that no built-in provider matches goes to the [generic fallback](/wc/providers/generic/), which uses the URL unchanged as the iframe `src`. To embed a custom provider, convert the URL with the library and give `<o-embed>` the result.
 
@@ -17,7 +17,7 @@ The generic fallback uses the default iframe dimensions: **560 x 315 pixels**. T
 
 ## Overriding dimensions
 
-You can override dimensions per-element with attributes:
+You can override dimensions per-element with [attributes](/wc/configuration/attributes-and-styling/#dimensions):
 
 ```html
 <o-embed url="https://myplatform.com/embed/abc123" width="800" height="450"></o-embed>
@@ -38,7 +38,7 @@ o-embed {
 
 ## Example: embedding a custom provider
 
-Register the provider, convert the page URL to its embed URL, and set that as the element's `url`:
+Register the provider, convert the page URL to its embed URL, and set that as the element's [`url`](/wc/api-reference/attributes/url/):
 
 ```ts
 import "@social-embed/wc";
@@ -59,6 +59,6 @@ document.body.append(embed);
 
 Without the conversion, `<o-embed url="https://myplatform.com/video/abc123">` frames the video page itself, not the player.
 
-The converted URL still renders through the [generic fallback](/wc/providers/generic/#security-attributes), so the iframe is sandboxed and has no `allowfullscreen` or `allow` permissions: the player cannot go fullscreen.
+The converted URL still renders through the [generic fallback](/wc/providers/generic/#security-attributes), so the iframe is sandboxed and has no [`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/) or `allow` permissions: the player cannot go fullscreen.
 
 See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full `EmbedProvider` interface.

@@ -12,12 +12,12 @@ import { Aside } from '../../../../components/mdx';
 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `url` | `string` | *(none)* | The media URL to embed (required) |
-| `width` | `string` | `"560"` | Iframe width. `--social-embed-iframe-width` overrides it. |
-| `height` | `string` | `"315"` | Iframe height. `--social-embed-iframe-height` overrides it. |
-| `allowfullscreen` | `string \| boolean` | `"true"` | Enable fullscreen button. Omitted for Spotify and generic embeds. |
-| `frameborder` | `string` | `"0"` | Iframe border width. Deprecated in HTML5 but kept for backward compatibility. |
-| `title` | `string` | (auto-generated) | Accessible iframe title. See [Title (accessibility)](#title-accessibility) below. |
+| [`url`](/wc/api-reference/attributes/url/) | `string` | *(none)* | The media URL to embed (required) |
+| [`width`](/wc/api-reference/attributes/width/) | `string` | `"560"` | Iframe width. `--social-embed-iframe-width` overrides it. |
+| [`height`](/wc/api-reference/attributes/height/) | `string` | `"315"` | Iframe height. `--social-embed-iframe-height` overrides it. |
+| [`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/) | `string \| boolean` | `"true"` | Enable fullscreen button. Omitted for Spotify and generic embeds. |
+| [`frameborder`](/wc/api-reference/attributes/frameborder/) | `string` | `"0"` | Iframe border width. Deprecated in HTML5 but kept for backward compatibility. |
+| [`title`](/wc/api-reference/attributes/title/) | `string` | (auto-generated) | Accessible iframe title. See [Title (accessibility)](#title-accessibility) below. |
 
 ## URL
 
@@ -83,11 +83,11 @@ Dimensions are resolved in this order (first match wins):
 1. CSS custom properties (`--social-embed-iframe-width` / `--social-embed-iframe-height`)
 2. HTML attributes (`width` / `height`)
 3. Provider-specific defaults:
-   - YouTube, DailyMotion, generic: `560` × `315`
-   - Vimeo: `640` × `268`
-   - EdPuzzle, Wistia, Loom: `470` × `404`
-   - YouTube Shorts: `347` × `616`
-   - Spotify: `100%` × `352`
+   - [YouTube](/wc/providers/youtube/), [DailyMotion](/wc/providers/dailymotion/), [generic](/wc/providers/generic/): `560` × `315`
+   - [Vimeo](/wc/providers/vimeo/): `640` × `268`
+   - [EdPuzzle](/wc/providers/edpuzzle/), [Wistia](/wc/providers/wistia/), [Loom](/wc/providers/loom/): `470` × `404`
+   - [YouTube Shorts](/wc/providers/youtube/#youtube-shorts): `347` × `616`
+   - [Spotify](/wc/providers/spotify/): `100%` × `352`
 4. Global default: `560` × `315`
 
 ### Preventing layout shift (CLS)
@@ -123,7 +123,7 @@ Fullscreen stays on for an empty attribute, `"true"` or `"1"`. Any other value, 
 
 ## Title (accessibility)
 
-The `title` attribute sets an accessible name on the rendered `<iframe>`, which screen readers announce when the user navigates to the embed.
+The [`title`](/wc/api-reference/attributes/title/) attribute sets an accessible name on the rendered `<iframe>`, which screen readers announce when the user navigates to the embed. See [Accessibility & fallbacks](/wc/accessibility/) for fallback strategies.
 
 If you do not set `title`, the component auto-generates one:
 

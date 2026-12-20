@@ -23,20 +23,20 @@ sidebar:
     ```
 
   - `getVimeoIdFromUrl()` still returns the ID string. Read the hash with `getVimeoHashFromUrl()`.
-- **For `<o-embed>` usage** in `@social-embed/wc`:
+- **For `<o-embed>` usage** in [`@social-embed/wc`](/wc/):
   - No code changes required. `<o-embed>` keeps the hash of an unlisted Vimeo URL.
 - **For both packages**:
   - `engines.node` is `>=22`, up from `>=18`.
 
 ## `Provider` enum removal (2025-01-05)
 
-Shipped in `@social-embed/lib` `0.1.0-next.10` and `@social-embed/wc` `0.1.0-next.12`.
+Shipped in [`@social-embed/lib`](/lib/) `0.1.0-next.10` and [`@social-embed/wc`](/wc/) `0.1.0-next.12`.
 
 - **For library consumers**:
   - Remove references to `Provider.*`; rely on `getProviderFromUrl(url)?.name` or use `convertUrlToEmbedUrl(url)` for an auto-detected embed link.
-- **For `<o-embed>` usage** in `@social-embed/wc`:
+- **For `<o-embed>` usage** in [`@social-embed/wc`](/wc/):
   - No user code changes typically required, unless you were depending on the `Provider` enum externally.
-  - Now it’s enough to set `url` on `<o-embed>`. Unknown providers fallback to `<iframe>` or produce an error message for invalid URLs.
+  - Now it’s enough to set [`url`](/wc/api-reference/attributes/url/) on `<o-embed>`. Unknown providers use the [generic fallback](/wc/providers/generic/) `<iframe>` or produce an error message for invalid URLs.
 
 ---
 

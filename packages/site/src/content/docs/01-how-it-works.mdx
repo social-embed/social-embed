@@ -6,7 +6,7 @@ sidebar:
   order: 2
 ---
 
-social-embed processes media URLs through a four-step pipeline. The first three steps run in `@social-embed/lib`; the fourth runs in `@social-embed/wc`.
+social-embed processes media URLs through a four-step pipeline. The first three steps run in [`@social-embed/lib`](/lib/); the fourth runs in [`@social-embed/wc`](/wc/).
 
 ## The pipeline
 
@@ -74,7 +74,7 @@ if (provider) {
 }
 ```
 
-Or run all three steps at once with the universal entry point:
+Or run all three steps at once with the universal entry point `convertUrlToEmbedUrl()`:
 
 ```ts
 import { convertUrlToEmbedUrl } from "@social-embed/lib";
@@ -91,11 +91,11 @@ The `<o-embed>` web component performs steps 1 to 3 internally, then renders an 
 <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
 ```
 
-YouTube Shorts get portrait dimensions. Spotify gets full-width. Vimeo gets widescreen. Unknown-but-valid URLs fall back to a generic iframe.
+[YouTube Shorts](/wc/providers/youtube/#youtube-shorts) get portrait dimensions. [Spotify](/wc/providers/spotify/) gets full-width. [Vimeo](/wc/providers/vimeo/) gets widescreen. Unknown-but-valid URLs fall back to a [generic iframe](/wc/providers/generic/).
 
 ## The provider interface
 
-Every provider implements the [`EmbedProvider` interface](/lib/api-reference/#embedprovider-interface) with four members: a `name`, `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
+Every provider implements the [`EmbedProvider` interface](/lib/api-reference/registry/EmbedProvider/) with four members: a [`name`](/lib/api-reference/registry/EmbedProvider/name/), `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
 
 Built-in providers work out of the box. You can [add your own](/lib/providers/#adding-a-custom-provider) with `defaultRegistry.register()`.
 
@@ -103,7 +103,7 @@ Built-in providers work out of the box. You can [add your own](/lib/providers/#a
 
 | Package | Steps | When to use |
 |---------|-------|-------------|
-| `@social-embed/wc` | All four (detect to render) | Drop-in embedding in HTML, Markdown, CMS |
-| `@social-embed/lib` | Steps 1 to 3 (detect to build) | Server-side validation, custom renderers, frameworks |
+| [`@social-embed/wc`](/wc/) | All four (detect to render) | Drop-in embedding in HTML, Markdown, CMS |
+| [`@social-embed/lib`](/lib/) | Steps 1 to 3 (detect to build) | Server-side validation, custom renderers, frameworks |
 
-Most applications only need `@social-embed/wc`. Use `@social-embed/lib` when you need programmatic control over URL detection and transformation.
+Most applications only need [`@social-embed/wc`](/wc/). Use [`@social-embed/lib`](/lib/) when you need programmatic control over URL detection and transformation.

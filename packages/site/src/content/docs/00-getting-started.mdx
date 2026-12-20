@@ -27,7 +27,7 @@ Store one portable tag:
 
 The URL is the canonical data. Provider detection, embed URL construction, and rendering happen at render time. See [How it works](/how-it-works/) for the full pipeline.
 
-`<o-embed>` requires JavaScript to render. Child content shows on its own when JavaScript is off, and after the iframe when it runs, so a link to the original reads well either way:
+`<o-embed>` requires JavaScript to render. Child content shows on its own when JavaScript is off, and after the iframe when it runs, so a [slot fallback](/wc/accessibility/#slot-fallback) link to the original reads well either way:
 
 ```html
 <o-embed url="https://youtu.be/Bd8_vO5zrjo">
@@ -93,11 +93,11 @@ Then place `<o-embed>` anywhere in your HTML:
 <o-embed url="https://www.youtube.com/watch?v=Bd8_vO5zrjo"></o-embed>
 ```
 
-See the [web component docs](/wc/) for [attributes and styling](/wc/configuration/attributes-and-styling/), [framework setup](/wc/framework-usage/), and per-provider examples.
+See the [web component docs](/wc/) for [attributes and styling](/wc/configuration/attributes-and-styling/), [framework setup](/wc/framework-usage/), [per-provider examples](/wc/providers/youtube/), and the [API reference](/wc/api-reference/).
 
 ## Install the core library
 
-Use `@social-embed/lib` for server-side validation, custom renderers, or programmatic URL handling:
+Use [`@social-embed/lib`](/lib/) for server-side validation, custom renderers, or programmatic URL handling:
 
 <Tabs syncKey="pkg">
   <TabItem label="npm">
@@ -137,5 +137,5 @@ See the [library docs](/lib/) for [examples](/lib/examples/) and the [API refere
 ## Limits and requirements
 
 - **Client-side URL parser, not an oEmbed protocol client.** Despite the name similarity, social-embed does not make HTTP requests to oEmbed endpoints. It derives embed URLs locally using static pattern matching: no API keys, no server, and no network requests for URL conversion.
-- **Not a security boundary.** The [generic fallback](/wc/providers/generic/) renders any valid URL as an iframe. If you accept user-submitted URLs, validate them server-side with `getProviderFromUrl()` to restrict to known providers.
-- **Requires JavaScript to render.** `<o-embed>` is a Web Component that needs JavaScript to upgrade and render the iframe. Without JavaScript, only the child fallback content displays.
+- **Not a security boundary.** The [generic fallback](/wc/providers/generic/) renders any valid URL as an iframe. If you accept user-submitted URLs, validate them server-side with `getProviderFromUrl()` to restrict to known providers. See [Security & validation](/security-and-validation/).
+- **Requires JavaScript to render.** `<o-embed>` is a Web Component that needs JavaScript to upgrade and render the iframe. Without JavaScript, only the [child fallback content](/wc/accessibility/#no-javascript-fallback) displays.

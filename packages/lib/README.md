@@ -17,6 +17,8 @@ This library makes it easy to work with media URLs from popular platforms like Y
 
 All with **zero dependencies** - runs in any JavaScript environment (browsers, Node.js, edge workers).
 
+[Documentation](https://social-embed.org/lib/) | [API Reference](https://social-embed.org/lib/api-reference/) | [Interactive Playground](https://social-embed.org/lib/playground/)
+
 ## Quick Start
 
 ```typescript
@@ -133,6 +135,8 @@ console.log(convertUrlToEmbedUrl("https://support.wistia.com/medias/26sk4lmiix")
 
 ### General URL Validation
 
+Validate whether a string is a syntactically valid `http:` or `https:` URL with [`isValidUrl()`](https://social-embed.org/lib/api-reference/universal/isValidUrl/):
+
 ```typescript
 import { isValidUrl } from "@social-embed/lib";
 
@@ -142,7 +146,7 @@ console.log(isValidUrl("notaurl")); // false
 
 ## Custom Providers
 
-Add support for any platform by implementing the `EmbedProvider` interface (3 methods + a name) and registering it:
+Add support for any platform by implementing the [`EmbedProvider`](https://social-embed.org/lib/api-reference/registry/EmbedProvider/) interface (3 methods + a name) and registering it on [`defaultRegistry`](https://social-embed.org/lib/api-reference/registry/defaultRegistry/) so [`convertUrlToEmbedUrl()`](https://social-embed.org/lib/api-reference/universal/convertUrlToEmbedUrl/) recognizes it:
 
 ```typescript
 import { defaultRegistry } from "@social-embed/lib";
@@ -157,10 +161,13 @@ defaultRegistry.register({
 // Now convertUrlToEmbedUrl() handles MyPlatform URLs
 ```
 
-See the [full extensibility guide](https://social-embed.org/lib/examples#5-adding-a-new-provider) for details.
+See the [full extensibility guide](https://social-embed.org/lib/providers/#adding-a-custom-provider) for details.
 
 ## Try It Out
 
+- [Interactive Playground](https://social-embed.org/lib/playground/)
+- [API Reference](https://social-embed.org/lib/api-reference/)
+- [Migrating from js-video-url-parser](https://social-embed.org/lib/migrating-from-js-video-url-parser/)
 - [CodePen][codepen]
 - [CodePen Console][codepen console]
 - [JSFiddle][jsfiddle]
