@@ -7,6 +7,7 @@ import type { CollectionEntry } from "astro:content";
 import { getCollection, render } from "astro:content";
 import Sidebar from "../components/docs/Sidebar.astro";
 import MarkdownLayout from "../layouts/MarkdownLayout.astro";
+import { isIndexSource } from "../lib/docs-paths";
 
 type DocsEntry = CollectionEntry<"docs">;
 
@@ -51,6 +52,7 @@ const { Content, headings } = await render(entry);
 const frontmatter = {
   description: entry.data.description,
   head: entry.data.head,
+  isIndex: isIndexSource(entry.filePath ?? entry.id),
   pageTitle: entry.data.pageTitle,
   skipMarkdownTitle: entry.data.skipMarkdownTitle,
   tableOfContents: entry.data.tableOfContents,
