@@ -9,6 +9,10 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Bug fixes
+
+- **Wistia**: `<o-embed>` now recognizes Wistia account subdomains (such as `https://acme.wistia.com/medias/26sk4lmiix`) and `https://fast.wistia.net/embed/iframe/26sk4lmiix` embed URLs instead of falling back to the generic sandboxed iframe ([#78](https://github.com/social-embed/social-embed/issues/78)).
+
 ## 0.1.0-next.16 (2026-12-19)
 
 ### Bug fixes

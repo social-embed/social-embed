@@ -35,14 +35,17 @@ import type { EmbedProvider } from "../provider";
  *
  * - `https://support.wistia.com/medias/26sk4lmiix`
  * - `https://support.wistia.com/embed/26sk4lmiix`
+ * - `https://acme.wistia.com/medias/26sk4lmiix`
  * - `https://fast.wistia.com/medias/26sk4lmiix`
+ * - `https://fast.wistia.com/embed/iframe/26sk4lmiix`
+ * - `https://fast.wistia.net/embed/iframe/26sk4lmiix`
  * - `https://www.wistia.com/medias/26sk4lmiix`
  * - `https://support.wi.st/medias/26sk4lmiix`, the short domain
  *   [Wistia's embed docs](https://wistia.com/support/developers/construct-an-embed-code)
  *   mention
  */
 export const wistiaUrlRegex =
-  /^(?:(?:https?):)?(?:\/\/)?(?:(?:www|fast|support)\.)?(?:wistia\.com|wi\.st)\/(?:medias|embed)\/([-\w]+)/;
+  /^(?:https?:\/\/|\/\/)?(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)?(?:wistia\.com|wi\.st)\/(?:medias|embed\/iframe|embed(?!\/iframe(?:\/|[?#]|$)))|fast\.wistia\.net\/embed\/iframe)\/([-\w]+)(?:\/?(?:[?#].*)?)$/i;
 
 /**
  * Extracts the Wistia media ID from a given URL string.

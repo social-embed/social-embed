@@ -245,7 +245,18 @@ describe("convertUrlToEmbedUrl", () => {
       convertUrlToEmbedUrl("https://support.wistia.com/embed/26sk4lmiix"),
     ).toEqual(expectedEmbeddableUrl);
 
-    // wi.st isn't integration yet, but may be in the future (https://wistia.com/support/developers/construct-an-embed-code)
+    expect(
+      convertUrlToEmbedUrl("https://acme.wistia.com/medias/26sk4lmiix"),
+    ).toEqual(expectedEmbeddableUrl);
+
+    expect(
+      convertUrlToEmbedUrl("https://fast.wistia.com/embed/iframe/26sk4lmiix"),
+    ).toEqual(expectedEmbeddableUrl);
+
+    expect(convertUrlToEmbedUrl(expectedEmbeddableUrl)).toEqual(
+      expectedEmbeddableUrl,
+    );
+
     expect(
       convertUrlToEmbedUrl("https://support.wi.st/medias/26sk4lmiix"),
     ).toEqual(expectedEmbeddableUrl);
