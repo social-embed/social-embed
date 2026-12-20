@@ -101,7 +101,11 @@ function getConsoleCaptureScript(): string {
  * Generate the full srcdoc HTML with WC URL replaced, theme-matched surface defaults,
  * and console capture script injected.
  */
-function generateSrcdoc(code: string, wcUrl: string, isDark: boolean): string {
+export function generateSrcdoc(
+  code: string,
+  wcUrl: string,
+  isDark: boolean,
+): string {
   // Replace {{WC_URL}} placeholder with actual WC URL
   let processedCode = code.replace(/\{\{WC_URL\}\}/g, wcUrl);
 
@@ -109,7 +113,7 @@ function generateSrcdoc(code: string, wcUrl: string, isDark: boolean): string {
   // and scales default <o-embed> players down in narrow preview panes while
   // allowing any CSS in the user's snippet to override freely.
   const responsiveOEmbed =
-    ':where(o-embed:not([width]):not([height]):not([url*="spotify" i]):not([url*="youtube.com/shorts/" i])){--social-embed-iframe-width:min(100%,560px);--social-embed-iframe-height:calc(min(100%,560px)*9/16);}';
+    ':where(o-embed:not([width]):not([height]):not([url*="spotify" i]):not([url*="youtube.com/shorts/" i])){display:block;container-type:inline-size;--social-embed-iframe-width:min(100cqi,560px);--social-embed-iframe-height:calc(min(100cqi,560px)*9/16);}';
   const themeStyle = isDark
     ? `<style>:where(html){color-scheme:dark;background:#0f172a;color:#f1f5f9;}${responsiveOEmbed}</style>`
     : `<style>:where(html){color-scheme:light;background:#ffffff;color:#0f172a;}${responsiveOEmbed}</style>`;
