@@ -298,19 +298,19 @@ export function MiniPlayground({
 
   return (
     <div
-      className={`flex flex-col h-full min-h-[400px] overflow-hidden bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 ${className}`}
+      className={`@container flex flex-col h-full min-h-[400px] overflow-hidden bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 ${className}`}
     >
       {/* Compact toolbar */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+      <div className="flex flex-wrap items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[2.5rem] border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
         {/* Title */}
-        <code className="text-xs font-mono font-medium text-slate-700 dark:text-slate-300 shrink-0">
+        <code className="hidden @[440px]:inline text-xs font-mono font-medium text-slate-700 dark:text-slate-300 shrink-0">
           &lt;o-embed&gt;
         </code>
 
         {/* Preset selector */}
         <select
           aria-label="Select a preset"
-          className="h-7 [@media(pointer:coarse)]:h-[44px] px-2 py-0 leading-normal text-xs border rounded-md bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
+          className="flex-1 min-w-0 max-w-[7.5rem] @[480px]:flex-none @[480px]:max-w-[9rem] h-7 [@media(pointer:coarse)]:h-[44px] px-1.5 py-0 leading-normal text-xs border rounded-md bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) => handlePresetChange(e.target.value)}
           title="Select a preset"
           value={presetId ?? ""}
@@ -328,7 +328,7 @@ export function MiniPlayground({
         {/* CDN selector */}
         <select
           aria-label="Select CDN source"
-          className="h-7 [@media(pointer:coarse)]:h-[44px] px-2 py-0 leading-normal text-xs border rounded-md bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
+          className="flex-1 min-w-0 max-w-[7.5rem] @[480px]:flex-none @[480px]:max-w-[9rem] h-7 [@media(pointer:coarse)]:h-[44px] px-1.5 py-0 leading-normal text-xs border rounded-md bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer"
           onChange={(e) =>
             handleCdnSourceChange(e.target.value as SimpleCdnSourceType)
           }
@@ -351,10 +351,24 @@ export function MiniPlayground({
         )}
 
         <a
-          className="ml-auto inline-flex items-center [@media(pointer:coarse)]:min-h-[44px] text-xs font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline shrink-0"
+          aria-label="Open full Web Component playground"
+          className="ml-auto inline-flex items-center justify-center gap-1.5 h-7 px-1.5 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-md text-xs font-medium whitespace-nowrap text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:bg-slate-200/60 dark:hover:bg-slate-700/60 shrink-0 transition-colors"
           href={fullSizeUrl}
+          title="Open full playground"
         >
-          Full playground <span aria-hidden="true">&rarr;</span>
+          <svg
+            aria-hidden="true"
+            className="w-3.5 h-3.5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.75}
+            viewBox="0 0 20 20"
+          >
+            <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+          </svg>
+          <span className="hidden @[415px]:inline">Open</span>
         </a>
       </div>
 
