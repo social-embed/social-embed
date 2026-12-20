@@ -73,7 +73,7 @@ export const getWistiaIdFromUrl = (url: string | undefined): string => {
 /**
  * Constructs a Wistia embed URL from a media ID.
  *
- * @param wistiaId - The Wistia ID.
+ * @param id - The Wistia ID.
  * @returns A URL suitable for embedding in an `<iframe>`.
  *
  * @example

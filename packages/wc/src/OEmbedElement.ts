@@ -63,6 +63,8 @@ interface Dimensions {
  * - If the `url` is syntactically invalid, it displays a short message: "No provider found."
  *
  * @slot - Optional slot for passing child content (rendered after the iframe).
+ * @cssprop --social-embed-iframe-width - Overrides the rendered iframe width attribute.
+ * @cssprop --social-embed-iframe-height - Overrides the rendered iframe height attribute.
  *
  * @example
  * ```html

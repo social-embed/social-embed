@@ -1,0 +1,1107 @@
+{
+  "lib": {
+    "exports": [
+      {
+        "anchor": "convertUrlToEmbedUrl",
+        "examples": [],
+        "group": "Universal",
+        "kind": "function",
+        "members": [],
+        "name": "convertUrlToEmbedUrl",
+        "params": [
+          {
+            "description": "The user-supplied media URL (e.g., a YouTube link).",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The embeddable URL string (e.g., `https://www.youtube.com/embed/...`) or an empty string.",
+        "signature": "function convertUrlToEmbedUrl(url: string): string",
+        "source": {
+          "file": "packages/lib/src/utils.ts",
+          "line": 52
+        },
+        "summary": "Converts a recognized media URL to an embeddable iframe-friendly URL."
+      },
+      {
+        "anchor": "getProviderFromUrl",
+        "examples": [],
+        "group": "Universal",
+        "kind": "function",
+        "members": [],
+        "name": "getProviderFromUrl",
+        "params": [
+          {
+            "description": "The URL to check.",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "EmbedProvider | undefined",
+        "signature": "function getProviderFromUrl(url: string): EmbedProvider | undefined",
+        "source": {
+          "file": "packages/lib/src/utils.ts",
+          "line": 37
+        },
+        "summary": "Returns the first registered provider that can handle a given URL."
+      },
+      {
+        "anchor": "isValidUrl",
+        "examples": [],
+        "group": "Universal",
+        "kind": "function",
+        "members": [],
+        "name": "isValidUrl",
+        "params": [
+          {
+            "description": "Candidate URL string.",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "boolean",
+        "returns": "`true` if `url` parses with `new URL()` and uses HTTP or HTTPS.",
+        "signature": "function isValidUrl(url: string): boolean",
+        "source": {
+          "file": "packages/lib/src/providers/generic.ts",
+          "line": 7
+        },
+        "summary": "Checks whether a string is a syntactically valid `http:` or `https:` URL."
+      },
+      {
+        "anchor": "defaultProviders",
+        "examples": [],
+        "group": "Registry & Types",
+        "kind": "const",
+        "members": [],
+        "name": "defaultProviders",
+        "params": [],
+        "signature": "const defaultProviders: EmbedProvider[]",
+        "source": {
+          "file": "packages/lib/src/index.ts",
+          "line": 19
+        },
+        "summary": "Built-in providers registered in {@link defaultRegistry}.",
+        "valueType": "EmbedProvider[]"
+      },
+      {
+        "anchor": "defaultRegistry",
+        "examples": [],
+        "group": "Registry & Types",
+        "kind": "const",
+        "members": [],
+        "name": "defaultRegistry",
+        "params": [],
+        "signature": "const defaultRegistry: EmbedProviderRegistry",
+        "source": {
+          "file": "packages/lib/src/index.ts",
+          "line": 32
+        },
+        "summary": "Create a default registry and register all built-in providers.",
+        "valueType": "EmbedProviderRegistry"
+      },
+      {
+        "anchor": "EmbedProvider",
+        "examples": [],
+        "group": "Registry & Types",
+        "kind": "interface",
+        "members": [
+          {
+            "description": "Determines whether the provider can handle a particular URL string.",
+            "name": "canParseUrl",
+            "signature": "canParseUrl: (url: string) => boolean"
+          },
+          {
+            "description": "Builds the embed URL from an ID plus optional arguments.",
+            "name": "getEmbedUrlFromId",
+            "signature": "getEmbedUrlFromId: (id: string, ...args: unknown[]) => string"
+          },
+          {
+            "description": "Extracts the relevant ID(s) from the URL.",
+            "name": "getIdFromUrl",
+            "signature": "getIdFromUrl: (url: string) => string | string[]"
+          },
+          {
+            "description": "A unique, descriptive name for the provider (e.g. \"YouTube\").",
+            "name": "name",
+            "signature": "name: string"
+          }
+        ],
+        "name": "EmbedProvider",
+        "params": [],
+        "signature": "interface EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/provider.ts",
+          "line": 10
+        },
+        "summary": "A typed interface for each Provider."
+      },
+      {
+        "anchor": "EmbedProviderRegistry",
+        "examples": [],
+        "group": "Registry & Types",
+        "kind": "class",
+        "members": [
+          {
+            "description": "Finds the first provider that can parse the given URL.",
+            "name": "findProviderByUrl",
+            "signature": "findProviderByUrl: (url: string) => EmbedProvider | undefined"
+          },
+          {
+            "description": "Retrieves a provider by name.",
+            "name": "getProviderByName",
+            "signature": "getProviderByName: (name: string) => EmbedProvider | undefined"
+          },
+          {
+            "description": "Lists all registered providers.",
+            "name": "listProviders",
+            "signature": "listProviders: () => EmbedProvider[]"
+          },
+          {
+            "description": "Registers a provider.",
+            "name": "register",
+            "signature": "register: (provider: EmbedProvider) => void"
+          }
+        ],
+        "name": "EmbedProviderRegistry",
+        "params": [],
+        "signature": "class EmbedProviderRegistry",
+        "source": {
+          "file": "packages/lib/src/registry.ts",
+          "line": 12
+        },
+        "summary": "Registry class for managing a collection of {@link EmbedProvider} instances."
+      },
+      {
+        "anchor": "getYouTubeEmbedUrlFromId",
+        "examples": [
+          "console.log(getYouTubeEmbedUrlFromId(\"FTQbiNvZqaY\"));\n// \"https://www.youtube.com/embed/FTQbiNvZqaY\""
+        ],
+        "group": "YouTube",
+        "kind": "function",
+        "members": [],
+        "name": "getYouTubeEmbedUrlFromId",
+        "params": [
+          {
+            "description": "The YouTube video ID.",
+            "name": "id",
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "string",
+        "returns": "An embeddable URL in the form `https://www.youtube.com/embed/<id>`.",
+        "signature": "function getYouTubeEmbedUrlFromId(id: string | undefined): string",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 93
+        },
+        "summary": "Constructs a YouTube embed URL from a 11-character video ID."
+      },
+      {
+        "anchor": "getYouTubeIdFromUrl",
+        "examples": [
+          "// With a watch URL:\ngetYouTubeIdFromUrl(\"https://www.youtube.com/watch?v=FTQbiNvZqaY\"); // \"FTQbiNvZqaY\"\n\n// With a shortlink:\ngetYouTubeIdFromUrl(\"https://youtu.be/FTQbiNvZqaY\"); // \"FTQbiNvZqaY\"\n\n// With a Shorts URL:\ngetYouTubeIdFromUrl(\"https://www.youtube.com/shorts/eWasNsSa42s\"); // \"eWasNsSa42s\""
+        ],
+        "group": "YouTube",
+        "kind": "function",
+        "members": [],
+        "name": "getYouTubeIdFromUrl",
+        "params": [
+          {
+            "description": "The string potentially representing a YouTube link (can be `undefined`).",
+            "name": "url",
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The extracted video ID, or an empty string if no match is found.",
+        "signature": "function getYouTubeIdFromUrl(url: string | undefined): string",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 73
+        },
+        "summary": "Extracts an 11-character YouTube video ID from a given URL string."
+      },
+      {
+        "anchor": "isYouTubeShortsUrl",
+        "examples": [
+          "isYouTubeShortsUrl(\"https://www.youtube.com/shorts/eWasNsSa42s\"); // true\nisYouTubeShortsUrl(\"https://www.youtube.com/watch?v=abc123\"); // false"
+        ],
+        "group": "YouTube",
+        "kind": "function",
+        "members": [],
+        "name": "isYouTubeShortsUrl",
+        "params": [
+          {
+            "description": "The URL to check.",
+            "name": "url",
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "boolean",
+        "returns": "`true` if the URL is a YouTube Shorts URL, `false` otherwise.",
+        "signature": "function isYouTubeShortsUrl(url: string | undefined): boolean",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 35
+        },
+        "summary": "Checks if a URL is a YouTube Shorts URL."
+      },
+      {
+        "anchor": "YOUTUBE_SHORTS_DIMENSIONS",
+        "examples": [],
+        "group": "YouTube",
+        "kind": "const",
+        "members": [],
+        "name": "YOUTUBE_SHORTS_DIMENSIONS",
+        "params": [],
+        "signature": "const YOUTUBE_SHORTS_DIMENSIONS: { readonly height: 616; readonly width: 347; }",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 47
+        },
+        "summary": "Default dimensions for YouTube Shorts embeds (9:16 portrait aspect ratio).",
+        "valueType": "{ readonly height: 616; readonly width: 347; }"
+      },
+      {
+        "anchor": "YouTubeProvider",
+        "examples": [],
+        "group": "YouTube",
+        "kind": "const",
+        "members": [],
+        "name": "YouTubeProvider",
+        "params": [],
+        "signature": "const YouTubeProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 105
+        },
+        "summary": "A provider implementation for YouTube, satisfying the {@link EmbedProvider} interface.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "youTubeShortsRegex",
+        "examples": [],
+        "group": "YouTube",
+        "kind": "const",
+        "members": [],
+        "name": "youTubeShortsRegex",
+        "params": [],
+        "signature": "const youTubeShortsRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 21
+        },
+        "summary": "Regex to detect YouTube Shorts URLs specifically.",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "youTubeUrlRegex",
+        "examples": [],
+        "group": "YouTube",
+        "kind": "const",
+        "members": [],
+        "name": "youTubeUrlRegex",
+        "params": [],
+        "signature": "const youTubeUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/youtube.ts",
+          "line": 15
+        },
+        "summary": "Regex matcher for YouTube URLs.",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "getSpotifyEmbedUrlFromIdAndType",
+        "examples": [
+          "// Normally you'd pass [id, type] as args:\nconsole.log(getSpotifyEmbedUrlFromIdAndType(\"7ouMYWpwJ422jRcDASZB7P\", \"track\"));\n// => \"https://open.spotify.com/embed/track/7ouMYWpwJ422jRcDASZB7P\""
+        ],
+        "group": "Spotify",
+        "kind": "function",
+        "members": [],
+        "name": "getSpotifyEmbedUrlFromIdAndType",
+        "params": [
+          {
+            "description": "The 22-character Spotify ID (e.g. track/album/playlist ID).",
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "description": "The first element in `args` may be the content type. If not provided or invalid, defaults to `\"track\"`.",
+            "name": "args",
+            "type": "unknown[]"
+          }
+        ],
+        "returnType": "string",
+        "returns": "A valid embed URL, e.g. `\"https://open.spotify.com/embed/track/12345\"`.",
+        "signature": "function getSpotifyEmbedUrlFromIdAndType(id: string, ...args: unknown[]): string",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 120
+        },
+        "summary": "Constructs an embeddable Spotify URL from an ID and optional content type."
+      },
+      {
+        "anchor": "getSpotifyIdAndTypeFromUrl",
+        "examples": [
+          "// For \"https://open.spotify.com/track/1w4etUoKfql47wtTFq031f\"\n// => [\"1w4etUoKfql47wtTFq031f\", \"track\"]\n\n// For \"spotify:album:1DFixLWuPkv3KT3TnV35m3\"\n// => [\"1DFixLWuPkv3KT3TnV35m3\", \"album\"]"
+        ],
+        "group": "Spotify",
+        "kind": "function",
+        "members": [],
+        "name": "getSpotifyIdAndTypeFromUrl",
+        "params": [
+          {
+            "description": "A Spotify web URL or `spotify:` URI.",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "[string, string]",
+        "returns": "A tuple `[id, type]`, where `id` is the 22-char ID and `type` is one of `track`, `album`, `playlist`, `artist`, `show`, or `episode`.",
+        "signature": "function getSpotifyIdAndTypeFromUrl(url: string): [string, string]",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 87
+        },
+        "summary": "Extracts the Spotify ID and type from a given Spotify URL or URI."
+      },
+      {
+        "anchor": "SPOTIFY_TYPES",
+        "examples": [],
+        "group": "Spotify",
+        "kind": "const",
+        "members": [],
+        "name": "SPOTIFY_TYPES",
+        "params": [],
+        "signature": "const SPOTIFY_TYPES: readonly [\"track\", \"album\", \"playlist\", \"artist\", \"show\", \"episode\"]",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 15
+        },
+        "summary": "A list of supported Spotify content types recognized by the library:\n- track\n- album\n- playlist\n- artist\n- show (podcast)\n- episode (podcast episode)",
+        "valueType": "readonly [\"track\", \"album\", \"playlist\", \"artist\", \"show\", \"episode\"]"
+      },
+      {
+        "anchor": "SpotifyProvider",
+        "examples": [],
+        "group": "Spotify",
+        "kind": "const",
+        "members": [],
+        "name": "SpotifyProvider",
+        "params": [],
+        "signature": "const SpotifyProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 143
+        },
+        "summary": "A provider object implementing the {@link EmbedProvider} interface for Spotify.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "spotifySymbolRegex",
+        "examples": [],
+        "group": "Spotify",
+        "kind": "const",
+        "members": [],
+        "name": "spotifySymbolRegex",
+        "params": [],
+        "signature": "const spotifySymbolRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 66
+        },
+        "summary": "A regex that matches Spotify URIs, such as:\n- `spotify:track:1w4etUoKfql47wtTFq031f`\n- `spotify:album:1DFixLWuPkv3KT3TnV35m3`\n- `spotify:artist:1Xyo4u8uXC1ZmMpatF05PJ`\n- `spotify:show:5YEXv3C5fnMA3lFzNim4Ya`\n- `spotify:episode:4XplJhQEj1Qp6QzrbA5sYk`",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "spotifyUrlRegex",
+        "examples": [
+          "spotifyUrlRegex.test(\"https://open.spotify.com/track/1w4etUoKfql47wtTFq031f\"); // true\nspotifyUrlRegex.test(\"https://open.spotify.com/album/1DFixLWuPkv3KT3TnV35m3\"); // true\nspotifyUrlRegex.test(\"https://open.spotify.com/show/5YEXv3C5fnMA3lFzNim4Ya\"); // true\nspotifyUrlRegex.test(\"https://open.spotify.com/embed/episode/4XplJhQEj1Qp6QzrbA5sYk\"); // true"
+        ],
+        "group": "Spotify",
+        "kind": "const",
+        "members": [],
+        "name": "spotifyUrlRegex",
+        "params": [],
+        "signature": "const spotifyUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 49
+        },
+        "summary": "A regex that matches open or embed-style Spotify URLs.",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "getVimeoEmbedUrlFromId",
+        "examples": [
+          "const embedUrl = getVimeoEmbedUrlFromId(\"134668506\");\nconsole.log(embedUrl); // \"https://player.vimeo.com/video/134668506\"\n\nconst unlistedEmbedUrl = getVimeoEmbedUrlFromId(\"123456789\", \"0a1b2c3d4e\");\nconsole.log(unlistedEmbedUrl); // \"https://player.vimeo.com/video/123456789?h=0a1b2c3d4e\""
+        ],
+        "group": "Vimeo",
+        "kind": "function",
+        "members": [],
+        "name": "getVimeoEmbedUrlFromId",
+        "params": [
+          {
+            "description": "The numeric Vimeo ID.",
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "description": "The privacy hash of an unlisted video, as returned by {@link getVimeoHashFromUrl}. Omit it for a public video.",
+            "name": "hash",
+            "optional": true,
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "string",
+        "returns": "A URL suitable for embedding in an `<iframe>`.",
+        "signature": "function getVimeoEmbedUrlFromId(id: string, hash?: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/vimeo.ts",
+          "line": 86
+        },
+        "summary": "Constructs an embeddable Vimeo URL from the given numeric video ID."
+      },
+      {
+        "anchor": "getVimeoHashFromUrl",
+        "examples": [
+          "const hash = getVimeoHashFromUrl(\"https://vimeo.com/123456789/0a1b2c3d4e?share=copy\");\nconsole.log(hash); // \"0a1b2c3d4e\""
+        ],
+        "group": "Vimeo",
+        "kind": "function",
+        "members": [],
+        "name": "getVimeoHashFromUrl",
+        "params": [
+          {
+            "description": "The Vimeo URL string.",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The hash, or an empty string if the URL is not a Vimeo URL or carries no hash.",
+        "signature": "function getVimeoHashFromUrl(url: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/vimeo.ts",
+          "line": 52
+        },
+        "summary": "Extracts the privacy hash that an unlisted Vimeo video carries in its URL."
+      },
+      {
+        "anchor": "getVimeoIdFromUrl",
+        "examples": [
+          "const vimeoId = getVimeoIdFromUrl(\"https://vimeo.com/channels/staffpicks/134668506\");\nconsole.log(vimeoId); // \"134668506\""
+        ],
+        "group": "Vimeo",
+        "kind": "function",
+        "members": [],
+        "name": "getVimeoIdFromUrl",
+        "params": [
+          {
+            "description": "The Vimeo URL string.",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The extracted numeric ID, or an empty string if no match is found.",
+        "signature": "function getVimeoIdFromUrl(url: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/vimeo.ts",
+          "line": 29
+        },
+        "summary": "Extracts the numeric Vimeo video ID from a given URL."
+      },
+      {
+        "anchor": "VimeoProvider",
+        "examples": [],
+        "group": "Vimeo",
+        "kind": "const",
+        "members": [],
+        "name": "VimeoProvider",
+        "params": [],
+        "signature": "const VimeoProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/vimeo.ts",
+          "line": 99
+        },
+        "summary": "A provider implementation for Vimeo, conforming to the {@link EmbedProvider} interface.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "vimeoUrlRegex",
+        "examples": [],
+        "group": "Vimeo",
+        "kind": "const",
+        "members": [],
+        "name": "vimeoUrlRegex",
+        "params": [],
+        "signature": "const vimeoUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/vimeo.ts",
+          "line": 14
+        },
+        "summary": "A regex pattern that matches Vimeo video URLs.",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "DailyMotionProvider",
+        "examples": [],
+        "group": "DailyMotion",
+        "kind": "const",
+        "members": [],
+        "name": "DailyMotionProvider",
+        "params": [],
+        "signature": "const DailyMotionProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/dailymotion.ts",
+          "line": 62
+        },
+        "summary": "A provider implementation for detecting and building embed URLs for DailyMotion videos.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "dailyMotionUrlRegex",
+        "examples": [
+          "// Matches e.g. \"https://www.dailymotion.com/video/x7znrd0\"\n// Also matches \"dailymotion.com/embed/video/x7znrd0\""
+        ],
+        "group": "DailyMotion",
+        "kind": "const",
+        "members": [],
+        "name": "dailyMotionUrlRegex",
+        "params": [],
+        "signature": "const dailyMotionUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/dailymotion.ts",
+          "line": 19
+        },
+        "summary": "A regular expression for matching DailyMotion video links.",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "getDailyMotionEmbedFromId",
+        "examples": [
+          "console.log(getDailyMotionEmbedFromId(\"x7znrd0\"));\n// \"https://www.dailymotion.com/embed/video/x7znrd0\""
+        ],
+        "group": "DailyMotion",
+        "kind": "function",
+        "members": [],
+        "name": "getDailyMotionEmbedFromId",
+        "params": [
+          {
+            "description": "The DailyMotion video ID.",
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "A URL suitable for embedding in an `<iframe>`.",
+        "signature": "function getDailyMotionEmbedFromId(id: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/dailymotion.ts",
+          "line": 50
+        },
+        "summary": "Constructs an embeddable DailyMotion URL from the given ID."
+      },
+      {
+        "anchor": "getDailyMotionIdFromUrl",
+        "examples": [
+          "const dmId = getDailyMotionIdFromUrl(\"https://www.dailymotion.com/video/x7znrd0\");\nconsole.log(dmId); // \"x7znrd0\""
+        ],
+        "group": "DailyMotion",
+        "kind": "function",
+        "members": [],
+        "name": "getDailyMotionIdFromUrl",
+        "params": [
+          {
+            "description": "The URL that may match DailyMotion patterns.",
+            "name": "url",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The extracted DailyMotion video ID, or an empty string if none found.",
+        "signature": "function getDailyMotionIdFromUrl(url: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/dailymotion.ts",
+          "line": 34
+        },
+        "summary": "Extracts a DailyMotion video ID from a given URL string."
+      },
+      {
+        "anchor": "getLoomEmbedUrlFromId",
+        "examples": [
+          "console.log(getLoomEmbedUrlFromId(\"e883f70b219a49f6ba7fbeac71a72604\"));\n// \"https://www.loom.com/embed/e883f70b219a49f6ba7fbeac71a72604\""
+        ],
+        "group": "Loom",
+        "kind": "function",
+        "members": [],
+        "name": "getLoomEmbedUrlFromId",
+        "params": [
+          {
+            "description": "The Loom video ID to embed.",
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "A URL suitable for use in an `<iframe src=\"...\">`.",
+        "signature": "function getLoomEmbedUrlFromId(id: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/loom.ts",
+          "line": 82
+        },
+        "summary": "Constructs an embeddable Loom URL from a Loom video ID."
+      },
+      {
+        "anchor": "getLoomIdFromUrl",
+        "examples": [
+          "const loomId = getLoomIdFromUrl(\"loom.com/share/e883f70b219a49f6ba7fbeac71a72604\");\nconsole.log(loomId); // \"e883f70b219a49f6ba7fbeac71a72604\""
+        ],
+        "group": "Loom",
+        "kind": "function",
+        "members": [],
+        "name": "getLoomIdFromUrl",
+        "params": [
+          {
+            "description": "A Loom share URL (or `undefined`).",
+            "name": "url",
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The extracted Loom video ID if found, otherwise an empty string.",
+        "signature": "function getLoomIdFromUrl(url: string | undefined): string",
+        "source": {
+          "file": "packages/lib/src/providers/loom.ts",
+          "line": 60
+        },
+        "summary": "Returns the Loom video ID from a shared link.",
+        "throws": "If `url` length exceeds 1000 characters (a safety guard)."
+      },
+      {
+        "anchor": "LoomProvider",
+        "examples": [],
+        "group": "Loom",
+        "kind": "const",
+        "members": [],
+        "name": "LoomProvider",
+        "params": [],
+        "signature": "const LoomProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/loom.ts",
+          "line": 88
+        },
+        "summary": "A provider implementation for Loom, adhering to the {@link EmbedProvider} interface.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "loomUrlRegex",
+        "examples": [
+          "// Matches:\n//   https://loom.com/share/e883f70b219a49f6ba7fbeac71a72604\n//   https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604"
+        ],
+        "group": "Loom",
+        "kind": "const",
+        "members": [],
+        "name": "loomUrlRegex",
+        "params": [],
+        "signature": "const loomUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/loom.ts",
+          "line": 44
+        },
+        "summary": "Matches an ID from Loom URLs that look like:\n`https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604`",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "EdPuzzleProvider",
+        "examples": [],
+        "group": "EdPuzzle",
+        "kind": "const",
+        "members": [],
+        "name": "EdPuzzleProvider",
+        "params": [],
+        "signature": "const EdPuzzleProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/edpuzzle.ts",
+          "line": 68
+        },
+        "summary": "A provider implementation for EdPuzzle, following the {@link EmbedProvider} interface.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "edPuzzleUrlRegex",
+        "examples": [],
+        "group": "EdPuzzle",
+        "kind": "const",
+        "members": [],
+        "name": "edPuzzleUrlRegex",
+        "params": [],
+        "signature": "const edPuzzleUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/edpuzzle.ts",
+          "line": 19
+        },
+        "summary": "A regex pattern that matches an Edpuzzle media ID from a URL.",
+        "valueType": "RegExp"
+      },
+      {
+        "anchor": "getEdPuzzleEmbedUrlFromId",
+        "examples": [
+          "console.log(getEdPuzzleEmbedUrlFromId(\"606b413369971e424ec6021e\"));\n// \"https://edpuzzle.com/embed/media/606b413369971e424ec6021e\""
+        ],
+        "group": "EdPuzzle",
+        "kind": "function",
+        "members": [],
+        "name": "getEdPuzzleEmbedUrlFromId",
+        "params": [
+          {
+            "description": "The EdPuzzle ID to embed.",
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "An embeddable URL: `https://edpuzzle.com/embed/media/<edPuzzleId>`",
+        "signature": "function getEdPuzzleEmbedUrlFromId(id: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/edpuzzle.ts",
+          "line": 58
+        },
+        "summary": "Constructs a standard EdPuzzle embed URL from a given EdPuzzle media ID."
+      },
+      {
+        "anchor": "getEdPuzzleIdFromUrl",
+        "examples": [
+          "const id = getEdPuzzleIdFromUrl(\"https://edpuzzle.com/media/606b413369971e424ec6021e\");\nconsole.log(id); // \"606b413369971e424ec6021e\""
+        ],
+        "group": "EdPuzzle",
+        "kind": "function",
+        "members": [],
+        "name": "getEdPuzzleIdFromUrl",
+        "params": [
+          {
+            "description": "The shared EdPuzzle URL link (can be `undefined`).",
+            "name": "url",
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The extracted EdPuzzle ID if found, or an empty string otherwise.",
+        "signature": "function getEdPuzzleIdFromUrl(url: string | undefined): string",
+        "source": {
+          "file": "packages/lib/src/providers/edpuzzle.ts",
+          "line": 35
+        },
+        "summary": "Returns the EdPuzzle media ID from a given URL string.",
+        "throws": "If `url` length exceeds 1000 characters (for security/performance reasons)."
+      },
+      {
+        "anchor": "getWistiaEmbedUrlFromId",
+        "examples": [
+          "console.log(getWistiaEmbedUrlFromId(\"26sk4lmiix\"));\n// \"https://fast.wistia.net/embed/iframe/26sk4lmiix\""
+        ],
+        "group": "Wistia",
+        "kind": "function",
+        "members": [],
+        "name": "getWistiaEmbedUrlFromId",
+        "params": [
+          {
+            "description": "The Wistia ID.",
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "returns": "A URL suitable for embedding in an `<iframe>`.",
+        "signature": "function getWistiaEmbedUrlFromId(id: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/wistia.ts",
+          "line": 85
+        },
+        "summary": "Constructs a Wistia embed URL from a media ID."
+      },
+      {
+        "anchor": "getWistiaIdFromUrl",
+        "examples": [
+          "const wistiaId = getWistiaIdFromUrl(\"https://support.wistia.com/medias/26sk4lmiix\");\nconsole.log(wistiaId); // \"26sk4lmiix\""
+        ],
+        "group": "Wistia",
+        "kind": "function",
+        "members": [],
+        "name": "getWistiaIdFromUrl",
+        "params": [
+          {
+            "description": "The shared Wistia link (can be `undefined`).",
+            "name": "url",
+            "type": "string | undefined"
+          }
+        ],
+        "returnType": "string",
+        "returns": "The extracted Wistia media ID, or an empty string if none found.",
+        "signature": "function getWistiaIdFromUrl(url: string | undefined): string",
+        "source": {
+          "file": "packages/lib/src/providers/wistia.ts",
+          "line": 63
+        },
+        "summary": "Extracts the Wistia media ID from a given URL string.",
+        "throws": "If `url` length is >1000 (a safeguard)."
+      },
+      {
+        "anchor": "WistiaProvider",
+        "examples": [],
+        "group": "Wistia",
+        "kind": "const",
+        "members": [],
+        "name": "WistiaProvider",
+        "params": [],
+        "signature": "const WistiaProvider: EmbedProvider",
+        "source": {
+          "file": "packages/lib/src/providers/wistia.ts",
+          "line": 91
+        },
+        "summary": "A provider implementation for Wistia, following the {@link EmbedProvider} interface.",
+        "valueType": "EmbedProvider"
+      },
+      {
+        "anchor": "wistiaUrlRegex",
+        "examples": [],
+        "group": "Wistia",
+        "kind": "const",
+        "members": [],
+        "name": "wistiaUrlRegex",
+        "params": [],
+        "signature": "const wistiaUrlRegex: RegExp",
+        "source": {
+          "file": "packages/lib/src/providers/wistia.ts",
+          "line": 47
+        },
+        "summary": "Regex pattern to match Wistia media IDs from URL formats such as:\n\n- `https://support.wistia.com/medias/26sk4lmiix`\n- `https://support.wistia.com/embed/26sk4lmiix`\n- `https://acme.wistia.com/medias/26sk4lmiix`\n- `https://fast.wistia.com/medias/26sk4lmiix`\n- `https://fast.wistia.com/embed/iframe/26sk4lmiix`\n- `https://fast.wistia.net/embed/iframe/26sk4lmiix`\n- `https://www.wistia.com/medias/26sk4lmiix`\n- `https://support.wi.st/medias/26sk4lmiix`, the short domain\n  [Wistia's embed docs](https://wistia.com/support/developers/construct-an-embed-code)\n  mention",
+        "valueType": "RegExp"
+      }
+    ],
+    "package": "@social-embed/lib"
+  },
+  "wc": {
+    "attributes": [
+      {
+        "anchor": "attr-allowfullscreen",
+        "defaultValue": "\"true\"",
+        "description": "Controls the \"allowfullscreen\" attribute on certain iframes (e.g. YouTube).\nPassing anything other than `1`/`true` causes the attribute to be omitted.",
+        "name": "allowfullscreen",
+        "type": "string | boolean | undefined"
+      },
+      {
+        "anchor": "attr-frameborder",
+        "defaultValue": "\"0\"",
+        "description": "A pass-through of the `frameborder` attribute, only used in certain embeds.",
+        "name": "frameborder",
+        "type": "string"
+      },
+      {
+        "anchor": "attr-height",
+        "defaultValue": "\"315\"",
+        "description": "A pass-through of the `height` attribute for the `<iframe>`.",
+        "name": "height",
+        "type": "string"
+      },
+      {
+        "anchor": "attr-title",
+        "description": "An accessible title for the rendered `<iframe>`.\nAuto-generated from the provider name if not set (e.g. \"YouTube embed\").\nFalls back to \"Embedded content\" for unknown providers.",
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "anchor": "attr-url",
+        "description": "The URL or ID (if supported) for the embedded media.\nCommonly points to a YouTube, Vimeo, or other recognized service link.",
+        "name": "url",
+        "type": "string"
+      },
+      {
+        "anchor": "attr-width",
+        "defaultValue": "\"560\"",
+        "description": "A pass-through of the `width` attribute for the `<iframe>`.",
+        "name": "width",
+        "type": "string"
+      }
+    ],
+    "className": "OEmbedElement",
+    "cssProps": [
+      {
+        "anchor": "css-social-embed-iframe-width",
+        "description": "Overrides the rendered iframe width attribute.",
+        "name": "--social-embed-iframe-width"
+      },
+      {
+        "anchor": "css-social-embed-iframe-height",
+        "description": "Overrides the rendered iframe height attribute.",
+        "name": "--social-embed-iframe-height"
+      }
+    ],
+    "examples": ["<o-embed url=\"https://youtu.be/FTQbiNvZqaY\"></o-embed>"],
+    "methods": [
+      {
+        "anchor": "method-calculateDefaultDimensions",
+        "description": "A helper that finalizes width & height, adding `px` if no unit is present.",
+        "name": "calculateDefaultDimensions",
+        "params": [
+          {
+            "description": "",
+            "name": "__0",
+            "optional": true,
+            "type": "{ defaults?: Dimensions; }"
+          }
+        ],
+        "returnType": "Dimensions",
+        "signature": "calculateDefaultDimensions({ defaults, }?: { defaults?: Dimensions; }): Dimensions"
+      },
+      {
+        "anchor": "method-getDefaultDimensions",
+        "description": "Computes dimension info for a recognized provider, possibly using specialized defaults\n(e.g. Vimeo default is 640x268, EdPuzzle 470x404, etc.).",
+        "name": "getDefaultDimensions",
+        "params": [
+          {
+            "description": "",
+            "name": "providerObj",
+            "optional": true,
+            "type": "{ name?: string; } | undefined"
+          }
+        ],
+        "returnType": "Dimensions",
+        "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions"
+      },
+      {
+        "anchor": "method-instanceStyle",
+        "description": "Creates a `<style>` block that sets width and height for the iframe based on\ncomputed defaults. Called within the main `render()` logic.",
+        "name": "instanceStyle",
+        "returnType": "TemplateResult",
+        "signature": "instanceStyle(): TemplateResult"
+      },
+      {
+        "anchor": "method-render",
+        "description": "Main LitElement render cycle method.\n1. Determines `provider` via `getProviderFromUrl(this.url)`.\n2. Chooses a specialized rendering function or fallback logic.",
+        "name": "render",
+        "returnType": "TemplateResult",
+        "signature": "render(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderDailyMotion",
+        "description": "Renders a DailyMotion `<iframe>` using the extracted ID from `getDailyMotionIdFromUrl`.\nFalls back with a short message if the ID can't be found in the URL.",
+        "name": "renderDailyMotion",
+        "returnType": "TemplateResult",
+        "signature": "renderDailyMotion(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderEdPuzzle",
+        "description": "Renders an EdPuzzle `<iframe>` from a recognized EdPuzzle URL.\nDisplays an error message if no ID can be extracted.",
+        "name": "renderEdPuzzle",
+        "returnType": "TemplateResult",
+        "signature": "renderEdPuzzle(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderIframe",
+        "description": "Renders a generic `<iframe>` for valid but unrecognized URLs.\nIf the URL is invalid, `render()` won't call this method.",
+        "name": "renderIframe",
+        "returnType": "TemplateResult",
+        "signature": "renderIframe(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderLoom",
+        "description": "Renders a Loom `<iframe>` from a recognized Loom URL.\nDisplays an error message if no ID can be extracted.",
+        "name": "renderLoom",
+        "returnType": "TemplateResult",
+        "signature": "renderLoom(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderSpotify",
+        "description": "Renders the `<iframe>` for a Spotify resource (track, album, playlist, artist, show, or episode).",
+        "name": "renderSpotify",
+        "returnType": "TemplateResult",
+        "signature": "renderSpotify(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderVimeo",
+        "description": "Renders a Vimeo `<iframe>` from a recognized Vimeo URL.",
+        "name": "renderVimeo",
+        "returnType": "TemplateResult",
+        "signature": "renderVimeo(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderWistia",
+        "description": "Renders a Wistia `<iframe>` from a recognized Wistia URL.\nDisplays an error message if no ID can be extracted.",
+        "name": "renderWistia",
+        "returnType": "TemplateResult",
+        "signature": "renderWistia(): TemplateResult"
+      },
+      {
+        "anchor": "method-renderYouTube",
+        "description": "Renders a YouTube `<iframe>` from a recognized YouTube URL.\nAutomatically uses 9:16 portrait dimensions for YouTube Shorts URLs.\nReturns an empty template if no ID can be extracted.",
+        "name": "renderYouTube",
+        "returnType": "TemplateResult",
+        "signature": "renderYouTube(): TemplateResult"
+      }
+    ],
+    "package": "@social-embed/wc",
+    "properties": [
+      {
+        "anchor": "prop-provider",
+        "description": "The matched provider object, determined by calling `getProviderFromUrl(this.url)`.\nIf the URL is recognized, `.name` will be a string like `\"YouTube\"`.",
+        "name": "provider",
+        "signature": "provider: { name: string; } | undefined"
+      }
+    ],
+    "slots": [
+      {
+        "anchor": "slot-default",
+        "description": "Optional slot for passing child content (rendered after the iframe).",
+        "name": "default"
+      }
+    ],
+    "source": {
+      "file": "packages/wc/src/OEmbedElement.ts",
+      "line": 74
+    },
+    "staticDefaults": [
+      {
+        "anchor": "default-edPuzzleDefaultDimensions",
+        "description": "Default dimension overrides for EdPuzzle content.",
+        "name": "edPuzzleDefaultDimensions",
+        "signature": "static edPuzzleDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }"
+      },
+      {
+        "anchor": "default-loomDefaultDimensions",
+        "description": "Default dimension overrides for Loom content.",
+        "name": "loomDefaultDimensions",
+        "signature": "static loomDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }"
+      },
+      {
+        "anchor": "default-spotifyDefaultDimensions",
+        "description": "Default dimension overrides for Spotify content.\nWill be used if the user hasn't supplied their own `width`/`height`.",
+        "name": "spotifyDefaultDimensions",
+        "signature": "static spotifyDefaultDimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }"
+      },
+      {
+        "anchor": "default-vimeoDefaultDimensions",
+        "description": "Default dimension overrides for Vimeo content.",
+        "name": "vimeoDefaultDimensions",
+        "signature": "static vimeoDefaultDimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }"
+      },
+      {
+        "anchor": "default-wistiaDefaultDimensions",
+        "description": "Default dimension overrides for Wistia content.",
+        "name": "wistiaDefaultDimensions",
+        "signature": "static wistiaDefaultDimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }"
+      },
+      {
+        "anchor": "default-youTubeShortsDefaultDimensions",
+        "description": "Default dimension overrides for YouTube Shorts (9:16 portrait aspect ratio).",
+        "name": "youTubeShortsDefaultDimensions",
+        "signature": "static youTubeShortsDefaultDimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }"
+      }
+    ],
+    "summary": "`<o-embed>` is a LitElement-based web component that automatically detects and\nrenders embeddable `<iframe>`s for media URLs, including YouTube, Vimeo, Spotify, etc.",
+    "tagName": "o-embed"
+  }
+}

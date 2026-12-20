@@ -8,9 +8,11 @@ import tailwindcss from "@tailwindcss/vite";
 import type { ViteUserConfig } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
+import { apiLinkCheckIntegration } from "./plugins/astro-api-link-check";
 import { codeStylesheetIntegration } from "./plugins/astro-code-stylesheet";
 import { pagefindIntegration } from "./plugins/astro-pagefind-integration";
 import { pageHeads } from "./plugins/astro-sitemap-heads";
+import { satteriApiLinks } from "./plugins/satteri-api-links";
 import { satteriHeadingAnchors } from "./plugins/satteri-heading-anchors";
 import { satteriMermaidCodeBlocks } from "./plugins/satteri-mermaid-code-blocks";
 import { satteriSkipFirstHeading } from "./plugins/satteri-skip-first-heading";
@@ -156,6 +158,7 @@ export default defineConfig({
     },
   ],
   integrations: [
+    apiLinkCheckIntegration(),
     expressiveCode(),
     mdx(),
     react(),
@@ -183,6 +186,7 @@ export default defineConfig({
         satteriMermaidCodeBlocks,
         satteriSkipFirstHeading,
         satteriHeadingAnchors,
+        satteriApiLinks,
         satteriTableWrapper,
       ],
     }),

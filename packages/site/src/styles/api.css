@@ -1,0 +1,436 @@
+/*
+ * Slim API reference design system adapted from libtmux/docs (gp-sphinx style).
+ * 6-family WCAG 4.5:1 kind palette, semantic signature tokens, container-query
+ * toolbar stacking, split legend chips, compact marks, and field-list grids.
+ */
+
+:root {
+  --mark-border-alpha: 32%;
+  --mark-types-bg: #bfdbfe;
+  --mark-types-fg: #1e3a8a;
+  --mark-types-hue: #3b82f6;
+  --mark-traits-bg: #ede9fe;
+  --mark-traits-fg: #6d28d9;
+  --mark-traits-hue: #8b5cf6;
+  --mark-callables-bg: #fde68a;
+  --mark-callables-fg: #78350f;
+  --mark-callables-hue: #f59e0b;
+  --mark-members-bg: #dcfce7;
+  --mark-members-fg: #166534;
+  --mark-members-hue: #22c55e;
+  --mark-tools-bg: #a5f3fc;
+  --mark-tools-fg: #164e63;
+  --mark-tools-hue: #06b6d4;
+  --api-surface: #fff;
+  --api-header-bg: #f8f9fb;
+  --api-header-hover: #efeff4;
+  --api-target-bg: #fffbeb;
+  --api-border: #e2e8f0;
+  --api-muted: #475569;
+  --api-ink-keyword: #be123c;
+  --api-ink-name: #b30000;
+  --api-ink-type: #4338ca;
+  --api-ink-param: #334155;
+  --api-ink-string: #755400;
+  --api-ink-punct: #64748b;
+  --api-ink-link: #1d4ed8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mark-border-alpha: 24%;
+    --mark-types-bg: #1e3a8a;
+    --mark-types-fg: #dbeafe;
+    --mark-traits-bg: #4c1d95;
+    --mark-traits-fg: #e9d5ff;
+    --mark-callables-bg: #78350f;
+    --mark-callables-fg: #fef3c7;
+    --mark-members-bg: #14532d;
+    --mark-members-fg: #dcfce7;
+    --mark-tools-bg: #164e63;
+    --mark-tools-fg: #cffafe;
+    --api-surface: #0f172a;
+    --api-header-bg: #162033;
+    --api-header-hover: #1e293b;
+    --api-target-bg: #2e2612;
+    --api-border: #334155;
+    --api-muted: #94a3b8;
+    --api-ink-keyword: #fda4af;
+    --api-ink-name: #f87171;
+    --api-ink-type: #a5b4fc;
+    --api-ink-param: #cbd5e1;
+    --api-ink-string: #fcd34d;
+    --api-ink-punct: #94a3b8;
+    --api-ink-link: #93c5fd;
+  }
+}
+
+[data-theme="dark"] {
+  --mark-border-alpha: 24%;
+  --mark-types-bg: #1e3a8a;
+  --mark-types-fg: #dbeafe;
+  --mark-traits-bg: #4c1d95;
+  --mark-traits-fg: #e9d5ff;
+  --mark-callables-bg: #78350f;
+  --mark-callables-fg: #fef3c7;
+  --mark-members-bg: #14532d;
+  --mark-members-fg: #dcfce7;
+  --mark-tools-bg: #164e63;
+  --mark-tools-fg: #cffafe;
+  --api-surface: #0f172a;
+  --api-header-bg: #162033;
+  --api-header-hover: #1e293b;
+  --api-target-bg: #2e2612;
+  --api-border: #334155;
+  --api-muted: #94a3b8;
+  --api-ink-keyword: #fda4af;
+  --api-ink-name: #f87171;
+  --api-ink-type: #a5b4fc;
+  --api-ink-param: #cbd5e1;
+  --api-ink-string: #fcd34d;
+  --api-ink-punct: #94a3b8;
+  --api-ink-link: #93c5fd;
+}
+
+/* Kind family tokens */
+.api-kind-class {
+  --mk-bg: var(--mark-types-bg);
+  --mk-fg: var(--mark-types-fg);
+  --mk-hue: var(--mark-types-hue);
+}
+
+.api-kind-interface {
+  --mk-bg: var(--mark-traits-bg);
+  --mk-fg: var(--mark-traits-fg);
+  --mk-hue: var(--mark-traits-hue);
+}
+
+.api-kind-function,
+.api-kind-method {
+  --mk-bg: var(--mark-callables-bg);
+  --mk-fg: var(--mark-callables-fg);
+  --mk-hue: var(--mark-callables-hue);
+}
+
+.api-kind-const,
+.api-kind-property,
+.api-kind-attribute {
+  --mk-bg: var(--mark-members-bg);
+  --mk-fg: var(--mark-members-fg);
+  --mk-hue: var(--mark-members-hue);
+}
+
+.api-kind-slot,
+.api-kind-cssprop {
+  --mk-bg: var(--mark-tools-bg);
+  --mk-fg: var(--mark-tools-fg);
+  --mk-hue: var(--mark-tools-hue);
+}
+
+/* Split legend chip: [mark | word] */
+.api-leg {
+  display: inline-flex;
+  align-items: stretch;
+  height: 1.45rem;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--mk-hue, currentColor) var(--mark-border-alpha),
+      transparent
+    );
+  border-radius: 0.25rem;
+  background: var(--mk-bg, var(--api-surface));
+  color: var(--mk-fg, var(--api-muted));
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.api-leg-m {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  padding: 0 0.32rem;
+  border-inline-end: 1px solid
+    color-mix(
+      in srgb,
+      var(--mk-hue, currentColor) var(--mark-border-alpha),
+      transparent
+    );
+  background: color-mix(
+    in srgb,
+    var(--mk-hue, currentColor) 18%,
+    var(--mk-bg, transparent)
+  );
+}
+
+.api-leg-w {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.42rem;
+}
+
+.api-leg--source {
+  --mk-bg: var(--api-surface);
+  --mk-fg: var(--api-muted);
+  --mk-hue: var(--api-ink-punct);
+}
+
+.api-leg--source:hover {
+  color: var(--api-ink-link);
+  border-color: var(--api-ink-link);
+}
+
+/* Compact square mark for index tables and member rows */
+.api-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  border: 1px solid
+    color-mix(in srgb, var(--mk-hue, currentColor) 55%, transparent);
+  border-radius: 0.2rem;
+  background: transparent;
+  color: var(--mk-fg, currentColor);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* API entry card (dl/dt/dd) */
+dl.api-entry {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--api-border);
+  border-radius: 0.5rem;
+  background: var(--api-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  overflow: hidden;
+  scroll-margin-top: 5rem;
+}
+
+dl.api-entry--member {
+  margin-bottom: 0.9rem;
+  box-shadow: none;
+}
+
+dt.api-sig-header {
+  container-type: inline-size;
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  background: var(--api-header-bg);
+  border-bottom: 1px solid var(--api-border);
+  scroll-margin-top: 5rem;
+}
+
+dt.api-sig-header:only-child {
+  border-bottom: 0;
+}
+
+dl.api-entry--member > dt.api-sig-header {
+  background: transparent;
+  padding: 0.5rem 0.85rem;
+}
+
+dl.api-entry > dt.api-sig-header:hover {
+  background: var(--api-header-hover);
+}
+
+dl.api-entry > dt.api-sig-header:target,
+dl.api-entry:target > dt.api-sig-header {
+  background: var(--api-target-bg);
+}
+
+.api-sig-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem 0.75rem;
+}
+
+.api-sig-code {
+  min-width: 0;
+  flex: 1 1 16rem;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--api-ink-punct);
+}
+
+.api-sig-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+}
+
+@container (max-width: 34rem) {
+  .api-sig-layout {
+    flex-direction: column-reverse;
+  }
+}
+
+.api-sig-keyword {
+  color: var(--api-ink-keyword);
+  font-weight: 500;
+}
+
+.api-sig-name {
+  color: var(--api-ink-name);
+  font-weight: 700;
+}
+
+.api-sig-param {
+  color: var(--api-ink-param);
+  text-decoration: none;
+}
+
+.api-sig-param:hover {
+  text-decoration: underline;
+}
+
+.api-sig-punct {
+  color: var(--api-ink-punct);
+}
+
+.api-sig-string {
+  color: var(--api-ink-string);
+}
+
+.api-type-kw {
+  color: var(--api-ink-keyword);
+}
+
+.api-type-ident {
+  color: var(--api-ink-type);
+}
+
+.api-type-link {
+  color: var(--api-ink-link);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.16em;
+}
+
+.api-type-link:hover {
+  text-decoration-style: solid;
+}
+
+.api-permalink {
+  margin-inline-start: 0.35rem;
+  color: var(--api-ink-punct);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.api-permalink:focus-visible,
+dt.api-sig-header:hover .api-permalink {
+  opacity: 0.85;
+}
+
+dd.api-entry-body {
+  margin: 0;
+  padding: 0.8rem 0.95rem 0.9rem;
+}
+
+dd.api-entry-body > p:first-child {
+  margin-top: 0;
+}
+
+dd.api-entry-body > :last-child {
+  margin-bottom: 0;
+}
+
+dl.api-field-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0.75rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--api-border);
+}
+
+dl.api-field-list > dt {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--api-muted);
+  line-height: 1.7;
+}
+
+dl.api-field-list > dd {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+dl.api-field-list > dd > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dl.api-field-list > dd > ul > li + li {
+  margin-top: 0.35rem;
+}
+
+@media (width <= 40rem) {
+  dl.api-field-list {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  dl.api-field-list > dt,
+  dl.api-field-list > dd {
+    grid-column: 1;
+  }
+
+  dl.api-field-list > dd {
+    margin-bottom: 0.45rem;
+  }
+}
+
+/* Prose inline API mention links */
+.prose a.api-mention {
+  text-decoration: none;
+}
+
+.prose a.api-mention > code {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--api-ink-link);
+  text-underline-offset: 0.18em;
+}
+
+.prose a.api-mention:hover > code {
+  text-decoration-style: solid;
+}
+
+/* Quick index table helper */
+.api-index-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.api-anchor-alias {
+  display: block;
+  scroll-margin-top: 5rem;
+}

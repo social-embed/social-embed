@@ -1,0 +1,27 @@
+---
+import { tokenizeType } from "../../lib/api-type-tokens";
+
+interface Props {
+  symbolLinks: ReadonlyMap<string, string>;
+  type: string;
+}
+
+const { symbolLinks, type } = Astro.props;
+const tokens = tokenizeType(type, symbolLinks);
+---
+
+<span class="api-type">{
+  tokens.map((tok) =>
+    tok.kind === "link" && tok.href ? (
+      <a class="api-type-link" href={tok.href}>{tok.text}</a>
+    ) : tok.kind === "keyword" ? (
+      <span class="api-type-kw">{tok.text}</span>
+    ) : tok.kind === "string" ? (
+      <span class="api-sig-string">{tok.text}</span>
+    ) : tok.kind === "ident" ? (
+      <span class="api-type-ident">{tok.text}</span>
+    ) : (
+      <span class="api-sig-punct">{tok.text}</span>
+    ),
+  )
+}</span>

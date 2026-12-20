@@ -70,7 +70,7 @@ export const getLoomIdFromUrl = (url: string | undefined): string => {
 /**
  * Constructs an embeddable Loom URL from a Loom video ID.
  *
- * @param loomId - The Loom video ID to embed.
+ * @param id - The Loom video ID to embed.
  * @returns A URL suitable for use in an `<iframe src="...">`.
  *
  * @example
