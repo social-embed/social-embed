@@ -29,11 +29,11 @@ export function ProviderSelector({
   const currentInfo = getProviderDisplayInfo(value);
 
   return (
-    <div className={`inline-block ${className}`}>
+    <div className={`inline-flex ${className}`}>
       <select
         aria-label="Select provider filter"
         className={`
-          h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs rounded border
+          h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs rounded-md border
           transition-colors cursor-pointer select-none
           bg-white dark:bg-slate-800
           text-slate-700 dark:text-slate-200
