@@ -6,6 +6,7 @@ import path from "node:path";
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import { mdxToJs } from "satteri";
 import { describe, expect, it } from "vitest";
+import { apiLinkCheckIntegration } from "./astro-api-link-check";
 import { createSatteriApiLinks, satteriApiLinks } from "./satteri-api-links";
 
 describe("satteriApiLinks", () => {
@@ -54,6 +55,48 @@ describe("satteriApiLinks", () => {
       const report = readFileSync(reportPath, "utf8").trim();
       expect(JSON.parse(report)).toMatchObject({ symbol: "doesNotExist" });
     } finally {
+      rmSync(tmp, { force: true, recursive: true });
+    }
+  });
+
+  it("creates missing parent directories when reporting unresolved api: links", () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "api-link-nested-"));
+    const reportPath = path.join(tmp, "nested", "dir", "report.ndjson");
+    try {
+      mdxToJs("Call `api:doesNotExist`.\n", {
+        hastPlugins: [createSatteriApiLinks({ reportPath })],
+        jsxImportSource: "astro",
+      });
+      const report = readFileSync(reportPath, "utf8").trim();
+      expect(JSON.parse(report)).toMatchObject({ symbol: "doesNotExist" });
+    } finally {
+      rmSync(tmp, { force: true, recursive: true });
+    }
+  });
+});
+
+describe("apiLinkCheckIntegration", () => {
+  it("creates missing parent directory before writing report on build setup", async () => {
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "api-link-check-"));
+    const reportPath = path.join(tmp, ".astro", "api-link-report.ndjson");
+    const dataStorePath = path.join(tmp, ".astro", "data-store.json");
+    const prevEnv = process.env.SOCIAL_EMBED_API_LINK_REPORT;
+    try {
+      const integration = apiLinkCheckIntegration({
+        dataStorePath,
+        reportPath,
+      });
+      const setupHook = integration.hooks["astro:config:setup"];
+      type SetupArg = Parameters<NonNullable<typeof setupHook>>[0];
+      await setupHook?.({ command: "build" } as SetupArg);
+      expect(readFileSync(reportPath, "utf8")).toBe("");
+      expect(process.env.SOCIAL_EMBED_API_LINK_REPORT).toBe(reportPath);
+    } finally {
+      if (prevEnv === undefined) {
+        delete process.env.SOCIAL_EMBED_API_LINK_REPORT;
+      } else {
+        process.env.SOCIAL_EMBED_API_LINK_REPORT = prevEnv;
+      }
       rmSync(tmp, { force: true, recursive: true });
     }
   });

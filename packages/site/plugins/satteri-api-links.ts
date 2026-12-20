@@ -1,4 +1,9 @@
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineHastPlugin } from "satteri";
@@ -107,14 +112,16 @@ export interface ApiLinkOptions {
  */
 export function createSatteriApiLinks(options: ApiLinkOptions = {}) {
   const symbols = loadSymbolMap(options.modelPath);
-  const reportFile =
+  const getReportFile = () =>
     options.reportPath ?? process.env.SOCIAL_EMBED_API_LINK_REPORT;
 
   return () =>
     defineHastPlugin({
       before() {
+        const reportFile = getReportFile();
         if (reportFile) {
           try {
+            mkdirSync(path.dirname(reportFile), { recursive: true });
             writeFileSync(reportFile, "", { flag: "a" });
           } catch {
             // Caller handles report path errors.
@@ -136,7 +143,9 @@ export function createSatteriApiLinks(options: ApiLinkOptions = {}) {
             const target = raw.slice(4).replace(/\(\)$/, "");
             const href = symbols.get(target);
             if (!href) {
+              const reportFile = getReportFile();
               if (reportFile) {
+                mkdirSync(path.dirname(reportFile), { recursive: true });
                 appendFileSync(
                   reportFile,
                   `${JSON.stringify({ file: ctx.fileURL?.pathname ?? "", symbol: target })}\n`,
