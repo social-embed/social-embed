@@ -18,7 +18,7 @@ export function SearchInput({
   controlsId,
 }: SearchInputProps) {
   return (
-    <div className="relative focus-within:ring-2 focus-within:ring-inset focus-within:ring-[var(--focus-ring)]">
+    <div className="relative rounded-md focus-within:ring-2 focus-within:ring-[var(--focus-ring)]">
       {/* Search icon (left) */}
       <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
         <svg
@@ -46,7 +46,7 @@ export function SearchInput({
         aria-label="Search documentation"
         autoComplete="off"
         className="
-          w-full h-12 pl-10 pr-11 [@media(pointer:coarse)]:pr-12 text-base
+          w-full h-10 [@media(pointer:coarse)]:h-11 pl-10 pr-11 [@media(pointer:coarse)]:pr-12 text-base
           bg-transparent border-0
           text-[var(--nav-text)]
           placeholder:text-[var(--nav-text-muted)]

@@ -337,7 +337,7 @@ export function SearchModal({
       </div>
 
       {/* Search input with border */}
-      <div className="search-input-container border-b border-[var(--nav-border)]">
+      <div className="search-input-container p-2 border-b border-[var(--nav-border)]">
         <SearchInput
           activeDescendantId={activeDescendantId}
           controlsId={hasResults ? `${RESULT_ID_PREFIX}-list` : undefined}
