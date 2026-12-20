@@ -350,7 +350,7 @@ export function SearchModal({
       </div>
 
       {/* Results or empty state */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col">
         {hasResults ? (
           <SearchResults
             idPrefix={RESULT_ID_PREFIX}

@@ -1117,7 +1117,7 @@ ul.api-member-list > li:is(:hover, :focus-within) .api-mark {
     position: sticky;
     top: calc(var(--nav-height) + 1rem);
     max-height: calc(100dvh - var(--nav-height) - 2rem);
-    overflow: hidden;
+    overflow: visible;
   }
 
   .sidebar-left > .api-nav > .api-nav-head,
@@ -1131,9 +1131,8 @@ ul.api-member-list > li:is(:hover, :focus-within) .api-mark {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    padding-inline: 2px 0.75rem;
-    margin-inline: 0 -0.75rem;
-    padding-bottom: 1rem;
+    padding: 0.25rem 0.75rem 1rem 0.25rem;
+    margin: -0.25rem -0.75rem 0 -0.25rem;
   }
 }
 
