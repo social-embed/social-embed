@@ -31,38 +31,9 @@ const trustSignals = [
 
 const description =
   "Extract video IDs, convert YouTube, Vimeo, Spotify, Loom, and Wistia links to embed URLs, or render players with one <o-embed> Web Component. No API key, no server.";
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      description,
-      name: "social-embed",
-      url: "https://social-embed.org/",
-    },
-    {
-      "@type": "SoftwareApplication",
-      applicationCategory: "DeveloperApplication",
-      codeRepository: "https://github.com/social-embed/social-embed",
-      description,
-      license: "https://opensource.org/licenses/MIT",
-      name: "social-embed",
-      operatingSystem: "Any",
-      programmingLanguage: ["TypeScript", "JavaScript", "HTML"],
-      url: "https://social-embed.org/",
-    },
-  ],
-};
 ---
 
 <BaseLayout title="Video URL Parser & <o-embed> Web Component" description={description}>
-  <script
-    is:inline
-    slot="head"
-    type="application/ld+json"
-    set:html={JSON.stringify(jsonLd)}
-  />
   <main id="main-content" tabindex="-1" data-pagefind-body class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
     <!-- Hero -->
     <section class="text-center mb-8 sm:mb-10">
