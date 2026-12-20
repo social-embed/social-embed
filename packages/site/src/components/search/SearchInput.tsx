@@ -46,7 +46,7 @@ export function SearchInput({
         aria-label="Search documentation"
         autoComplete="off"
         className="
-          w-full h-12 pl-10 pr-11 text-base
+          w-full h-12 pl-10 pr-11 [@media(pointer:coarse)]:pr-12 text-base
           bg-transparent border-0
           text-[var(--nav-text)]
           placeholder:text-[var(--nav-text-muted)]
@@ -63,7 +63,7 @@ export function SearchInput({
       />
 
       {/* Right side: loading spinner or clear button */}
-      <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
+      <div className="absolute right-1 top-1/2 -translate-y-1/2">
         {isLoading ? (
           <LoadingSpinner />
         ) : value ? (
@@ -107,7 +107,7 @@ function LoadingSpinner() {
   return (
     <div className="w-5 h-5 relative">
       <div className="absolute inset-0 border-2 border-[var(--nav-border)] rounded-full" />
-      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-mv-blue)] rounded-full motion-safe:animate-spin" />
+      <div className="absolute inset-0 border-2 border-transparent border-t-[var(--color-link)] rounded-full motion-safe:animate-spin" />
     </div>
   );
 }

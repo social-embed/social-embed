@@ -60,7 +60,7 @@ function CopyButton({ label, value }: { label: string; value: string }) {
   return (
     <button
       aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
-      className={`shrink-0 h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] [@media(pointer:coarse)]:-my-2 inline-flex items-center justify-center rounded border-0 bg-transparent transition-colors cursor-pointer select-none ${
+      className={`shrink-0 h-7 w-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] inline-flex items-center justify-center rounded-md border-0 bg-transparent transition-colors cursor-pointer select-none ${
         copied
           ? "text-green-700 dark:text-green-400"
           : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
@@ -298,7 +298,7 @@ export function OutputDisplay({
               </span>
               <CopyButton label="usage snippet" value={snippet} />
             </div>
-            <pre className="m-0 p-2.5 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
+            <pre className="m-0 p-2.5 rounded-md bg-white dark:bg-slate-950 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
               <code>{snippet}</code>
             </pre>
           </div>

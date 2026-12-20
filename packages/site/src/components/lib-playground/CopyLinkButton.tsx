@@ -99,7 +99,7 @@ export function CopyLinkButton({
   return (
     <button
       aria-label={copied ? "Link copied" : "Copy shareable link"}
-      className={`h-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1.5 rounded text-xs font-medium transition-colors cursor-pointer border-0 ${
+      className={`h-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 ${
         copied
           ? "bg-green-100 dark:bg-green-500/20 text-green-800 dark:text-green-300"
           : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600"

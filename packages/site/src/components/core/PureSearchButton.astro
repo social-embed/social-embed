@@ -193,7 +193,7 @@ const useMockData = import.meta.env.DEV;
     border-radius: 0.1875rem;
     font-weight: 600;
     /* Subtle inner border for definition */
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-mv-blue), transparent 70%);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-link), transparent 70%);
   }
 
   /* Small keyboard shortcut style */
@@ -258,7 +258,7 @@ const useMockData = import.meta.env.DEV;
   }
 
   /* Touch device adjustments (Algolia pattern) */
-  @media (hover: none) and (pointer: coarse) {
+  @media (pointer: coarse) {
     /* Increase touch targets to 44px minimum */
     .search-result-item > div {
       min-height: 44px;
@@ -408,7 +408,6 @@ const useMockData = import.meta.env.DEV;
     max-width: 100%;
     height: 100%;
     max-height: 100%;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   }
 
   .search-dialog[open] {
@@ -417,7 +416,6 @@ const useMockData = import.meta.env.DEV;
 
   .search-dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(0.25rem);
   }
 
   .dialog-frame {

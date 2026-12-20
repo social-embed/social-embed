@@ -233,14 +233,16 @@ export function LibPlayground({
           />
           {canReroll && (
             <RerollButton
-              className="!h-7"
+              className="h-7! [@media(pointer:coarse)]:h-[44px]!"
               onClick={handleReroll}
               showLabel
               variant="sm"
             />
           )}
-          <div className="flex-1" />
-          <CopyLinkButton getUrl={() => createShareableUrl(state)} />
+          <CopyLinkButton
+            className="ml-auto"
+            getUrl={() => createShareableUrl(state)}
+          />
         </div>
       )}
 
@@ -257,7 +259,7 @@ export function LibPlayground({
           value={state.url}
         />
         {isMini && canReroll && (
-          <RerollButton onClick={handleReroll} variant="md" />
+          <RerollButton onClick={handleReroll} variant="lg" />
         )}
       </div>
 

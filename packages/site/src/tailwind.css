@@ -108,6 +108,8 @@
  * Inner elements (logo, right-group) handle their own spacing via --nav-inner-pad.
  */
 :root {
+  color-scheme: light;
+
   /* Fluid typography scale: ~15px on phones, ~16px on desktop, scaling gently on 4K */
   --type-root: clamp(93.75%, 92.5% + 0.17vw, 125%);
   --text-hero: clamp(1.875rem, 1.35rem + 2.4vw, 3.25rem);
@@ -117,6 +119,148 @@
   --text-doc-h3: clamp(1rem, 0.95rem + 0.28vw, 1.2rem);
   --text-section-h2: clamp(1.0625rem, 0.98rem + 0.45vw, 1.375rem);
   --measure-prose: 72ch;
+
+  /* Light mode defaults (aligned with BaseLayout.astro and api.css for no-JS fallback) */
+  --color-panel-bg: var(--color-slate-50);
+  --color-code-surface: var(--color-slate-50);
+  --color-panel-header: var(--color-slate-100);
+  --color-fg: var(--color-slate-900);
+  --color-muted: var(--color-slate-600);
+  --color-mv-fg: var(--color-fg);
+  --color-mv-muted: var(--color-muted);
+
+  /* Accessible semantic link, accent, and aside inks (unified indigo hue 277) */
+  --color-link: oklch(0.46 0.19 277);
+  --color-link-hover: oklch(0.38 0.19 277);
+  --color-accent-bg: oklch(0.47 0.19 277);
+  --color-accent-bg-hover: oklch(0.41 0.19 277);
+  --control-border: #7f8d9b;
+  --focus-ring: oklch(0.48 0.19 277);
+  --aside-note-ink: oklch(0.43 0.15 250);
+  --aside-tip-ink: oklch(0.42 0.12 130);
+  --aside-caution-ink: oklch(0.44 0.12 70);
+  --aside-danger-ink: oklch(0.44 0.16 15);
+  --aside-note-solid-bg: oklch(0.46 0.15 250);
+  --aside-tip-solid-bg: oklch(0.44 0.12 130);
+  --aside-caution-solid-bg: oklch(0.46 0.12 70);
+  --aside-danger-solid-bg: oklch(0.46 0.16 15);
+
+  /* Navigation dimensions */
+  --nav-height: 3.5rem;
+  --nav-control-size: 2.25rem;
+  --nav-control-radius: 0.5rem;
+  --nav-pad-x: 0;
+  --nav-pad-y: 0;
+  --nav-gap: 1rem;
+  --nav-inner-pad: 1rem; /* Padding for inner elements (logo, right-group) */
+  --docs-subbar-height: 0px;
+
+  /* Navigation colors (light mode default) */
+  --nav-bg: rgb(255 255 255 / 0.95); /* white/95 */
+  --nav-panel-bg: #fff;
+  --nav-border: var(--color-slate-200);
+  --nav-text: var(--color-slate-900);
+  --nav-text-muted: var(--color-slate-600);
+  --nav-hover-bg: var(--color-slate-100);
+  --nav-active-bg: var(--color-slate-200);
+
+  /* Search button colors (light mode default) */
+  --search-icon: var(--color-slate-600);
+  --search-text: var(--color-slate-600);
+  --search-border: var(--control-border);
+  --search-bg: var(--color-slate-50);
+  --search-kbd-bg: var(--color-slate-200);
+  --search-kbd-text: var(--color-slate-700);
+  --search-hover-border: var(--color-slate-500);
+  --search-hover-text: var(--color-slate-900);
+
+  /* Shadow scale (Elastic pattern) */
+  --search-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+
+  /* Transition timing */
+  --search-transition-fast: 100ms;
+  --search-transition-normal: 150ms;
+
+  /* Focus ring */
+  --search-focus-ring: var(--focus-ring);
+
+  /* Search results colors (light mode default) */
+  --search-result-bg: var(--color-slate-100);
+  --search-result-hover-bg: var(--color-slate-200);
+  --search-result-selected-bg: color-mix(
+    in oklch,
+    var(--color-link),
+    white 90%
+  );
+  --search-result-selected-border: var(--color-link);
+  --search-result-selected-shadow:
+    0 0 0 1px var(--color-link), var(--search-shadow-sm);
+  --search-mark-bg: color-mix(in oklch, var(--color-link), white 60%);
+  --search-breadcrumb: var(--color-slate-600);
+  --search-subresult-bg: var(--color-slate-50);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    scrollbar-color: var(--control-border) transparent;
+
+    --color-panel-bg: var(--color-slate-900);
+    --color-code-surface: var(--color-slate-950);
+    --color-panel-header: var(--color-slate-800);
+    --color-fg: var(--color-slate-100);
+    --color-muted: var(--color-slate-400);
+    --color-mv-fg: var(--color-fg);
+    --color-mv-muted: var(--color-muted);
+    --color-link: oklch(0.79 0.115 277);
+    --color-link-hover: oklch(0.86 0.085 277);
+    --color-accent-bg: oklch(0.47 0.18 277);
+    --color-accent-bg-hover: oklch(0.53 0.18 277);
+    --control-border: #718294;
+    --focus-ring: oklch(0.75 0.14 277);
+    --aside-note-ink: oklch(0.82 0.09 250);
+    --aside-tip-ink: oklch(0.84 0.11 125);
+    --aside-caution-ink: oklch(0.86 0.12 85);
+    --aside-danger-ink: oklch(0.83 0.1 15);
+    --aside-note-solid-bg: oklch(0.52 0.15 250);
+    --aside-tip-solid-bg: oklch(0.5 0.13 130);
+    --aside-caution-solid-bg: oklch(0.52 0.13 70);
+    --aside-danger-solid-bg: oklch(0.52 0.16 15);
+    --nav-bg: rgb(15 23 42 / 0.95); /* slate-900/95 */
+    --nav-panel-bg: #131c31;
+    --nav-border: var(--color-slate-700);
+    --nav-text: var(--color-slate-100);
+    --nav-text-muted: var(--color-slate-400);
+    --nav-hover-bg: var(--color-slate-800);
+    --nav-active-bg: var(--color-slate-700);
+    --search-icon: var(--color-slate-200);
+    --search-text: var(--color-slate-300);
+    --search-border: var(--control-border);
+    --search-bg: var(--color-slate-900);
+    --search-kbd-bg: var(--color-slate-800);
+    --search-kbd-text: var(--color-slate-200);
+    --search-hover-border: var(--color-slate-300);
+    --search-hover-text: var(--color-slate-100);
+    --search-result-bg: var(--color-slate-800);
+    --search-result-hover-bg: var(--color-slate-700);
+    --search-result-selected-bg: color-mix(
+      in oklch,
+      var(--color-link),
+      transparent 85%
+    );
+    --search-result-selected-border: var(--color-link);
+    --search-result-selected-shadow:
+      0 0 0 1px var(--color-link), var(--search-shadow-sm);
+    --search-mark-bg: color-mix(in oklch, var(--color-link), transparent 50%);
+    --search-breadcrumb: var(--color-slate-400);
+    --search-subresult-bg: var(--color-slate-900);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: var(--control-border) transparent;
+
   --color-panel-bg: var(--color-slate-900);
   --color-code-surface: var(--color-slate-950);
   --color-panel-header: var(--color-slate-800);
@@ -124,8 +268,6 @@
   --color-muted: var(--color-slate-400);
   --color-mv-fg: var(--color-fg);
   --color-mv-muted: var(--color-muted);
-
-  /* Accessible semantic link, accent, and aside inks (dark mode default, unified indigo hue 277) */
   --color-link: oklch(0.79 0.115 277);
   --color-link-hover: oklch(0.86 0.085 277);
   --color-accent-bg: oklch(0.47 0.18 277);
@@ -140,18 +282,6 @@
   --aside-tip-solid-bg: oklch(0.5 0.13 130);
   --aside-caution-solid-bg: oklch(0.52 0.13 70);
   --aside-danger-solid-bg: oklch(0.52 0.16 15);
-
-  /* Navigation dimensions */
-  --nav-height: 3.5rem;
-  --nav-control-size: 2.25rem;
-  --nav-control-radius: 0.5rem;
-  --nav-pad-x: 0;
-  --nav-pad-y: 0;
-  --nav-gap: 1rem;
-  --nav-inner-pad: 1rem; /* Padding for inner elements (logo, right-group) */
-  --docs-subbar-height: 0px;
-
-  /* Navigation colors (dark mode default) */
   --nav-bg: rgb(15 23 42 / 0.95); /* slate-900/95 */
   --nav-panel-bg: #131c31;
   --nav-border: var(--color-slate-700);
@@ -159,8 +289,6 @@
   --nav-text-muted: var(--color-slate-400);
   --nav-hover-bg: var(--color-slate-800);
   --nav-active-bg: var(--color-slate-700);
-
-  /* Search button colors (dark mode default) */
   --search-icon: var(--color-slate-200);
   --search-text: var(--color-slate-300);
   --search-border: var(--control-border);
@@ -169,35 +297,17 @@
   --search-kbd-text: var(--color-slate-200);
   --search-hover-border: var(--color-slate-300);
   --search-hover-text: var(--color-slate-100);
-
-  /* Shadow scale (Elastic pattern) */
-  --search-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --search-shadow-md:
-    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-
-  /* Transition timing */
-  --search-transition-fast: 100ms;
-  --search-transition-normal: 150ms;
-
-  /* Focus ring */
-  --search-focus-ring: var(--focus-ring);
-
-  /* Search results colors (dark mode default) */
   --search-result-bg: var(--color-slate-800);
   --search-result-hover-bg: var(--color-slate-700);
   --search-result-selected-bg: color-mix(
     in oklch,
-    var(--color-mv-blue),
+    var(--color-link),
     transparent 85%
   );
-  --search-result-selected-border: var(--color-mv-blue);
-
-  /* Selected: distinct shadow + border (not just inset) */
+  --search-result-selected-border: var(--color-link);
   --search-result-selected-shadow:
-    0 0 0 1px var(--color-mv-blue), var(--search-shadow-sm);
-
-  /* Dark mode - improved visibility (50% transparent instead of 70%) */
-  --search-mark-bg: color-mix(in oklch, var(--color-mv-blue), transparent 50%);
+    0 0 0 1px var(--color-link), var(--search-shadow-sm);
+  --search-mark-bg: color-mix(in oklch, var(--color-link), transparent 50%);
   --search-breadcrumb: var(--color-slate-400);
   --search-subresult-bg: var(--color-slate-900);
 }
@@ -233,8 +343,6 @@
   --nav-text-muted: var(--color-slate-600);
   --nav-hover-bg: var(--color-slate-100);
   --nav-active-bg: var(--color-slate-200);
-
-  /* Search button colors (light mode) */
   --search-icon: var(--color-slate-600);
   --search-text: var(--color-slate-600);
   --search-border: var(--control-border);
@@ -243,28 +351,19 @@
   --search-kbd-text: var(--color-slate-700);
   --search-hover-border: var(--color-slate-500);
   --search-hover-text: var(--color-slate-900);
-
-  /* Search results colors (light mode) */
-
-  /* Bump from slate-50 to slate-100 for visible contrast against white dialog */
   --search-result-bg: var(--color-slate-100);
   --search-result-hover-bg: var(--color-slate-200);
   --search-result-selected-bg: color-mix(
     in oklch,
-    var(--color-mv-blue),
+    var(--color-link),
     white 90%
   );
-  --search-result-selected-border: var(--color-mv-blue);
-
-  /* Light mode - improved visibility (60% white instead of 80%) */
-  --search-mark-bg: color-mix(in oklch, var(--color-mv-blue), white 60%);
+  --search-result-selected-border: var(--color-link);
+  --search-result-selected-shadow:
+    0 0 0 1px var(--color-link), var(--search-shadow-sm);
+  --search-mark-bg: color-mix(in oklch, var(--color-link), white 60%);
   --search-breadcrumb: var(--color-slate-600);
   --search-subresult-bg: var(--color-slate-50);
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  scrollbar-color: var(--control-border) transparent;
 }
 
 @media (pointer: coarse) {
@@ -286,7 +385,7 @@
 
 @media (width < 1024px) and (height > 30rem) {
   :root:has(.docs-subbar) {
-    --docs-subbar-height: 45px;
+    --docs-subbar-height: 37px;
   }
 }
 
@@ -298,7 +397,7 @@
 
 @media (1024px <= width < 1280px) and (height > 30rem) {
   :root:has(.docs-subbar[data-has-toc]) {
-    --docs-subbar-height: 45px;
+    --docs-subbar-height: 37px;
   }
 }
 

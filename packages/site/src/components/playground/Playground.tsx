@@ -228,7 +228,7 @@ export function Playground() {
             Preset:
           </label>
           <select
-            className="h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs border rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
+            className="h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs border rounded-md bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 cursor-pointer select-none"
             id="wc-playground-preset"
             onChange={(e) => {
               const preset = getPresetById(e.target.value);
@@ -250,7 +250,7 @@ export function Playground() {
         {/* Reroll button */}
         {canReroll && (
           <RerollButton
-            className="h-7 [@media(pointer:coarse)]:h-[44px]"
+            className="h-7! [@media(pointer:coarse)]:h-[44px]!"
             onClick={handleReroll}
             variant="sm"
           />
@@ -258,7 +258,7 @@ export function Playground() {
 
         {/* Copy runnable HTML */}
         <button
-          className={`h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs font-medium rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1.5 ${
+          className={`h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer select-none inline-flex items-center gap-1.5 ${
             copiedHtml
               ? "bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700"
               : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500"
@@ -285,7 +285,7 @@ export function Playground() {
 
         {/* More sandboxes link */}
         <a
-          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer select-none inline-flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 no-underline"
+          className="h-7 [@media(pointer:coarse)]:min-h-[44px] px-2.5 py-1 text-xs rounded-md border transition-colors cursor-pointer select-none inline-flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 no-underline"
           href="/wc/playground/external/"
         >
           More sandboxes

@@ -16,9 +16,9 @@ export function DemoSection({
   return (
     <section className={`space-y-4 ${className ?? ""}`}>
       <div className="space-y-1">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           {title}
-        </h3>
+        </h2>
         {description && (
           <p className="text-sm text-slate-600 dark:text-slate-400">
             {description}

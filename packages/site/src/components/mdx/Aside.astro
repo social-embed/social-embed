@@ -178,12 +178,10 @@ const defaultTitles: Record<string, string> = {
     background: var(--aside-solid-bg);
     color: white;
     border-radius: 0.5rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   }
 
   :global([data-theme="dark"]) .aside-icon-solid {
     background: var(--aside-solid-bg);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   }
 
   /* ========================================
@@ -222,30 +220,20 @@ const defaultTitles: Record<string, string> = {
 
   /* ========================================
    * VARIANT: REFINED
-   * Gradient background fading right
+   * Flat surface with left accent
    * ======================================== */
   .aside-refined {
     border-left: 5px solid var(--aside-color);
     padding: 1rem 1.25rem;
     margin: 1.5rem 0;
     border-radius: 0 0.5rem 0.5rem 0;
-    background: linear-gradient(
-      to right,
-      var(--aside-bg),
-      color-mix(in oklch, var(--aside-bg), white 60%) 100%
-    );
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    background: var(--aside-bg);
   }
 
   :global([data-theme="dark"]) .aside-refined {
     --aside-bg: color-mix(in oklch, var(--aside-color), transparent 85%);
-    background: linear-gradient(
-      to right,
-      var(--aside-bg),
-      color-mix(in oklch, var(--aside-bg), transparent 40%) 100%
-    );
+    background: var(--aside-bg);
     border-left-color: color-mix(in oklch, var(--aside-color), white 15%);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   }
 
   /* ========================================
@@ -254,26 +242,20 @@ const defaultTitles: Record<string, string> = {
    * ======================================== */
   .aside-card {
     border: 1px solid color-mix(in oklch, var(--aside-color), white 70%);
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     padding: 1.25rem;
     margin: 1.5rem 0;
     background: color-mix(in oklch, var(--aside-color), white 92%);
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.5);
   }
 
   :global([data-theme="dark"]) .aside-card {
     background: color-mix(in oklch, var(--aside-color), transparent 88%);
     border-color: color-mix(in oklch, var(--aside-color), transparent 65%);
-    box-shadow:
-      0 2px 4px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 color-mix(in oklch, var(--aside-color), transparent 80%);
   }
 
   /* ========================================
    * VARIANT: MINIMAL
-   * Top border only, uppercase title
+   * Top border only
    * ======================================== */
   .aside-minimal {
     border-top: 2px solid var(--aside-color);
@@ -285,9 +267,8 @@ const defaultTitles: Record<string, string> = {
   }
 
   .aside-minimal .aside-title {
-    font-size: 0.8125rem;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
   .aside-minimal .aside-icon {
@@ -305,30 +286,20 @@ const defaultTitles: Record<string, string> = {
 
   /* ========================================
    * VARIANT: HYBRID
-   * Gradient background with left accent (recommended)
+   * Flat surface with left accent
    * ======================================== */
   .aside-hybrid {
     border-left: 5px solid var(--aside-color);
     padding: 1rem 1.25rem;
     margin: 1.5rem 0;
     border-radius: 0 0.5rem 0.5rem 0;
-    background: linear-gradient(
-      to right,
-      var(--aside-bg),
-      color-mix(in oklch, var(--aside-bg), white 60%) 100%
-    );
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    background: var(--aside-bg);
   }
 
   :global([data-theme="dark"]) .aside-hybrid {
     --aside-bg: color-mix(in oklch, var(--aside-color), transparent 85%);
-    background: linear-gradient(
-      to right,
-      var(--aside-bg),
-      color-mix(in oklch, var(--aside-bg), transparent 40%) 100%
-    );
+    background: var(--aside-bg);
     border-left-color: color-mix(in oklch, var(--aside-color), white 15%);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   }
 
   @media (forced-colors: active) {

@@ -95,27 +95,52 @@ const { items } = Astro.props;
     right: 0;
     top: 0;
     height: 100%;
-    width: 16rem;
+    width: 18rem;
     max-width: 85vw;
     background: var(--nav-panel-bg);
     z-index: 70;
+    visibility: hidden;
     transform: translateX(100%);
-    transition: transform 0.3s ease;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
     overflow-y: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     border-left: 1px solid var(--nav-border);
   }
 
+  .mobile-toc.active {
+    visibility: visible;
+    transform: translateX(0);
+    transition: transform 0.3s ease, visibility 0s;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mobile-toc-overlay,
-    .mobile-toc {
+    .mobile-toc,
+    .mobile-toc.active,
+    .mobile-toc-close {
       transition: none;
     }
   }
 
-  .mobile-toc.active {
-    transform: translateX(0);
+  @media (forced-colors: active) {
+    .mobile-toc {
+      background: Canvas;
+      color: CanvasText;
+      border-left: 1px solid CanvasText;
+    }
+
+    .mobile-toc-close {
+      color: ButtonText;
+      border: 1px solid ButtonBorder;
+    }
+  }
+
+  @media (height <= 30rem) {
+    .mobile-toc-header {
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+    }
   }
 
   /* Hide on desktop where ToC sidebar is visible */

@@ -100,7 +100,7 @@ export function ConsoleOutput({
         {collapsible ? (
           <button
             aria-expanded={isOpen}
-            className="flex items-center gap-1.5 min-h-7 px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-transparent border-none rounded"
+            className="flex items-center gap-1.5 min-h-7 [@media(pointer:coarse)]:min-h-[44px] px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none bg-transparent border-none rounded"
             onClick={onToggle}
             type="button"
           >
@@ -137,7 +137,7 @@ export function ConsoleOutput({
         )}
         {isOpen && onClear && logs.length > 0 && (
           <button
-            className="min-h-7 px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 cursor-pointer bg-transparent border-none rounded"
+            className="min-h-7 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] px-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 cursor-pointer bg-transparent border-none rounded"
             onClick={onClear}
             type="button"
           >

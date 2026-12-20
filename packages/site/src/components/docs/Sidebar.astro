@@ -101,28 +101,30 @@ try {
     </div>
   </details>
 
-  {
-    sidebarItems.map((item) => {
-      if (isSection(item)) {
-        return (
-          <SidebarSection
-            label={item.label}
-            badge={item.badge}
-            items={item.items}
-            currentPath={currentPath}
-            collapsed={item.collapsed}
-          />
-        );
-      }
-      const itemPath = item.href.replace(/\/$/, "");
-      const current = currentPath.replace(/\/$/, "");
-      const isActive = itemPath === current;
+  <div class="sidebar-links">
+    {
+      sidebarItems.map((item) => {
+        if (isSection(item)) {
+          return (
+            <SidebarSection
+              label={item.label}
+              badge={item.badge}
+              items={item.items}
+              currentPath={currentPath}
+              collapsed={item.collapsed}
+            />
+          );
+        }
+        const itemPath = item.href.replace(/\/$/, "");
+        const current = currentPath.replace(/\/$/, "");
+        const isActive = itemPath === current;
 
-      return (
-        <SidebarLink href={item.href} label={item.label} isActive={isActive} />
-      );
-    })
-  }
+        return (
+          <SidebarLink href={item.href} label={item.label} isActive={isActive} />
+        );
+      })
+    }
+  </div>
 </nav>
 
 <style>
@@ -135,11 +137,21 @@ try {
     .sidebar-nav {
       position: sticky;
       top: calc(var(--nav-height) + 1rem);
+      display: flex;
+      flex-direction: column;
       max-height: calc(100dvh - var(--nav-height) - 2rem);
+      padding-bottom: 0;
+      overflow: visible;
+    }
+
+    .sidebar-links {
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       scrollbar-gutter: stable;
       padding-inline: 0.25rem;
       margin-inline: -0.25rem;
+      padding-bottom: 2rem;
     }
   }
 
@@ -205,17 +217,8 @@ try {
     border: 1px solid var(--nav-border);
     border-radius: 0.5rem;
     background: var(--nav-panel-bg);
-    box-shadow:
-      0 10px 25px -5px rgb(0 0 0 / 0.14),
-      0 4px 10px -4px rgb(0 0 0 / 0.08);
     max-height: min(22rem, calc(100dvh - 9.5rem));
     overflow-y: auto;
-  }
-
-  :global([data-theme="dark"]) .sidebar-switcher-menu {
-    box-shadow:
-      0 14px 28px -6px rgb(0 0 0 / 0.5),
-      0 4px 12px -4px rgb(0 0 0 / 0.35);
   }
 
   .sidebar-switcher-group {
@@ -291,20 +294,20 @@ try {
   }
 
   /* Custom scrollbar */
-  .sidebar-nav::-webkit-scrollbar {
+  .sidebar-links::-webkit-scrollbar {
     width: 4px;
   }
 
-  .sidebar-nav::-webkit-scrollbar-track {
+  .sidebar-links::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  .sidebar-nav::-webkit-scrollbar-thumb {
+  .sidebar-links::-webkit-scrollbar-thumb {
     background: var(--color-slate-300);
     border-radius: 2px;
   }
 
-  :global([data-theme="dark"]) .sidebar-nav::-webkit-scrollbar-thumb {
+  :global([data-theme="dark"]) .sidebar-links::-webkit-scrollbar-thumb {
     background: var(--color-slate-600);
   }
 </style>

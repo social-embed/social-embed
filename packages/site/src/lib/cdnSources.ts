@@ -35,12 +35,12 @@ export const CDN_SOURCE_LABELS: Record<CdnSourceType, string> = {
 };
 
 export const CDN_SOURCE_DESCRIPTIONS: Record<CdnSourceType, string> = {
-  "cdn-dev": "Preview CDN (canary/master/latest)",
+  "cdn-dev": "Preview CDN (latest master build)",
   custom: "Enter a custom URL",
-  "esm-sh": "esm.sh from npm (requires publish)",
+  "esm-sh": "esm.sh (published npm package)",
   "esm-sh-gh": `esm.sh from GitHub (branch: ${__GIT_BRANCH__})`,
   jsdelivr: "cdn.jsdelivr.net (popular, fast)",
-  local: "Serve from local Vite plugin",
+  local: "Bundled copy hosted on this site",
   unpkg: "unpkg.com (npm-based)",
 };
 

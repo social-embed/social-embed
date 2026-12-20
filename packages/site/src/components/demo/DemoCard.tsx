@@ -15,7 +15,7 @@ export function DemoCard({
 }: DemoCardProps): ReactNode {
   return (
     <a
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white no-underline transition hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-lg border border-slate-200 bg-white no-underline transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
       href={href}
     >
       {preview && (
@@ -24,7 +24,7 @@ export function DemoCard({
         </div>
       )}
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-medium text-slate-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+        <h3 className="font-medium text-slate-900 group-hover:text-[var(--color-link)] dark:text-white">
           {title}
         </h3>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">

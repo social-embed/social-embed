@@ -7,9 +7,9 @@ export function DemoWidgetsPlaygroundBrowse() {
   return (
     <div className="space-y-8 p-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
           Playground Widgets
-        </h2>
+        </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Compact, responsive playground widgets for testing embeds and URL
           transformations.

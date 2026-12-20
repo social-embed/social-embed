@@ -42,30 +42,23 @@ import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
 <style>
   .playground-wrapper {
     margin-top: 1.5rem;
-    min-height: 649px;
+    margin-bottom: 1.25rem;
+    min-height: 600px;
   }
 
   @media (min-width: 640px) {
     .playground-wrapper {
-      min-height: 550px;
+      min-height: 500px;
     }
   }
 
   @media (min-width: 1024px) {
     .playground-wrapper {
-      min-height: 587px;
+      min-height: 540px;
     }
   }
 
   .playground-wrapper :global(.playground-content) {
-    background: var(--color-slate-100);
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-    border: 1px solid var(--color-slate-200);
-  }
-
-  :global([data-theme="dark"]) .playground-wrapper :global(.playground-content) {
-    background: var(--color-slate-800);
-    border-color: var(--color-slate-700);
+    padding: 0;
   }
 </style>

@@ -21,7 +21,7 @@ const afterCode = `<o-embed
 ></o-embed>`;
 
 const trustSignals = [
-  "YouTube, Vimeo, Spotify, Loom & more",
+  "TypeScript native",
   "No API key or backend",
   "Zero dependencies (~2 kB lib)",
   "~10 kB Web Component",
@@ -46,13 +46,13 @@ const description =
       <div class="flex flex-wrap justify-center gap-3">
         <a
           href="/getting-started/"
-          class="inline-flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium border border-transparent hover:bg-indigo-700 transition-colors"
+          class="inline-flex items-center gap-1.5 bg-[var(--color-accent-bg)] hover:bg-[var(--color-accent-bg-hover)] text-white px-4 py-2.5 [@media(pointer:coarse)]:min-h-[44px] rounded-lg text-sm font-medium border border-transparent transition-colors"
         >
           Get started <span aria-hidden="true">&rarr;</span>
         </a>
         <a
           href="/how-it-works/"
-          class="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 px-4 py-2.5 rounded-lg text-sm font-medium border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
+          class="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300 px-4 py-2.5 [@media(pointer:coarse)]:min-h-[44px] rounded-lg text-sm font-medium border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors"
         >
           How it works
         </a>
@@ -79,7 +79,7 @@ const description =
     <!-- Before / After comparison -->
     <section aria-label="Before and after comparison" class="max-w-2xl lg:max-w-none mx-auto mb-12">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-        <div class="code-compare-card flex flex-col rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950 overflow-hidden">
+        <div class="code-compare-card flex flex-col rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-950 overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
             <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
               Before: raw iframe HTML
@@ -90,7 +90,7 @@ const description =
           </div>
         </div>
 
-        <div class="code-compare-card flex flex-col rounded-xl border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-slate-950 overflow-hidden">
+        <div class="code-compare-card flex flex-col rounded-lg border border-indigo-300/90 dark:border-indigo-500/45 bg-white dark:bg-slate-950 overflow-hidden">
           <div class="flex items-center justify-between px-4 py-2 border-b border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/40">
             <p class="m-0 text-xs font-medium text-indigo-800 dark:text-indigo-200">
               Store <code class="font-mono">&lt;o-embed&gt;</code> in backend
@@ -125,7 +125,7 @@ const description =
       <!-- Live rendered output of the After tag above -->
       <div
         id="rendered-output"
-        class="mt-5 lg:mt-6 max-w-2xl mx-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/70 overflow-hidden"
+        class="mt-5 lg:mt-6 max-w-2xl mx-auto rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/70 overflow-hidden"
       >
         <div class="flex items-center justify-between gap-2 px-4 py-2 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/80">
           <p class="m-0 text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -234,7 +234,7 @@ const description =
         <div class="min-h-[430px] sm:min-h-[647px] lg:min-h-[669px] xl:min-h-[647px]">
           <MiniPlayground client:only="react" className="h-full" codeHeight="220px" iframeHeight="340px" />
           <noscript>
-            <p class="p-4 text-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl">
+            <p class="p-4 text-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg">
               Enable JavaScript to use the interactive playground, or browse the <a href="/wc/providers/youtube/" class="text-[var(--color-link)] underline">provider examples</a>.
             </p>
           </noscript>
@@ -280,14 +280,14 @@ const description =
             Extract IDs, generate embed URLs, detect providers.
           </p>
         </div>
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[256px] sm:min-h-[220px] lg:min-h-[246px] xl:min-h-[234px]">
+        <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[256px] sm:min-h-[220px] lg:min-h-[246px] xl:min-h-[234px]">
           <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5">
             <code class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
               @social-embed/lib
             </code>
             <a
               href="/lib/playground/"
-              class="text-xs font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline"
+              class="inline-flex items-center [@media(pointer:coarse)]:min-h-[44px] text-xs font-medium text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:underline"
             >
               Full playground <span aria-hidden="true">&rarr;</span>
             </a>

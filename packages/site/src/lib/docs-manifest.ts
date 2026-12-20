@@ -59,7 +59,7 @@ export function apiReferenceRecords(origin: string): DocPageRecord[] {
   return [
     {
       description:
-        "Source-generated API reference for @social-embed/lib universal functions, registry types, and provider helpers.",
+        "API reference for @social-embed/lib universal functions, registry types, and provider helpers.",
       headings: LIB_API_BUCKETS.map((b) => ({
         id: b.id,
         level: 2,
@@ -74,7 +74,7 @@ export function apiReferenceRecords(origin: string): DocPageRecord[] {
     },
     {
       description:
-        "Source-generated API reference for <o-embed> attributes, properties, slots, CSS custom properties, core methods, and provider renderers.",
+        "API reference for <o-embed> attributes, properties, slots, CSS custom properties, core methods, and provider renderers.",
       headings: WC_API_BUCKETS.map((b) => ({
         id: b.id,
         level: 2,
