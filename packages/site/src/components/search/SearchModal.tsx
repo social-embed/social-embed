@@ -325,7 +325,7 @@ export function SearchModal({
           : "";
 
   return (
-    <div className="search-modal-content flex flex-col max-h-full">
+    <div className="search-modal-content flex flex-1 min-h-0 flex-col max-h-full">
       {/* Persistent polite live region so screen readers hear loading, empty, error, and result updates */}
       <div
         aria-atomic="true"
