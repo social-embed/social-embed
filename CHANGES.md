@@ -19,6 +19,7 @@ _Edited: this section was headed "0.1 (unreleased)". A duplicate "Minimum Node.j
   - Enables automatic type checking during test runs
   - Ensures type safety across the codebase without separate type-check steps
   - Improved developer experience with fewer manual steps
+- **API reference**: Split the `@social-embed/lib` and `@social-embed/wc` API reference into per-symbol pages grouped by provider, with a dedicated API sidebar, live `<o-embed>` previews, Markdown and `{@link}` interlinking, and MDN/TypeScript/Lit built-in type links ([#88](https://github.com/social-embed/social-embed/pull/88))
 
 ### Development
 
