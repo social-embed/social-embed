@@ -129,7 +129,7 @@ export function DemoLayout({
     <div className="flex h-full min-h-0">
       {/* Sidebar */}
       <div className="hidden w-56 shrink-0 border-r border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50 md:block">
-        <div className="sticky top-0 flex h-full flex-col overflow-y-auto p-4">
+        <div className="se-scroll sticky top-0 flex h-full flex-col overflow-y-auto overscroll-contain p-4">
           <p className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
             {title}
           </p>
@@ -181,7 +181,7 @@ export function DemoLayout({
 
         {/* Main content */}
         <main
-          className="min-h-0 flex-1 overflow-y-auto"
+          className="se-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
           id="main-content"
           tabIndex={-1}
         >

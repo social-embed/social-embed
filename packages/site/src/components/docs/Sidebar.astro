@@ -150,8 +150,6 @@ try {
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
-      scrollbar-width: auto;
-      scrollbar-color: auto;
       padding-inline: 0.25rem 0.75rem;
       margin-inline: -0.25rem -0.75rem;
       padding-bottom: 2rem;
@@ -222,6 +220,8 @@ try {
     background: var(--nav-panel-bg);
     max-height: min(22rem, calc(100dvh - 9.5rem));
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
 
   .sidebar-switcher-group {
@@ -293,48 +293,6 @@ try {
   @media (prefers-reduced-motion: reduce) {
     .sidebar-switcher-caret {
       transition: none;
-    }
-  }
-
-  /* Custom scrollbar */
-  .sidebar-links::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  .sidebar-links::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .sidebar-links::-webkit-scrollbar-thumb {
-    background: var(--color-slate-300);
-    border-radius: 2px;
-  }
-
-  :global([data-theme="dark"]) .sidebar-links::-webkit-scrollbar-thumb {
-    background: var(--color-slate-600);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme="light"]))
-      .sidebar-links::-webkit-scrollbar-thumb {
-      background: var(--color-slate-600);
-    }
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .sidebar-links {
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-slate-300) transparent;
-    }
-
-    :global([data-theme="dark"]) .sidebar-links {
-      scrollbar-color: var(--color-slate-600) transparent;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :global(:root:not([data-theme="light"])) .sidebar-links {
-        scrollbar-color: var(--color-slate-600) transparent;
-      }
     }
   }
 </style>

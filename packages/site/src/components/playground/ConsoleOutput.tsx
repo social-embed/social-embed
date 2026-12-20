@@ -148,7 +148,7 @@ export function ConsoleOutput({
 
       {/* Log entries - only show when open */}
       {isOpen && (
-        <div className="flex-1 overflow-auto p-2 font-mono text-xs">
+        <div className="se-scroll flex-1 overflow-auto overscroll-contain p-2 font-mono text-xs">
           {logs.length === 0 ? (
             <div className="text-slate-600 dark:text-slate-400 italic">
               Console output will appear here...

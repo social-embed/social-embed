@@ -1131,57 +1131,9 @@ ul.api-member-list > li:is(:hover, :focus-within) .api-mark {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    scrollbar-width: auto;
-    scrollbar-color: auto;
     padding-inline: 2px 0.75rem;
     margin-inline: 0 -0.75rem;
     padding-bottom: 1rem;
-  }
-
-  .sidebar-left > .api-nav > .api-nav-tree::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  .sidebar-left > .api-nav > .api-nav-tree::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .sidebar-left > .api-nav > .api-nav-tree::-webkit-scrollbar-thumb {
-    background: var(--color-slate-300);
-    border-radius: 2px;
-  }
-
-  [data-theme="dark"]
-    .sidebar-left
-    > .api-nav
-    > .api-nav-tree::-webkit-scrollbar-thumb {
-    background: var(--color-slate-600);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"])
-      .sidebar-left
-      > .api-nav
-      > .api-nav-tree::-webkit-scrollbar-thumb {
-      background: var(--color-slate-600);
-    }
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .sidebar-left > .api-nav > .api-nav-tree {
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-slate-300) transparent;
-    }
-
-    [data-theme="dark"] .sidebar-left > .api-nav > .api-nav-tree {
-      scrollbar-color: var(--color-slate-600) transparent;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .sidebar-left > .api-nav > .api-nav-tree {
-        scrollbar-color: var(--color-slate-600) transparent;
-      }
-    }
   }
 }
 

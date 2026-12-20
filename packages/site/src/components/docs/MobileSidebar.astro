@@ -89,8 +89,8 @@ const customSidebarHtml = Astro.slots.has("default")
     transform: translateX(-100%);
     transition: transform 0.3s ease, visibility 0s linear 0.3s;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
     border-right: 1px solid var(--nav-border);
   }
 

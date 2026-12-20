@@ -298,7 +298,7 @@ export function OutputDisplay({
               </span>
               <CopyButton label="usage snippet" value={snippet} />
             </div>
-            <pre className="m-0 p-2.5 rounded-md bg-white dark:bg-slate-950 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
+            <pre className="se-scroll-code m-0 p-2.5 rounded-md bg-white dark:bg-slate-950 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
               <code>{snippet}</code>
             </pre>
           </div>

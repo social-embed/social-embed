@@ -198,6 +198,8 @@
   --search-mark-bg: color-mix(in oklch, var(--color-link), white 60%);
   --search-breadcrumb: var(--color-slate-600);
   --search-subresult-bg: var(--color-slate-50);
+  --se-scrollbar-thumb: var(--color-slate-300);
+  --se-scrollbar-thumb-hover: var(--color-slate-400);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -205,6 +207,8 @@
     color-scheme: dark;
     scrollbar-color: var(--control-border) transparent;
 
+    --se-scrollbar-thumb: var(--color-slate-600);
+    --se-scrollbar-thumb-hover: var(--color-slate-500);
     --color-panel-bg: var(--color-slate-900);
     --color-code-surface: var(--color-slate-950);
     --color-panel-header: var(--color-slate-800);
@@ -261,6 +265,8 @@
   color-scheme: dark;
   scrollbar-color: var(--control-border) transparent;
 
+  --se-scrollbar-thumb: var(--color-slate-600);
+  --se-scrollbar-thumb-hover: var(--color-slate-500);
   --color-panel-bg: var(--color-slate-900);
   --color-code-surface: var(--color-slate-950);
   --color-panel-header: var(--color-slate-800);
@@ -364,6 +370,8 @@
   --search-mark-bg: color-mix(in oklch, var(--color-link), white 60%);
   --search-breadcrumb: var(--color-slate-600);
   --search-subresult-bg: var(--color-slate-50);
+  --se-scrollbar-thumb: var(--color-slate-300);
+  --se-scrollbar-thumb-hover: var(--color-slate-400);
 }
 
 @media (pointer: coarse) {
@@ -488,6 +496,148 @@
 
 .skip-link:focus-visible {
   transform: translateY(0);
+}
+
+/* Shared internal scrollbars: reset inherited dark-mode scrollbar-color so Blink/WebKit render arrow-free bars */
+.search-results {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sidebar-links,
+.toc,
+.api-nav-tree,
+.mobile-sidebar,
+.mobile-toc,
+.nav-picker-panel,
+.sidebar-switcher-menu,
+.search-results,
+.se-scroll,
+div.expressive-code pre,
+.cm-scroller,
+:where(.prose) pre.mermaid,
+.mermaid-viewer-viewport,
+:where(.prose) table,
+.se-scroll-code {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+.sidebar-links::-webkit-scrollbar,
+.toc::-webkit-scrollbar,
+.api-nav-tree::-webkit-scrollbar,
+.mobile-sidebar::-webkit-scrollbar,
+.mobile-toc::-webkit-scrollbar,
+.nav-picker-panel::-webkit-scrollbar,
+.sidebar-switcher-menu::-webkit-scrollbar,
+.search-results::-webkit-scrollbar,
+.se-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+div.expressive-code pre::-webkit-scrollbar,
+.cm-scroller::-webkit-scrollbar,
+:where(.prose) pre.mermaid::-webkit-scrollbar,
+.mermaid-viewer-viewport::-webkit-scrollbar,
+:where(.prose) table::-webkit-scrollbar,
+.se-scroll-code::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-links::-webkit-scrollbar-track,
+.toc::-webkit-scrollbar-track,
+.api-nav-tree::-webkit-scrollbar-track,
+.mobile-sidebar::-webkit-scrollbar-track,
+.mobile-toc::-webkit-scrollbar-track,
+.nav-picker-panel::-webkit-scrollbar-track,
+.sidebar-switcher-menu::-webkit-scrollbar-track,
+.search-results::-webkit-scrollbar-track,
+.se-scroll::-webkit-scrollbar-track,
+div.expressive-code pre::-webkit-scrollbar-track,
+.cm-scroller::-webkit-scrollbar-track,
+:where(.prose) pre.mermaid::-webkit-scrollbar-track,
+.mermaid-viewer-viewport::-webkit-scrollbar-track,
+:where(.prose) table::-webkit-scrollbar-track,
+.se-scroll-code::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-links::-webkit-scrollbar-thumb,
+.toc::-webkit-scrollbar-thumb,
+.api-nav-tree::-webkit-scrollbar-thumb,
+.mobile-sidebar::-webkit-scrollbar-thumb,
+.mobile-toc::-webkit-scrollbar-thumb,
+.nav-picker-panel::-webkit-scrollbar-thumb,
+.sidebar-switcher-menu::-webkit-scrollbar-thumb,
+.search-results::-webkit-scrollbar-thumb,
+.se-scroll::-webkit-scrollbar-thumb,
+div.expressive-code pre::-webkit-scrollbar-thumb,
+.cm-scroller::-webkit-scrollbar-thumb,
+:where(.prose) pre.mermaid::-webkit-scrollbar-thumb,
+.mermaid-viewer-viewport::-webkit-scrollbar-thumb,
+:where(.prose) table::-webkit-scrollbar-thumb,
+.se-scroll-code::-webkit-scrollbar-thumb {
+  background: var(--se-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+.sidebar-links::-webkit-scrollbar-thumb:hover,
+.toc::-webkit-scrollbar-thumb:hover,
+.api-nav-tree::-webkit-scrollbar-thumb:hover,
+.mobile-sidebar::-webkit-scrollbar-thumb:hover,
+.mobile-toc::-webkit-scrollbar-thumb:hover,
+.nav-picker-panel::-webkit-scrollbar-thumb:hover,
+.sidebar-switcher-menu::-webkit-scrollbar-thumb:hover,
+.search-results::-webkit-scrollbar-thumb:hover,
+.se-scroll::-webkit-scrollbar-thumb:hover,
+div.expressive-code pre::-webkit-scrollbar-thumb:hover,
+.cm-scroller::-webkit-scrollbar-thumb:hover,
+:where(.prose) pre.mermaid::-webkit-scrollbar-thumb:hover,
+.mermaid-viewer-viewport::-webkit-scrollbar-thumb:hover,
+:where(.prose) table::-webkit-scrollbar-thumb:hover,
+.se-scroll-code::-webkit-scrollbar-thumb:hover {
+  background: var(--se-scrollbar-thumb-hover);
+}
+
+.sidebar-links::-webkit-scrollbar-corner,
+.toc::-webkit-scrollbar-corner,
+.api-nav-tree::-webkit-scrollbar-corner,
+.mobile-sidebar::-webkit-scrollbar-corner,
+.mobile-toc::-webkit-scrollbar-corner,
+.nav-picker-panel::-webkit-scrollbar-corner,
+.sidebar-switcher-menu::-webkit-scrollbar-corner,
+.search-results::-webkit-scrollbar-corner,
+.se-scroll::-webkit-scrollbar-corner,
+div.expressive-code pre::-webkit-scrollbar-corner,
+.cm-scroller::-webkit-scrollbar-corner,
+:where(.prose) pre.mermaid::-webkit-scrollbar-corner,
+.mermaid-viewer-viewport::-webkit-scrollbar-corner,
+:where(.prose) table::-webkit-scrollbar-corner,
+.se-scroll-code::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar-links,
+  .toc,
+  .api-nav-tree,
+  .mobile-sidebar,
+  .mobile-toc,
+  .nav-picker-panel,
+  .sidebar-switcher-menu,
+  .search-results,
+  .se-scroll,
+  div.expressive-code pre,
+  .cm-scroller,
+  :where(.prose) pre.mermaid,
+  .mermaid-viewer-viewport,
+  :where(.prose) table,
+  .se-scroll-code {
+    scrollbar-width: thin;
+    scrollbar-color: var(--se-scrollbar-thumb) transparent;
+  }
 }
 
 /* Mermaid inline figure wrapper & Full view zoom viewer (adapted from gp-sphinx / parataxic) */
@@ -830,6 +980,7 @@ html:has(.mermaid-viewer[open]) {
   color: var(--nav-text);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .nav-picker[data-enhanced] > .nav-picker-panel {
