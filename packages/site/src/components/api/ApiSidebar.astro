@@ -100,10 +100,11 @@ const kindLabel = (kind: string): string =>
     </a>
 
     {buckets.map((bucket) => {
+      const showChildren = pkg === "lib" || bucket.id === "types";
       const hasCurrent = bucket.pages.some(
         (page) =>
           normalizedCurrent === page.href ||
-          (pkg === "lib" &&
+          (showChildren &&
             (page.members?.some((m) => normalizedCurrent === m.href) ?? false)),
       );
       const openByDefault = isOverview || hasCurrent;
@@ -156,7 +157,7 @@ const kindLabel = (kind: string): string =>
                     <span class="api-nav-name">{page.name}</span>
                     <span class="sr-only"> ({kindLabel(page.kind)})</span>
                   </a>
-                  {pkg === "lib" && page.members && page.members.length > 0 && (
+                  {showChildren && page.members && page.members.length > 0 && (
                     <ul
                       class:list={[
                         "api-nav-children",

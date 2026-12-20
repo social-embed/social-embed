@@ -99,7 +99,8 @@
   --mk-hue: var(--mark-types-hue);
 }
 
-.api-kind-interface {
+.api-kind-interface,
+.api-kind-type {
   --mk-bg: var(--mark-traits-bg);
   --mk-fg: var(--mark-traits-fg);
   --mk-hue: var(--mark-traits-hue);

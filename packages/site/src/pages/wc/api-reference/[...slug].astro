@@ -26,9 +26,13 @@ const { page } = Astro.props;
 const keyword =
   page.kind === "class"
     ? "class"
-    : page.kind === "const"
-      ? "static"
-      : undefined;
+    : page.kind === "interface"
+      ? "interface"
+      : page.kind === "type"
+        ? "type"
+        : page.kind === "const"
+          ? "static"
+          : undefined;
 
 const ownerHref = page.owner
   ? API_SYMBOL_LINKS.get(page.owner)?.href
@@ -101,7 +105,7 @@ const frontmatter = {
       contextOwner={page.owner ?? page.name}
       currentHref={Astro.url.pathname}
       defaultValue={page.defaultValue}
-      exampleLang="html"
+      exampleLang={page.bucketId === "types" ? "ts" : "html"}
       examples={page.examples}
       keyword={keyword}
       kind={page.kind}

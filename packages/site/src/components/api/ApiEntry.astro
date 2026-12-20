@@ -134,7 +134,7 @@ const HeaderTag = hasBody ? "dt" : "div";
         )}
         {!showParamsInSig && valueType && (
           <>
-            <span class="api-sig-punct">: </span>
+            <span class="api-sig-punct">{kind === "type" ? " = " : ": "}</span>
             <ApiType type={valueType} symbolLinks={symbolLinks} builtins />
           </>
         )}

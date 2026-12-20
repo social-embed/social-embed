@@ -112,6 +112,17 @@ interface RawApiModel {
     }>;
     summary: string;
     tagName: string;
+    types?: Array<{
+      examples?: RawExample[];
+      kind: "interface" | "type";
+      members?: RawApiMember[];
+      name: string;
+      remarks?: string;
+      signature: string;
+      source?: ApiSourceRef;
+      summary: string;
+      valueType?: string;
+    }>;
   };
 }
 
@@ -126,7 +137,8 @@ export type ApiKind =
   | "interface"
   | "method"
   | "property"
-  | "slot";
+  | "slot"
+  | "type";
 
 export interface ApiParam {
   description: string;
@@ -208,6 +220,7 @@ const KIND_RANK: Record<ApiKind, number> = {
   method: 3,
   property: 5,
   slot: 8,
+  type: 1,
 };
 
 const PRIMARY_OBJECT_NAMES = new Set([
@@ -363,6 +376,7 @@ function buildWcCatalog(): {
     { id: "slots", label: "Slots" },
     { id: "css-properties", label: "CSS custom properties" },
     { id: "methods", label: "Core methods" },
+    { id: "types", label: "Types" },
     ...PROVIDER_ORDER.map((p) => ({
       id: `provider-${p.id}`,
       label: p.label,
@@ -549,6 +563,59 @@ function buildWcCatalog(): {
   }
 
   elementMembers.sort(compareByElementOrder);
+
+  for (const t of wc.types ?? []) {
+    const slug = `types/${t.name}`;
+    const href = `/wc/api-reference/${slug}/`;
+    const memberPages: ApiSymbolPage[] = (t.members ?? []).map((m) => {
+      const mSlug = `${slug}/${m.name}`;
+      const mKind: ApiKind = m.kind === "method" ? "method" : "property";
+      return {
+        bucketId: "types",
+        bucketLabel: "Types",
+        examples: normalizeExamples(m.examples, "ts"),
+        href: `/wc/api-reference/${mSlug}/`,
+        kind: mKind,
+        name: m.name,
+        owner: t.name,
+        params: m.params ?? [],
+        pkg: "wc" as const,
+        qualifiedName: `${t.name}.${m.name}`,
+        remarks: m.remarks,
+        returns: m.returns,
+        returnType: m.returnType,
+        signature: m.signature,
+        slug: mSlug,
+        source: m.source,
+        summary: m.description,
+        throws: m.throws,
+        valueType: m.valueType,
+      };
+    });
+    memberPages.sort(compareByElementOrder);
+
+    const typePage: ApiSymbolPage = {
+      bucketId: "types",
+      bucketLabel: "Types",
+      examples: normalizeExamples(t.examples, "ts"),
+      href,
+      kind: t.kind,
+      ...(memberPages.length > 0 ? { members: memberPages } : {}),
+      name: t.name,
+      params: [],
+      pkg: "wc",
+      qualifiedName: t.name,
+      remarks: t.remarks,
+      signature: t.signature,
+      slug,
+      source: t.source,
+      summary: t.summary,
+      valueType: t.valueType,
+    };
+
+    getOrThrowBucket(bucketMap, "types").pages.push(typePage);
+    allPages.push(typePage, ...memberPages);
+  }
 
   const elementPage: ApiSymbolPage = {
     bucketId: "element",

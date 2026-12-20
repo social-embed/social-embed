@@ -30,9 +30,11 @@ const keyword =
       ? "class"
       : page.kind === "interface"
         ? "interface"
-        : page.kind === "const"
-          ? "const"
-          : undefined;
+        : page.kind === "type"
+          ? "type"
+          : page.kind === "const"
+            ? "const"
+            : undefined;
 
 const ownerHref = page.owner
   ? API_SYMBOL_LINKS.get(page.owner)?.href

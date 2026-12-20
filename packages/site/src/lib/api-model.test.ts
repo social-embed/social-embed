@@ -53,5 +53,13 @@ describe("api-model.json", () => {
       "--social-embed-iframe-height",
       "--social-embed-iframe-width",
     ]);
+    const dimensions = apiModel.wc.types.find((t) => t.name === "Dimensions");
+    expect(dimensions?.kind).toBe("interface");
+    expect(dimensions?.members.map((m) => m.name).sort()).toEqual([
+      "height",
+      "heightWithUnits",
+      "width",
+      "widthWithUnits",
+    ]);
   });
 });

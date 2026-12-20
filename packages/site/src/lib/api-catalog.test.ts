@@ -38,6 +38,16 @@ describe("api-catalog", () => {
 
     const element = WC_API_BUCKETS.find((b) => b.id === "element");
     expect(element?.pages[0]?.name).toBe("OEmbedElement");
+
+    const types = WC_API_BUCKETS.find((b) => b.id === "types");
+    expect(types?.pages.map((p) => p.name)).toContain("Dimensions");
+    const dimensions = types?.pages.find((p) => p.name === "Dimensions");
+    expect(dimensions?.members?.map((m) => m.name).sort()).toEqual([
+      "height",
+      "heightWithUnits",
+      "width",
+      "widthWithUnits",
+    ]);
   });
 
   it("gives every page a unique canonical href and links owner members", () => {
@@ -51,6 +61,15 @@ describe("api-catalog", () => {
     );
     expect(API_SYMBOL_LINKS.get("--social-embed-iframe-width")?.href).toBe(
       "/wc/api-reference/css-properties/social-embed-iframe-width/",
+    );
+    expect(API_SYMBOL_LINKS.get("Dimensions")?.href).toBe(
+      "/wc/api-reference/types/Dimensions/",
+    );
+    expect(API_SYMBOL_LINKS.get("Dimensions.width")?.href).toBe(
+      "/wc/api-reference/types/Dimensions/width/",
+    );
+    expect(API_SYMBOL_LINKS.get("widthWithUnits")?.href).toBe(
+      "/wc/api-reference/types/Dimensions/widthWithUnits/",
     );
   });
 

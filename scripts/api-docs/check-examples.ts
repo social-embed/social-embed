@@ -83,6 +83,13 @@ interface ApiModelSubset {
       remarks?: string;
     }>;
     summary?: string;
+    types?: Array<{
+      examples?: DocExample[];
+      members?: ApiModelMember[];
+      name: string;
+      remarks?: string;
+      summary?: string;
+    }>;
   };
 }
 
@@ -332,6 +339,20 @@ for (const method of model.wc.methods) {
   }
   collectFencedFromProse(method.description, `wc:method:${method.name}`);
   collectFencedFromProse(method.remarks, `wc:method:${method.name}@remarks`);
+}
+for (const t of model.wc.types ?? []) {
+  collectFencedFromProse(t.summary, `wc:type:${t.name}`);
+  collectFencedFromProse(t.remarks, `wc:type:${t.name}@remarks`);
+  for (const member of t.members ?? []) {
+    collectFencedFromProse(
+      member.description,
+      `wc:type:${t.name}.${member.name}`,
+    );
+    collectFencedFromProse(
+      member.remarks,
+      `wc:type:${t.name}.${member.name}@remarks`,
+    );
+  }
 }
 
 // 2. Collect README + docs HTML `<o-embed>` attribute validation.

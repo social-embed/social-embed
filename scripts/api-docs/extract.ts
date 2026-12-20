@@ -38,7 +38,7 @@ export interface LibExportEntry {
   anchor: string;
   examples: DocExample[];
   group: string;
-  kind: "class" | "const" | "function" | "interface";
+  kind: "class" | "const" | "function" | "interface" | "type";
   members: DocMember[];
   name: string;
   params: DocParam[];
@@ -80,6 +80,19 @@ export interface WcNamedEntry {
   valueType?: string;
 }
 
+export interface WcTypeEntry {
+  anchor: string;
+  examples: DocExample[];
+  kind: "interface" | "type";
+  members: DocMember[];
+  name: string;
+  remarks?: string;
+  signature: string;
+  source: { file: string; line: number };
+  summary: string;
+  valueType?: string;
+}
+
 export interface ApiModel {
   lib: {
     exports: LibExportEntry[];
@@ -99,6 +112,7 @@ export interface ApiModel {
     staticDefaults: WcNamedEntry[];
     summary: string;
     tagName: "o-embed";
+    types: WcTypeEntry[];
   };
 }
 
@@ -176,6 +190,7 @@ function inferLibKind(
   checker: ts.TypeChecker,
 ): LibExportEntry["kind"] {
   if (decl && ts.isInterfaceDeclaration(decl)) return "interface";
+  if (decl && ts.isTypeAliasDeclaration(decl)) return "type";
   if (decl && ts.isClassDeclaration(decl)) return "class";
   if (decl && ts.isFunctionDeclaration(decl)) return "function";
   if (decl && ts.isVariableDeclaration(decl) && decl.initializer) {
@@ -344,7 +359,7 @@ function extractLibModel(): ApiModel["lib"] {
       .trim();
     const tags = sym.getJsDocTags(checker);
     const type =
-      kind === "interface"
+      kind === "interface" || kind === "type"
         ? checker.getDeclaredTypeOfSymbol(sym)
         : checker.getTypeOfSymbolAtLocation(sym, decl);
 
@@ -382,6 +397,14 @@ function extractLibModel(): ApiModel["lib"] {
       }
     } else if (kind === "interface") {
       signature = `interface ${name}`;
+    } else if (kind === "type") {
+      const typeStr = checker.typeToString(
+        type,
+        decl,
+        ts.TypeFormatFlags.NoTruncation,
+      );
+      valueType = typeStr;
+      signature = `type ${name} = ${typeStr}`;
     } else if (kind === "class") {
       signature = `class ${name}`;
     } else {
@@ -658,6 +681,58 @@ function extractWcModel(): ApiModel["wc"] {
   staticDefaults.sort((a, b) => a.name.localeCompare(b.name));
   methods.sort((a, b) => a.name.localeCompare(b.name));
 
+  const types: WcTypeEntry[] = [];
+  for (const exported of checker.getExportsOfModule(moduleSymbol)) {
+    const exportedName = exported.getName();
+    if (exportedName === "OEmbedElement") continue;
+    const sym =
+      exported.flags & ts.SymbolFlags.Alias
+        ? checker.getAliasedSymbol(exported)
+        : exported;
+    const decl = sym.valueDeclaration ?? sym.declarations?.[0];
+    if (!decl) continue;
+    if (!ts.isInterfaceDeclaration(decl) && !ts.isTypeAliasDeclaration(decl)) {
+      continue;
+    }
+    const kind: WcTypeEntry["kind"] = ts.isInterfaceDeclaration(decl)
+      ? "interface"
+      : "type";
+    const tags = sym.getJsDocTags(checker);
+    const typeRemarks = tagText(tags, "remarks");
+    const typeSummary = ts
+      .displayPartsToString(sym.getDocumentationComment(checker))
+      .trim();
+    const declaredType = checker.getDeclaredTypeOfSymbol(sym);
+    const valueType =
+      kind === "type"
+        ? checker.typeToString(
+            declaredType,
+            decl,
+            ts.TypeFormatFlags.NoTruncation,
+          )
+        : undefined;
+    const signature =
+      kind === "interface"
+        ? `interface ${exportedName}`
+        : `type ${exportedName} = ${valueType}`;
+    const members =
+      kind === "interface" ? extractMembers(declaredType, checker, decl) : [];
+
+    types.push({
+      anchor: exportedName,
+      examples: extractExamplesFromTags(tags, "ts"),
+      kind,
+      members,
+      name: exportedName,
+      ...(typeRemarks ? { remarks: typeRemarks } : {}),
+      signature,
+      source: relSource(decl),
+      summary: typeSummary,
+      ...(valueType ? { valueType } : {}),
+    });
+  }
+  types.sort((a, b) => a.name.localeCompare(b.name));
+
   const classRemarks = tagText(classTags, "remarks");
   return {
     attributes,
@@ -673,6 +748,7 @@ function extractWcModel(): ApiModel["wc"] {
     staticDefaults,
     summary,
     tagName: "o-embed",
+    types,
   };
 }
 
@@ -707,6 +783,15 @@ function validateJsDocLinks(api: ApiModel): void {
   }
   for (const c of api.wc.cssProps) {
     known.add(c.name);
+  }
+  for (const t of api.wc.types) {
+    known.add(t.name);
+    for (const m of t.members) {
+      known.add(`${t.name}.${m.name}`);
+      if (m.kind === "method") {
+        known.add(`${t.name}.${m.name}()`);
+      }
+    }
   }
 
   const linkRe = /\{@link(?:plain|code)?\s+([^}\s|]+)(?:[\s|][^}]*)?\}/g;
@@ -775,6 +860,23 @@ function validateJsDocLinks(api: ApiModel): void {
         `wc:${m.name}@param ${p.name}`,
         api.wc.className,
       );
+    }
+  }
+  for (const t of api.wc.types) {
+    checkText(t.summary, `wc:${t.name}`, t.name);
+    checkText(t.remarks, `wc:${t.name}@remarks`, t.name);
+    for (const m of t.members) {
+      checkText(m.description, `wc:${t.name}.${m.name}`, t.name);
+      checkText(m.remarks, `wc:${t.name}.${m.name}@remarks`, t.name);
+      checkText(m.returns, `wc:${t.name}.${m.name}@returns`, t.name);
+      checkText(m.throws, `wc:${t.name}.${m.name}@throws`, t.name);
+      for (const p of m.params) {
+        checkText(
+          p.description,
+          `wc:${t.name}.${m.name}@param ${p.name}`,
+          t.name,
+        );
+      }
     }
   }
   if (broken.length > 0) {

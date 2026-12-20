@@ -49,7 +49,9 @@ const showKindWord = mixed ?? new Set(members.map((m) => m.kind)).size > 1;
             ) : (
               inlineType && (
                 <span class="api-member-type">
-                  <span class="api-sig-punct">: </span>
+                  <span class="api-sig-punct">
+                    {m.kind === "type" ? " = " : ": "}
+                  </span>
                   <ApiType
                     type={inlineType}
                     symbolLinks={symbolLinks}

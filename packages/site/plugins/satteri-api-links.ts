@@ -25,6 +25,10 @@ interface ApiModelLinks {
     slots?: Array<{ name: string }>;
     staticDefaults?: Array<{ name: string; provider?: string }>;
     tagName: string;
+    types?: Array<{
+      members?: Array<{ kind?: string; name: string }>;
+      name: string;
+    }>;
   };
 }
 
@@ -93,6 +97,17 @@ function loadSymbolMap(customPath?: string): Map<string, string> {
       ? `/wc/api-reference/providers/${def.provider}/${def.name}/`
       : `/wc/api-reference/methods/${def.name}/`;
     map.set(`${model.wc.className}.${def.name}`, href);
+  }
+  for (const t of model.wc.types ?? []) {
+    const baseHref = `/wc/api-reference/types/${t.name}/`;
+    map.set(t.name, baseHref);
+    for (const m of t.members ?? []) {
+      const mHref = `/wc/api-reference/types/${t.name}/${m.name}/`;
+      map.set(`${t.name}.${m.name}`, mHref);
+      if (m.kind === "method") {
+        map.set(`${t.name}.${m.name}()`, mHref);
+      }
+    }
   }
   return map;
 }

@@ -1548,6 +1548,74 @@
       }
     ],
     "summary": "`<o-embed>` is a LitElement-based web component that automatically detects and\nrenders embeddable `<iframe>`s for media URLs, including YouTube, Vimeo, Spotify, etc.",
-    "tagName": "o-embed"
+    "tagName": "o-embed",
+    "types": [
+      {
+        "anchor": "Dimensions",
+        "examples": [],
+        "kind": "interface",
+        "members": [
+          {
+            "description": "The raw height setting (e.g. \"315\" or \"100%\").",
+            "examples": [],
+            "kind": "property",
+            "name": "height",
+            "params": [],
+            "signature": "height: string",
+            "source": {
+              "file": "packages/wc/src/OEmbedElement.ts",
+              "line": 44
+            },
+            "valueType": "string"
+          },
+          {
+            "description": "The height with explicit units (e.g. \"315px\"), if needed.",
+            "examples": [],
+            "kind": "property",
+            "name": "heightWithUnits",
+            "params": [],
+            "signature": "heightWithUnits: string | undefined",
+            "source": {
+              "file": "packages/wc/src/OEmbedElement.ts",
+              "line": 54
+            },
+            "valueType": "string | undefined"
+          },
+          {
+            "description": "The raw width setting (e.g. \"560\" or \"100%\").",
+            "examples": [],
+            "kind": "property",
+            "name": "width",
+            "params": [],
+            "signature": "width: string",
+            "source": {
+              "file": "packages/wc/src/OEmbedElement.ts",
+              "line": 39
+            },
+            "valueType": "string"
+          },
+          {
+            "description": "The width with explicit units (e.g. \"560px\"), if needed.",
+            "examples": [],
+            "kind": "property",
+            "name": "widthWithUnits",
+            "params": [],
+            "signature": "widthWithUnits: string | undefined",
+            "source": {
+              "file": "packages/wc/src/OEmbedElement.ts",
+              "line": 49
+            },
+            "valueType": "string | undefined"
+          }
+        ],
+        "name": "Dimensions",
+        "signature": "interface Dimensions",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 35
+        },
+        "summary": "Represents dimension properties (width, height) as well as their unit-infused variations."
+      }
+    ]
   }
 }
