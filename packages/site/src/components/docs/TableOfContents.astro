@@ -130,6 +130,10 @@ const { items, title = "On this page" } = Astro.props;
     top: calc(var(--nav-height) + 1rem);
     max-height: calc(100dvh - var(--nav-height) - 2rem);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
     padding-right: 1rem;
     font-size: 0.875rem;
   }
@@ -150,6 +154,29 @@ const { items, title = "On this page" } = Astro.props;
 
   :global([data-theme="dark"]) .toc::-webkit-scrollbar-thumb {
     background: var(--color-slate-600);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .toc::-webkit-scrollbar-thumb {
+      background: var(--color-slate-600);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .toc {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-slate-300) transparent;
+    }
+
+    :global([data-theme="dark"]) .toc {
+      scrollbar-color: var(--color-slate-600) transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :global(:root:not([data-theme="light"])) .toc {
+        scrollbar-color: var(--color-slate-600) transparent;
+      }
+    }
   }
 
   .toc-title {
