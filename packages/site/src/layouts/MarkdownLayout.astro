@@ -500,18 +500,18 @@ const tocItems = showToC
   }
 
   /* Link styling - exclude LinkButton which has its own styles */
-  :where(.prose) a:not(.link-button) {
+  :where(.prose a:not(.link-button)) {
     color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
-  :where(.prose) a:not(.link-button):hover {
+  :where(.prose a:not(.link-button):hover) {
     color: var(--color-link-hover);
   }
 
   /* Inline code styling - exclude Expressive Code blocks and Mermaid diagrams */
-  :where(.prose) code:not(.expressive-code *, pre *) {
+  :where(.prose code:not(.expressive-code *, pre *)) {
     font-family: var(--font-mono);
     font-size: 0.875em;
     background: var(--color-slate-100);
@@ -519,7 +519,7 @@ const tocItems = showToC
     border-radius: 0.25rem;
   }
 
-  :where([data-theme="dark"] .prose) code:not(.expressive-code *, pre *) {
+  :where([data-theme="dark"] .prose code:not(.expressive-code *, pre *)) {
     background: var(--color-slate-800);
   }
 

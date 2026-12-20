@@ -186,23 +186,34 @@
   border-end-end-radius: calc(0.25rem - 1px);
 }
 
-.api-leg--source {
+a.api-leg--source {
   --mk-bg: var(--api-header-bg);
   --mk-fg: var(--api-muted);
   --mk-hue: var(--api-ink-punct);
 
   border-color: var(--control-border, var(--api-border));
+  color: var(--mk-fg);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+a.api-leg--source:hover,
+a.api-leg--source:focus-visible {
+  --mk-bg: var(--api-header-hover);
+  --mk-fg: var(--api-ink-link);
+  --mk-hue: var(--api-ink-link);
+
+  background: var(--mk-bg);
+  color: var(--mk-fg);
+  border-color: color-mix(in srgb, var(--mk-hue) 48%, var(--api-border));
   text-decoration: none;
 }
 
-.api-leg--source:hover,
-.api-leg--source:focus-visible {
-  color: var(--api-ink-link);
-  border-color: var(--api-ink-link);
-  text-decoration: none;
-}
-
-.api-leg--source:focus-visible {
+a.api-leg--source:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
@@ -585,6 +596,12 @@ a.api-member-link {
   border-radius: calc(0.3rem - 1px) 0 0;
 }
 
+a.api-leg--source .api-leg-m {
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
 .api-corner .api-leg-w {
   border-radius: 0 calc(0.3rem - 1px) 0 0;
 }
@@ -614,6 +631,14 @@ dd.api-entry-body {
 .api-prose li {
   margin: 0.25rem 0;
   line-height: 1.55;
+}
+
+.api-prose > :first-child {
+  margin-top: 0;
+}
+
+.api-prose > :last-child {
+  margin-bottom: 0;
 }
 
 .api-rubric {
@@ -709,7 +734,8 @@ dd.api-entry-body > :last-child > :last-child > :last-child {
 dl.api-field-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.75rem 1.25rem;
+  align-items: start;
+  gap: 0.9rem 1.5rem;
   margin: 1rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid var(--api-border);
@@ -724,12 +750,10 @@ dl.api-field-list:first-child {
 dl.api-field-list > dt {
   grid-column: 1;
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--api-muted);
-  line-height: 1.75;
+  line-height: 1.55;
 }
 
 dl.api-field-list > dd {
@@ -755,7 +779,7 @@ dl.api-field-list > dd > ul > li {
 
 /* stylelint-disable-next-line no-descending-specificity -- field list item distinct from ul.api-member-list > li */
 dl.api-field-list > dd > ul > li + li {
-  margin-top: 0.6rem;
+  margin-top: 0.75rem;
 }
 
 dl.api-field-list > dd > ul > li[id] {
@@ -770,9 +794,11 @@ dl.api-field-list > dd > ul > li:target {
   margin-inline: -0.45rem;
 }
 
+dl.api-field-list code.api-param-name,
 .api-param-name {
   padding: 0;
   background: transparent;
+  border-radius: 0;
   color: var(--api-ink-name);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
   font-size: 0.875rem;
@@ -780,13 +806,15 @@ dl.api-field-list > dd > ul > li:target {
 }
 
 .api-param-doc {
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
+  color: var(--api-muted);
 }
 
 /* Related links block (wc <-> lib <-> guide) */
 .api-related-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
   gap: 0.55rem 1.25rem;
   margin: 0;
   padding: 0;
@@ -795,12 +823,10 @@ dl.api-field-list > dd > ul > li:target {
 /* stylelint-disable-next-line no-descending-specificity -- related list distinct from dl.api-field-list */
 .api-related-list > dt {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--api-muted);
-  line-height: 1.75;
+  line-height: 1.55;
 }
 
 /* stylelint-disable-next-line no-descending-specificity -- related list distinct from dl.api-field-list */
@@ -1252,6 +1278,8 @@ ul.api-member-list > li:is(:hover, :focus-within) .api-mark {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  a.api-leg--source,
+  a.api-leg--source .api-leg-m,
   .api-mark,
   .api-nav-caret,
   ul.api-member-list > li {
@@ -1271,13 +1299,13 @@ ul.api-member-list > li:is(:hover, :focus-within) .api-mark {
     border-color: CanvasText;
   }
 
-  .api-leg--source {
+  a.api-leg--source {
     border-color: LinkText;
     color: LinkText;
   }
 
-  .api-leg--source:hover,
-  .api-leg--source:focus-visible {
+  a.api-leg--source:hover,
+  a.api-leg--source:focus-visible {
     border-color: Highlight;
     color: Highlight;
   }

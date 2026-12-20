@@ -198,12 +198,11 @@ const HeaderTag = hasBody ? "dt" : "div";
                     <li id={`${anchor}.param.${p.name}`}>
                       <code class="api-param-name">{p.name}</code>
                       {p.optional && (
-                        <span class="api-sig-punct"> (optional)</span>
+                        <span class="api-sig-punct">?</span>
                       )}
                       {p.type && (
                         <>
-                          {" "}
-                          <span class="api-sig-punct" aria-hidden="true">—</span>{" "}
+                          <span class="api-sig-punct">: </span>
                           <span class="api-sig-mono">
                             <ApiType
                               type={p.type}
