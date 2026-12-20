@@ -93,7 +93,9 @@ const HeaderTag = hasBody ? "dt" : "div";
 ---
 
 <EntryTag class:list={["api-entry", member && "api-entry--member"]} id={anchor}>
-  <HeaderTag class:list={["api-sig-header", !hasBody && "api-sig-header--solo"]}>
+  <HeaderTag
+    class:list={["api-sig-header", !hasBody && "api-sig-header--solo"]}
+  >
     <div class="api-sig-layout">
       <div class="api-sig-code">
         {keyword && (
@@ -157,7 +159,9 @@ const HeaderTag = hasBody ? "dt" : "div";
             rel="noopener noreferrer"
             aria-label={`Source for ${name} on GitHub (${source?.file}, line ${source?.line})`}
           >
-            <span class="api-leg-m" aria-hidden="true">&lt;&gt;</span>
+            <span class="api-leg-m" aria-hidden="true">
+              &lt;&gt;
+            </span>
             <span class="api-leg-w">source</span>
           </a>
         )}
@@ -197,9 +201,7 @@ const HeaderTag = hasBody ? "dt" : "div";
                   {params.map((p) => (
                     <li id={`${anchor}.param.${p.name}`}>
                       <code class="api-param-name">{p.name}</code>
-                      {p.optional && (
-                        <span class="api-sig-punct">?</span>
-                      )}
+                      {p.optional && <span class="api-sig-punct">?</span>}
                       {p.type && (
                         <>
                           <span class="api-sig-punct">: </span>

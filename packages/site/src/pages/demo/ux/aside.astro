@@ -22,45 +22,50 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
 };
 ---
 
-<BaseLayout title="Aside Variants" description="Demo page for aside/admonition style variants" hideFooter noindex>
+<BaseLayout
+  title="Aside Variants"
+  description="Demo page for aside/admonition style variants"
+  hideFooter
+  noindex
+>
   <div class="demo-wrapper">
     <DemoLayout currentPath="/demo/ux/aside" client:load>
       <div class="demo-container">
-    <div class="demo-header">
-      <h1>Aside / Admonition Variants</h1>
-    </div>
+        <div class="demo-header">
+          <h1>Aside / Admonition Variants</h1>
+        </div>
 
-    {/* Interactive Playground */}
-    <section class="playground-section">
-      <AsidePlayground client:load />
-    </section>
-
-    {/* Variant Showcase */}
-    <div class="variants-header">
-      <h2>All Variants</h2>
-      <p>Each variant with its default icon style shown across all types.</p>
-    </div>
-
-    {
-      variants.map((variant) => (
-        <section class="variant-section">
-          <div class="variant-header">
-            <h3 class="variant-title">{variant}</h3>
-            <p class="variant-desc">{variantDescriptions[variant]}</p>
-          </div>
-
-          <div class="aside-grid">
-            {types.map((type) => (
-              <AsideComponent variant={variant} type={type}>
-                This is a <strong>{type}</strong> message. It provides important
-                information to the reader with appropriate visual styling for
-                the content type.
-              </AsideComponent>
-            ))}
-          </div>
+        {/* Interactive Playground */}
+        <section class="playground-section">
+          <AsidePlayground client:load />
         </section>
-      ))
-    }
+
+        {/* Variant Showcase */}
+        <div class="variants-header">
+          <h2>All Variants</h2>
+          <p>
+            Each variant with its default icon style shown across all types.
+          </p>
+        </div>
+
+        {variants.map((variant) => (
+          <section class="variant-section">
+            <div class="variant-header">
+              <h3 class="variant-title">{variant}</h3>
+              <p class="variant-desc">{variantDescriptions[variant]}</p>
+            </div>
+
+            <div class="aside-grid">
+              {types.map((type) => (
+                <AsideComponent variant={variant} type={type}>
+                  This is a <strong>{type}</strong> message. It provides
+                  important information to the reader with appropriate visual
+                  styling for the content type.
+                </AsideComponent>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </DemoLayout>
   </div>
@@ -266,7 +271,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     color: var(--color-slate-700);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-content) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-content) {
     color: var(--color-slate-300);
   }
 
@@ -294,7 +301,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     color: var(--aside-ink);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-icon-soft) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-icon-soft) {
     background: color-mix(in oklch, var(--aside-color), transparent 72%);
     color: var(--aside-ink);
   }
@@ -307,7 +316,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-icon-solid) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-icon-solid) {
     background: var(--aside-solid-bg);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   }
@@ -336,7 +347,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     background: var(--aside-bg);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-classic) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-classic) {
     --aside-bg: color-mix(in oklch, var(--aside-color), transparent 85%);
   }
 
@@ -353,7 +366,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-refined) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-refined) {
     --aside-bg: color-mix(in oklch, var(--aside-color), transparent 85%);
     background: linear-gradient(
       to right,
@@ -375,7 +390,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
       inset 0 1px 0 rgba(255, 255, 255, 0.5);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-card) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-card) {
     background: color-mix(in oklch, var(--aside-color), transparent 88%);
     border-color: color-mix(in oklch, var(--aside-color), transparent 65%);
     box-shadow:
@@ -402,12 +419,16 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     opacity: 0.85;
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-minimal) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-minimal) {
     background: color-mix(in oklch, var(--aside-color), transparent 94%);
     border-top-color: color-mix(in oklch, var(--aside-color), white 20%);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-minimal .aside-content) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-minimal .aside-content) {
     color: var(--color-slate-400);
   }
 
@@ -424,7 +445,9 @@ const variantDescriptions: Record<(typeof variants)[number], string> = {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   }
 
-  :global([data-theme="dark"]) .playground-section :global(.aside-preview .aside-hybrid) {
+  :global([data-theme="dark"])
+    .playground-section
+    :global(.aside-preview .aside-hybrid) {
     --aside-bg: color-mix(in oklch, var(--aside-color), transparent 85%);
     background: linear-gradient(
       to right,

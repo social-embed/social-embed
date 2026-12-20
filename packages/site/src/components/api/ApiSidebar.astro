@@ -78,7 +78,9 @@ const kindLabel = (kind: string): string =>
         data-api-filter
       />
     </label>
-    <p class="api-nav-empty" data-api-empty hidden>No matching symbols.</p>
+    <p class="api-nav-empty" data-api-empty hidden>
+      No matching symbols.
+    </p>
     <p
       class="sr-only"
       role="status"
@@ -97,104 +99,99 @@ const kindLabel = (kind: string): string =>
       API overview
     </a>
 
-    {
-      buckets.map((bucket) => {
-        const hasCurrent = bucket.pages.some(
-          (page) =>
-            normalizedCurrent === page.href ||
-            (pkg === "lib" &&
-              (page.members?.some((m) => normalizedCurrent === m.href) ??
-                false)),
-        );
-        const openByDefault = isOverview || hasCurrent;
-        return (
-          <details class="api-nav-bucket" open={openByDefault} data-api-bucket>
-            <summary class="api-nav-bucket-head">
-              <span class="api-nav-bucket-label">
-                <svg
-                  class="api-nav-caret"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+    {buckets.map((bucket) => {
+      const hasCurrent = bucket.pages.some(
+        (page) =>
+          normalizedCurrent === page.href ||
+          (pkg === "lib" &&
+            (page.members?.some((m) => normalizedCurrent === m.href) ?? false)),
+      );
+      const openByDefault = isOverview || hasCurrent;
+      return (
+        <details class="api-nav-bucket" open={openByDefault} data-api-bucket>
+          <summary class="api-nav-bucket-head">
+            <span class="api-nav-bucket-label">
+              <svg
+                class="api-nav-caret"
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 4 4 4-4 4" />
+              </svg>
+              <span class="api-nav-bucket-title">{bucket.label}</span>
+            </span>
+            <span class="api-nav-bucket-count">
+              {bucket.pages.length}
+              <span class="sr-only">
+                {" "}
+                {bucket.pages.length === 1 ? "symbol" : "symbols"}
+              </span>
+            </span>
+          </summary>
+          <ul class="api-nav-list">
+            {bucket.pages.map((page) => {
+              const isPageCurrent = normalizedCurrent === page.href;
+              const hasChildCurrent =
+                page.members?.some((m) => normalizedCurrent === m.href) ??
+                false;
+              return (
+                <li
+                  class="api-nav-item"
+                  data-api-item
+                  data-search={`${page.qualifiedName} ${page.kind} ${bucket.label}`.toLowerCase()}
                 >
-                  <path d="m6 4 4 4-4 4" />
-                </svg>
-                <span class="api-nav-bucket-title">{bucket.label}</span>
-              </span>
-              <span class="api-nav-bucket-count">
-                {bucket.pages.length}
-                <span class="sr-only">
-                  {" "}
-                  {bucket.pages.length === 1 ? "symbol" : "symbols"}
-                </span>
-              </span>
-            </summary>
-            <ul class="api-nav-list">
-              {bucket.pages.map((page) => {
-                const isPageCurrent = normalizedCurrent === page.href;
-                const hasChildCurrent =
-                  page.members?.some((m) => normalizedCurrent === m.href) ??
-                  false;
-                return (
-                  <li
-                    class="api-nav-item"
-                    data-api-item
-                    data-search={`${page.qualifiedName} ${page.kind} ${bucket.label}`.toLowerCase()}
+                  <a
+                    class="api-nav-row"
+                    href={page.href}
+                    aria-current={isPageCurrent ? "page" : undefined}
                   >
-                    <a
-                      class="api-nav-row"
-                      href={page.href}
-                      aria-current={isPageCurrent ? "page" : undefined}
+                    <ApiBadge kind={page.kind} compact />
+                    <span class="api-nav-name">{page.name}</span>
+                    <span class="sr-only"> ({kindLabel(page.kind)})</span>
+                  </a>
+                  {pkg === "lib" && page.members && page.members.length > 0 && (
+                    <ul
+                      class:list={[
+                        "api-nav-children",
+                        (isPageCurrent || hasChildCurrent) &&
+                          "api-nav-children--open",
+                      ]}
                     >
-                      <ApiBadge kind={page.kind} compact />
-                      <span class="api-nav-name">{page.name}</span>
-                      <span class="sr-only"> ({kindLabel(page.kind)})</span>
-                    </a>
-                    {pkg === "lib" && page.members && page.members.length > 0 && (
-                      <ul
-                        class:list={[
-                          "api-nav-children",
-                          (isPageCurrent || hasChildCurrent) &&
-                            "api-nav-children--open",
-                        ]}
-                      >
-                        {page.members.map((m) => (
-                          <li
-                            class="api-nav-item"
-                            data-api-item
-                            data-search={`${m.qualifiedName} ${m.kind} ${bucket.label}`.toLowerCase()}
+                      {page.members.map((m) => (
+                        <li
+                          class="api-nav-item"
+                          data-api-item
+                          data-search={`${m.qualifiedName} ${m.kind} ${bucket.label}`.toLowerCase()}
+                        >
+                          <a
+                            class="api-nav-row api-nav-row--child"
+                            href={m.href}
+                            aria-current={
+                              normalizedCurrent === m.href ? "page" : undefined
+                            }
                           >
-                            <a
-                              class="api-nav-row api-nav-row--child"
-                              href={m.href}
-                              aria-current={
-                                normalizedCurrent === m.href
-                                  ? "page"
-                                  : undefined
-                              }
-                            >
-                              <ApiBadge kind={m.kind} compact />
-                              <span class="api-nav-name">{m.name}</span>
-                              <span class="sr-only"> ({kindLabel(m.kind)})</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-        );
-      })
-    }
+                            <ApiBadge kind={m.kind} compact />
+                            <span class="api-nav-name">{m.name}</span>
+                            <span class="sr-only"> ({kindLabel(m.kind)})</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      );
+    })}
   </div>
 </nav>
 
@@ -229,7 +226,9 @@ const kindLabel = (kind: string): string =>
       let totalMatches = 0;
 
       for (const bucket of buckets) {
-        const items = [...bucket.querySelectorAll<HTMLElement>("[data-api-item]")];
+        const items = [
+          ...bucket.querySelectorAll<HTMLElement>("[data-api-item]"),
+        ];
         if (!q) {
           bucket.hidden = false;
           bucket.open = initialOpen.get(bucket) ?? false;
@@ -262,7 +261,8 @@ const kindLabel = (kind: string): string =>
         if (statusTimer) clearTimeout(statusTimer);
         statusTimer = setTimeout(() => {
           if (!q) status.textContent = "";
-          else if (totalMatches === 0) status.textContent = "No matching symbols.";
+          else if (totalMatches === 0)
+            status.textContent = "No matching symbols.";
           else
             status.textContent = `${totalMatches} matching ${totalMatches === 1 ? "symbol" : "symbols"}`;
         }, 250);

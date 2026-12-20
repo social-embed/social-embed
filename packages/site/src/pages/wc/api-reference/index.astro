@@ -30,21 +30,16 @@ const frontmatter = {
       for its signature, linked MDN/Lit types, defaults, and live examples.
     </p>
 
-    {
-      WC_API_BUCKETS.map((bucket) => (
-        <section aria-labelledby={bucket.id}>
-          <h2 class="api-section-heading" id={bucket.id}>
-            <span>{bucket.label}</span>
-            <span class="api-section-count" aria-hidden="true">
-              {bucket.pages.length}
-            </span>
-          </h2>
-          <ApiMemberList
-            members={bucket.pages}
-            symbolLinks={API_SYMBOL_LINKS}
-          />
-        </section>
-      ))
-    }
+    {WC_API_BUCKETS.map((bucket) => (
+      <section aria-labelledby={bucket.id}>
+        <h2 class="api-section-heading" id={bucket.id}>
+          <span>{bucket.label}</span>
+          <span class="api-section-count" aria-hidden="true">
+            {bucket.pages.length}
+          </span>
+        </h2>
+        <ApiMemberList members={bucket.pages} symbolLinks={API_SYMBOL_LINKS} />
+      </section>
+    ))}
   </div>
 </MarkdownLayout>

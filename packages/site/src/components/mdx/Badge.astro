@@ -16,9 +16,7 @@ interface Props {
 const { text, variant = "default", size = "small" } = Astro.props;
 ---
 
-<span class:list={["badge", `badge-${variant}`, `badge-${size}`]}>
-  {text}
-</span>
+<span class:list={["badge", `badge-${variant}`, `badge-${size}`]}>{text}</span>
 
 <style>
   .badge {

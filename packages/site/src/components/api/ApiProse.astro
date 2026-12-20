@@ -26,40 +26,61 @@ const { self: ApiProse } = Astro;
 ---
 
 <div class="api-prose">
-  {
-    blocks.map((block) => {
-      if (block.kind === "p") {
-        return (
-          <p>
-            <ApiDoc
-              text={block.text}
-              symbolLinks={symbolLinks}
-              contextOwner={contextOwner}
-              currentHref={currentHref}
-              linkSymbols={linkSymbols}
-            />
-          </p>
-        );
-      }
-      if (block.kind === "rubric") {
-        return <p class="api-rubric">{block.text}</p>;
-      }
-      if (block.kind === "code") {
-        return (
-          <div class="api-prose-code">
-            <Code code={block.code} lang={block.lang || "text"} title="" />
-          </div>
-        );
-      }
-      if (block.kind === "table") {
-        return (
-          <div class="table-scroll">
-            <table>
-              <thead>
+  {blocks.map((block) => {
+    if (block.kind === "p") {
+      return (
+        <p>
+          <ApiDoc
+            text={block.text}
+            symbolLinks={symbolLinks}
+            contextOwner={contextOwner}
+            currentHref={currentHref}
+            linkSymbols={linkSymbols}
+          />
+        </p>
+      );
+    }
+    if (block.kind === "rubric") {
+      return <p class="api-rubric">{block.text}</p>;
+    }
+    if (block.kind === "code") {
+      return (
+        <div class="api-prose-code">
+          <Code code={block.code} lang={block.lang || "text"} title="" />
+        </div>
+      );
+    }
+    if (block.kind === "table") {
+      return (
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {block.head.map((cell, n) => (
+                  <th
+                    scope="col"
+                    style={
+                      block.align[n]
+                        ? `text-align: ${block.align[n]}`
+                        : undefined
+                    }
+                  >
+                    <ApiDoc
+                      text={cell}
+                      symbolLinks={symbolLinks}
+                      contextOwner={contextOwner}
+                      currentHref={currentHref}
+                      linkSymbols={linkSymbols}
+                    />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row) => (
                 <tr>
-                  {block.head.map((cell, n) => (
-                    <th
-                      scope="col"
+                  {row.map((cell, n) => (
+                    <td
                       style={
                         block.align[n]
                           ? `text-align: ${block.align[n]}`
@@ -73,62 +94,39 @@ const { self: ApiProse } = Astro;
                         currentHref={currentHref}
                         linkSymbols={linkSymbols}
                       />
-                    </th>
+                    </td>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {block.rows.map((row) => (
-                  <tr>
-                    {row.map((cell, n) => (
-                      <td
-                        style={
-                          block.align[n]
-                            ? `text-align: ${block.align[n]}`
-                            : undefined
-                        }
-                      >
-                        <ApiDoc
-                          text={cell}
-                          symbolLinks={symbolLinks}
-                          contextOwner={contextOwner}
-                          currentHref={currentHref}
-                          linkSymbols={linkSymbols}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
-      }
-      const List = block.kind === "ol" ? "ol" : "ul";
-      return (
-        <List start={block.kind === "ol" ? block.start : undefined}>
-          {block.items.map((item) => (
-            <li>
-              <ApiDoc
-                text={item.text}
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+    const List = block.kind === "ol" ? "ol" : "ul";
+    return (
+      <List start={block.kind === "ol" ? block.start : undefined}>
+        {block.items.map((item) => (
+          <li>
+            <ApiDoc
+              text={item.text}
+              symbolLinks={symbolLinks}
+              contextOwner={contextOwner}
+              currentHref={currentHref}
+              linkSymbols={linkSymbols}
+            />
+            {item.children.length > 0 && (
+              <ApiProse
+                items={item.children}
                 symbolLinks={symbolLinks}
                 contextOwner={contextOwner}
                 currentHref={currentHref}
                 linkSymbols={linkSymbols}
               />
-              {item.children.length > 0 && (
-                <ApiProse
-                  items={item.children}
-                  symbolLinks={symbolLinks}
-                  contextOwner={contextOwner}
-                  currentHref={currentHref}
-                  linkSymbols={linkSymbols}
-                />
-              )}
-            </li>
-          ))}
-        </List>
-      );
-    })
-  }
+            )}
+          </li>
+        ))}
+      </List>
+    );
+  })}
 </div>

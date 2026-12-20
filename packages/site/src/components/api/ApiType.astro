@@ -19,15 +19,23 @@ function externalSourceLabel(title?: string): string {
 }
 ---
 
-<span class="api-type">{
-  tokens.map((tok) =>
+<span class="api-type">
+  {tokens.map((tok) =>
     tok.kind === "link" && tok.href ? (
       <a
-        class:list={["api-type-link", tok.external && "api-type-link--external"]}
+        class:list={[
+          "api-type-link",
+          tok.external && "api-type-link--external",
+        ]}
         href={tok.href}
         rel={tok.external ? "noopener noreferrer" : undefined}
         title={tok.title}
-      >{tok.text}{tok.external && <span class="sr-only"> ({externalSourceLabel(tok.title)})</span>}</a>
+      >
+        {tok.text}
+        {tok.external && (
+          <span class="sr-only"> ({externalSourceLabel(tok.title)})</span>
+        )}
+      </a>
     ) : tok.kind === "keyword" ? (
       <span class="api-type-kw">{tok.text}</span>
     ) : tok.kind === "string" ? (
@@ -37,5 +45,5 @@ function externalSourceLabel(title?: string): string {
     ) : (
       <span class="api-sig-punct">{tok.text}</span>
     ),
-  )
-}</span>
+  )}
+</span>

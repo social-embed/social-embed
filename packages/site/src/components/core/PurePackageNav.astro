@@ -108,10 +108,13 @@ const iconPaths: Record<string, string> = {
             isWcSection ? headingActiveClass : headingInactiveClass,
           ]}
         >
-          <span class="block md:hidden">wc<span class="sr-only"> (Web Component)</span></span>
+          <span class="block md:hidden">
+            wc<span class="sr-only"> (Web Component)</span>
+          </span>
           <span class="hidden md:block lg:hidden">web component</span>
           <span class="hidden lg:inline-flex items-baseline gap-[0.3em]">
-            <code>&lt;o-embed&gt;</code><span>component</span>
+            <code>&lt;o-embed&gt;</code>
+            <span>component</span>
           </span>
           <span class="sr-only"> documentation menu</span>
           <svg
@@ -136,31 +139,29 @@ const iconPaths: Record<string, string> = {
             <span class="nav-picker-pkg">@social-embed/wc</span>
           </div>
           <div class="nav-picker-grid">
-            {
-              wcLinks.map((link) => (
-                <a
-                  href={link.href}
-                  class="nav-picker-option"
-                  data-picker-option
-                  aria-current={currentAttr(link.href)}
+            {wcLinks.map((link) => (
+              <a
+                href={link.href}
+                class="nav-picker-option"
+                data-picker-option
+                aria-current={currentAttr(link.href)}
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d={iconPaths[link.icon]} />
-                  </svg>
-                  <span>{link.label}</span>
-                </a>
-              ))
-            }
+                  <path d={iconPaths[link.icon]} />
+                </svg>
+                <span>{link.label}</span>
+              </a>
+            ))}
           </div>
           <div class="nav-picker-footer">
             <a
@@ -201,7 +202,9 @@ const iconPaths: Record<string, string> = {
             isLibSection ? headingActiveClass : headingInactiveClass,
           ]}
         >
-          <span class="block md:hidden">lib<span class="sr-only"> (library)</span></span>
+          <span class="block md:hidden">
+            lib<span class="sr-only"> (library)</span>
+          </span>
           <span class="hidden md:block">library</span>
           <span class="sr-only"> documentation menu</span>
           <svg
@@ -226,31 +229,29 @@ const iconPaths: Record<string, string> = {
             <span class="nav-picker-pkg">@social-embed/lib</span>
           </div>
           <div class="nav-picker-grid">
-            {
-              libLinks.map((link) => (
-                <a
-                  href={link.href}
-                  class="nav-picker-option"
-                  data-picker-option
-                  aria-current={currentAttr(link.href)}
+            {libLinks.map((link) => (
+              <a
+                href={link.href}
+                class="nav-picker-option"
+                data-picker-option
+                aria-current={currentAttr(link.href)}
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d={iconPaths[link.icon]} />
-                  </svg>
-                  <span>{link.label}</span>
-                </a>
-              ))
-            }
+                  <path d={iconPaths[link.icon]} />
+                </svg>
+                <span>{link.label}</span>
+              </a>
+            ))}
           </div>
           <div class="nav-picker-footer">
             <a
@@ -350,7 +351,9 @@ const iconPaths: Record<string, string> = {
     font-size: 0.9375rem;
     line-height: 1.25;
     white-space: nowrap;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
   }
 
   .nav-heading:active,

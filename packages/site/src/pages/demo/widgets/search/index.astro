@@ -8,125 +8,138 @@ import { SearchModal } from "../../../../components/search/SearchModal";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Search Demo" description="Test the custom search modal component" hideFooter noindex>
+<BaseLayout
+  title="Search Demo"
+  description="Test the custom search modal component"
+  hideFooter
+  noindex
+>
   <div class="demo-container">
     <DemoLayout currentPath="/demo/widgets/search" client:only="react">
       <div class="demo-page">
-    <header class="demo-header">
-      <h1>Search Modal Demo</h1>
-      <p class="demo-description">
-        Interactive preview of the search modal across sub-result display modes using sample documentation data.
-      </p>
-    </header>
-
-    <section class="demo-section">
-      <h2>Sub-Result Display Modes</h2>
-      <p class="section-description">
-        Three display modes for sub-results (sections within pages).
-        Try searching for <code>youtube</code> to see sub-results in each mode.
-      </p>
-
-      <div class="display-modes-grid">
-        <!-- Inline Mode (Pagefind-style) -->
-        <div class="mode-card">
-          <h3 class="mode-title">
-            Pagefind-style (<code>inline</code>)
-          </h3>
-          <p class="mode-description">
-            Always shows top 3 sub-results expanded with ⤷ prefix.
-            Sub-results are navigable with arrow keys.
+        <header class="demo-header">
+          <h1>Search Modal Demo</h1>
+          <p class="demo-description">
+            Interactive preview of the search modal across sub-result display
+            modes using sample documentation data.
           </p>
-          <div class="search-demo-container search-demo-compact">
-            <SearchModal
-              client:load
-              useMockData={true}
-              subResultsDisplay="inline"
-              navigateSections={true}
-              initialQuery="youtube"
-            />
-          </div>
-        </div>
+        </header>
 
-        <!-- Toggle Mode -->
-        <div class="mode-card">
-          <h3 class="mode-title">
-            Collapsible (<code>toggle</code>)
-          </h3>
-          <p class="mode-description">
-            Click the section count to expand/collapse sub-results.
-            Compact initial view, user-controlled expansion.
+        <section class="demo-section">
+          <h2>Sub-Result Display Modes</h2>
+          <p class="section-description">
+            Three display modes for sub-results (sections within pages). Try
+            searching for <code>youtube</code> to see sub-results in each mode.
           </p>
-          <div class="search-demo-container search-demo-compact">
-            <SearchModal
-              client:load
-              useMockData={true}
-              subResultsDisplay="toggle"
-              initialQuery="youtube"
-            />
-          </div>
-        </div>
 
-        <!-- Breadcrumbs Mode (Default, Algolia-style) -->
-        <div class="mode-card">
-          <h3 class="mode-title">
-            Algolia-style (<code>breadcrumbs</code>, default)
-          </h3>
-          <p class="mode-description">
-            Shows path like "Wc › Providers › YouTube" above title.
-            No nested sub-results, flat layout.
+          <div class="display-modes-grid">
+            <!-- Inline Mode (Pagefind-style) -->
+            <div class="mode-card">
+              <h3 class="mode-title">Pagefind-style (<code>inline</code>)</h3>
+              <p class="mode-description">
+                Always shows top 3 sub-results expanded with ⤷ prefix.
+                Sub-results are navigable with arrow keys.
+              </p>
+              <div class="search-demo-container search-demo-compact">
+                <SearchModal
+                  client:load
+                  useMockData={true}
+                  subResultsDisplay="inline"
+                  navigateSections={true}
+                  initialQuery="youtube"
+                />
+              </div>
+            </div>
+
+            <!-- Toggle Mode -->
+            <div class="mode-card">
+              <h3 class="mode-title">Collapsible (<code>toggle</code>)</h3>
+              <p class="mode-description">
+                Click the section count to expand/collapse sub-results. Compact
+                initial view, user-controlled expansion.
+              </p>
+              <div class="search-demo-container search-demo-compact">
+                <SearchModal
+                  client:load
+                  useMockData={true}
+                  subResultsDisplay="toggle"
+                  initialQuery="youtube"
+                />
+              </div>
+            </div>
+
+            <!-- Breadcrumbs Mode (Default, Algolia-style) -->
+            <div class="mode-card">
+              <h3 class="mode-title">
+                Algolia-style (<code>breadcrumbs</code>, default)
+              </h3>
+              <p class="mode-description">
+                Shows path like "Wc › Providers › YouTube" above title. No
+                nested sub-results, flat layout.
+              </p>
+              <div class="search-demo-container search-demo-compact">
+                <SearchModal
+                  client:load
+                  useMockData={true}
+                  subResultsDisplay="breadcrumbs"
+                  initialQuery="youtube"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="demo-section">
+          <h2>Keyboard Navigation with Sections</h2>
+          <p class="section-description">
+            When <code>navigateSections={true}</code> and{" "}
+            <code>subResultsDisplay="inline"</code>, arrow keys navigate into
+            individual sub-results.
           </p>
-          <div class="search-demo-container search-demo-compact">
-            <SearchModal
-              client:load
-              useMockData={true}
-              subResultsDisplay="breadcrumbs"
-              initialQuery="youtube"
-            />
+          <div class="keyboard-hints">
+            <div class="hint">
+              <kbd>↑</kbd> <kbd>↓</kbd>
+              <span>Navigate results + sub-results</span>
+            </div>
+            <div class="hint">
+              <kbd>Enter</kbd>
+              <span>Go to selected item (main or sub)</span>
+            </div>
+            <div class="hint">
+              <kbd>Ctrl</kbd>+<kbd>Home</kbd>
+              <span>Jump to first result</span>
+            </div>
+            <div class="hint">
+              <kbd>Ctrl</kbd>+<kbd>End</kbd>
+              <span>Jump to last result</span>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <section class="demo-section">
-      <h2>Keyboard Navigation with Sections</h2>
-      <p class="section-description">
-        When <code>navigateSections={true}</code> and <code>subResultsDisplay="inline"</code>,
-        arrow keys navigate into individual sub-results.
-      </p>
-      <div class="keyboard-hints">
-        <div class="hint">
-          <kbd>↑</kbd> <kbd>↓</kbd>
-          <span>Navigate results + sub-results</span>
-        </div>
-        <div class="hint">
-          <kbd>Enter</kbd>
-          <span>Go to selected item (main or sub)</span>
-        </div>
-        <div class="hint">
-          <kbd>Ctrl</kbd>+<kbd>Home</kbd>
-          <span>Jump to first result</span>
-        </div>
-        <div class="hint">
-          <kbd>Ctrl</kbd>+<kbd>End</kbd>
-          <span>Jump to last result</span>
-        </div>
-      </div>
-    </section>
+        <section class="demo-section">
+          <h2>Test Queries</h2>
+          <p class="section-description">
+            Try these queries to test different scenarios:
+          </p>
 
-    <section class="demo-section">
-      <h2>Test Queries</h2>
-      <p class="section-description">
-        Try these queries to test different scenarios:
-      </p>
-
-      <ul class="test-queries">
-        <li><code>youtube</code> - Multiple results with sub-results</li>
-        <li><code>getting started</code> - Matches title and content</li>
-        <li><code>spotify</code> - Results with theme options</li>
-        <li><code>api</code> - API reference with function docs</li>
-        <li><code>xyz123nonexistent</code> - No results (empty state)</li>
-      </ul>
-    </section>
+          <ul class="test-queries">
+            <li>
+              <code>youtube</code> - Multiple results with sub-results
+            </li>
+            <li>
+              <code>getting started</code> - Matches title and content
+            </li>
+            <li>
+              <code>spotify</code> - Results with theme options
+            </li>
+            <li>
+              <code>api</code> - API reference with function docs
+            </li>
+            <li>
+              <code>xyz123nonexistent</code> - No results (empty state)
+            </li>
+          </ul>
+        </section>
       </div>
     </DemoLayout>
   </div>

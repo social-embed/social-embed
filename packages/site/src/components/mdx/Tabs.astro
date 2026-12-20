@@ -50,7 +50,8 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
 
     // Create tab buttons from panels
     panels.forEach((panel, index) => {
-      const label = (panel as HTMLElement).dataset.tabLabel || `Tab ${index + 1}`;
+      const label =
+        (panel as HTMLElement).dataset.tabLabel || `Tab ${index + 1}`;
       const panelId = `${tabsId}-panel-${index}`;
       const tabId = `${tabsId}-tab-${index}`;
 
@@ -98,7 +99,11 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
         const saved = localStorage.getItem(`tabs-sync-${syncKey}`);
         if (saved !== null) {
           const savedIndex = Number.parseInt(saved, 10);
-          if (!Number.isNaN(savedIndex) && savedIndex >= 0 && savedIndex < panels.length) {
+          if (
+            !Number.isNaN(savedIndex) &&
+            savedIndex >= 0 &&
+            savedIndex < panels.length
+          ) {
             selectTab(container, savedIndex, null);
           }
         }
@@ -113,8 +118,12 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
     index: number,
     syncKey: string | null | undefined,
   ) {
-    const tabs = container.querySelectorAll(":scope > .tabs-list > [role='tab']");
-    const panels = container.querySelectorAll(":scope > .tabs-panels > [role='tabpanel']");
+    const tabs = container.querySelectorAll(
+      ":scope > .tabs-list > [role='tab']",
+    );
+    const panels = container.querySelectorAll(
+      ":scope > .tabs-panels > [role='tabpanel']",
+    );
 
     tabs.forEach((tab, i) => {
       const isSelected = i === index;
@@ -151,7 +160,9 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
     currentIndex: number,
     total: number,
   ) {
-    const tabs = container.querySelectorAll(":scope > .tabs-list > [role='tab']");
+    const tabs = container.querySelectorAll(
+      ":scope > .tabs-list > [role='tab']",
+    );
     let newIndex = currentIndex;
 
     switch (e.key) {
@@ -207,7 +218,9 @@ const tabsId = `tabs-${Math.random().toString(36).slice(2, 9)}`;
   }
 
   /* Hide non-first panels in CSS before JS runs to eliminate hydration CLS */
-  .tabs-container:not([data-tabs-ready="true"]) .tabs-panels :global([data-tab-panel]:not(:first-child)) {
+  .tabs-container:not([data-tabs-ready="true"])
+    .tabs-panels
+    :global([data-tab-panel]:not(:first-child)) {
     display: none;
   }
 

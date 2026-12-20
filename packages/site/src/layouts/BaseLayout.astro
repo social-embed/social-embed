@@ -100,7 +100,10 @@ const twinHref = noindex
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     {twinHref && <link rel="alternate" type="text/markdown" href={twinHref} />}
-    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+    <meta
+      name="robots"
+      content={noindex ? "noindex, nofollow" : "index, follow"}
+    />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
@@ -123,18 +126,18 @@ const twinHref = noindex
     <meta name="twitter:image" content={twitterImageUrl} />
     <meta name="twitter:image:alt" content={SOCIAL_IMAGE_ALT} />
 
-    {
-      seoGraph && (
-        <script
-          is:inline
-          type="application/ld+json"
-          set:html={serializeJsonLd(seoGraph)}
-        />
-      )
-    }
+    {seoGraph && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={serializeJsonLd(seoGraph)}
+      />
+    )}
 
     <!-- Hold first paint until sticky header finishes parsing (prevents streaming header CLS) -->
-    {!hideHeader && <link rel="expect" href="#site-header-end" blocking="render" />}
+    {!hideHeader && (
+      <link rel="expect" href="#site-header-end" blocking="render" />
+    )}
 
     <!-- Load fonts via Astro fonts API (preload all faces; text blocks on its face) -->
     <Font cssVariable="--font-ibm-plex-sans" preload />
@@ -146,50 +149,54 @@ const twinHref = noindex
         const applyTheme = () => {
           let stored = null;
           try {
-            stored = localStorage.getItem('starlight-theme');
+            stored = localStorage.getItem("starlight-theme");
           } catch {
             // localStorage unavailable (private browsing, security restrictions)
           }
           // Preference: what the user selected (light/auto/dark)
-          const preference = stored === 'light' ? 'light'
-                           : stored === 'dark' ? 'dark'
-                           : 'auto';
+          const preference =
+            stored === "light" ? "light" : stored === "dark" ? "dark" : "auto";
           // Resolved: actual theme to apply (light/dark)
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const resolved = preference === 'auto'
-                         ? (prefersDark ? 'dark' : 'light')
-                         : preference;
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+          const resolved =
+            preference === "auto"
+              ? prefersDark
+                ? "dark"
+                : "light"
+              : preference;
           document.documentElement.dataset.themePreference = preference;
           document.documentElement.dataset.theme = resolved;
         };
         applyTheme();
-        window.addEventListener('pageshow', (e) => {
+        window.addEventListener("pageshow", (e) => {
           if (e.persisted) applyTheme();
         });
       })();
     </script>
 
     <!-- Web component for o-embed -->
-    {loadWebComponent && <script is:inline src="/cdn/o-embed.js" type="module"></script>}
+    {loadWebComponent && (
+      <script is:inline src="/cdn/o-embed.js" type="module"></script>
+    )}
 
     <!-- Custom head elements -->
-    {
-      head.map((el) => {
-        if (el.tag === "style") {
-          return <style set:html={el.content} {...el.attrs} />;
-        }
-        if (el.tag === "script") {
-          return <script is:inline set:html={el.content} {...el.attrs} />;
-        }
-        if (el.tag === "link") {
-          return <link {...el.attrs} />;
-        }
-        if (el.tag === "meta") {
-          return <meta {...el.attrs} />;
-        }
-        return null;
-      })
-    }
+    {head.map((el) => {
+      if (el.tag === "style") {
+        return <style set:html={el.content} {...el.attrs} />;
+      }
+      if (el.tag === "script") {
+        return <script is:inline set:html={el.content} {...el.attrs} />;
+      }
+      if (el.tag === "link") {
+        return <link {...el.attrs} />;
+      }
+      if (el.tag === "meta") {
+        return <meta {...el.attrs} />;
+      }
+      return null;
+    })}
 
     <slot name="head" />
   </head>
@@ -202,62 +209,69 @@ const twinHref = noindex
       bodyClass,
     ]}
   >
-    <a href="#main-content" class="skip-link" data-pagefind-ignore="all">Skip to content</a>
-    {
-      !hideHeader && (
-        <>
-          <header
-            data-pagefind-ignore="all"
-            class="sticky top-0 z-50"
-            style="height: var(--nav-height); background-color: var(--nav-bg); border-bottom: 1px solid var(--nav-border); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
-          >
-            <CoreHeaderLayout>
-              <PureSiteTitle slot="logo" />
-              <PurePackageNav slot="package-nav" />
-              <PureSocialIcons slot="social" />
-              <PureThemeSelect slot="theme" />
-            </CoreHeaderLayout>
-          </header>
-          <span id="site-header-end" hidden />
-          <PureSearchButton part="dialog" />
-        </>
-      )
-    }
+    <a href="#main-content" class="skip-link" data-pagefind-ignore="all">
+      Skip to content
+    </a>
+    {!hideHeader && (
+      <>
+        <header
+          data-pagefind-ignore="all"
+          class="sticky top-0 z-50"
+          style="
+            height: var(--nav-height);
+            background-color: var(--nav-bg);
+            border-bottom: 1px solid var(--nav-border);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+          "
+        >
+          <CoreHeaderLayout>
+            <PureSiteTitle slot="logo" />
+            <PurePackageNav slot="package-nav" />
+            <PureSocialIcons slot="social" />
+            <PureThemeSelect slot="theme" />
+          </CoreHeaderLayout>
+        </header>
+        <span id="site-header-end" hidden />
+        <PureSearchButton part="dialog" />
+      </>
+    )}
 
     <slot />
 
-    {
-      !hideFooter && (
-        <footer
-          data-pagefind-ignore="all"
-          class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-600 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700"
+    {!hideFooter && (
+      <footer
+        data-pagefind-ignore="all"
+        class="mt-auto py-4 px-4 flex flex-col items-center gap-2 text-xs text-slate-600 border-t border-slate-200 dark:text-slate-400 dark:border-slate-700"
+      >
+        <div>
+          &copy; 2021-{new Date().getFullYear()}{" "}
+          <a href="https://tony.sh" class="hover:underline">
+            Tony Narlock
+          </a>
+        </div>
+        <nav
+          aria-label="Machine-readable documentation"
+          class="flex flex-wrap justify-center gap-3"
         >
-          <div>
-            &copy; 2021-{new Date().getFullYear()}{" "}
-            <a href="https://tony.sh" class="hover:underline">
-              Tony Narlock
+          {twinHref && (
+            <a href={twinHref} class="hover:underline">
+              Markdown
             </a>
-          </div>
-          <nav aria-label="Machine-readable documentation" class="flex flex-wrap justify-center gap-3">
-            {twinHref && (
-              <a href={twinHref} class="hover:underline">
-                Markdown
-              </a>
-            )}
-            <a href="/docs.json" class="hover:underline">
-              docs.json
-            </a>
-            <a href="/llms.txt" class="hover:underline">
-              llms.txt
-            </a>
-            <a href="/llms-full.txt" class="hover:underline">
-              llms-full.txt
-            </a>
-          </nav>
-          <GitPullLogo />
-        </footer>
-      )
-    }
+          )}
+          <a href="/docs.json" class="hover:underline">
+            docs.json
+          </a>
+          <a href="/llms.txt" class="hover:underline">
+            llms.txt
+          </a>
+          <a href="/llms-full.txt" class="hover:underline">
+            llms-full.txt
+          </a>
+        </nav>
+        <GitPullLogo />
+      </footer>
+    )}
 
     <script>
       import { attachMermaidZoom } from "../lib/mermaidViewer";
@@ -315,7 +329,10 @@ const twinHref = noindex
       function keepMermaidLabelFloor(node: HTMLElement) {
         const svg = node.querySelector("svg");
         const width = Number(
-          svg?.getAttribute("viewBox")?.trim().split(/[\s,]+/)[2],
+          svg
+            ?.getAttribute("viewBox")
+            ?.trim()
+            .split(/[\s,]+/)[2],
         );
         if (!svg || !(width > 0)) return;
         let smallest = Number.POSITIVE_INFINITY;

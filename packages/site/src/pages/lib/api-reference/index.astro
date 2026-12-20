@@ -21,7 +21,11 @@ const frontmatter = {
 
 <MarkdownLayout frontmatter={frontmatter} headings={headings}>
   <ApiSidebar slot="sidebar" pkg="lib" currentPath={Astro.url.pathname} />
-  <ApiSidebar slot="mobile-sidebar" pkg="lib" currentPath={Astro.url.pathname} />
+  <ApiSidebar
+    slot="mobile-sidebar"
+    pkg="lib"
+    currentPath={Astro.url.pathname}
+  />
 
   <div class="api-reference-content">
     <p>
@@ -31,21 +35,16 @@ const frontmatter = {
       examples.
     </p>
 
-    {
-      LIB_API_BUCKETS.map((bucket) => (
-        <section aria-labelledby={bucket.id}>
-          <h2 class="api-section-heading" id={bucket.id}>
-            <span>{bucket.label}</span>
-            <span class="api-section-count" aria-hidden="true">
-              {bucket.pages.length}
-            </span>
-          </h2>
-          <ApiMemberList
-            members={bucket.pages}
-            symbolLinks={API_SYMBOL_LINKS}
-          />
-        </section>
-      ))
-    }
+    {LIB_API_BUCKETS.map((bucket) => (
+      <section aria-labelledby={bucket.id}>
+        <h2 class="api-section-heading" id={bucket.id}>
+          <span>{bucket.label}</span>
+          <span class="api-section-count" aria-hidden="true">
+            {bucket.pages.length}
+          </span>
+        </h2>
+        <ApiMemberList members={bucket.pages} symbolLinks={API_SYMBOL_LINKS} />
+      </section>
+    ))}
   </div>
 </MarkdownLayout>

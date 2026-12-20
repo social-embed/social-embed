@@ -35,43 +35,39 @@ const iconPath = icon ? icons[icon] || icons.arrow : null;
 ---
 
 <a href={href} class:list={["link-button", `link-button-${variant}`]}>
-  {
-    iconPath && iconPlacement === "start" && (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        width="18"
-        height="18"
-        fill={isFilledIcon ? "currentColor" : "none"}
-        stroke={isFilledIcon ? "none" : "currentColor"}
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d={iconPath} />
-      </svg>
-    )
-  }
+  {iconPath && iconPlacement === "start" && (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill={isFilledIcon ? "currentColor" : "none"}
+      stroke={isFilledIcon ? "none" : "currentColor"}
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={iconPath} />
+    </svg>
+  )}
   <slot />
-  {
-    iconPath && iconPlacement === "end" && (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        width="18"
-        height="18"
-        fill={isFilledIcon ? "currentColor" : "none"}
-        stroke={isFilledIcon ? "none" : "currentColor"}
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d={iconPath} />
-      </svg>
-    )
-  }
+  {iconPath && iconPlacement === "end" && (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill={isFilledIcon ? "currentColor" : "none"}
+      stroke={isFilledIcon ? "none" : "currentColor"}
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={iconPath} />
+    </svg>
+  )}
 </a>
 
 <style>

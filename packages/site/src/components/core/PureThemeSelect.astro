@@ -34,7 +34,14 @@ const activeDarkState =
         aria-pressed="false"
         class:list={[btnBase, activeLightState]}
       >
-        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg
+          aria-hidden="true"
+          class="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
           <circle cx="12" cy="12" r="5"></circle>
           <line x1="12" y1="1" x2="12" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -54,7 +61,14 @@ const activeDarkState =
         aria-pressed="false"
         class:list={[btnBase, activeAutoState]}
       >
-        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg
+          aria-hidden="true"
+          class="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
           <line x1="8" y1="21" x2="16" y2="21"></line>
           <line x1="12" y1="17" x2="12" y2="21"></line>
@@ -68,7 +82,14 @@ const activeDarkState =
         aria-pressed="false"
         class:list={[btnBase, activeDarkState]}
       >
-        <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg
+          aria-hidden="true"
+          class="h-4 w-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+        >
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
       </button>
@@ -84,7 +105,15 @@ const activeDarkState =
       title="Toggle theme"
       class="theme-cycle-btn flex items-center justify-center rounded-lg cursor-pointer bg-transparent border border-[var(--control-border)] text-slate-700 dark:text-slate-300 transition-colors"
     >
-      <svg aria-hidden="true" data-icon="light" class="h-4 w-4 hidden [html[data-theme-preference='light']_&]:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg
+        aria-hidden="true"
+        data-icon="light"
+        class="h-4 w-4 hidden [html[data-theme-preference='light']_&]:block"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
         <circle cx="12" cy="12" r="5"></circle>
         <line x1="12" y1="1" x2="12" y2="3"></line>
         <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -95,12 +124,28 @@ const activeDarkState =
         <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
       </svg>
-      <svg aria-hidden="true" data-icon="auto" class="h-4 w-4 hidden [html[data-theme-preference='auto']_&]:block [html:not([data-theme-preference])_&]:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg
+        aria-hidden="true"
+        data-icon="auto"
+        class="h-4 w-4 hidden [html[data-theme-preference='auto']_&]:block [html:not([data-theme-preference])_&]:block"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
         <line x1="8" y1="21" x2="16" y2="21"></line>
         <line x1="12" y1="17" x2="12" y2="21"></line>
       </svg>
-      <svg aria-hidden="true" data-icon="dark" class="h-4 w-4 hidden [html[data-theme-preference='dark']_&]:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <svg
+        aria-hidden="true"
+        data-icon="dark"
+        class="h-4 w-4 hidden [html[data-theme-preference='dark']_&]:block"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
     </button>
@@ -169,7 +214,9 @@ const activeDarkState =
 
   const loadTheme = (): Theme => {
     try {
-      return parseTheme(typeof localStorage !== "undefined" && localStorage.getItem(storageKey));
+      return parseTheme(
+        typeof localStorage !== "undefined" && localStorage.getItem(storageKey),
+      );
     } catch {
       return "auto";
     }
@@ -178,7 +225,10 @@ const activeDarkState =
   function storeTheme(theme: Theme): void {
     try {
       if (typeof localStorage !== "undefined") {
-        localStorage.setItem(storageKey, theme === "light" || theme === "dark" ? theme : "");
+        localStorage.setItem(
+          storageKey,
+          theme === "light" || theme === "dark" ? theme : "",
+        );
       }
     } catch {
       // localStorage unavailable (private browsing, security restrictions)
@@ -189,14 +239,21 @@ const activeDarkState =
     matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 
   function syncThemeAria(theme: Theme): void {
-    document.querySelectorAll("pure-theme-select [data-theme-value]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-theme-value") === theme));
-    });
-    document.querySelectorAll("pure-theme-select [data-theme-toggle]").forEach((btn) => {
-      const label = `Theme: ${LABELS[theme]} (click to switch)`;
-      btn.setAttribute("aria-label", label);
-      btn.setAttribute("title", label);
-    });
+    document
+      .querySelectorAll("pure-theme-select [data-theme-value]")
+      .forEach((btn) => {
+        btn.setAttribute(
+          "aria-pressed",
+          String(btn.getAttribute("data-theme-value") === theme),
+        );
+      });
+    document
+      .querySelectorAll("pure-theme-select [data-theme-toggle]")
+      .forEach((btn) => {
+        const label = `Theme: ${LABELS[theme]} (click to switch)`;
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+      });
   }
 
   function onThemeChange(theme: Theme): void {
@@ -233,12 +290,15 @@ const activeDarkState =
         });
       });
 
-      this.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
-        const current = loadTheme();
-        const idx = THEMES.indexOf(current);
-        const next = THEMES[(idx + 1) % THEMES.length];
-        onThemeChange(next);
-      });
+      this.querySelector("[data-theme-toggle]")?.addEventListener(
+        "click",
+        () => {
+          const current = loadTheme();
+          const idx = THEMES.indexOf(current);
+          const next = THEMES[(idx + 1) % THEMES.length];
+          onThemeChange(next);
+        },
+      );
     }
   }
   customElements.define("pure-theme-select", PureThemeSelect);

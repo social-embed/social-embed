@@ -63,23 +63,33 @@ const frontmatter = {
 
   <nav slot="before-title" aria-label="Breadcrumb">
     <ol class="api-breadcrumbs">
-      <li><a href="/wc/">&lt;o-embed&gt;</a></li>
       <li>
-        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="/wc/">&lt;o-embed&gt;</a>
+      </li>
+      <li>
+        <span class="api-breadcrumb-sep" aria-hidden="true">
+          /
+        </span>
         <a href="/wc/api-reference/">API reference</a>
       </li>
       <li>
-        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="api-breadcrumb-sep" aria-hidden="true">
+          /
+        </span>
         <a href={`/wc/api-reference/#${page.bucketId}`}>{page.bucketLabel}</a>
       </li>
       {page.owner && ownerHref && (
         <li>
-          <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="api-breadcrumb-sep" aria-hidden="true">
+            /
+          </span>
           <a href={ownerHref}>{page.owner}</a>
         </li>
       )}
       <li aria-current="page">
-        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="api-breadcrumb-sep" aria-hidden="true">
+          /
+        </span>
         {page.name}
       </li>
     </ol>
@@ -98,7 +108,11 @@ const frontmatter = {
       livePreview
       name={page.name}
       params={page.params}
-      prename={page.owner && page.kind !== "cssprop" && page.kind !== "slot" ? `${page.owner}.` : undefined}
+      prename={
+        page.owner && page.kind !== "cssprop" && page.kind !== "slot"
+          ? `${page.owner}.`
+          : undefined
+      }
       remarks={page.remarks}
       returns={page.returns}
       returnType={page.returnType}
@@ -117,10 +131,7 @@ const frontmatter = {
             {page.members.length}
           </span>
         </h2>
-        <ApiMemberList
-          members={page.members}
-          symbolLinks={API_SYMBOL_LINKS}
-        />
+        <ApiMemberList members={page.members} symbolLinks={API_SYMBOL_LINKS} />
       </section>
     )}
 

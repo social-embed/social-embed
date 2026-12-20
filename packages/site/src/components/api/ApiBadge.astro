@@ -45,9 +45,29 @@ const srLabel = SR_LABELS[kind];
 const isXHeight = X_HEIGHT_GLYPHS.has(mark);
 ---
 
-{
-  plain ? (
-    <span class={`api-kind-word api-kind-${kind}`}>
+{plain ? (
+  <span class={`api-kind-word api-kind-${kind}`}>
+    {srLabel ? (
+      <>
+        <span aria-hidden="true">{label}</span>
+        <span class="sr-only">{srLabel}</span>
+      </>
+    ) : (
+      label
+    )}
+  </span>
+) : compact ? (
+  <span class={`api-mark api-kind-${kind}`} aria-hidden="true">
+    <span class:list={["api-mark-g", isXHeight && "api-mark-g--x"]}>
+      {mark}
+    </span>
+  </span>
+) : (
+  <span class={`api-leg api-kind-${kind}`}>
+    <span class="api-leg-m" aria-hidden="true">
+      {mark}
+    </span>
+    <span class="api-leg-w">
       {srLabel ? (
         <>
           <span aria-hidden="true">{label}</span>
@@ -57,27 +77,5 @@ const isXHeight = X_HEIGHT_GLYPHS.has(mark);
         label
       )}
     </span>
-  ) : compact ? (
-    <span class={`api-mark api-kind-${kind}`} aria-hidden="true">
-      <span class:list={["api-mark-g", isXHeight && "api-mark-g--x"]}>
-        {mark}
-      </span>
-    </span>
-  ) : (
-    <span class={`api-leg api-kind-${kind}`}>
-      <span class="api-leg-m" aria-hidden="true">
-        {mark}
-      </span>
-      <span class="api-leg-w">
-        {srLabel ? (
-          <>
-            <span aria-hidden="true">{label}</span>
-            <span class="sr-only">{srLabel}</span>
-          </>
-        ) : (
-          label
-        )}
-      </span>
-    </span>
-  )
-}
+  </span>
+)}

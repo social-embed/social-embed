@@ -27,14 +27,14 @@ import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
   </p>
 
   <div class="playground-wrapper">
-    <LibPlayground client:only="react" mode="full" className="playground-content" />
+    <LibPlayground
+      client:only="react"
+      mode="full"
+      className="playground-content"
+    />
   </div>
 
-  <LinkButton
-    href="/lib/playground/external/"
-    variant="minimal"
-    icon="arrow"
-  >
+  <LinkButton href="/lib/playground/external/" variant="minimal" icon="arrow">
     Explore more sandboxes on StackBlitz, CodeSandbox, CodePen, JSFiddle
   </LinkButton>
 </MarkdownLayout>
