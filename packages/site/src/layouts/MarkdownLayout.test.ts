@@ -208,4 +208,38 @@ describe("MarkdownLayout", () => {
       );
     });
   });
+
+  describe("identifier heading breaks", () => {
+    it("inserts <wbr> at dot and camelCase boundaries without stray spaces", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const result = await container.renderToString(MarkdownLayout, {
+        ...RENDER_OPTIONS_BASE,
+        props: {
+          frontmatter: {
+            title: "OEmbedElement.calculateDefaultDimensions",
+          },
+        },
+        slots: { default: "<p>Content</p>" },
+      });
+
+      expect(result).toMatch(
+        /<h1[^>]*>OEmbed<wbr[^>]*>Element\.<wbr[^>]*>calculate<wbr[^>]*>Default<wbr[^>]*>Dimensions<\/h1>/,
+      );
+    });
+
+    it("leaves multi-word titles without <wbr> tags", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const result = await container.renderToString(MarkdownLayout, {
+        ...RENDER_OPTIONS_BASE,
+        props: {
+          frontmatter: {
+            title: "Getting Started",
+          },
+        },
+        slots: { default: "<p>Content</p>" },
+      });
+
+      expect(result).toMatch(/<h1[^>]*>Getting Started<\/h1>/);
+    });
+  });
 });

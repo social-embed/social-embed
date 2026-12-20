@@ -31,6 +31,10 @@ const { frontmatter, headings = [] } = Astro.props;
 
 // Resolve display title: pageTitle overrides title for browser tab and h1
 const displayTitle = frontmatter.pageTitle ?? frontmatter.title;
+const titleSegments =
+  !/\s/.test(displayTitle) && /[._]|(?:[a-z0-9][A-Z])/.test(displayTitle)
+    ? displayTitle.split(/(?<=[._])|(?<=[a-z0-9])(?=[A-Z])/)
+    : [displayTitle];
 
 const showToC = frontmatter.tableOfContents !== false;
 const tocItems = showToC
@@ -130,7 +134,14 @@ const tocItems = showToC
         <main id="main-content" tabindex="-1" class="main-content">
           <article class="prose" data-pagefind-body>
             <slot name="before-title" />
-            <h1>{displayTitle}</h1>
+            <h1>
+              {titleSegments.map((seg, i) => (
+                <>
+                  {i > 0 && <wbr />}
+                  {seg}
+                </>
+              ))}
+            </h1>
             <div
               class:list={[
                 { "skip-markdown-title": frontmatter.skipMarkdownTitle },
