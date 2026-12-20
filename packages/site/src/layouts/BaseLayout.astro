@@ -136,18 +136,9 @@ const twinHref = noindex
     <!-- Hold first paint until sticky header finishes parsing (prevents streaming header CLS) -->
     {!hideHeader && <link rel="expect" href="#site-header-end" blocking="render" />}
 
-    <!-- Load fonts via Astro fonts API (preload critical faces only) -->
-    <Font
-      cssVariable="--font-ibm-plex-sans"
-      preload={[
-        { weight: "400", style: "normal" },
-        { weight: "600", style: "normal" },
-      ]}
-    />
-    <Font
-      cssVariable="--font-ibm-plex-mono"
-      preload={[{ weight: "400", style: "normal" }]}
-    />
+    <!-- Load fonts via Astro fonts API (preload all faces; text blocks on its face) -->
+    <Font cssVariable="--font-ibm-plex-sans" preload />
+    <Font cssVariable="--font-ibm-plex-mono" preload />
 
     <!-- Theme script (inline to prevent flash) -->
     <script is:inline>

@@ -72,17 +72,32 @@ describe("docs-manifest", () => {
     expect(txt).toContain("https://social-embed.org/docs.json");
   });
 
-  it("includes both API reference routes with .md twins", () => {
+  it("includes both API reference overviews and per-symbol pages with .md twins", () => {
     const records = apiReferenceRecords("https://social-embed.org");
-    expect(records.map((r) => r.pathname)).toEqual([
-      "/lib/api-reference/",
-      "/wc/api-reference/",
-    ]);
-    expect(records.map((r) => r.markdownUrl)).toEqual([
-      "https://social-embed.org/lib/api-reference.md",
-      "https://social-embed.org/wc/api-reference.md",
-    ]);
-    expect(records[0]?.headings.some((h) => h.id === "index")).toBe(true);
-    expect(records[1]?.headings.some((h) => h.id === "attributes")).toBe(true);
+    const libIndex = records.find((r) => r.pathname === "/lib/api-reference/");
+    const wcIndex = records.find((r) => r.pathname === "/wc/api-reference/");
+    expect(libIndex?.markdownUrl).toBe(
+      "https://social-embed.org/lib/api-reference/index.md",
+    );
+    expect(wcIndex?.markdownUrl).toBe(
+      "https://social-embed.org/wc/api-reference/index.md",
+    );
+    expect(
+      records.some(
+        (r) =>
+          r.pathname ===
+            "/lib/api-reference/providers/wistia/WistiaProvider/" &&
+          r.markdownUrl ===
+            "https://social-embed.org/lib/api-reference/providers/wistia/WistiaProvider.md",
+      ),
+    ).toBe(true);
+    expect(
+      records.some(
+        (r) =>
+          r.pathname === "/wc/api-reference/providers/vimeo/renderVimeo/" &&
+          r.markdownUrl ===
+            "https://social-embed.org/wc/api-reference/providers/vimeo/renderVimeo.md",
+      ),
+    ).toBe(true);
   });
 });

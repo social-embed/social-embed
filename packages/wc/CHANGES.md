@@ -9,6 +9,10 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Enhancements
+
+- **Type exports**: Export the `Dimensions` interface from `@social-embed/wc` so TypeScript callers can type custom default-dimension objects passed to `OEmbedElement.calculateDefaultDimensions()` ([#88](https://github.com/social-embed/social-embed/pull/88)).
+
 ### Bug fixes
 
 - **Wistia**: `<o-embed>` now recognizes Wistia account subdomains (such as `https://acme.wistia.com/medias/26sk4lmiix`) and `https://fast.wistia.net/embed/iframe/26sk4lmiix` embed URLs instead of falling back to the generic sandboxed iframe ([#78](https://github.com/social-embed/social-embed/issues/78)).

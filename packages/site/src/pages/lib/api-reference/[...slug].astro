@@ -1,0 +1,153 @@
+---
+import ApiEntry from "../../../components/api/ApiEntry.astro";
+import ApiMemberList from "../../../components/api/ApiMemberList.astro";
+import ApiSidebar from "../../../components/api/ApiSidebar.astro";
+import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
+import {
+  API_SYMBOL_LINKS,
+  type ApiSymbolPage,
+  LIB_API_PAGES,
+  relatedLinksFor,
+} from "../../../lib/api-catalog";
+import { firstSentencePlain } from "../../../lib/api-prose";
+
+export function getStaticPaths() {
+  return LIB_API_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: ApiSymbolPage;
+}
+
+const { page } = Astro.props;
+const keyword =
+  page.kind === "function"
+    ? "function"
+    : page.kind === "class"
+      ? "class"
+      : page.kind === "interface"
+        ? "interface"
+        : page.kind === "const"
+          ? "const"
+          : undefined;
+
+const ownerHref = page.owner
+  ? API_SYMBOL_LINKS.get(page.owner)?.href
+  : undefined;
+
+const relatedGroups = relatedLinksFor(page);
+
+const headings = [
+  ...(page.members && page.members.length > 0
+    ? [{ depth: 2, slug: "members", text: "Members" }]
+    : []),
+  ...(relatedGroups.length > 0
+    ? [{ depth: 2, slug: "related", text: "Related" }]
+    : []),
+];
+
+const description =
+  firstSentencePlain(page.summary) ||
+  `${page.qualifiedName} (${page.kind}) in @social-embed/lib.`;
+
+const frontmatter = {
+  description,
+  pageTitle: page.qualifiedName,
+  tableOfContents: headings.length > 0,
+  title: page.qualifiedName,
+};
+---
+
+<MarkdownLayout frontmatter={frontmatter} headings={headings}>
+  <ApiSidebar slot="sidebar" pkg="lib" currentPath={Astro.url.pathname} />
+  <ApiSidebar slot="mobile-sidebar" pkg="lib" currentPath={Astro.url.pathname} />
+
+  <nav slot="before-title" aria-label="Breadcrumb">
+    <ol class="api-breadcrumbs">
+      <li><a href="/lib/">@social-embed/lib</a></li>
+      <li>
+        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="/lib/api-reference/">API reference</a>
+      </li>
+      <li>
+        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href={`/lib/api-reference/#${page.bucketId}`}>{page.bucketLabel}</a>
+      </li>
+      {page.owner && ownerHref && (
+        <li>
+          <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+          <a href={ownerHref}>{page.owner}</a>
+        </li>
+      )}
+      <li aria-current="page">
+        <span class="api-breadcrumb-sep" aria-hidden="true">/</span>
+        {page.name}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="api-reference-content">
+    <ApiEntry
+      anchor={page.name}
+      contextOwner={page.owner ?? page.name}
+      currentHref={Astro.url.pathname}
+      defaultValue={page.defaultValue}
+      examples={page.examples}
+      keyword={keyword}
+      kind={page.kind}
+      name={page.name}
+      params={page.params}
+      prename={page.owner ? `${page.owner}.` : undefined}
+      remarks={page.remarks}
+      returns={page.returns}
+      returnType={page.returnType}
+      source={page.source}
+      summary={page.summary}
+      symbolLinks={API_SYMBOL_LINKS}
+      throws={page.throws}
+      valueType={page.valueType}
+    />
+
+    {page.members && page.members.length > 0 && (
+      <section aria-labelledby="members">
+        <h2 class="api-section-heading" id="members">
+          <span>Members</span>
+          <span class="api-section-count" aria-hidden="true">
+            {page.members.length}
+          </span>
+        </h2>
+        <ApiMemberList
+          members={page.members}
+          symbolLinks={API_SYMBOL_LINKS}
+        />
+      </section>
+    )}
+
+    {relatedGroups.length > 0 && (
+      <section aria-labelledby="related">
+        <h2 class="api-section-heading" id="related">
+          <span>Related</span>
+        </h2>
+        <dl class="api-related-list">
+          {relatedGroups.map((group) => (
+            <>
+              <dt>{group.label}</dt>
+              <dd>
+                <ul class="api-related-links">
+                  {group.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    )}
+  </div>
+</MarkdownLayout>

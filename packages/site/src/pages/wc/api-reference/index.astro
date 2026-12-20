@@ -1,0 +1,50 @@
+---
+import ApiMemberList from "../../../components/api/ApiMemberList.astro";
+import ApiSidebar from "../../../components/api/ApiSidebar.astro";
+import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
+import { API_SYMBOL_LINKS, WC_API_BUCKETS } from "../../../lib/api-catalog";
+
+const headings = WC_API_BUCKETS.map((bucket) => ({
+  depth: 2,
+  slug: bucket.id,
+  text: bucket.label,
+}));
+
+const frontmatter = {
+  description:
+    "Source-generated API reference for <o-embed> attributes, properties, slots, CSS custom properties, core methods, and provider renderers.",
+  isIndex: true,
+  pageTitle: "<o-embed> API reference",
+  title: "API reference",
+};
+---
+
+<MarkdownLayout frontmatter={frontmatter} headings={headings}>
+  <ApiSidebar slot="sidebar" pkg="wc" currentPath={Astro.url.pathname} />
+  <ApiSidebar slot="mobile-sidebar" pkg="wc" currentPath={Astro.url.pathname} />
+
+  <div class="api-reference-content">
+    <p>
+      Browse <code>&lt;o-embed&gt;</code> attributes, properties, slots, CSS
+      custom properties, core methods, and provider renderers. Select any entry
+      for its signature, linked MDN/Lit types, defaults, and live examples.
+    </p>
+
+    {
+      WC_API_BUCKETS.map((bucket) => (
+        <section aria-labelledby={bucket.id}>
+          <h2 class="api-section-heading" id={bucket.id}>
+            <span>{bucket.label}</span>
+            <span class="api-section-count" aria-hidden="true">
+              {bucket.pages.length}
+            </span>
+          </h2>
+          <ApiMemberList
+            members={bucket.pages}
+            symbolLinks={API_SYMBOL_LINKS}
+          />
+        </section>
+      ))
+    }
+  </div>
+</MarkdownLayout>

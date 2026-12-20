@@ -14,20 +14,35 @@ export interface DocParam {
   type?: string;
 }
 
+export interface DocExample {
+  code: string;
+  lang?: string;
+}
+
 export interface DocMember {
   description: string;
+  examples: DocExample[];
+  kind: "method" | "property";
   name: string;
+  params: DocParam[];
+  remarks?: string;
+  returnType?: string;
+  returns?: string;
   signature: string;
+  source: { file: string; line: number };
+  throws?: string;
+  valueType?: string;
 }
 
 export interface LibExportEntry {
   anchor: string;
-  examples: string[];
+  examples: DocExample[];
   group: string;
   kind: "class" | "const" | "function" | "interface";
   members: DocMember[];
   name: string;
   params: DocParam[];
+  remarks?: string;
   returnType?: string;
   returns?: string;
   signature: string;
@@ -41,17 +56,28 @@ export interface WcAttributeEntry {
   anchor: string;
   defaultValue?: string;
   description: string;
+  examples: DocExample[];
   name: string;
+  remarks?: string;
+  source: { file: string; line: number };
   type: string;
 }
 
 export interface WcNamedEntry {
   anchor: string;
+  defaultValue?: string;
   description: string;
+  examples: DocExample[];
   name: string;
   params?: DocParam[];
+  provider?: string;
+  remarks?: string;
   returnType?: string;
+  returns?: string;
   signature?: string;
+  source?: { file: string; line: number };
+  throws?: string;
+  valueType?: string;
 }
 
 export interface ApiModel {
@@ -63,10 +89,11 @@ export interface ApiModel {
     attributes: WcAttributeEntry[];
     className: "OEmbedElement";
     cssProps: WcNamedEntry[];
-    examples: string[];
+    examples: DocExample[];
     methods: WcNamedEntry[];
     package: "@social-embed/wc";
     properties: WcNamedEntry[];
+    remarks?: string;
     slots: WcNamedEntry[];
     source: { file: string; line: number };
     staticDefaults: WcNamedEntry[];
@@ -84,14 +111,23 @@ function relSource(decl: ts.Node): { file: string; line: number } {
   };
 }
 
-function extractExamplesFromTags(tags: readonly ts.JSDocTagInfo[]): string[] {
-  const examples: string[] = [];
+function extractExamplesFromTags(
+  tags: readonly ts.JSDocTagInfo[],
+  defaultLang = "ts",
+): DocExample[] {
+  const examples: DocExample[] = [];
   for (const tag of tags) {
     if (tag.name !== "example") continue;
     const text = ts.displayPartsToString(tag.text).trim();
     if (!text) continue;
-    const fence = /```[a-zA-Z]*\n([\s\S]*?)```/.exec(text);
-    examples.push((fence ? fence[1] : text).trim());
+    const fence = /```([a-zA-Z]*)\n([\s\S]*?)```/.exec(text);
+    if (fence) {
+      const lang = fence[1]?.trim().toLowerCase() || defaultLang;
+      examples.push({ code: fence[2].trim(), lang });
+    } else {
+      const lang = text.trimStart().startsWith("<") ? "html" : defaultLang;
+      examples.push({ code: text, lang });
+    }
   }
   return examples;
 }
@@ -155,6 +191,33 @@ function inferLibKind(
   return "const";
 }
 
+function inferProviderFromName(name: string): string | undefined {
+  const lower = name.toLowerCase();
+  if (lower.includes("youtube")) return "youtube";
+  if (lower.includes("spotify")) return "spotify";
+  if (lower.includes("vimeo")) return "vimeo";
+  if (lower.includes("dailymotion")) return "dailymotion";
+  if (lower.includes("loom")) return "loom";
+  if (lower.includes("edpuzzle")) return "edpuzzle";
+  if (lower.includes("wistia")) return "wistia";
+  return undefined;
+}
+
+function extractParamDocs(
+  tags: readonly ts.JSDocTagInfo[],
+): Map<string, string> {
+  const paramDocs = new Map<string, string>();
+  for (const tag of tags) {
+    if (tag.name !== "param") continue;
+    const raw = ts.displayPartsToString(tag.text).trim();
+    const match = /^([A-Za-z0-9_$]+)\s*(?:-\s*)?([\s\S]*)$/.exec(raw);
+    if (match) {
+      paramDocs.set(match[1], match[2].trim());
+    }
+  }
+  return paramDocs;
+}
+
 function extractMembers(
   type: ts.Type,
   checker: ts.TypeChecker,
@@ -176,15 +239,69 @@ function extractMembers(
     ) {
       continue;
     }
+    const name = prop.getName();
     const propType = checker.getTypeOfSymbolAtLocation(prop, node);
-    const sig = checker.typeToString(propType, node);
+    const callSig = propType.getCallSignatures()[0];
+    const isMethod =
+      ts.isMethodDeclaration(propDecl) ||
+      ts.isMethodSignature(propDecl) ||
+      Boolean(callSig);
+    const tags = prop.getJsDocTags(checker);
     const doc = ts
       .displayPartsToString(prop.getDocumentationComment(checker))
       .trim();
+
+    let signature = `${name}: ${checker.typeToString(propType, node)}`;
+    let returnType: string | undefined;
+    let valueType: string | undefined;
+    const params: DocParam[] = [];
+    if (isMethod && callSig) {
+      const paramDocs = extractParamDocs(tags);
+      signature = `${name}${checker.signatureToString(callSig, propDecl)}`;
+      returnType = checker.typeToString(callSig.getReturnType(), propDecl);
+      for (const param of callSig.getParameters()) {
+        const pName = param.getName();
+        const pDecl = param.valueDeclaration;
+        const optional = Boolean(
+          pDecl &&
+          ts.isParameter(pDecl) &&
+          (pDecl.questionToken || pDecl.initializer),
+        );
+        params.push({
+          description: paramDocs.get(pName) ?? "",
+          name: pName,
+          ...(optional ? { optional: true } : {}),
+          type: checker.typeToString(
+            checker.getTypeOfSymbolAtLocation(param, propDecl),
+            propDecl,
+          ),
+        });
+      }
+    } else {
+      valueType = checker.typeToString(
+        propType,
+        propDecl,
+        ts.TypeFormatFlags.NoTruncation,
+      );
+      signature = `${name}: ${valueType}`;
+    }
+
+    const memberRemarks = tagText(tags, "remarks");
     members.push({
       description: doc,
-      name: prop.getName(),
-      signature: `${prop.getName()}: ${sig}`,
+      examples: extractExamplesFromTags(tags, "ts"),
+      kind: isMethod ? "method" : "property",
+      name,
+      params,
+      ...(memberRemarks ? { remarks: memberRemarks } : {}),
+      ...(returnType ? { returnType } : {}),
+      ...(tagText(tags, "returns")
+        ? { returns: tagText(tags, "returns") }
+        : {}),
+      signature,
+      source: relSource(propDecl),
+      ...(tagText(tags, "throws") ? { throws: tagText(tags, "throws") } : {}),
+      ...(valueType ? { valueType } : {}),
     });
   }
   return members.sort((a, b) => a.name.localeCompare(b.name));
@@ -240,15 +357,7 @@ function extractLibModel(): ApiModel["lib"] {
       if (callSig) {
         signature = `function ${name}${checker.signatureToString(callSig, decl)}`;
         returnType = checker.typeToString(callSig.getReturnType(), decl);
-        const paramDocs = new Map<string, string>();
-        for (const tag of tags) {
-          if (tag.name !== "param") continue;
-          const raw = ts.displayPartsToString(tag.text).trim();
-          const match = /^([A-Za-z0-9_$]+)\s*(?:-\s*)?([\s\S]*)$/.exec(raw);
-          if (match) {
-            paramDocs.set(match[1], match[2].trim());
-          }
-        }
+        const paramDocs = extractParamDocs(tags);
         for (const param of callSig.getParameters()) {
           const pName = param.getName();
           const pDecl = param.valueDeclaration;
@@ -294,14 +403,16 @@ function extractLibModel(): ApiModel["lib"] {
           )
         : [];
 
+    const expRemarks = tagText(tags, "remarks");
     exports.push({
       anchor: name,
-      examples: extractExamplesFromTags(tags),
+      examples: extractExamplesFromTags(tags, "ts"),
       group: groupForSource(source.file, name),
       kind,
       members,
       name,
       params,
+      ...(expRemarks ? { remarks: expRemarks } : {}),
       ...(returnType ? { returnType } : {}),
       returns: tagText(tags, "returns"),
       signature,
@@ -418,6 +529,13 @@ function extractWcModel(): ApiModel["wc"] {
     const description = sym
       ? ts.displayPartsToString(sym.getDocumentationComment(checker)).trim()
       : "";
+    const memberTags = sym ? sym.getJsDocTags(checker) : [];
+    const memberSource = relSource(member);
+    const provider = inferProviderFromName(name);
+    const memberExamples = extractExamplesFromTags(memberTags, "html");
+    const memberRemarks = tagText(memberTags, "remarks");
+    const memberReturns = tagText(memberTags, "returns");
+    const memberThrows = tagText(memberTags, "throws");
 
     if (ts.isPropertyDeclaration(member)) {
       const type = sym
@@ -430,26 +548,38 @@ function extractWcModel(): ApiModel["wc"] {
       if (isStatic && name.endsWith("DefaultDimensions")) {
         staticDefaults.push({
           anchor: `default-${name}`,
+          ...(defaultValue ? { defaultValue } : {}),
           description,
+          examples: memberExamples,
           name,
+          ...(provider ? { provider } : {}),
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
           signature: defaultValue
-            ? `static ${name} = ${defaultValue}`
+            ? `static ${name}: ${type} = ${defaultValue}`
             : `static ${name}: ${type}`,
+          source: memberSource,
+          valueType: type,
         });
       } else if (!isStatic && attrNames.has(name)) {
         attributes.push({
           anchor: `attr-${name}`,
           defaultValue,
           description,
+          examples: memberExamples,
           name,
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
+          source: memberSource,
           type,
         });
       } else if (!isStatic) {
         properties.push({
           anchor: `prop-${name}`,
           description,
+          examples: memberExamples,
           name,
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
           signature: `${name}: ${type}`,
+          source: memberSource,
         });
       }
     } else if (ts.isMethodDeclaration(member) && !isStatic) {
@@ -460,6 +590,7 @@ function extractWcModel(): ApiModel["wc"] {
       const methodReturnType = sig
         ? checker.typeToString(sig.getReturnType(), member)
         : undefined;
+      const paramDocs = extractParamDocs(memberTags);
       const methodParams: DocParam[] = sig
         ? sig.getParameters().map((param) => {
             const pDecl = param.valueDeclaration;
@@ -469,7 +600,7 @@ function extractWcModel(): ApiModel["wc"] {
               (pDecl.questionToken || pDecl.initializer),
             );
             return {
-              description: "",
+              description: paramDocs.get(param.getName()) ?? "",
               name: param.getName(),
               ...(optional ? { optional: true } : {}),
               type: checker.typeToString(
@@ -482,10 +613,16 @@ function extractWcModel(): ApiModel["wc"] {
       methods.push({
         anchor: `method-${name}`,
         description,
+        examples: memberExamples,
         name,
         ...(methodParams.length > 0 ? { params: methodParams } : {}),
+        ...(provider ? { provider } : {}),
+        ...(memberRemarks ? { remarks: memberRemarks } : {}),
         ...(methodReturnType ? { returnType: methodReturnType } : {}),
+        ...(memberReturns ? { returns: memberReturns } : {}),
         signature,
+        source: memberSource,
+        ...(memberThrows ? { throws: memberThrows } : {}),
       });
     }
   }
@@ -497,7 +634,9 @@ function extractWcModel(): ApiModel["wc"] {
       return {
         anchor: `slot-${parsed.name}`,
         description: parsed.description,
+        examples: [],
         name: parsed.name,
+        source: relSource(classDecl),
       };
     });
 
@@ -508,7 +647,9 @@ function extractWcModel(): ApiModel["wc"] {
       return {
         anchor: `css-${parsed.name.replace(/^--/, "")}`,
         description: parsed.description,
+        examples: [],
         name: parsed.name,
+        source: relSource(classDecl),
       };
     });
 
@@ -517,14 +658,16 @@ function extractWcModel(): ApiModel["wc"] {
   staticDefaults.sort((a, b) => a.name.localeCompare(b.name));
   methods.sort((a, b) => a.name.localeCompare(b.name));
 
+  const classRemarks = tagText(classTags, "remarks");
   return {
     attributes,
     className: "OEmbedElement",
     cssProps,
-    examples: extractExamplesFromTags(classTags),
+    examples: extractExamplesFromTags(classTags, "html"),
     methods,
     package: "@social-embed/wc",
     properties,
+    ...(classRemarks ? { remarks: classRemarks } : {}),
     slots,
     source: relSource(classDecl),
     staticDefaults,
@@ -537,6 +680,110 @@ const model: ApiModel = {
   lib: extractLibModel(),
   wc: extractWcModel(),
 };
+
+function validateJsDocLinks(api: ApiModel): void {
+  const known = new Set<string>();
+  for (const exp of api.lib.exports) {
+    known.add(exp.name);
+    for (const m of exp.members) {
+      known.add(`${exp.name}.${m.name}`);
+      known.add(`${exp.name}.${m.name}()`);
+    }
+  }
+  known.add(api.wc.className);
+  known.add(`<${api.wc.tagName}>`);
+  for (const m of api.wc.methods) {
+    known.add(`${api.wc.className}.${m.name}`);
+    known.add(`${api.wc.className}.${m.name}()`);
+  }
+  for (const a of api.wc.attributes) {
+    known.add(`${api.wc.className}.${a.name}`);
+  }
+  for (const p of api.wc.properties) {
+    known.add(`${api.wc.className}.${p.name}`);
+  }
+  for (const d of api.wc.staticDefaults) {
+    known.add(`${api.wc.className}.${d.name}`);
+  }
+  for (const c of api.wc.cssProps) {
+    known.add(c.name);
+  }
+
+  const linkRe = /\{@link(?:plain|code)?\s+([^}\s|]+)(?:[\s|][^}]*)?\}/g;
+  const broken: string[] = [];
+  const checkText = (text: string | undefined, owner: string, ctx?: string) => {
+    if (!text) return;
+    for (const match of text.matchAll(linkRe)) {
+      const target = (match[1] ?? "").trim();
+      if (!target || /^https?:\/\//i.test(target)) continue;
+      const clean = target.replace(/\(\)$/, "");
+      if (known.has(clean) || (ctx && known.has(`${ctx}.${clean}`))) continue;
+      broken.push(`${owner}: unresolved {@link ${target}}`);
+    }
+  };
+
+  for (const exp of api.lib.exports) {
+    checkText(exp.summary, `lib:${exp.name}`);
+    checkText(exp.remarks, `lib:${exp.name}@remarks`);
+    checkText(exp.returns, `lib:${exp.name}@returns`);
+    checkText(exp.throws, `lib:${exp.name}@throws`);
+    for (const p of exp.params) {
+      checkText(p.description, `lib:${exp.name}@param ${p.name}`, exp.name);
+    }
+    for (const m of exp.members) {
+      checkText(m.description, `lib:${exp.name}.${m.name}`, exp.name);
+      checkText(m.remarks, `lib:${exp.name}.${m.name}@remarks`, exp.name);
+      checkText(m.returns, `lib:${exp.name}.${m.name}@returns`, exp.name);
+      checkText(m.throws, `lib:${exp.name}.${m.name}@throws`, exp.name);
+      for (const p of m.params) {
+        checkText(
+          p.description,
+          `lib:${exp.name}.${m.name}@param ${p.name}`,
+          exp.name,
+        );
+      }
+    }
+  }
+  checkText(api.wc.summary, `wc:${api.wc.className}`, api.wc.className);
+  checkText(api.wc.remarks, `wc:${api.wc.className}@remarks`, api.wc.className);
+  for (const a of api.wc.attributes) {
+    checkText(a.description, `wc:${a.name}`, api.wc.className);
+    checkText(a.remarks, `wc:${a.name}@remarks`, api.wc.className);
+  }
+  for (const p of api.wc.properties) {
+    checkText(p.description, `wc:${p.name}`, api.wc.className);
+    checkText(p.remarks, `wc:${p.name}@remarks`, api.wc.className);
+  }
+  for (const d of api.wc.staticDefaults) {
+    checkText(d.description, `wc:${d.name}`, api.wc.className);
+    checkText(d.remarks, `wc:${d.name}@remarks`, api.wc.className);
+  }
+  for (const s of api.wc.slots) {
+    checkText(s.description, `wc:slot:${s.name}`, api.wc.className);
+  }
+  for (const c of api.wc.cssProps) {
+    checkText(c.description, `wc:css:${c.name}`, api.wc.className);
+  }
+  for (const m of api.wc.methods) {
+    checkText(m.description, `wc:${m.name}`, api.wc.className);
+    checkText(m.remarks, `wc:${m.name}@remarks`, api.wc.className);
+    checkText(m.returns, `wc:${m.name}@returns`, api.wc.className);
+    checkText(m.throws, `wc:${m.name}@throws`, api.wc.className);
+    for (const p of m.params ?? []) {
+      checkText(
+        p.description,
+        `wc:${m.name}@param ${p.name}`,
+        api.wc.className,
+      );
+    }
+  }
+  if (broken.length > 0) {
+    console.error(`Unresolved JSDoc {@link} targets:\n${broken.join("\n")}`);
+    process.exit(1);
+  }
+}
+
+validateJsDocLinks(model);
 
 const serialized = `${JSON.stringify(model, null, 2)}\n`;
 const checkOnly = process.argv.includes("--check");

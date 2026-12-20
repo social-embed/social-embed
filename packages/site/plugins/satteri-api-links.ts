@@ -4,15 +4,34 @@ import { fileURLToPath } from "node:url";
 import { defineHastPlugin } from "satteri";
 
 interface ApiModelLinks {
-  lib: { exports: Array<{ anchor: string; name: string }> };
+  lib: {
+    exports: Array<{
+      group: string;
+      members?: Array<{ kind?: string; name: string }>;
+      name: string;
+    }>;
+  };
   wc: {
-    attributes: Array<{ anchor: string; name: string }>;
+    attributes: Array<{ name: string }>;
     className: string;
-    cssProps: Array<{ anchor: string; name: string }>;
-    methods: Array<{ anchor: string; name: string }>;
+    cssProps: Array<{ name: string }>;
+    methods: Array<{ name: string; provider?: string }>;
+    properties?: Array<{ name: string }>;
+    slots?: Array<{ name: string }>;
+    staticDefaults?: Array<{ name: string; provider?: string }>;
     tagName: string;
   };
 }
+
+const PROVIDER_SLUG_BY_GROUP: Record<string, string> = {
+  DailyMotion: "dailymotion",
+  EdPuzzle: "edpuzzle",
+  Loom: "loom",
+  Spotify: "spotify",
+  Vimeo: "vimeo",
+  Wistia: "wistia",
+  YouTube: "youtube",
+};
 
 const pluginDir = path.dirname(fileURLToPath(import.meta.url));
 const modelPath = path.resolve(pluginDir, "../src/data/api-model.json");
@@ -23,28 +42,52 @@ function loadSymbolMap(customPath?: string): Map<string, string> {
   ) as ApiModelLinks;
   const map = new Map<string, string>();
   for (const exp of model.lib.exports) {
-    map.set(exp.name, `/lib/api-reference/#${exp.anchor}`);
+    const providerSlug = PROVIDER_SLUG_BY_GROUP[exp.group];
+    const baseSlug = providerSlug
+      ? `providers/${providerSlug}/${exp.name}`
+      : exp.group === "Universal"
+        ? `universal/${exp.name}`
+        : `registry/${exp.name}`;
+    map.set(exp.name, `/lib/api-reference/${baseSlug}/`);
+    for (const m of exp.members ?? []) {
+      const mHref = `/lib/api-reference/${baseSlug}/${m.name}/`;
+      map.set(`${exp.name}.${m.name}`, mHref);
+      if (m.kind === "method") {
+        map.set(`${exp.name}.${m.name}()`, mHref);
+      }
+    }
   }
-  map.set(model.wc.className, `/wc/api-reference/#${model.wc.className}`);
-  map.set(`<${model.wc.tagName}>`, `/wc/api-reference/#${model.wc.className}`);
+  const wcRootHref = `/wc/api-reference/${model.wc.className}/`;
+  map.set(model.wc.className, wcRootHref);
+  map.set(`<${model.wc.tagName}>`, wcRootHref);
   for (const css of model.wc.cssProps) {
-    map.set(css.name, `/wc/api-reference/#${css.anchor}`);
+    const clean = css.name.replace(/^--/, "");
+    map.set(css.name, `/wc/api-reference/css-properties/${clean}/`);
   }
   for (const method of model.wc.methods) {
-    map.set(
-      `${model.wc.className}.${method.name}`,
-      `/wc/api-reference/#${method.anchor}`,
-    );
-    map.set(
-      `${model.wc.className}.${method.name}()`,
-      `/wc/api-reference/#${method.anchor}`,
-    );
+    const href = method.provider
+      ? `/wc/api-reference/providers/${method.provider}/${method.name}/`
+      : `/wc/api-reference/methods/${method.name}/`;
+    map.set(`${model.wc.className}.${method.name}`, href);
+    map.set(`${model.wc.className}.${method.name}()`, href);
   }
   for (const attr of model.wc.attributes) {
     map.set(
       `${model.wc.className}.${attr.name}`,
-      `/wc/api-reference/#${attr.anchor}`,
+      `/wc/api-reference/attributes/${attr.name}/`,
     );
+  }
+  for (const prop of model.wc.properties ?? []) {
+    map.set(
+      `${model.wc.className}.${prop.name}`,
+      `/wc/api-reference/properties/${prop.name}/`,
+    );
+  }
+  for (const def of model.wc.staticDefaults ?? []) {
+    const href = def.provider
+      ? `/wc/api-reference/providers/${def.provider}/${def.name}/`
+      : `/wc/api-reference/methods/${def.name}/`;
+    map.set(`${model.wc.className}.${def.name}`, href);
   }
   return map;
 }

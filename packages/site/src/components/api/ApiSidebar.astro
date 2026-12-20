@@ -1,0 +1,281 @@
+---
+import { getApiBuckets } from "../../lib/api-catalog";
+import ApiBadge from "./ApiBadge.astro";
+
+interface Props {
+  currentPath: string;
+  pkg: "lib" | "wc";
+}
+
+const { currentPath, pkg } = Astro.props;
+const buckets = getApiBuckets(pkg);
+const normalizedCurrent = currentPath.replace(/\/?$/, "/");
+const baseHref = `/${pkg}/api-reference/`;
+const docsHref = `/${pkg}/`;
+const docsLabel = pkg === "lib" ? "Library docs" : "Component docs";
+const docsAriaLabel =
+  pkg === "lib"
+    ? "Library docs (@social-embed/lib)"
+    : "Component docs (<o-embed>)";
+const isOverview = normalizedCurrent === baseHref;
+const kindLabel = (kind: string): string =>
+  kind === "cssprop"
+    ? "CSS custom property"
+    : kind === "const"
+      ? "constant"
+      : kind;
+---
+
+<nav
+  class="api-nav"
+  aria-label={pkg === "lib" ? "@social-embed/lib API" : "<o-embed> API"}
+  data-api-sidebar
+>
+  <div class="api-nav-head">
+    <a class="api-nav-back" href={docsHref} aria-label={docsAriaLabel}>
+      <span aria-hidden="true">←</span>
+      <span>{docsLabel}</span>
+    </a>
+
+    <div class="api-nav-switcher" role="group" aria-label="API package">
+      <a
+        href="/lib/api-reference/"
+        aria-current={pkg === "lib" ? "true" : undefined}
+        class="api-nav-switch-link"
+      >
+        lib<span class="sr-only"> (@social-embed/lib)</span>
+      </a>
+      <a
+        href="/wc/api-reference/"
+        aria-current={pkg === "wc" ? "true" : undefined}
+        class="api-nav-switch-link"
+      >
+        wc<span class="sr-only"> (&lt;o-embed&gt; component)</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="api-nav-search">
+    <label class="api-nav-search-label">
+      <span class="sr-only">Find symbol</span>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="m10.5 10.5 3 3" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Find symbol"
+        autocomplete="off"
+        spellcheck="false"
+        data-api-filter
+      />
+    </label>
+    <p class="api-nav-empty" data-api-empty hidden>No matching symbols.</p>
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-api-status
+    ></p>
+  </div>
+
+  <div class="api-nav-tree" data-api-tree>
+    <a
+      class="api-nav-overview"
+      href={baseHref}
+      aria-current={isOverview ? "page" : undefined}
+    >
+      API overview
+    </a>
+
+    {
+      buckets.map((bucket) => {
+        const hasCurrent = bucket.pages.some(
+          (page) =>
+            normalizedCurrent === page.href ||
+            (pkg === "lib" &&
+              (page.members?.some((m) => normalizedCurrent === m.href) ??
+                false)),
+        );
+        const openByDefault = isOverview || hasCurrent;
+        return (
+          <details class="api-nav-bucket" open={openByDefault} data-api-bucket>
+            <summary class="api-nav-bucket-head">
+              <span class="api-nav-bucket-label">
+                <svg
+                  class="api-nav-caret"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 4 4 4-4 4" />
+                </svg>
+                <span class="api-nav-bucket-title">{bucket.label}</span>
+              </span>
+              <span class="api-nav-bucket-count">
+                {bucket.pages.length}
+                <span class="sr-only">
+                  {" "}
+                  {bucket.pages.length === 1 ? "symbol" : "symbols"}
+                </span>
+              </span>
+            </summary>
+            <ul class="api-nav-list">
+              {bucket.pages.map((page) => {
+                const isPageCurrent = normalizedCurrent === page.href;
+                const hasChildCurrent =
+                  page.members?.some((m) => normalizedCurrent === m.href) ??
+                  false;
+                return (
+                  <li
+                    class="api-nav-item"
+                    data-api-item
+                    data-search={`${page.qualifiedName} ${page.kind} ${bucket.label}`.toLowerCase()}
+                  >
+                    <a
+                      class="api-nav-row"
+                      href={page.href}
+                      aria-current={isPageCurrent ? "page" : undefined}
+                    >
+                      <ApiBadge kind={page.kind} compact />
+                      <span class="api-nav-name">{page.name}</span>
+                      <span class="sr-only"> ({kindLabel(page.kind)})</span>
+                    </a>
+                    {pkg === "lib" && page.members && page.members.length > 0 && (
+                      <ul
+                        class:list={[
+                          "api-nav-children",
+                          (isPageCurrent || hasChildCurrent) &&
+                            "api-nav-children--open",
+                        ]}
+                      >
+                        {page.members.map((m) => (
+                          <li
+                            class="api-nav-item"
+                            data-api-item
+                            data-search={`${m.qualifiedName} ${m.kind} ${bucket.label}`.toLowerCase()}
+                          >
+                            <a
+                              class="api-nav-row api-nav-row--child"
+                              href={m.href}
+                              aria-current={
+                                normalizedCurrent === m.href
+                                  ? "page"
+                                  : undefined
+                              }
+                            >
+                              <ApiBadge kind={m.kind} compact />
+                              <span class="api-nav-name">{m.name}</span>
+                              <span class="sr-only"> ({kindLabel(m.kind)})</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        );
+      })
+    }
+  </div>
+</nav>
+
+<script>
+  function bindApiSidebar(root: Element): void {
+    if (root.hasAttribute("data-api-sidebar-bound")) return;
+    root.setAttribute("data-api-sidebar-bound", "true");
+
+    const input = root.querySelector<HTMLInputElement>("[data-api-filter]");
+    const empty = root.querySelector<HTMLElement>("[data-api-empty]");
+    const status = root.querySelector<HTMLElement>("[data-api-status]");
+    const buckets = [
+      ...root.querySelectorAll<HTMLDetailsElement>("[data-api-bucket]"),
+    ];
+    if (!input) return;
+
+    const initialOpen = new Map(buckets.map((b) => [b, b.open]));
+    let statusTimer: ReturnType<typeof setTimeout> | undefined;
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && input.value !== "") {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        e.stopPropagation();
+      }
+    });
+
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      if (q) root.setAttribute("data-filtering", "true");
+      else root.removeAttribute("data-filtering");
+      let totalMatches = 0;
+
+      for (const bucket of buckets) {
+        const items = [...bucket.querySelectorAll<HTMLElement>("[data-api-item]")];
+        if (!q) {
+          bucket.hidden = false;
+          bucket.open = initialOpen.get(bucket) ?? false;
+          for (const item of items) item.hidden = false;
+          totalMatches += items.length;
+          continue;
+        }
+
+        let bucketMatches = 0;
+        for (const item of items) {
+          const hay = item.dataset.search ?? "";
+          const match = hay.includes(q);
+          item.hidden = !match;
+          if (match) bucketMatches += 1;
+        }
+        // Keep parent visible if a child member matched.
+        for (const item of items) {
+          if (item.querySelector("[data-api-item]:not([hidden])")) {
+            item.hidden = false;
+          }
+        }
+        bucket.hidden = bucketMatches === 0;
+        bucket.open = bucketMatches > 0;
+        totalMatches += bucketMatches;
+      }
+
+      if (empty) empty.hidden = !q || totalMatches > 0;
+
+      if (status) {
+        if (statusTimer) clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => {
+          if (!q) status.textContent = "";
+          else if (totalMatches === 0) status.textContent = "No matching symbols.";
+          else
+            status.textContent = `${totalMatches} matching ${totalMatches === 1 ? "symbol" : "symbols"}`;
+        }, 250);
+      }
+    });
+  }
+
+  function initApiSidebars(): void {
+    for (const nav of document.querySelectorAll("[data-api-sidebar]")) {
+      bindApiSidebar(nav);
+    }
+  }
+
+  initApiSidebars();
+  document.addEventListener("astro:after-swap", initApiSidebars);
+</script>

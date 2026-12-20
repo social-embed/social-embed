@@ -29,15 +29,14 @@ export function ProviderSelector({
   const currentInfo = getProviderDisplayInfo(value);
 
   return (
-    <div className={`relative inline-block ${className}`}>
+    <div className={`inline-block ${className}`}>
       <select
         aria-label="Select provider filter"
         className={`
-          appearance-none
-          h-7 [@media(pointer:coarse)]:h-[44px] pl-2 pr-7 py-0 leading-normal text-xs rounded border
+          h-7 [@media(pointer:coarse)]:h-[44px] px-2.5 py-0 leading-normal text-xs rounded border
           transition-colors cursor-pointer select-none
           bg-white dark:bg-slate-800
-          text-slate-700 dark:text-slate-300
+          text-slate-700 dark:text-slate-200
           border-slate-300 dark:border-slate-600
           hover:border-slate-400 dark:hover:border-slate-500
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]
@@ -57,23 +56,6 @@ export function ProviderSelector({
           );
         })}
       </select>
-      {/* Dropdown arrow */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-1.5">
-        <svg
-          aria-hidden="true"
-          className="h-3 w-3 text-slate-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            d="M19 9l-7 7-7-7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-          />
-        </svg>
-      </div>
     </div>
   );
 }

@@ -78,6 +78,8 @@ function normalizeNode(node: HastNode): HastNode | HastNode[] | null {
     node.properties?.dataPagefindIgnore === "all" ||
     classes.includes("anchor-link") ||
     classes.includes("anchor-icon") ||
+    classes.includes("api-mark") ||
+    classes.includes("api-leg-m") ||
     classes.includes("copy") ||
     classes.includes("sr-only") ||
     classes.includes("mermaid-toolbar")
@@ -247,6 +249,11 @@ export function extractHtmlTitle(html: string): string {
   const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
   return (match?.[1] ?? "social-embed")
     .replace(/\s*\|\s*social-embed\s*$/, "")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
     .trim();
 }
 

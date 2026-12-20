@@ -276,7 +276,7 @@ export function Playground() {
         </button>
 
         {/* CDN source picker */}
-        <div className="flex-1 min-w-0 sm:min-w-[260px]">
+        <div className="basis-full sm:basis-auto sm:flex-1 min-w-0 sm:min-w-[260px]">
           <CdnSourcePicker
             onChange={handleCdnSourceChange}
             value={state.cdnSource}
@@ -308,7 +308,7 @@ export function Playground() {
         {/* Preview + Console pane */}
         <div className="flex-1 flex flex-col min-h-[260px] md:min-h-0 md:w-1/2">
           {/* Preview */}
-          <div className="flex-1 min-h-[180px]">
+          <div className="flex-1 min-h-[260px] md:min-h-[180px]">
             <PreviewPane
               className="h-full"
               code={stableCode}
