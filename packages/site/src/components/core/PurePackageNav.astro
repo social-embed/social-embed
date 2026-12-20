@@ -23,6 +23,18 @@ const currentAttr = (href: string) => {
   ) {
     return "page" as const;
   }
+  if (
+    href === "/wc/api-reference/" &&
+    pathname.startsWith("/wc/api-reference/")
+  ) {
+    return "page" as const;
+  }
+  if (
+    href === "/lib/api-reference/" &&
+    pathname.startsWith("/lib/api-reference/")
+  ) {
+    return "page" as const;
+  }
   return normalizedPath === href.replace(/\/$/, "")
     ? ("page" as const)
     : undefined;
@@ -42,13 +54,13 @@ const wcLinks = [
     icon: "layers",
     label: "External sandboxes",
   },
+  { href: "/wc/api-reference/", icon: "book", label: "API reference" },
   {
     href: "/wc/configuration/attributes-and-styling/",
     icon: "sliders",
     label: "Attributes & Styling",
   },
   { href: "/wc/framework-usage/", icon: "code", label: "Framework usage" },
-  { href: "/how-it-works/", icon: "flow", label: "How it works" },
 ];
 
 const libLinks = [

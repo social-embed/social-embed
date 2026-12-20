@@ -183,4 +183,29 @@ describe("MarkdownLayout", () => {
       expect(content).not.toContain('class="sidebar-nav"');
     });
   });
+
+  describe("package nav API reference links", () => {
+    it("links both wc and lib API references and marks nested WC API routes active", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const result = await container.renderToString(MarkdownLayout, {
+        props: {
+          frontmatter: { title: "OEmbedElement" },
+        },
+        request: new Request(
+          "https://example.com/wc/api-reference/OEmbedElement/",
+        ),
+        slots: { default: "<p>API docs</p>" },
+      });
+
+      const navMatch = result.match(
+        /<nav[^>]*aria-label="Packages"[^>]*>([\s\S]*?)<\/nav>/,
+      );
+      expect(navMatch).not.toBeNull();
+      const navHtml = navMatch?.[1] ?? "";
+      expect(navHtml).toContain('href="/lib/api-reference/"');
+      expect(navHtml).toMatch(
+        /<a[^>]*href="\/wc\/api-reference\/"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/wc\/api-reference\/"/,
+      );
+    });
+  });
 });
