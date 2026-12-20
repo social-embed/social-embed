@@ -47,9 +47,15 @@ const tocItems = showToC
 >
   <!-- Mobile slide-out panels -->
   <div data-pagefind-ignore="all">
-    <MobileSidebar currentPath={Astro.url.pathname}>
-      {Astro.slots.has("mobile-sidebar") && <slot name="mobile-sidebar" />}
-    </MobileSidebar>
+    {
+      Astro.slots.has("mobile-sidebar") ? (
+        <MobileSidebar currentPath={Astro.url.pathname}>
+          <slot name="mobile-sidebar" />
+        </MobileSidebar>
+      ) : (
+        <MobileSidebar currentPath={Astro.url.pathname} />
+      )
+    }
     {tocItems.length > 0 && <MobileToC items={tocItems} />}
   </div>
 

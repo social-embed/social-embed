@@ -138,4 +138,49 @@ describe("MarkdownLayout", () => {
       expect(disabledToc).not.toContain('id="mobile-toc-toggle"');
     });
   });
+
+  describe("mobile sidebar", () => {
+    it("renders the default docs sidebar when no mobile-sidebar slot is passed", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const result = await container.renderToString(MarkdownLayout, {
+        props: {
+          frontmatter: { title: "@social-embed/lib" },
+        },
+        request: new Request("https://example.com/lib/"),
+        slots: { default: "<p>Lib docs</p>" },
+      });
+
+      const mobileSidebarMatch = result.match(
+        /class="mobile-sidebar-content"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/,
+      );
+      expect(mobileSidebarMatch).not.toBeNull();
+      const content = mobileSidebarMatch?.[1] ?? "";
+      expect(content).toContain('class="sidebar-nav"');
+      expect(content).toContain('aria-label="Documentation"');
+      expect(content).toContain("@social-embed/lib");
+    });
+
+    it("renders custom mobile-sidebar slot instead of default docs sidebar when passed", async () => {
+      const container = await AstroContainer.create(CONTAINER_OPTIONS);
+      const result = await container.renderToString(MarkdownLayout, {
+        props: {
+          frontmatter: { title: "API Reference" },
+        },
+        request: new Request("https://example.com/lib/api-reference/"),
+        slots: {
+          default: "<p>API docs</p>",
+          "mobile-sidebar":
+            '<nav class="api-nav" aria-label="Custom API">API</nav>',
+        },
+      });
+
+      const mobileSidebarMatch = result.match(
+        /class="mobile-sidebar-content"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/,
+      );
+      expect(mobileSidebarMatch).not.toBeNull();
+      const content = mobileSidebarMatch?.[1] ?? "";
+      expect(content).toContain('class="api-nav"');
+      expect(content).not.toContain('class="sidebar-nav"');
+    });
+  });
 });
