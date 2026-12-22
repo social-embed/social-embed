@@ -115,5 +115,15 @@ describe("ProviderSelector", () => {
       const { select } = renderSelector();
       expect(select.getAttribute("aria-label")).toBe("Select provider filter");
     });
+
+    test("uses appearance-none with a centered decorative chevron", () => {
+      const { select, wrapper } = renderSelector();
+      expect(select.className).toContain("appearance-none");
+      expect(wrapper.className).toContain("relative");
+      expect(wrapper.className).toContain("inline-flex");
+      expect(wrapper.className).toContain("items-center");
+      const chevron = wrapper.querySelector('svg[aria-hidden="true"]');
+      expect(chevron).toBeTruthy();
+    });
   });
 });
