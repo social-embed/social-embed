@@ -1,6 +1,67 @@
+import { javascriptLanguage } from "@codemirror/lang-javascript";
+import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 import { useEffect, useState } from "react";
 import { copyToClipboard } from "../../lib/clipboard";
 import { getProviderDisplayInfo, type ProviderType } from "./constants";
+
+const snippetHighlighter = tagHighlighter([
+  {
+    class:
+      "text-[var(--color-mv-purple-700)] dark:text-[var(--color-mv-purple-300)]",
+    tag: t.keyword,
+  },
+  {
+    class:
+      "text-[var(--color-mv-yellow-700)] dark:text-[var(--color-mv-yellow-300)]",
+    tag: t.string,
+  },
+  {
+    class:
+      "text-[var(--color-mv-blue-700)] dark:text-[var(--color-mv-blue-300)]",
+    tag: t.function(t.variableName),
+  },
+  {
+    class:
+      "text-[var(--color-mv-blue-700)] dark:text-[var(--color-mv-blue-300)]",
+    tag: t.number,
+  },
+  {
+    class:
+      "text-[var(--color-mv-orange-700)] dark:text-[var(--color-mv-orange-300)]",
+    tag: t.bool,
+  },
+  { class: "italic text-[var(--color-muted)]", tag: t.comment },
+  {
+    class: "text-slate-500 dark:text-slate-400",
+    tag: [t.punctuation, t.operator],
+  },
+]);
+
+interface HighlightSegment {
+  className: string;
+  from: number;
+  text: string;
+}
+
+function highlightJsSnippet(code: string): HighlightSegment[] {
+  const tree = javascriptLanguage.parser.parse(code);
+  const segments: HighlightSegment[] = [];
+  let pos = 0;
+
+  highlightTree(tree, snippetHighlighter, (from, to, className) => {
+    if (from > pos) {
+      segments.push({ className: "", from: pos, text: code.slice(pos, from) });
+    }
+    segments.push({ className, from, text: code.slice(from, to) });
+    pos = to;
+  });
+
+  if (pos < code.length) {
+    segments.push({ className: "", from: pos, text: code.slice(pos) });
+  }
+
+  return segments;
+}
 
 export interface LibOutput {
   /** Original input URL */
@@ -299,7 +360,17 @@ export function OutputDisplay({
               <CopyButton label="usage snippet" value={snippet} />
             </div>
             <pre className="se-scroll-code m-0 p-2.5 rounded-md bg-white dark:bg-slate-950 text-xs font-mono text-slate-800 dark:text-slate-200 overflow-x-auto">
-              <code>{snippet}</code>
+              <code>
+                {highlightJsSnippet(snippet).map((seg) =>
+                  seg.className ? (
+                    <span className={seg.className} key={seg.from}>
+                      {seg.text}
+                    </span>
+                  ) : (
+                    seg.text
+                  ),
+                )}
+              </code>
             </pre>
           </div>
         )}
