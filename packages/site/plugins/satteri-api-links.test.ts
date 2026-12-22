@@ -8,6 +8,7 @@ import { mdxToJs } from "satteri";
 import { describe, expect, it } from "vitest";
 import { apiLinkCheckIntegration } from "./astro-api-link-check";
 import { createSatteriApiLinks, satteriApiLinks } from "./satteri-api-links";
+import { satteriMermaidCodeBlocks } from "./satteri-mermaid-code-blocks";
 
 describe("satteriApiLinks", () => {
   it("links unambiguous lib, wc, and CSS prop code mentions in Markdown", async () => {
@@ -105,6 +106,38 @@ describe("satteriApiLinks", () => {
     } finally {
       rmSync(tmp, { force: true, recursive: true });
     }
+  });
+
+  it("links API symbols and packages inside Mermaid code blocks without double-wrapping", async () => {
+    const processor = await createSatteriMarkdownProcessor({
+      hastPlugins: [satteriMermaidCodeBlocks, satteriApiLinks],
+      syntaxHighlight: false,
+    });
+    const markdown = [
+      "```mermaid",
+      "flowchart TB",
+      '  subgraph lib ["<code>@social-embed/lib</code>"]',
+      '    a["1. Detect<br/><code>canParseUrl()</code>"]',
+      '    b["2. Render<br/><code>&lt;o-embed&gt;</code>"]',
+      "    c[\"<a href='/custom/'><code>getIdFromUrl()</code></a>\"]",
+      "  end",
+      "```",
+    ].join("\n");
+
+    const { code } = await processor.render(markdown);
+    expect(code).toContain(
+      "&lt;a class='api-mention' href='/lib/'&gt;&lt;code&gt;@social-embed/lib&lt;/code&gt;&lt;/a&gt;",
+    );
+    expect(code).toContain(
+      "&lt;a class='api-mention' href='/lib/api-reference/registry/EmbedProvider/canParseUrl/'&gt;&lt;code&gt;canParseUrl()&lt;/code&gt;&lt;/a&gt;",
+    );
+    expect(code).toContain(
+      "&lt;a class='api-mention' href='/wc/api-reference/OEmbedElement/'&gt;&lt;code&gt;&amp;lt;o-embed&amp;gt;&lt;/code&gt;&lt;/a&gt;",
+    );
+    expect(code).toContain(
+      "&lt;a href='/custom/'&gt;&lt;code&gt;getIdFromUrl()&lt;/code&gt;&lt;/a&gt;",
+    );
+    expect(code).not.toContain("href='/custom/'&gt;&lt;a class='api-mention'");
   });
 });
 
