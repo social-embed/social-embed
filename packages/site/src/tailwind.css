@@ -765,7 +765,8 @@ html:has(.mermaid-viewer[open]) {
   position: fixed;
   inset: 0;
   margin: 0;
-  width: 100%;
+  width: 100vw;
+  width: 100dvw;
   height: 100vh;
   height: 100dvh;
   max-width: none;
