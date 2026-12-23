@@ -25,11 +25,7 @@ import {
 } from "./PreviewPane";
 import { DEFAULT_PRESET, getPresetById, PRESETS } from "./presets";
 import { RerollButton } from "./RerollButton";
-import {
-  applySeededUrls,
-  canRandomize,
-  generateReactiveUpdates,
-} from "./urlReplacer";
+import { applySeededUrls, canRandomize } from "./urlReplacer";
 
 // CDN options for the select (same order as full playground, excluding custom)
 const CDN_OPTIONS: SimpleCdnSourceType[] = [
@@ -163,6 +159,7 @@ export function MiniPlayground({
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const [consoleLogs, setConsoleLogs] = useState<ConsoleEntry[]>([]);
   const [stableCode, setStableCode] = useState(code);
+  const [reloadVersion, setReloadVersion] = useState(0);
   const [activeTab, setActiveTab] = useState<TabId>("preview");
   const [isConsoleOpen, setIsConsoleOpen] = useState(false);
   const isMobileView = useSyncExternalStore(
@@ -172,7 +169,8 @@ export function MiniPlayground({
   );
   const [cdnSource, setCdnSource] = useState<CdnSource>({ type: "local" });
   const previewRef = useRef<PreviewPaneHandle>(null);
-  const skipNextDebounceRef = useRef(false);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasReactivelyMutatedRef = useRef(false);
 
   const handleTabKeyDown = useCallback(
     (e: KeyboardEvent<HTMLButtonElement>, current: TabId) => {
@@ -199,26 +197,44 @@ export function MiniPlayground({
 
   const cdnUrls = useMemo(() => getCdnUrls(cdnSource), [cdnSource]);
 
-  // Debounce code changes for preview (skipping reactive rerolls already applied via postMessage)
   useEffect(() => {
-    if (skipNextDebounceRef.current) {
-      skipNextDebounceRef.current = false;
-      return;
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const commitPreviewCode = useCallback((nextCode: string) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
     }
-    const timer = setTimeout(() => {
-      setStableCode(code);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [code]);
+    if (wasReactivelyMutatedRef.current) {
+      wasReactivelyMutatedRef.current = false;
+      setReloadVersion((prev) => prev + 1);
+    }
+    setStableCode(nextCode);
+  }, []);
 
   // Handle code changes from editor
-  const handleCodeChange = useCallback((newCode: string) => {
-    setCode(newCode);
-    // User edited - clear template, preset, and seed; their edit becomes the source of truth
-    setTemplateCode(undefined);
-    setPresetId(undefined);
-    setSeed(undefined);
-  }, []);
+  const handleCodeChange = useCallback(
+    (newCode: string) => {
+      setCode(newCode);
+      // User edited - clear template, preset, and seed; their edit becomes the source of truth
+      setTemplateCode(undefined);
+      setPresetId(undefined);
+      setSeed(undefined);
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        commitPreviewCode(newCode);
+      }, 500);
+    },
+    [commitPreviewCode],
+  );
 
   // Handle console messages from preview
   const handleConsoleMessage = useCallback((entry: ConsoleEntry) => {
@@ -244,42 +260,67 @@ export function MiniPlayground({
     setConsoleLogs([]); // Clear console on CDN change
   }, []);
 
-  const handlePresetChange = useCallback((id: string) => {
-    const preset = getPresetById(id);
-    if (preset) {
-      setCode(preset.code);
-      setPresetId(id);
-      setTemplateCode(undefined);
-      setSeed(undefined);
-      setConsoleLogs([]);
-    }
-  }, []);
+  const handlePresetChange = useCallback(
+    (id: string) => {
+      const preset = getPresetById(id);
+      if (preset) {
+        setCode(preset.code);
+        setPresetId(id);
+        setTemplateCode(undefined);
+        setSeed(undefined);
+        setConsoleLogs([]);
+        commitPreviewCode(preset.code);
+      }
+    },
+    [commitPreviewCode],
+  );
 
   // Reroll handler - generates new seed and updates URLs
   const handleReroll = useCallback(() => {
-    const newSeed = generateSeed();
-
     // Get template (existing template or current code)
     const template = templateCode ?? code;
 
-    // Reactive update via postMessage (no iframe reload)
-    const updates = generateReactiveUpdates(template, newSeed);
-    for (const update of updates) {
-      previewRef.current?.updateAttribute(
-        update.selector,
-        update.attribute,
-        update.value,
-      );
+    // Retry briefly so multi-URL pools avoid picking the currently displayed URL.
+    let newSeed = generateSeed();
+    let result = applySeededUrls(template, newSeed);
+    for (let attempt = 0; attempt < 5 && result.html === code; attempt++) {
+      newSeed = generateSeed();
+      result = applySeededUrls(template, newSeed);
     }
 
-    // Compute display code from template + seed
-    const { html } = applySeededUrls(template, newSeed);
+    const { html, updates } = result;
+    const hadPendingDebounce = debounceTimerRef.current !== null;
 
-    skipNextDebounceRef.current = true;
     setCode(html);
     setTemplateCode(template); // Preserve template for future rerolls
     setSeed(newSeed); // Store seed for compact share links
-  }, [code, templateCode]);
+
+    if (hadPendingDebounce) {
+      commitPreviewCode(html);
+      return;
+    }
+
+    if (html === code) {
+      return;
+    }
+
+    const allSent =
+      updates.length > 0 &&
+      updates.every(
+        (update) =>
+          previewRef.current?.updateAttribute(
+            update.selector,
+            update.attribute,
+            update.value,
+          ) === true,
+      );
+
+    if (allSent) {
+      wasReactivelyMutatedRef.current = true;
+    } else {
+      commitPreviewCode(html);
+    }
+  }, [code, templateCode, commitPreviewCode]);
 
   // Check if current code can be randomized
   const canReroll = useMemo(() => canRandomize(code), [code]);
@@ -472,8 +513,10 @@ export function MiniPlayground({
             <PreviewPane
               className="h-full w-full"
               code={stableCode}
+              liveCode={code}
               onConsoleMessage={handleConsoleMessage}
               ref={previewRef}
+              reloadVersion={reloadVersion}
               wcUrl={cdnUrls.wc}
             />
           </div>

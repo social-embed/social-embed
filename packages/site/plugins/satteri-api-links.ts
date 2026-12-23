@@ -178,7 +178,60 @@ function loadSymbolMap(customPath?: string): Map<string, string> {
   return map;
 }
 
+const MERMAID_PACKAGE_LINKS = new Map<string, string>([
+  ["@social-embed/lib", "/lib/"],
+  ["@social-embed/wc", "/wc/"],
+]);
+
 const SKIP_PARENTS = new Set(["pre", "a", "h1", "h2", "h3", "h4", "h5", "h6"]);
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+}
+
+function resolveApiSymbolHref(
+  raw: string,
+  symbols: Map<string, string>,
+  extraLinks?: Map<string, string>,
+): { href: string | undefined; isExplicit: boolean; target: string } {
+  if (raw.startsWith("api:")) {
+    const target = raw.slice(4).replace(/\(\)$/, "");
+    return {
+      href: symbols.get(target) ?? extraLinks?.get(target),
+      isExplicit: true,
+      target,
+    };
+  }
+
+  const callMatch =
+    /^([A-Za-z_$][A-Za-z0-9_$.]*)\([A-Za-z0-9_$,.\s?:]*\)$/.exec(raw);
+  const lookupKey = callMatch ? callMatch[1] : raw;
+  return {
+    href:
+      symbols.get(raw) ??
+      symbols.get(lookupKey) ??
+      extraLinks?.get(raw) ??
+      extraLinks?.get(lookupKey),
+    isExplicit: false,
+    target: lookupKey,
+  };
+}
+
+function isInsideAnchor(source: string, offset: number): boolean {
+  const before = source.slice(0, offset);
+  const lastOpen = Math.max(
+    ...[...before.matchAll(/<a\b/gi)].map((m) => m.index),
+    -1,
+  );
+  const lastClose = Math.max(
+    ...[...before.matchAll(/<\/a>/gi)].map((m) => m.index),
+    -1,
+  );
+  return lastOpen > lastClose;
+}
 
 export interface ApiLinkOptions {
   modelPath?: string;
@@ -187,7 +240,8 @@ export interface ApiLinkOptions {
 
 /**
  * Sätteri hast plugin: links unambiguous inline `<code>` API mentions across
- * both `.md` and `.mdx` pages to their canonical API reference anchors.
+ * both `.md` and `.mdx` pages (and `<code>` tags inside Mermaid diagrams) to
+ * their canonical API reference anchors.
  * Records unresolved explicit `api:<symbol>` mentions to `reportPath` (or
  * `SOCIAL_EMBED_API_LINK_REPORT`) for build-time verification.
  */
@@ -195,6 +249,16 @@ export function createSatteriApiLinks(options: ApiLinkOptions = {}) {
   const symbols = loadSymbolMap(options.modelPath);
   const getReportFile = () =>
     options.reportPath ?? process.env.SOCIAL_EMBED_API_LINK_REPORT;
+
+  const reportUnresolved = (filePath: string, symbol: string) => {
+    const reportFile = getReportFile();
+    if (!reportFile) return;
+    mkdirSync(path.dirname(reportFile), { recursive: true });
+    appendFileSync(
+      reportFile,
+      `${JSON.stringify({ file: filePath, symbol })}\n`,
+    );
+  };
 
   return () =>
     defineHastPlugin({
@@ -209,54 +273,83 @@ export function createSatteriApiLinks(options: ApiLinkOptions = {}) {
           }
         }
       },
-      element: {
-        filter: ["code"],
-        visit(node, ctx) {
-          const parent = ctx.parent(node);
-          if (parent?.type === "element" && SKIP_PARENTS.has(parent.tagName)) {
-            return;
-          }
-          const raw = ctx.textContent(node).trim();
-          if (!raw) return;
+      element: [
+        {
+          filter: ["code"],
+          visit(node, ctx) {
+            const parent = ctx.parent(node);
+            if (
+              parent?.type === "element" &&
+              SKIP_PARENTS.has(parent.tagName)
+            ) {
+              return;
+            }
+            const raw = ctx.textContent(node).trim();
+            if (!raw) return;
 
-          // Explicit checked reference: `api:<symbol>`
-          if (raw.startsWith("api:")) {
-            const target = raw.slice(4).replace(/\(\)$/, "");
-            const href = symbols.get(target);
+            const { href, isExplicit, target } = resolveApiSymbolHref(
+              raw,
+              symbols,
+            );
             if (!href) {
-              const reportFile = getReportFile();
-              if (reportFile) {
-                mkdirSync(path.dirname(reportFile), { recursive: true });
-                appendFileSync(
-                  reportFile,
-                  `${JSON.stringify({ file: ctx.fileURL?.pathname ?? "", symbol: target })}\n`,
-                );
+              if (isExplicit) {
+                reportUnresolved(ctx.fileURL?.pathname ?? "", target);
               }
               return;
             }
-            ctx.setProperty(node, "dataApiLink", target);
+            if (isExplicit) {
+              ctx.setProperty(node, "dataApiLink", target);
+            }
             ctx.wrapNode(node, {
               children: [],
               properties: { className: ["api-mention"], href },
               tagName: "a",
               type: "element",
             });
-            return;
-          }
-
-          const callMatch =
-            /^([A-Za-z_$][A-Za-z0-9_$.]*)\([A-Za-z0-9_$,.\s?:]*\)$/.exec(raw);
-          const lookupKey = callMatch ? callMatch[1] : raw;
-          const href = symbols.get(raw) ?? symbols.get(lookupKey);
-          if (!href) return;
-          ctx.wrapNode(node, {
-            children: [],
-            properties: { className: ["api-mention"], href },
-            tagName: "a",
-            type: "element",
-          });
+          },
         },
-      },
+        {
+          filter: ["pre"],
+          visit(node, ctx) {
+            const classNames = Array.isArray(node.properties?.className)
+              ? node.properties.className
+              : [];
+            if (!classNames.includes("mermaid")) return;
+
+            const source = ctx.textContent(node);
+            const rewritten = source.replace(
+              /<code>([^<]+)<\/code>/g,
+              (match, inner: string, offset: number) => {
+                if (isInsideAnchor(source, offset)) return match;
+                const raw = decodeHtmlEntities(inner).trim();
+                if (!raw) return match;
+
+                const { href, isExplicit, target } = resolveApiSymbolHref(
+                  raw,
+                  symbols,
+                  MERMAID_PACKAGE_LINKS,
+                );
+                if (!href) {
+                  if (isExplicit) {
+                    reportUnresolved(ctx.fileURL?.pathname ?? "", target);
+                  }
+                  return match;
+                }
+                const display = isExplicit
+                  ? inner.replace(/^api:/, "").replace(/\(\)$/, "")
+                  : inner;
+                // Single quotes avoid breaking Mermaid double-quoted label syntax.
+                return `<a class='api-mention' href='${href}'><code>${display}</code></a>`;
+              },
+            );
+            if (rewritten !== source) {
+              ctx.setField(node, "children", [
+                { type: "text", value: rewritten },
+              ]);
+            }
+          },
+        },
+      ],
       name: "api-links",
     });
 }

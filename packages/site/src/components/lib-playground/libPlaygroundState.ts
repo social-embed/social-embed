@@ -85,8 +85,8 @@ function fromBase64Utf8(encoded: string): string {
 export function encodeLibState(state: LibPlaygroundState): string {
   const serialized: SerializedState = { v: STATE_VERSION };
 
-  // Only store URL if different from default
-  if (state.url && state.url !== DEFAULT_URL) {
+  // Only store URL if different from default (including an intentionally cleared "")
+  if (state.url !== DEFAULT_URL) {
     serialized.u = state.url;
   }
 
@@ -144,7 +144,7 @@ export function decodeLibState(encoded: string): LibPlaygroundState {
           ? serialized.p
           : "all",
       seed: serialized.s,
-      url: serialized.u || DEFAULT_URL,
+      url: serialized.u !== undefined ? serialized.u : DEFAULT_URL,
     };
   } catch {
     return { ...DEFAULT_STATE };

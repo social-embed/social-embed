@@ -1051,21 +1051,27 @@ dl.api-field-list code.api-param-name,
 
 .api-nav-list,
 .api-nav-children {
-  margin: 0.1rem 0 0.35rem;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0.125rem 0 0.35rem;
   padding: 0;
   list-style: none;
 }
 
+.api-nav-list {
+  display: flex;
+}
+
 .api-nav-children {
   display: none;
-  margin: 0.1rem 0 0.25rem 0.95rem;
+  margin: 0.125rem 0 0.25rem 0.95rem;
   padding-left: 0.65rem;
   border-left: 1px solid var(--api-nav-guide);
 }
 
 .api-nav-children--open,
 .api-nav[data-filtering] .api-nav-children:has([data-api-item]:not([hidden])) {
-  display: block;
+  display: flex;
 }
 
 .api-nav-row {

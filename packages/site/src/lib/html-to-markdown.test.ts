@@ -48,6 +48,17 @@ describe("html-to-markdown", () => {
     expect(md).not.toContain("<o-embed");
   });
 
+  it("unwraps Mermaid api-mention anchor tags in Markdown twins", () => {
+    const html = `<article>
+      <figure class="mermaid-figure">
+        <pre class="mermaid">flowchart TB\n  a[&quot;&lt;a class='api-mention' href='/lib/api-reference/registry/EmbedProvider/canParseUrl/'&gt;&lt;code&gt;canParseUrl()&lt;/code&gt;&lt;/a&gt;&quot;]</pre>
+      </figure>
+    </article>`;
+    const md = extractContentMarkdown(html);
+    expect(md).toContain('a["<code>canParseUrl()</code>"]');
+    expect(md).not.toContain("api-mention");
+  });
+
   it("formats markdownDocument with title, source URL, and description", () => {
     const doc = markdownDocument({
       body: "Body text.",

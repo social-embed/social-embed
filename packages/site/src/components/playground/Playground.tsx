@@ -18,11 +18,7 @@ import {
 } from "./PreviewPane";
 import { DEFAULT_PRESET, getPresetById, PRESETS, type Preset } from "./presets";
 import { RerollButton } from "./RerollButton";
-import {
-  applySeededUrls,
-  canRandomize,
-  generateReactiveUpdates,
-} from "./urlReplacer";
+import { applySeededUrls, canRandomize } from "./urlReplacer";
 
 /**
  * Main playground component that orchestrates all playground features.
@@ -93,9 +89,11 @@ export function Playground() {
 
   const [consoleLogs, setConsoleLogs] = useState<ConsoleEntry[]>([]);
   const [stableCode, setStableCode] = useState(state.code);
+  const [reloadVersion, setReloadVersion] = useState(0);
   const [copiedHtml, setCopiedHtml] = useState(false);
   const previewRef = useRef<PreviewPaneHandle>(null);
-  const skipNextDebounceRef = useRef(false);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasReactivelyMutatedRef = useRef(false);
   const [isConsoleOpen, setIsConsoleOpen] = useState(() => {
     // Default: open on desktop (md: 768px+), closed on mobile
     if (typeof window !== "undefined") {
@@ -104,17 +102,25 @@ export function Playground() {
     return true; // SSR fallback
   });
 
-  // Debounce code changes for preview (skipping reactive rerolls already applied via postMessage)
   useEffect(() => {
-    if (skipNextDebounceRef.current) {
-      skipNextDebounceRef.current = false;
-      return;
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const commitPreviewCode = useCallback((nextCode: string) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
     }
-    const timer = setTimeout(() => {
-      setStableCode(state.code);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [state.code]);
+    if (wasReactivelyMutatedRef.current) {
+      wasReactivelyMutatedRef.current = false;
+      setReloadVersion((prev) => prev + 1);
+    }
+    setStableCode(nextCode);
+  }, []);
 
   useEffect(() => {
     if (!copiedHtml) return;
@@ -131,32 +137,46 @@ export function Playground() {
   const cdnUrls = useMemo(() => getCdnUrls(state.cdnSource), [state.cdnSource]);
 
   // Handlers
-  const handleCodeChange = useCallback((code: string) => {
-    // User edited the display code - clear seed, their edit becomes the template
-    setState((prev) => ({
-      ...prev,
-      code,
-      presetId: undefined,
-      seed: undefined, // Clear seed - manual edit takes precedence
-      templateCode: undefined, // Their edit IS the new template
-    }));
-  }, []);
+  const handleCodeChange = useCallback(
+    (code: string) => {
+      // User edited the display code - clear seed, their edit becomes the template
+      setState((prev) => ({
+        ...prev,
+        code,
+        presetId: undefined,
+        seed: undefined, // Clear seed - manual edit takes precedence
+        templateCode: undefined, // Their edit IS the new template
+      }));
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        commitPreviewCode(code);
+      }, 500);
+    },
+    [commitPreviewCode],
+  );
 
   const handleCdnSourceChange = useCallback((cdnSource: CdnSource) => {
     setState((prev) => ({ ...prev, cdnSource }));
     setConsoleLogs([]); // Clear console on CDN change
   }, []);
 
-  const handlePresetChange = useCallback((preset: Preset) => {
-    setState((prev) => ({
-      ...prev,
-      code: preset.code,
-      presetId: preset.id,
-      seed: undefined, // Clear any previous seed
-      templateCode: undefined, // Will be derived from presetId
-    }));
-    setConsoleLogs([]); // Clear console on preset change
-  }, []);
+  const handlePresetChange = useCallback(
+    (preset: Preset) => {
+      setState((prev) => ({
+        ...prev,
+        code: preset.code,
+        presetId: preset.id,
+        seed: undefined, // Clear any previous seed
+        templateCode: undefined, // Will be derived from presetId
+      }));
+      setConsoleLogs([]); // Clear console on preset change
+      commitPreviewCode(preset.code);
+    },
+    [commitPreviewCode],
+  );
 
   const handleConsoleMessage = useCallback((entry: ConsoleEntry) => {
     setConsoleLogs((prev) => [...prev, entry]);
@@ -181,36 +201,60 @@ export function Playground() {
 
   // Reroll handler - generates new seed and updates URLs
   const handleReroll = useCallback(() => {
-    const newSeed = generateSeed();
-
     // Get template (preset code, existing template, or current code)
     const template =
       state.templateCode ??
       (state.presetId ? getPresetById(state.presetId)?.code : undefined) ??
       state.code;
 
-    // Reactive update via postMessage (no iframe reload)
-    const updates = generateReactiveUpdates(template, newSeed);
-    for (const update of updates) {
-      previewRef.current?.updateAttribute(
-        update.selector,
-        update.attribute,
-        update.value,
-      );
+    // Retry briefly so multi-URL pools avoid picking the currently displayed URL.
+    let newSeed = generateSeed();
+    let result = applySeededUrls(template, newSeed);
+    for (
+      let attempt = 0;
+      attempt < 5 && result.html === state.code;
+      attempt++
+    ) {
+      newSeed = generateSeed();
+      result = applySeededUrls(template, newSeed);
     }
 
-    // Compute display code from template + seed
-    const { html } = applySeededUrls(template, newSeed);
+    const { html, updates } = result;
+    const hadPendingDebounce = debounceTimerRef.current !== null;
 
-    // Prevent debounced srcdoc reload from tearing down the iframe we just updated reactively
-    skipNextDebounceRef.current = true;
     setState((prev) => ({
       ...prev,
       code: html, // Display code for editor
       seed: newSeed,
       templateCode: template, // Preserve template for URL encoding
     }));
-  }, [state.code, state.templateCode, state.presetId]);
+
+    if (hadPendingDebounce) {
+      commitPreviewCode(html);
+      return;
+    }
+
+    if (html === state.code) {
+      return;
+    }
+
+    const allSent =
+      updates.length > 0 &&
+      updates.every(
+        (update) =>
+          previewRef.current?.updateAttribute(
+            update.selector,
+            update.attribute,
+            update.value,
+          ) === true,
+      );
+
+    if (allSent) {
+      wasReactivelyMutatedRef.current = true;
+    } else {
+      commitPreviewCode(html);
+    }
+  }, [state.code, state.templateCode, state.presetId, commitPreviewCode]);
 
   // Check if current code can be randomized
   const canReroll = useMemo(() => canRandomize(state.code), [state.code]);
@@ -312,8 +356,10 @@ export function Playground() {
             <PreviewPane
               className="h-full"
               code={stableCode}
+              liveCode={state.code}
               onConsoleMessage={handleConsoleMessage}
               ref={previewRef}
+              reloadVersion={reloadVersion}
               wcUrl={cdnUrls.wc}
             />
           </div>

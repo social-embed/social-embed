@@ -364,6 +364,10 @@ const twinHref = noindex
         return [
           `.cmd .nodeLabel, code { font-family: ${MERMAID_MONO} !important; }`,
           `code { font-size: 0.88em !important; font-weight: 500 !important; color: ${codeColor} !important; background: transparent !important; padding: 0 !important; }`,
+          `a.api-mention { color: var(--color-link) !important; text-decoration: none !important; cursor: pointer !important; }`,
+          `a.api-mention > code { color: var(--color-link) !important; text-decoration: underline !important; text-decoration-style: dotted !important; text-decoration-color: var(--color-link) !important; text-underline-offset: 0.18em !important; }`,
+          `a.api-mention:hover > code, a.api-mention:focus-visible > code { color: var(--color-link-hover) !important; text-decoration-style: solid !important; text-decoration-color: var(--color-link-hover) !important; }`,
+          `a.api-mention:focus-visible { outline: 2px solid var(--focus-ring) !important; outline-offset: 2px !important; border-radius: 2px !important; }`,
           `.cluster-label code { font-weight: 600 !important; }`,
           `.nodeLabel, .nodeLabel p, .cluster-label span, .cluster-label p { text-align: center !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }`,
           `.node foreignObject > div, .cluster-label foreignObject > div { display: table !important; margin: 0 auto !important; }`,

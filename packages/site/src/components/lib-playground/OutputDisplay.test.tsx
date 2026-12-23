@@ -270,5 +270,37 @@ describe("OutputDisplay", () => {
         container?.querySelector('button[aria-label="Copy usage snippet"]'),
       ).toBeTruthy();
     });
+
+    test("syntax-highlights usage snippet tokens while preserving exact text", () => {
+      const input = "https://www.dailymotion.com/video/x8wipy8";
+      const importSpecifier = "@social-embed/lib";
+      const expected = `import { convertUrlToEmbedUrl } from "${importSpecifier}";\n\nconst embedUrl = convertUrlToEmbedUrl(${JSON.stringify(input)});`;
+      const output: LibOutput = {
+        embedUrl: "https://www.dailymotion.com/embed/video/x8wipy8",
+        input,
+        isValid: true,
+        provider: "dailymotion",
+        providerId: "x8wipy8",
+      };
+      renderDisplay({
+        compact: false,
+        importSpecifier,
+        output,
+      });
+
+      const pre = container?.querySelector("pre");
+      expect(pre?.textContent).toBe(expected);
+
+      const spans = [...(pre?.querySelectorAll("code span") ?? [])];
+      const byText = (text: string) =>
+        spans.filter((span) => span.textContent === text);
+
+      expect(byText("import")[0]?.className).toContain("purple");
+      expect(byText("from")[0]?.className).toContain("purple");
+      expect(byText("const")[0]?.className).toContain("purple");
+      expect(byText(`"${importSpecifier}"`)[0]?.className).toContain("yellow");
+      expect(byText(JSON.stringify(input))[0]?.className).toContain("yellow");
+      expect(byText("convertUrlToEmbedUrl")[0]?.className).toContain("blue");
+    });
   });
 });

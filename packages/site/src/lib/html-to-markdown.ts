@@ -63,6 +63,13 @@ function codeBlock(lang: string, code: string): HastNode {
   };
 }
 
+function stripMermaidApiLinks(source: string): string {
+  return source.replace(
+    /<a\b[^>]*class=["']api-mention["'][^>]*>(<code>[^<]*<\/code>)<\/a>/gi,
+    "$1",
+  );
+}
+
 function normalizeNode(node: HastNode): HastNode | HastNode[] | null {
   if (node.type !== "element") return node;
   const tag = node.tagName ?? "";
@@ -113,13 +120,13 @@ function normalizeNode(node: HastNode): HastNode | HastNode[] | null {
       (el) => el.tagName === "pre" && classList(el).includes("mermaid"),
     );
     if (pre) {
-      return codeBlock("mermaid", textOf(pre).trim());
+      return codeBlock("mermaid", stripMermaidApiLinks(textOf(pre).trim()));
     }
   }
 
   // Bare pre.mermaid outside figure.
   if (tag === "pre" && classes.includes("mermaid")) {
-    return codeBlock("mermaid", textOf(node).trim());
+    return codeBlock("mermaid", stripMermaidApiLinks(textOf(node).trim()));
   }
 
   // Tabs panel: emit label heading/bold before each panel's children.

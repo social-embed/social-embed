@@ -759,6 +759,7 @@ div.expressive-code pre::-webkit-scrollbar-corner,
 
 html:has(.mermaid-viewer[open]) {
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 .mermaid-viewer[open] {
@@ -897,6 +898,15 @@ html:has(.mermaid-viewer[open]) {
       min-height: 2.25rem;
     }
   }
+}
+
+/* Keep customizable base-select webviews aligned with custom chevrons */
+select.appearance-none {
+  align-items: center;
+}
+
+select.appearance-none::picker-icon {
+  display: none;
 }
 
 /* Keep Expressive Code copy button visually compact (32px box, 18px icon) while preserving a 44px touch target */
