@@ -43,10 +43,15 @@ export interface EmbedProvider {
 
 const MAX_URL_LENGTH = 1000;
 
+/** @internal */
 export const isWithinUrlLength = (url: string): boolean =>
-  url.length <= MAX_URL_LENGTH;
+  typeof url === "string" && url.length <= MAX_URL_LENGTH;
 
+/** @internal */
 export const assertUrlLength = (url: string): void => {
+  if (typeof url !== "string") {
+    throw new TypeError("URL must be a string");
+  }
   if (url.length > MAX_URL_LENGTH) {
     throw new Error("URL too long");
   }

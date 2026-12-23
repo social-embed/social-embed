@@ -17,10 +17,9 @@ export const isRegExp = (val: unknown): val is RegExp => {
 export const matcher =
   (regex: RegExp | string): ((value: string) => boolean) =>
   (value: string) => {
-    if (value) {
-      assertUrlLength(value);
-    }
-    return isString(value) && !isRegExp(regex)
+    if (!isString(value)) return false;
+    assertUrlLength(value);
+    return !isRegExp(regex)
       ? value.includes(regex)
       : new RegExp(regex).test(value);
   };

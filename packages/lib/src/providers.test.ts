@@ -415,6 +415,7 @@ describe("VimeoProvider", () => {
     "ftp://vimeo.com/134668506",
     "http:vimeo.com/134668506",
     "https://vimeo.com/1346685060a1b2c3d4e",
+    "https://vimeo.com/123456789\u00a0",
   ])("should not match the invalid or look-alike URL %s", (url) => {
     const registry = new EmbedProviderRegistry();
     registry.register(VimeoProvider);
@@ -740,22 +741,41 @@ describe("URL length limit", () => {
       provider: YouTubeProvider,
       url: `https://www.youtube.com/watch?v=9bZkp7q19f0&p=${"a".repeat(1000)}`,
     },
-  ])("handles >1000-char URL consistently for $name", ({
-    extractId,
-    provider,
-    url,
-  }) => {
-    expect(url.length).toBeGreaterThan(1000);
-    expect(provider.canParseUrl(url)).toBe(false);
-    expect(getProviderFromUrl(url)).toBeUndefined();
-    expect(convertUrlToEmbedUrl(url)).toBe("");
-    expect(() => extractId(url)).toThrow("URL too long");
-  });
+  ])(
+    "handles >1000-char URL consistently for $name",
+    ({ extractId, provider, url }) => {
+      expect(url.length).toBeGreaterThan(1000);
+      expect(provider.canParseUrl(url)).toBe(false);
+      expect(getProviderFromUrl(url)).toBeUndefined();
+      expect(convertUrlToEmbedUrl(url)).toBe("");
+      expect(() => extractId(url)).toThrow("URL too long");
+    },
+  );
 
   it("handles >1000-char URLs in Vimeo hash and YouTube Shorts helpers", () => {
     const longVimeo = `https://vimeo.com/123456789/0a1b2c3d4e${padding}`;
     const longShorts = `https://www.youtube.com/shorts/eWasNsSa42s${padding}`;
     expect(() => getVimeoHashFromUrl(longVimeo)).toThrow("URL too long");
     expect(isYouTubeShortsUrl(longShorts)).toBe(false);
+  });
+
+  it("enforces exact 1000 vs 1001 character boundary and rejects non-strings", () => {
+    const base = "https://vimeo.com/134668506?p=";
+    const exact1000 = base + "a".repeat(1000 - base.length);
+    const over1001 = base + "a".repeat(1001 - base.length);
+    expect(exact1000.length).toBe(1000);
+    expect(over1001.length).toBe(1001);
+    expect(VimeoProvider.canParseUrl(exact1000)).toBe(true);
+    expect(getVimeoIdFromUrl(exact1000)).toBe("134668506");
+    expect(VimeoProvider.canParseUrl(over1001)).toBe(false);
+    expect(() => getVimeoIdFromUrl(over1001)).toThrow("URL too long");
+
+    const spoofedObject = {
+      length: 0,
+      toString: () => `https://vimeo.com/123456789${" ".repeat(2000)}`,
+    };
+    expect(VimeoProvider.canParseUrl(spoofedObject as unknown as string)).toBe(
+      false,
+    );
   });
 });

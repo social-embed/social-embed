@@ -26,7 +26,7 @@
         "signature": "function convertUrlToEmbedUrl(url: string): string",
         "source": {
           "file": "packages/lib/src/utils.ts",
-          "line": 65
+          "line": 64
         },
         "summary": "Converts a recognized media URL to an embeddable iframe-friendly URL."
       },
@@ -54,7 +54,7 @@
         "signature": "function getProviderFromUrl(url: string): EmbedProvider | undefined",
         "source": {
           "file": "packages/lib/src/utils.ts",
-          "line": 43
+          "line": 42
         },
         "summary": "Returns the first registered provider that can handle a given URL."
       },
@@ -749,7 +749,7 @@
         "signature": "const DailyMotionProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/dailymotion.ts",
-          "line": 82
+          "line": 83
         },
         "summary": "A provider implementation for detecting and building embed URLs for DailyMotion videos.",
         "valueType": "EmbedProvider"
@@ -1153,7 +1153,7 @@
         "name": "allowfullscreen",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 122
+          "line": 121
         },
         "type": "string | boolean | undefined"
       },
@@ -1165,7 +1165,7 @@
         "name": "frameborder",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 114
+          "line": 113
         },
         "type": "string"
       },
@@ -1177,7 +1177,7 @@
         "name": "height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 107
+          "line": 106
         },
         "type": "string"
       },
@@ -1188,7 +1188,7 @@
         "name": "title",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 129
+          "line": 128
         },
         "type": "string"
       },
@@ -1199,7 +1199,7 @@
         "name": "url",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 93
+          "line": 92
         },
         "type": "string"
       },
@@ -1211,7 +1211,7 @@
         "name": "width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 100
+          "line": 99
         },
         "type": "string"
       }
@@ -1225,7 +1225,7 @@
         "name": "--social-embed-iframe-width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 75
+          "line": 74
         }
       },
       {
@@ -1235,7 +1235,7 @@
         "name": "--social-embed-iframe-height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 75
+          "line": 74
         }
       }
     ],
@@ -1264,7 +1264,7 @@
         "signature": "calculateDefaultDimensions(options?: { defaults?: Dimensions; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 352
+          "line": 365
         }
       },
       {
@@ -1285,7 +1285,7 @@
         "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 304
+          "line": 317
         }
       },
       {
@@ -1298,7 +1298,7 @@
         "signature": "instanceStyle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 157
+          "line": 156
         }
       },
       {
@@ -1311,7 +1311,7 @@
         "signature": "render(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 185
+          "line": 184
         }
       },
       {
@@ -1331,7 +1331,7 @@
         "signature": "renderDailyMotion(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 381
+          "line": 394
         }
       },
       {
@@ -1351,7 +1351,7 @@
         "signature": "renderEdPuzzle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 575
+          "line": 588
         }
       },
       {
@@ -1370,7 +1370,7 @@
         "signature": "renderIframe(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 534
+          "line": 547
         }
       },
       {
@@ -1390,7 +1390,7 @@
         "signature": "renderLoom(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 676
+          "line": 689
         }
       },
       {
@@ -1410,7 +1410,7 @@
         "signature": "renderSpotify(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 276
+          "line": 289
         }
       },
       {
@@ -1430,7 +1430,7 @@
         "signature": "renderVimeo(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 431
+          "line": 444
         }
       },
       {
@@ -1450,7 +1450,7 @@
         "signature": "renderWistia(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 626
+          "line": 639
         }
       },
       {
@@ -1474,7 +1474,7 @@
         "signature": "renderYouTube(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 486
+          "line": 499
         }
       }
     ],
@@ -1488,7 +1488,7 @@
         "signature": "provider: { name: string; } | undefined",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 144
+          "line": 143
         }
       }
     ],
@@ -1501,13 +1501,13 @@
         "name": "default",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 75
+          "line": 74
         }
       }
     ],
     "source": {
       "file": "packages/wc/src/OEmbedElement.ts",
-      "line": 75
+      "line": 74
     },
     "staticDefaults": [
       {
@@ -1520,7 +1520,7 @@
         "signature": "static edPuzzleDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 553
+          "line": 566
         },
         "valueType": "Dimensions"
       },
@@ -1534,7 +1534,7 @@
         "signature": "static loomDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 654
+          "line": 667
         },
         "valueType": "Dimensions"
       },
@@ -1548,7 +1548,7 @@
         "signature": "static spotifyDefaultDimensions: Dimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 254
+          "line": 267
         },
         "valueType": "Dimensions"
       },
@@ -1562,7 +1562,7 @@
         "signature": "static vimeoDefaultDimensions: Dimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 408
+          "line": 421
         },
         "valueType": "Dimensions"
       },
@@ -1576,7 +1576,7 @@
         "signature": "static wistiaDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 603
+          "line": 616
         },
         "valueType": "Dimensions"
       },
@@ -1590,7 +1590,7 @@
         "signature": "static youTubeShortsDefaultDimensions: Dimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 458
+          "line": 471
         },
         "valueType": "Dimensions"
       }
@@ -1612,7 +1612,7 @@
             "signature": "height: string",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 45
+              "line": 44
             },
             "valueType": "string"
           },
@@ -1625,7 +1625,7 @@
             "signature": "heightWithUnits: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 55
+              "line": 54
             },
             "valueType": "string | undefined"
           },
@@ -1638,7 +1638,7 @@
             "signature": "width: string",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 40
+              "line": 39
             },
             "valueType": "string"
           },
@@ -1651,7 +1651,7 @@
             "signature": "widthWithUnits: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 50
+              "line": 49
             },
             "valueType": "string | undefined"
           }
@@ -1660,7 +1660,7 @@
         "signature": "interface Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 36
+          "line": 35
         },
         "summary": "Represents dimension properties (width, height) as well as their unit-infused variations."
       }

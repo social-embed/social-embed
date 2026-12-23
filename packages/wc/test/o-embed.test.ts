@@ -773,7 +773,8 @@ describe("o-embed", () => {
   describe("Custom providers and registration", () => {
     it("renders custom provider embed URL without generic sandbox", async () => {
       defaultRegistry.register({
-        canParseUrl: (url) => url.startsWith("https://custom-embed.test/video/"),
+        canParseUrl: (url) =>
+          url.startsWith("https://custom-embed.test/video/"),
         getEmbedUrlFromId: (id) => `https://custom-embed.test/embed/${id}`,
         getIdFromUrl: (url) => url.split("/").pop() ?? "",
         name: "CustomEmbedTest",
@@ -788,9 +789,63 @@ describe("o-embed", () => {
         "https://custom-embed.test/embed/abc123",
       );
       expect(iframe?.getAttribute("title")).toBe("CustomEmbedTest embed");
+      expect(iframe?.getAttribute("width")).toBe("560");
+      expect(iframe?.getAttribute("height")).toBe("315");
+      expect(iframe?.getAttribute("frameborder")).toBe("0");
       expect(iframe?.hasAttribute("allowfullscreen")).toBe(true);
       expect(iframe?.hasAttribute("sandbox")).toBe(false);
       expect(el.shadowRoot?.querySelector("slot")).toBeTruthy();
+    });
+
+    it("invokes custom provider canParseUrl only once per render", async () => {
+      let calls = 0;
+      defaultRegistry.register({
+        canParseUrl: (url) => {
+          if (!url.startsWith("https://single-call.test/")) return false;
+          calls += 1;
+          return calls === 1;
+        },
+        getEmbedUrlFromId: (id) => `https://single-call.test/embed/${id}`,
+        getIdFromUrl: (url) => url.split("/").pop() ?? "",
+        name: "SingleCallCustomTest",
+      });
+
+      const el = await fixture(
+        html`<o-embed url="https://single-call.test/video/42"></o-embed>`,
+      );
+      expect(calls).toBe(1);
+      expect(el.shadowRoot?.querySelector("iframe")?.getAttribute("src")).toBe(
+        "https://single-call.test/embed/42",
+      );
+    });
+
+    it("handles throwing and empty-id custom providers without crashing", async () => {
+      defaultRegistry.register({
+        canParseUrl: (url) => url.startsWith("https://throwing-custom.test/"),
+        getEmbedUrlFromId: (id) => `https://throwing-custom.test/embed/${id}`,
+        getIdFromUrl: () => {
+          throw new Error("URL too long");
+        },
+        name: "ThrowingCustomTest",
+      });
+      defaultRegistry.register({
+        canParseUrl: (url) => url.startsWith("https://empty-custom.test/"),
+        getEmbedUrlFromId: (id) => `https://empty-custom.test/embed/${id}`,
+        getIdFromUrl: () => "",
+        name: "EmptyCustomTest",
+      });
+
+      const thrown = await fixture(
+        html`<o-embed url="https://throwing-custom.test/video"></o-embed>`,
+      );
+      expect(thrown.shadowRoot?.querySelector("iframe")).toBeNull();
+      expect(thrown.shadowRoot?.textContent).toContain("No provider found for");
+
+      const empty = await fixture(
+        html`<o-embed url="https://empty-custom.test/video"></o-embed>`,
+      );
+      expect(empty.shadowRoot?.querySelector("iframe")).toBeNull();
+      expect(empty.shadowRoot?.textContent).toContain("No provider found for");
     });
 
     it("renders tuple-returning custom provider embed URL", async () => {

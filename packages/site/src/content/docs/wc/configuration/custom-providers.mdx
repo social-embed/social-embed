@@ -7,15 +7,30 @@ sidebar:
 
 import { Aside } from '../../../../components/mdx';
 
-`<o-embed>` renders custom providers registered on its `defaultRegistry` instance by calling `convertUrlToEmbedUrl()` and validating the result with `isValidUrl()`. Matched custom providers render `<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>` with no generic sandbox. If the converted embed URL is empty or fails `isValidUrl()`, `<o-embed>` renders `No provider found for <url>`.
+The published `@social-embed/wc` bundle (`dist/OEmbedElement.js` and
+`dist/OEmbedElement.umd.cjs`) inlines its own copy of `@social-embed/lib`.
+Registering a custom provider on a separate `@social-embed/lib` import does
+not affect the prebuilt element.
 
-The standalone CDN bundle (`dist/OEmbedElement.js`) bundles its own copy of `@social-embed/lib`, so registering a provider on a separate copy of `@social-embed/lib` does not affect the CDN element. In that case, convert the URL with your `@social-embed/lib` instance and pass the embed URL to `<o-embed>`.
+When `@social-embed/wc` and `@social-embed/lib` share one module instance
+(for example, when importing `packages/wc/src/OEmbedElement.ts` directly
+from source in tests or a monorepo), `<o-embed>` resolves custom providers
+registered on `defaultRegistry` directly, validates the embed URL with
+`isValidUrl()`, and renders
+`<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>` with
+no generic `sandbox` or `referrerpolicy`. An empty, throwing, or invalid
+embed URL renders `No provider found for <url>`.
 
-A URL that no registered provider matches goes to the [generic fallback](/wc/providers/generic/), which frames the URL unchanged inside a sandboxed `<iframe>`.
+A URL that no registered provider matches goes to the
+[generic fallback](/wc/providers/generic/), which frames the URL unchanged
+inside a sandboxed `<iframe>`.
 
 ## Default dimensions
 
-Custom providers and the generic fallback use the default iframe dimensions: **560 × 315 pixels**. Built-in providers override these defaults (Spotify uses `100%` × `352px`, YouTube Shorts uses `347` × `616px`, and so on).
+Custom providers and the generic fallback use the default iframe
+dimensions: **560 × 315 pixels**. Several built-in providers override
+these defaults (Spotify uses `100%` × `352px`, YouTube Shorts uses `347` ×
+`616px`, and so on).
 
 ## Overriding dimensions
 
@@ -38,32 +53,13 @@ o-embed {
   CSS custom properties take visual precedence over HTML attributes. Use them for responsive layouts.
 </Aside>
 
-## Example: bundled with `@social-embed/lib`
+## Example: published `@social-embed/wc` bundle
 
-When your bundler shares one `@social-embed/lib` module instance with `@social-embed/wc`, registering a provider on `defaultRegistry` lets `<o-embed>` render the original page URL directly:
+For the published npm package or CDN script, convert the URL with your
+`@social-embed/lib` instance and pass the embed URL to `<o-embed>`:
 
 ```ts
 import "@social-embed/wc";
-import { defaultRegistry } from "@social-embed/lib";
-
-defaultRegistry.register({
-  name: "MyPlatform",
-  canParseUrl: (url) => /^https:\/\/myplatform\.com\/video\/[-\w]+$/.test(url),
-  getIdFromUrl: (url) => url.split("/").pop() || "",
-  getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
-});
-
-const embed = document.createElement("o-embed");
-embed.setAttribute("url", "https://myplatform.com/video/abc123");
-document.body.append(embed);
-// <iframe src="https://myplatform.com/embed/abc123" title="MyPlatform embed" width="560" height="315" allowfullscreen>
-```
-
-## Example: standalone CDN bundle
-
-When loading the prebuilt `dist/OEmbedElement.js` CDN bundle alongside a separate `@social-embed/lib` import, convert the URL first and pass the embed URL to `<o-embed>`:
-
-```ts
 import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";
 
 defaultRegistry.register({
@@ -79,6 +75,9 @@ document.body.append(embed);
 // <iframe src="https://myplatform.com/embed/abc123" width="560" height="315">
 ```
 
-In this CDN path, `<o-embed>` treats the pre-converted URL through the [generic fallback](/wc/providers/generic/#security-attributes), so the iframe is sandboxed and omits [`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/).
+In this path, `<o-embed>` renders the pre-converted URL through the
+[generic fallback](/wc/providers/generic/#security-attributes), so the
+iframe is sandboxed, sets `referrerpolicy="no-referrer"`, and omits
+[`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/).
 
 See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full `EmbedProvider` interface.

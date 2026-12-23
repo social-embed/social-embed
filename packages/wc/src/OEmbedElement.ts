@@ -6,7 +6,6 @@
  */
 
 import {
-  convertUrlToEmbedUrl,
   getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
@@ -183,7 +182,8 @@ export class OEmbedElement extends LitElement {
    * @returns A lit template containing the correct `<iframe>` or an error message.
    */
   public render(): TemplateResult {
-    this.provider = getProviderFromUrl(this.url);
+    const resolvedProvider = getProviderFromUrl(this.url);
+    this.provider = resolvedProvider;
 
     // Return early if no URL was provided at all
     if (!this.url || this.url === "") {
@@ -193,13 +193,13 @@ export class OEmbedElement extends LitElement {
     let embedResult: TemplateResult;
 
     // If no recognized provider, fallback to a generic iframe or error message
-    if (!this.provider) {
+    if (!resolvedProvider) {
       embedResult = isValidUrl(this.url)
         ? this.renderIframe() // fallback if the URL is syntactically valid
         : html`No provider found for ${this.url}`;
     } else {
       // Switch on provider.name to call the appropriate embed rendering method
-      switch (this.provider.name) {
+      switch (resolvedProvider.name) {
         case "YouTube":
           embedResult = this.renderYouTube();
           break;
@@ -222,7 +222,20 @@ export class OEmbedElement extends LitElement {
           embedResult = this.renderLoom();
           break;
         default: {
-          const embedUrl = convertUrlToEmbedUrl(this.url);
+          let embedUrl = "";
+          try {
+            const rawId = resolvedProvider.getIdFromUrl(this.url);
+            if (Array.isArray(rawId)) {
+              const [id, ...rest] = rawId;
+              embedUrl = id
+                ? resolvedProvider.getEmbedUrlFromId(id, ...rest)
+                : "";
+            } else {
+              embedUrl = rawId ? resolvedProvider.getEmbedUrlFromId(rawId) : "";
+            }
+          } catch {
+            embedUrl = "";
+          }
           if (embedUrl && isValidUrl(embedUrl)) {
             const { width, height } = this.getDefaultDimensions(this.provider);
             embedResult = html`

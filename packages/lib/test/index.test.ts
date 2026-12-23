@@ -84,7 +84,6 @@ describe("convertUrlToEmbedUrl", () => {
       "https://www.dailymotion.com/embed/video/x7znrd0",
     );
 
-    // oxlint-disable-next-line typescript/no-deprecated -- keeps the deprecated alias covered
     expect(getDailyMotionEmbedFromId("x7znrd0")).toEqual(
       "https://www.dailymotion.com/embed/video/x7znrd0",
     );
