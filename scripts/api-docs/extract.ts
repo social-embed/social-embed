@@ -177,7 +177,8 @@ function groupForSource(relFile: string, name: string): string {
   if (
     name === "convertUrlToEmbedUrl" ||
     name === "getProviderFromUrl" ||
-    name === "isValidUrl"
+    name === "isValidUrl" ||
+    name === "resolveProviderEmbedUrl"
   ) {
     return "Universal";
   }

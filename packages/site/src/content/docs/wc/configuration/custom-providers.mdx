@@ -8,18 +8,18 @@ sidebar:
 import { Aside } from '../../../../components/mdx';
 
 The published `@social-embed/wc` bundle (`dist/OEmbedElement.js` and
-`dist/OEmbedElement.umd.cjs`) inlines its own copy of `@social-embed/lib`.
-Registering a custom provider on a separate `@social-embed/lib` import does
-not affect the prebuilt element.
-
-When `@social-embed/wc` and `@social-embed/lib` share one module instance
-(for example, when importing `packages/wc/src/OEmbedElement.ts` directly
-from source in tests or a monorepo), `<o-embed>` resolves custom providers
-registered on `defaultRegistry` directly, validates the embed URL with
-`isValidUrl()`, and renders
-`<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>` with
-no generic `sandbox` or `referrerpolicy`. An empty, throwing, or invalid
+`dist/OEmbedElement.umd.cjs`) inlines its own copy of `@social-embed/lib` and
+re-exports its `defaultRegistry` instance. Register your custom provider on
+`defaultRegistry` imported from `@social-embed/wc` so `<o-embed>` renders the
+original page URL directly, validates the embed URL with `isValidUrl()`, and
+renders `<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>`
+with no generic `sandbox` or `referrerpolicy`. An empty, throwing, or invalid
 embed URL renders `No provider found for <url>`.
+
+Registering on a separate `@social-embed/lib` import does not affect the
+prebuilt `@social-embed/wc` bundle; if you keep registration on
+`@social-embed/lib`, convert the URL with `convertUrlToEmbedUrl()` and pass the
+embed URL to `<o-embed>`.
 
 A URL that no registered provider matches goes to the
 [generic fallback](/wc/providers/generic/), which frames the URL unchanged
