@@ -2,7 +2,7 @@ import {
   assertUrlLength,
   type EmbedProvider,
   isWithinUrlLength,
-} from "../provider";
+} from "../provider.js";
 
 /**
  * Detecting and parsing for Loom URLs.
@@ -47,7 +47,7 @@ import {
  * ```
  */
 export const loomUrlRegex =
-  /^(?:https?:\/\/|\/\/)?(?:www\.)?loom\.com\/(?:share|embed)\/([-\w]+)\/?(?:[?#].*)?$/i;
+  /^(?:https?:\/\/|\/\/)?(?:www\.)?loom\.com\/(?:share|embed)\/([-\w]+)\/?(?:[?#]\S*)?$/i;
 
 /**
  * Returns the Loom video ID from a shared link.

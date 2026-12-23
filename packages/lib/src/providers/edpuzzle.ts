@@ -2,7 +2,7 @@ import {
   assertUrlLength,
   type EmbedProvider,
   isWithinUrlLength,
-} from "../provider";
+} from "../provider.js";
 
 /**
  * Detection and parsing for Edpuzzle URLs.
@@ -22,7 +22,7 @@ import {
  * `https://edpuzzle.com/embed/media/606b413369971e424ec6021e`
  */
 export const edPuzzleUrlRegex =
-  /^(?:https?:\/\/|\/\/)?(?:www\.)?edpuzzle\.com\/(?:embed\/)?media\/([-\w]+)\/?(?:[?#].*)?$/i;
+  /^(?:https?:\/\/|\/\/)?(?:www\.)?edpuzzle\.com\/(?:embed\/)?media\/([-\w]+)\/?(?:[?#]\S*)?$/i;
 
 /**
  * Returns the EdPuzzle media ID from a given URL string.

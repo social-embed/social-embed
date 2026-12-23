@@ -2,7 +2,7 @@ import {
   assertUrlLength,
   type EmbedProvider,
   isWithinUrlLength,
-} from "../provider";
+} from "../provider.js";
 
 /**
  * Detecting and parsing for Wistia URLs.

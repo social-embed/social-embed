@@ -1,8 +1,12 @@
-export type { EmbedProvider } from "./provider";
-export * from "./providers";
+export type { EmbedProvider } from "./provider.js";
+export * from "./providers/index.js";
 export {
   defaultProviders,
   defaultRegistry,
   EmbedProviderRegistry,
-} from "./registry";
-export { convertUrlToEmbedUrl, getProviderFromUrl } from "./utils";
+} from "./registry.js";
+export {
+  convertUrlToEmbedUrl,
+  getProviderFromUrl,
+  resolveProviderEmbedUrl,
+} from "./utils.js";

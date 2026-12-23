@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isValidUrl } from "./providers/generic"; // or wherever
 import { defaultRegistry } from "./registry";
-import { convertUrlToEmbedUrl } from "./utils";
+import { convertUrlToEmbedUrl, matcher } from "./utils";
 
 describe("utils test", () => {
   it("should convert recognized URLs", () => {
@@ -43,5 +43,15 @@ describe("utils test", () => {
       name,
     });
     expect(convertUrlToEmbedUrl("https://empty-id.test/video")).toBe("");
+  });
+
+  it("matcher rejects non-strings, enforces length limit, and matches strings/RegExp", () => {
+    expect(matcher("abc")("xxabcyy")).toBe(true);
+    expect(matcher(/abc/)("xxabcyy")).toBe(true);
+    expect(matcher("abc")(123 as unknown as string)).toBe(false);
+    expect(matcher(/abc/)({ toString: () => "abc" } as unknown as string)).toBe(
+      false,
+    );
+    expect(() => matcher("abc")("a".repeat(1001))).toThrow("URL too long");
   });
 });

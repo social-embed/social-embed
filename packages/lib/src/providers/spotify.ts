@@ -2,7 +2,7 @@ import {
   assertUrlLength,
   type EmbedProvider,
   isWithinUrlLength,
-} from "../provider";
+} from "../provider.js";
 
 /**
  * A list of supported Spotify content types recognized by the library:

@@ -2,7 +2,7 @@ import {
   assertUrlLength,
   type EmbedProvider,
   isWithinUrlLength,
-} from "../provider";
+} from "../provider.js";
 
 /**
  * A regex pattern that matches Vimeo video URLs.
@@ -16,7 +16,7 @@ import {
  * - `vimeo.com/…`
  */
 export const vimeoUrlRegex =
-  /^(?:https?:\/\/|\/\/)?(?:www\.|player\.)?vimeo\.com\/(?:channels\/(?:[\w-]+\/)?|groups\/[^/\s]+\/videos\/|video\/)?(\d+)(?=[/?#]|\r?\n?$)/i;
+  /^(?:https?:\/\/|\/\/)?(?:www\.|player\.)?vimeo\.com\/(?:channels\/(?:[\w-]+\/)?|groups\/[^/\s?#]+\/videos\/|video\/)?(\d+)(?=(?:[/?#]\S*)?(?:\r?\n)?$)/i;
 
 /**
  * Extracts the numeric Vimeo video ID from a given URL.
@@ -66,7 +66,10 @@ export const getVimeoHashFromUrl = (url: string): string => {
   if (!match || !id) return "";
 
   const idEnd = (match.index ?? 0) + match[0].lastIndexOf(id) + id.length;
-  const [afterId = ""] = url.slice(idEnd).trim().split("#");
+  const [afterId = ""] = url
+    .slice(idEnd)
+    .replace(/\r?\n$/, "")
+    .split("#");
   const queryStart = afterId.indexOf("?");
   const path = queryStart === -1 ? afterId : afterId.slice(0, queryStart);
   const query = queryStart === -1 ? "" : afterId.slice(queryStart + 1);

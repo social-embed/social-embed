@@ -1,5 +1,5 @@
-import { assertUrlLength, type EmbedProvider } from "./provider";
-import { defaultRegistry } from "./registry";
+import { assertUrlLength, type EmbedProvider } from "./provider.js";
+import { defaultRegistry } from "./registry.js";
 
 export const isString = (val: unknown): val is string => {
   return typeof val === "string";
@@ -45,6 +45,32 @@ export function getProviderFromUrl(url: string): EmbedProvider | undefined {
 }
 
 /**
+ * Resolves an embed URL using a matched {@link EmbedProvider} without scanning the registry again.
+ *
+ * @param provider - The matched provider instance.
+ * @param url - The user-supplied media URL.
+ * @returns The embeddable URL string, or an empty string if no ID is extracted.
+ *
+ * @example
+ * ```ts
+ * resolveProviderEmbedUrl(YouTubeProvider, "https://youtu.be/FTQbiNvZqaY"); // => "https://www.youtube.com/embed/FTQbiNvZqaY"
+ * ```
+ */
+export function resolveProviderEmbedUrl(
+  provider: EmbedProvider,
+  url: string,
+): string {
+  const rawId = provider.getIdFromUrl(url);
+  if (Array.isArray(rawId)) {
+    const [id, ...rest] = rawId;
+    if (!id) return "";
+    return provider.getEmbedUrlFromId(id, ...rest);
+  }
+  if (!rawId) return "";
+  return provider.getEmbedUrlFromId(rawId);
+}
+
+/**
  * Converts a recognized media URL to an embeddable iframe-friendly URL.
  *
  * @remarks
@@ -64,15 +90,5 @@ export function getProviderFromUrl(url: string): EmbedProvider | undefined {
 export function convertUrlToEmbedUrl(url: string): string {
   const provider = getProviderFromUrl(url);
   if (!provider) return "";
-
-  const rawId = provider.getIdFromUrl(url);
-
-  if (Array.isArray(rawId)) {
-    // e.g., in Spotify’s case -> [id, type]
-    const [id, ...rest] = rawId;
-    if (!id) return "";
-    return provider.getEmbedUrlFromId(id, ...rest);
-  }
-  if (!rawId) return "";
-  return provider.getEmbedUrlFromId(rawId);
+  return resolveProviderEmbedUrl(provider, url);
 }

@@ -1,11 +1,11 @@
-import type { EmbedProvider } from "./provider";
-import { DailyMotionProvider } from "./providers/dailymotion";
-import { EdPuzzleProvider } from "./providers/edpuzzle";
-import { LoomProvider } from "./providers/loom";
-import { SpotifyProvider } from "./providers/spotify";
-import { VimeoProvider } from "./providers/vimeo";
-import { WistiaProvider } from "./providers/wistia";
-import { YouTubeProvider } from "./providers/youtube";
+import type { EmbedProvider } from "./provider.js";
+import { DailyMotionProvider } from "./providers/dailymotion.js";
+import { EdPuzzleProvider } from "./providers/edpuzzle.js";
+import { LoomProvider } from "./providers/loom.js";
+import { SpotifyProvider } from "./providers/spotify.js";
+import { VimeoProvider } from "./providers/vimeo.js";
+import { WistiaProvider } from "./providers/wistia.js";
+import { YouTubeProvider } from "./providers/youtube.js";
 
 /**
  * Registry class for managing a collection of {@link EmbedProvider} instances.

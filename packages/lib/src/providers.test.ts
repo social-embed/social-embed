@@ -77,6 +77,8 @@ describe("EdPuzzleProvider", () => {
     "ftp://edpuzzle.com/media/123",
     "http:edpuzzle.com/media/123",
     "https://edpuzzle.com/media/606b413369971e424ec6021e/extra",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e?a=1 foo",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e#frag\u00a0",
   ])("should not match the invalid or look-alike URL %s", (url) => {
     const registry = new EmbedProviderRegistry();
     registry.register(EdPuzzleProvider);
@@ -150,6 +152,8 @@ describe("LoomProvider", () => {
     "ftp://www.loom.com/share/123",
     "http:loom.com/share/123",
     "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604/extra",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604?a=1 foo",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604#frag\u00a0",
   ])("should not match the invalid or look-alike URL %s", (url) => {
     const registry = new EmbedProviderRegistry();
     registry.register(LoomProvider);
@@ -376,6 +380,17 @@ describe("VimeoProvider", () => {
       "123456789",
       "0a1b2c3d4e",
     ]);
+    expect(
+      VimeoProvider.getIdFromUrl("https://vimeo.com/123456789/0a1b2c3d4e"),
+    ).toEqual(["123456789", "0a1b2c3d4e"]);
+    expect(
+      VimeoProvider.getIdFromUrl("https://vimeo.com/123456789/123456789a"),
+    ).toEqual(["123456789", "123456789a"]);
+    expect(
+      VimeoProvider.getIdFromUrl(
+        "https://vimeo.com/123456789/0a1b2c3d4e?ref=123456789",
+      ),
+    ).toEqual(["123456789", "0a1b2c3d4e"]);
     expect(VimeoProvider.getEmbedUrlFromId("123456789", "0a1b2c3d4e")).toBe(
       "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e",
     );
@@ -416,6 +431,12 @@ describe("VimeoProvider", () => {
     "http:vimeo.com/134668506",
     "https://vimeo.com/1346685060a1b2c3d4e",
     "https://vimeo.com/123456789\u00a0",
+    "https://vimeo.com/123456789/0a1b2c3d4e\u00a0",
+    "https://vimeo.com/134668506/foo bar",
+    "https://vimeo.com/134668506?a=1\nevil",
+    "https://vimeo.com/134668506\r",
+    "https://vimeo.com/groups/foo?x=/videos/134668506",
+    "https://vimeo.com/groups/foo#x/videos/134668506",
   ])("should not match the invalid or look-alike URL %s", (url) => {
     const registry = new EmbedProviderRegistry();
     registry.register(VimeoProvider);
@@ -776,6 +797,9 @@ describe("URL length limit", () => {
     };
     expect(VimeoProvider.canParseUrl(spoofedObject as unknown as string)).toBe(
       false,
+    );
+    expect(() => getVimeoIdFromUrl(spoofedObject as unknown as string)).toThrow(
+      TypeError,
     );
   });
 });
