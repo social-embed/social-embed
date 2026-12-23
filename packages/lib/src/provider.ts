@@ -41,7 +41,7 @@ export interface EmbedProvider {
   getEmbedUrlFromId(id: string, ...args: unknown[]): string;
 }
 
-export const MAX_URL_LENGTH = 1000;
+const MAX_URL_LENGTH = 1000;
 
 export const isWithinUrlLength = (url: string): boolean =>
   url.length <= MAX_URL_LENGTH;

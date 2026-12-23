@@ -62,7 +62,7 @@ export const getDailyMotionEmbedUrlFromId = (id: string): string => {
 /**
  * Alias for {@link getDailyMotionEmbedUrlFromId}.
  *
- * @deprecated Use {@link getDailyMotionEmbedUrlFromId} instead; scheduled for removal in 1.0.0.
+ * @deprecated Use `getDailyMotionEmbedUrlFromId` ({@link getDailyMotionEmbedUrlFromId}) instead; scheduled for removal in 1.0.0.
  *
  * @example
  * ```ts
@@ -70,7 +70,8 @@ export const getDailyMotionEmbedUrlFromId = (id: string): string => {
  * // "https://www.dailymotion.com/embed/video/x7znrd0"
  * ```
  */
-export const getDailyMotionEmbedFromId = getDailyMotionEmbedUrlFromId;
+export const getDailyMotionEmbedFromId = (id: string): string =>
+  getDailyMotionEmbedUrlFromId(id);
 
 /**
  * A provider implementation for detecting and building embed URLs for DailyMotion videos.
