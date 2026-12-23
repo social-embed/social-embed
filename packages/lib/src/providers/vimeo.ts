@@ -12,7 +12,7 @@ import type { EmbedProvider } from "../provider";
  * - `vimeo.com/…`
  */
 export const vimeoUrlRegex =
-  /(?:(?:https?):)?(?:\/\/)?(?:www\.|player\.)?vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/(?:[^/]*)\/videos\/|video\/|)(\d+)(?:|\/\?)/;
+  /^(?:https?:\/\/|\/\/)?(?:www\.|player\.)?vimeo\.com\/(?:channels\/(?:[\w-]+\/)?|groups\/[^/\s]+\/videos\/|video\/)?(\d+)(?=[/?#]|\s*$)/i;
 
 /**
  * Extracts the numeric Vimeo video ID from a given URL.

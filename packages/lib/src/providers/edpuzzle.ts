@@ -15,9 +15,10 @@ import type { EmbedProvider } from "../provider";
  * Matches IDs from URLs like:
  * `https://edpuzzle.com/media/606b413369971e424ec6021e`
  * `https://www.edpuzzle.com/media/606b413369971e424ec6021e`
+ * `https://edpuzzle.com/embed/media/606b413369971e424ec6021e`
  */
 export const edPuzzleUrlRegex =
-  /^(?:(?:https?):)?(?:\/\/)?(?:www\.)?edpuzzle.com[=/]media\/([-\w]+)/;
+  /^(?:https?:\/\/|\/\/)?(?:www\.)?edpuzzle\.com\/(?:embed\/)?media\/([-\w]+)\/?(?:[?#].*)?$/i;
 
 /**
  * Returns the EdPuzzle media ID from a given URL string.
