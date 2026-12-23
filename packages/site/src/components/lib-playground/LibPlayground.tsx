@@ -29,6 +29,8 @@ import { UrlInput } from "./UrlInput";
 interface LibPlaygroundProps {
   /** Display mode */
   mode?: "mini" | "full";
+  /** Show compact header bar with state-carrying Open link in mini mode */
+  showHeader?: boolean;
   /** Initial URL to test */
   initialUrl?: string;
   /** Initial provider filter */
@@ -157,6 +159,7 @@ function selectRandomUrl(filter: ProviderFilter, seed: string): string {
  */
 export function LibPlayground({
   mode = "full",
+  showHeader = false,
   initialUrl,
   initialProvider,
   className = "",
@@ -233,8 +236,16 @@ export function LibPlayground({
 
   const isMini = mode === "mini";
 
-  return (
-    <div className={`flex flex-col gap-4 ${className}`}>
+  const fullSizeUrl = useMemo(
+    () =>
+      isMini && showHeader
+        ? createShareableUrl(state, "/lib/playground/")
+        : "/lib/playground/",
+    [isMini, showHeader, state],
+  );
+
+  const controls = (
+    <>
       {/* Header controls - full mode only */}
       {!isMini && (
         <div className="flex flex-wrap items-center gap-2">
@@ -295,6 +306,41 @@ export function LibPlayground({
           />
         </div>
       )}
-    </div>
+    </>
   );
+
+  if (isMini && showHeader) {
+    return (
+      <div className={`flex flex-col ${className}`}>
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 min-h-[2.5rem]">
+          <code className="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
+            @social-embed/lib
+          </code>
+          <a
+            aria-label="Open full library playground"
+            className="inline-flex items-center justify-center gap-1.5 h-7 px-1.5 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-md text-xs font-medium whitespace-nowrap text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:bg-slate-200/60 dark:hover:bg-slate-700/60 shrink-0 transition-colors"
+            href={fullSizeUrl}
+            title="Open full playground"
+          >
+            <svg
+              aria-hidden="true"
+              className="w-3.5 h-3.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.75}
+              viewBox="0 0 20 20"
+            >
+              <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+            </svg>
+            <span>Open</span>
+          </a>
+        </div>
+        <div className="p-3 sm:p-4 flex flex-col gap-4">{controls}</div>
+      </div>
+    );
+  }
+
+  return <div className={`flex flex-col gap-4 ${className}`}>{controls}</div>;
 }

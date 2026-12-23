@@ -35,6 +35,7 @@ afterEach(() => {
 
 interface RenderProps {
   mode?: "mini" | "full";
+  showHeader?: boolean;
   initialUrl?: string;
   initialProvider?: ProviderFilter;
   className?: string;
@@ -278,6 +279,26 @@ describe("LibPlayground", () => {
         input.dispatchEvent(new Event("input", { bubbles: true }));
       });
       expect(select.value).toBe("youtube");
+    });
+
+    test("renders an Open link in mini mode with showHeader that encodes the current state", () => {
+      renderPlayground({ mode: "mini", showHeader: true });
+
+      const openLink = container?.querySelector(
+        'a[aria-label="Open full library playground"]',
+      ) as HTMLAnchorElement | null;
+      expect(openLink?.getAttribute("href")).toBe("/lib/playground/");
+
+      const rerollButton = container?.querySelector(
+        'button[title="Reroll"]',
+      ) as HTMLButtonElement;
+      act(() => {
+        rerollButton.click();
+      });
+
+      expect(openLink?.getAttribute("href")).toContain(
+        "/lib/playground/?state=",
+      );
     });
   });
 });

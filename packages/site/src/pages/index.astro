@@ -403,34 +403,9 @@ const description =
           </p>
         </div>
         <div class="@container rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 overflow-hidden min-h-[256px] sm:min-h-[220px] lg:min-h-[246px] xl:min-h-[234px]">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 min-h-[2.5rem]">
-            <code class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
-              @social-embed/lib
-            </code>
-            <a
-              href="/lib/playground/"
-              aria-label="Open full library playground"
-              title="Open full playground"
-              class="inline-flex items-center justify-center gap-1.5 h-7 px-1.5 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-md text-xs font-medium whitespace-nowrap text-[var(--color-link)] hover:text-[var(--color-link-hover)] hover:bg-slate-200/60 dark:hover:bg-slate-700/60 shrink-0 transition-colors"
-            >
-              <svg
-                aria-hidden="true"
-                class="w-3.5 h-3.5 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.75"
-                viewBox="0 0 20 20"
-              >
-                <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
-              </svg>
-              <span>Open</span>
-            </a>
-          </div>
-          <div class="p-3 sm:p-4">
-            <LibPlayground client:only="react" mode="mini" />
-            <noscript>
+          <LibPlayground client:only="react" mode="mini" showHeader />
+          <noscript>
+            <div class="p-3 sm:p-4">
               <p class="text-sm text-slate-600 dark:text-slate-300">
                 Enable JavaScript to use the interactive playground, or browse
                 the{" "}
@@ -442,8 +417,8 @@ const description =
                 </a>
                 .
               </p>
-            </noscript>
-          </div>
+            </div>
+          </noscript>
         </div>
       </div>
     </section>
