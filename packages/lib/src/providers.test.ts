@@ -1,16 +1,30 @@
 import { describe, expect, it } from "vitest";
 // Import the providers under test
-import { EdPuzzleProvider } from "./providers/edpuzzle";
-import { LoomProvider } from "./providers/loom";
-import { SpotifyProvider } from "./providers/spotify";
-import { VimeoProvider } from "./providers/vimeo";
-import { WistiaProvider } from "./providers/wistia";
 import {
+  DailyMotionProvider,
+  getDailyMotionIdFromUrl,
+} from "./providers/dailymotion";
+import { EdPuzzleProvider, getEdPuzzleIdFromUrl } from "./providers/edpuzzle";
+import { getLoomIdFromUrl, LoomProvider } from "./providers/loom";
+import {
+  getSpotifyIdAndTypeFromUrl,
+  SpotifyProvider,
+} from "./providers/spotify";
+import {
+  getVimeoHashFromUrl,
+  getVimeoIdFromUrl,
+  VimeoProvider,
+} from "./providers/vimeo";
+import { getWistiaIdFromUrl, WistiaProvider } from "./providers/wistia";
+import {
+  getYouTubeEmbedUrlFromId,
+  getYouTubeIdFromUrl,
   isYouTubeShortsUrl,
   YOUTUBE_SHORTS_DIMENSIONS,
   YouTubeProvider,
 } from "./providers/youtube";
 import { EmbedProviderRegistry } from "./registry";
+import { convertUrlToEmbedUrl, getProviderFromUrl } from "./utils";
 
 describe("EdPuzzleProvider", () => {
   it("should detect and parse EdPuzzle URLs", () => {
@@ -668,5 +682,80 @@ describe("YouTubeProvider", () => {
         YOUTUBE_SHORTS_DIMENSIONS.width / YOUTUBE_SHORTS_DIMENSIONS.height;
       expect(aspectRatio).toBeCloseTo(9 / 16, 1);
     });
+  });
+
+  describe("getYouTubeEmbedUrlFromId", () => {
+    it("returns empty string for empty or undefined input", () => {
+      expect(getYouTubeEmbedUrlFromId("")).toBe("");
+      expect(
+        (getYouTubeEmbedUrlFromId as (id?: string) => string)(undefined),
+      ).toBe("");
+    });
+  });
+});
+
+describe("URL length limit", () => {
+  const padding = `?p=${"a".repeat(1000)}`;
+
+  it.each([
+    {
+      extractId: getDailyMotionIdFromUrl,
+      name: "DailyMotion",
+      provider: DailyMotionProvider,
+      url: `https://www.dailymotion.com/video/x7znrd0${padding}`,
+    },
+    {
+      extractId: getEdPuzzleIdFromUrl,
+      name: "EdPuzzle",
+      provider: EdPuzzleProvider,
+      url: `https://edpuzzle.com/media/606b413369971e424ec6021e${padding}`,
+    },
+    {
+      extractId: getLoomIdFromUrl,
+      name: "Loom",
+      provider: LoomProvider,
+      url: `https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604${padding}`,
+    },
+    {
+      extractId: getSpotifyIdAndTypeFromUrl,
+      name: "Spotify",
+      provider: SpotifyProvider,
+      url: `https://open.spotify.com/track/1w4etUoKfql47wtTFq031f${padding}`,
+    },
+    {
+      extractId: getVimeoIdFromUrl,
+      name: "Vimeo",
+      provider: VimeoProvider,
+      url: `https://vimeo.com/134668506${padding}`,
+    },
+    {
+      extractId: getWistiaIdFromUrl,
+      name: "Wistia",
+      provider: WistiaProvider,
+      url: `https://support.wistia.com/medias/26sk4lmiix${padding}`,
+    },
+    {
+      extractId: getYouTubeIdFromUrl,
+      name: "YouTube",
+      provider: YouTubeProvider,
+      url: `https://www.youtube.com/watch?v=9bZkp7q19f0&p=${"a".repeat(1000)}`,
+    },
+  ])("handles >1000-char URL consistently for $name", ({
+    extractId,
+    provider,
+    url,
+  }) => {
+    expect(url.length).toBeGreaterThan(1000);
+    expect(provider.canParseUrl(url)).toBe(false);
+    expect(getProviderFromUrl(url)).toBeUndefined();
+    expect(convertUrlToEmbedUrl(url)).toBe("");
+    expect(() => extractId(url)).toThrow("URL too long");
+  });
+
+  it("handles >1000-char URLs in Vimeo hash and YouTube Shorts helpers", () => {
+    const longVimeo = `https://vimeo.com/123456789/0a1b2c3d4e${padding}`;
+    const longShorts = `https://www.youtube.com/shorts/eWasNsSa42s${padding}`;
+    expect(() => getVimeoHashFromUrl(longVimeo)).toThrow("URL too long");
+    expect(isYouTubeShortsUrl(longShorts)).toBe(false);
   });
 });

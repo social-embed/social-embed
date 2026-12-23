@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider";
 
 /**
  * Detecting and parsing for Wistia URLs.
@@ -62,9 +66,7 @@ export const wistiaUrlRegex =
  */
 export const getWistiaIdFromUrl = (url: string | undefined): string => {
   if (url) {
-    if (url.length > 1000) {
-      throw new Error("URL too long");
-    }
+    assertUrlLength(url);
     return url.match(wistiaUrlRegex)?.[1] ?? "";
   }
   return "";
@@ -103,6 +105,7 @@ export const WistiaProvider: EmbedProvider = {
    * @returns `true` if it matches Wistia patterns, otherwise `false`.
    */
   canParseUrl(url: string) {
+    if (!url || !isWithinUrlLength(url)) return false;
     return wistiaUrlRegex.test(url);
   },
 

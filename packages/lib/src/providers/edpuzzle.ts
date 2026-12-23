@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider";
 
 /**
  * Detection and parsing for Edpuzzle URLs.
@@ -35,10 +39,7 @@ export const edPuzzleUrlRegex =
  */
 export const getEdPuzzleIdFromUrl = (url: string | undefined): string => {
   if (url) {
-    if (url?.length > 1000) {
-      throw new Error("URL too long");
-    }
-
+    assertUrlLength(url);
     return url.match(edPuzzleUrlRegex)?.[1] ?? "";
   }
   return "";
@@ -74,6 +75,7 @@ export const EdPuzzleProvider: EmbedProvider = {
    * @returns `true` if EdPuzzle is recognized; otherwise `false`.
    */
   canParseUrl(url: string): boolean {
+    if (!url || !isWithinUrlLength(url)) return false;
     return edPuzzleUrlRegex.test(url);
   },
 

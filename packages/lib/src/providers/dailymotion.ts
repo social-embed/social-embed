@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider";
 
 /**
  * A regular expression for matching DailyMotion video links.
@@ -24,6 +28,7 @@ export const dailyMotionUrlRegex =
  *
  * @param url - The URL that may match DailyMotion patterns.
  * @returns The extracted DailyMotion video ID, or an empty string if none found.
+ * @throws If `url` length exceeds 1000 characters.
  *
  * @example
  * ```ts
@@ -32,6 +37,8 @@ export const dailyMotionUrlRegex =
  * ```
  */
 export const getDailyMotionIdFromUrl = (url: string): string => {
+  if (!url) return "";
+  assertUrlLength(url);
   return url.match(dailyMotionUrlRegex)?.[1] ?? "";
 };
 
@@ -67,6 +74,7 @@ export const DailyMotionProvider: EmbedProvider = {
    * @returns `true` if the URL belongs to DailyMotion, otherwise `false`.
    */
   canParseUrl(url: string): boolean {
+    if (!url || !isWithinUrlLength(url)) return false;
     return dailyMotionUrlRegex.test(url);
   },
 

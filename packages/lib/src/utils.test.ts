@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { defaultRegistry } from "./index";
 import { isValidUrl } from "./providers/generic"; // or wherever
 import { convertUrlToEmbedUrl } from "./utils";
 
@@ -31,5 +32,16 @@ describe("utils test", () => {
 
   it("should accept http: URLs", () => {
     expect(isValidUrl("http://example.com")).toBe(true);
+  });
+
+  it("returns empty string when a provider extracts an empty id", () => {
+    const name = "EmptyIdTestProvider";
+    defaultRegistry.register({
+      canParseUrl: (url) => url.startsWith("https://empty-id.test/"),
+      getEmbedUrlFromId: (id) => `https://empty-id.test/embed/${id}`,
+      getIdFromUrl: () => "",
+      name,
+    });
+    expect(convertUrlToEmbedUrl("https://empty-id.test/video")).toBe("");
   });
 });

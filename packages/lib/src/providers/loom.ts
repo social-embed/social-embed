@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider";
 
 /**
  * Detecting and parsing for Loom URLs.
@@ -60,9 +64,7 @@ export const loomUrlRegex =
  */
 export const getLoomIdFromUrl = (url: string | undefined): string => {
   if (url) {
-    if (url.length > 1000) {
-      throw new Error("URL too long");
-    }
+    assertUrlLength(url);
     return url.match(loomUrlRegex)?.[1] ?? "";
   }
   return "";
@@ -94,6 +96,7 @@ export const LoomProvider: EmbedProvider = {
    * @returns `true` if Loom recognized; otherwise `false`.
    */
   canParseUrl(url: string): boolean {
+    if (!url || !isWithinUrlLength(url)) return false;
     return loomUrlRegex.test(url);
   },
 

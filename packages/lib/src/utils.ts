@@ -1,5 +1,5 @@
 import { defaultRegistry } from "./index"; // or import from "./registry"
-import type { EmbedProvider } from "./provider";
+import { assertUrlLength, type EmbedProvider } from "./provider";
 
 export const isString = (val: unknown): val is string => {
   return typeof val === "string";
@@ -17,8 +17,8 @@ export const isRegExp = (val: unknown): val is RegExp => {
 export const matcher =
   (regex: RegExp | string): ((value: string) => boolean) =>
   (value: string) => {
-    if (value?.length > 1000) {
-      throw new Error("URL too long");
+    if (value) {
+      assertUrlLength(value);
     }
     return isString(value) && !isRegExp(regex)
       ? value.includes(regex)
@@ -74,5 +74,6 @@ export function convertUrlToEmbedUrl(url: string): string {
     if (!id) return "";
     return provider.getEmbedUrlFromId(id, ...rest);
   }
+  if (!rawId) return "";
   return provider.getEmbedUrlFromId(rawId);
 }

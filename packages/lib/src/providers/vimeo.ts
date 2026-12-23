@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider";
 
 /**
  * A regex pattern that matches Vimeo video URLs.
@@ -19,6 +23,7 @@ export const vimeoUrlRegex =
  *
  * @param url - The Vimeo URL string.
  * @returns The extracted numeric ID, or an empty string if no match is found.
+ * @throws If `url` length exceeds 1000 characters.
  *
  * @example
  * ```ts
@@ -26,8 +31,11 @@ export const vimeoUrlRegex =
  * console.log(vimeoId); // "134668506"
  * ```
  */
-export const getVimeoIdFromUrl = (url: string): string =>
-  url.match(vimeoUrlRegex)?.[1] ?? "";
+export const getVimeoIdFromUrl = (url: string): string => {
+  if (!url) return "";
+  assertUrlLength(url);
+  return url.match(vimeoUrlRegex)?.[1] ?? "";
+};
 
 // Anything looser would turn a page path such as `/134668506/settings` into a hash.
 const vimeoHashRegex = /^[0-9a-f]{8,}$/i;
@@ -42,6 +50,7 @@ const vimeoHashRegex = /^[0-9a-f]{8,}$/i;
  *
  * @param url - The Vimeo URL string.
  * @returns The hash, or an empty string if the URL is not a Vimeo URL or carries no hash.
+ * @throws If `url` length exceeds 1000 characters.
  *
  * @example
  * ```ts
@@ -50,6 +59,8 @@ const vimeoHashRegex = /^[0-9a-f]{8,}$/i;
  * ```
  */
 export const getVimeoHashFromUrl = (url: string): string => {
+  if (!url) return "";
+  assertUrlLength(url);
   const match = url.match(vimeoUrlRegex);
   const id = match?.[1];
   if (!match || !id) return "";
@@ -104,6 +115,7 @@ export const VimeoProvider: EmbedProvider = {
    * @returns `true` if the URL is recognized as Vimeo; otherwise `false`.
    */
   canParseUrl(url: string) {
+    if (!url || !isWithinUrlLength(url)) return false;
     return vimeoUrlRegex.test(url);
   },
 
