@@ -6,7 +6,8 @@
  */
 
 import {
-  getDailyMotionEmbedFromId,
+  convertUrlToEmbedUrl,
+  getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
   getEdPuzzleIdFromUrl,
@@ -220,11 +221,26 @@ export class OEmbedElement extends LitElement {
         case "Loom":
           embedResult = this.renderLoom();
           break;
-        default:
-          embedResult = isValidUrl(this.url)
-            ? this.renderIframe()
-            : html`No provider found for ${this.url}`;
+        default: {
+          const embedUrl = convertUrlToEmbedUrl(this.url);
+          if (embedUrl && isValidUrl(embedUrl)) {
+            const { width, height } = this.getDefaultDimensions(this.provider);
+            embedResult = html`
+              <iframe
+                width="${width}"
+                height="${height}"
+                src="${embedUrl}"
+                title="${this.getIframeTitle()}"
+                frameborder=${ifDefined(this.frameborder)}
+                allowfullscreen=${ifDefined(this.shouldAllowFullscreen())}
+              ></iframe>
+              <slot></slot>
+            `;
+          } else {
+            embedResult = html`No provider found for ${this.url}`;
+          }
           break;
+        }
       }
     }
 
@@ -260,16 +276,17 @@ export class OEmbedElement extends LitElement {
   public renderSpotify(): TemplateResult {
     const [spotifyId, spotifyType] = getSpotifyIdAndTypeFromUrl(this.url);
     const url = getSpotifyEmbedUrlFromIdAndType(spotifyId, spotifyType);
+    const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
       <iframe
         src="${url}"
         title="${this.getIframeTitle()}"
-        width="${this.width}"
+        width="${width}"
         frameborder=${ifDefined(
           this.frameborder ? this.frameborder : undefined,
         )}
-        height="${this.height}"
+        height="${height}"
         allowtransparency="true"
         allow="encrypted-media"
       ></iframe>
@@ -366,13 +383,12 @@ export class OEmbedElement extends LitElement {
     if (!dailyMotionId) {
       return html`Could not find dailyMotionId in ${this.url}`;
     }
-    const url = getDailyMotionEmbedFromId(dailyMotionId);
+    const url = getDailyMotionEmbedUrlFromId(dailyMotionId);
 
     const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
       <iframe
-        allow="autoplay"
         width="${width}"
         height="${height}"
         src="${url}"
@@ -699,7 +715,9 @@ export class OEmbedElement extends LitElement {
 }
 
 // Register the custom element (decorator-free for CDN compatibility)
-customElements.define("o-embed", OEmbedElement);
+if (!customElements.get("o-embed")) {
+  customElements.define("o-embed", OEmbedElement);
+}
 
 declare global {
   interface HTMLElementTagNameMap {

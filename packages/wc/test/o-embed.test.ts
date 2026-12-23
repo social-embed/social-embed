@@ -1,3 +1,4 @@
+import { defaultRegistry } from "@social-embed/lib";
 import { describe, expect, it } from "vitest";
 import { expectShadowDomEventually, fixture, html } from "./utils";
 import "../src/OEmbedElement";
@@ -202,6 +203,37 @@ describe("o-embed", () => {
       // Check iframe attributes
       expect(iframe?.getAttribute("frameborder")).toBe("0");
       expect(iframe?.getAttribute("allowtransparency")).toBe("true");
+      expect(iframe?.getAttribute("width")).toBe("100%");
+      expect(iframe?.getAttribute("height")).toBe("352");
+
+      // Check rendered bounding box in Chromium matches default Spotify dimensions
+      const hostRect = el.getBoundingClientRect();
+      const iframeRect = (iframe as HTMLIFrameElement).getBoundingClientRect();
+      expect(Math.round(iframeRect.height)).toBe(352);
+      expect(Math.abs(iframeRect.width - hostRect.width)).toBeLessThanOrEqual(
+        1,
+      );
+    });
+
+    it("respects explicit width and height on Spotify embed", async () => {
+      const spotifyTrackUrl =
+        "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT";
+      const el = await fixture(
+        html`<o-embed
+          url=${spotifyTrackUrl}
+          width="300"
+          height="80"
+        ></o-embed>`,
+      );
+
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe).toBeTruthy();
+      expect(iframe?.getAttribute("width")).toBe("300");
+      expect(iframe?.getAttribute("height")).toBe("80");
+
+      const iframeRect = (iframe as HTMLIFrameElement).getBoundingClientRect();
+      expect(Math.round(iframeRect.width)).toBe(300);
+      expect(Math.round(iframeRect.height)).toBe(80);
     });
 
     it("renders Spotify album embed", async () => {
@@ -253,6 +285,9 @@ describe("o-embed", () => {
 
       // Check iframe attributes
       expect(iframe?.getAttribute("frameborder")).toBe("0");
+      expect(iframe?.getAttribute("allow")).toBe(
+        "autoplay; fullscreen; picture-in-picture",
+      );
       expect(iframe?.hasAttribute("allowfullscreen")).toBe(true);
     });
   });
@@ -732,6 +767,77 @@ describe("o-embed", () => {
       });
       const iframe = el.shadowRoot?.querySelector("iframe");
       expect(iframe?.getAttribute("title")).toBe("My video");
+    });
+  });
+
+  describe("Custom providers and registration", () => {
+    it("renders custom provider embed URL without generic sandbox", async () => {
+      defaultRegistry.register({
+        canParseUrl: (url) => url.startsWith("https://custom-embed.test/video/"),
+        getEmbedUrlFromId: (id) => `https://custom-embed.test/embed/${id}`,
+        getIdFromUrl: (url) => url.split("/").pop() ?? "",
+        name: "CustomEmbedTest",
+      });
+
+      const el = await fixture(
+        html`<o-embed url="https://custom-embed.test/video/abc123"></o-embed>`,
+      );
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe).toBeTruthy();
+      expect(iframe?.getAttribute("src")).toBe(
+        "https://custom-embed.test/embed/abc123",
+      );
+      expect(iframe?.getAttribute("title")).toBe("CustomEmbedTest embed");
+      expect(iframe?.hasAttribute("allowfullscreen")).toBe(true);
+      expect(iframe?.hasAttribute("sandbox")).toBe(false);
+      expect(el.shadowRoot?.querySelector("slot")).toBeTruthy();
+    });
+
+    it("renders tuple-returning custom provider embed URL", async () => {
+      defaultRegistry.register({
+        canParseUrl: (url) => url.startsWith("https://custom-tuple.test/"),
+        getEmbedUrlFromId: (id, ...args) =>
+          `https://custom-tuple.test/embed/${String(args[0])}/${id}`,
+        getIdFromUrl: (url) => {
+          const parts = new URL(url).pathname.split("/").filter(Boolean);
+          return [parts[1] ?? "", parts[0] ?? ""];
+        },
+        name: "CustomTupleTest",
+      });
+
+      const el = await fixture(
+        html`<o-embed url="https://custom-tuple.test/clip/xyz789"></o-embed>`,
+      );
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe).toBeTruthy();
+      expect(iframe?.getAttribute("src")).toBe(
+        "https://custom-tuple.test/embed/clip/xyz789",
+      );
+      expect(iframe?.getAttribute("title")).toBe("CustomTupleTest embed");
+    });
+
+    it("rejects custom provider returning an unsafe embed URL", async () => {
+      defaultRegistry.register({
+        canParseUrl: (url) => url.startsWith("https://unsafe-custom.test/"),
+        getEmbedUrlFromId: () => "javascript:alert(1)",
+        getIdFromUrl: () => "unsafe1",
+        name: "UnsafeCustomTest",
+      });
+
+      const el = await fixture(
+        html`<o-embed url="https://unsafe-custom.test/item"></o-embed>`,
+      );
+      expect(el.shadowRoot?.querySelector("iframe")).toBeNull();
+      expect(el.shadowRoot?.textContent).toContain("No provider found for");
+    });
+
+    it("does not throw if module is imported when o-embed is already defined", async () => {
+      const existing = customElements.get("o-embed");
+      expect(existing).toBeDefined();
+      await expect(
+        import("../src/OEmbedElement.ts?duplicate-test=1"),
+      ).resolves.toBeDefined();
+      expect(customElements.get("o-embed")).toBe(existing);
     });
   });
 
