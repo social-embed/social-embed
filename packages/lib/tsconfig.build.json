@@ -2,5 +2,6 @@
   "compilerOptions": {
     "composite": false
   },
+  "exclude": ["test/**", "src/**/*.test.ts", "src/**/*.test-d.ts"],
   "extends": "./tsconfig.json"
 }

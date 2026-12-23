@@ -6,8 +6,13 @@
   "module": "./dist/OEmbedElement.js",
   "typings": "./dist/OEmbedElement.d.ts",
   "type": "module",
+  "files": [
+    "dist",
+    "custom-elements.json"
+  ],
   "exports": {
     ".": {
+      "types": "./dist/OEmbedElement.d.ts",
       "import": "./dist/OEmbedElement.js",
       "require": "./dist/OEmbedElement.umd.cjs"
     }
