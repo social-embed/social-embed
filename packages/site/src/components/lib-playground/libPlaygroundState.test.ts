@@ -184,5 +184,15 @@ describe("libPlaygroundState", () => {
       const encoded = encodeLibState(state);
       expect(decodeLibState(encoded).url).toBe(state.url);
     });
+
+    it("encodes and decodes an intentionally cleared empty URL", () => {
+      const state: LibPlaygroundState = {
+        ...DEFAULT_STATE,
+        url: "",
+      };
+      const encoded = encodeLibState(state);
+      expect(encoded).toBeTruthy();
+      expect(decodeLibState(encoded).url).toBe("");
+    });
   });
 });

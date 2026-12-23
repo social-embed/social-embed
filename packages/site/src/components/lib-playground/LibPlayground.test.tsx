@@ -241,5 +241,43 @@ describe("LibPlayground", () => {
       ) as HTMLInputElement;
       expect(input.value).not.toBe(initialUrl);
     });
+
+    test("resets provider filter when pasting a URL from another provider and keeps it when matching", () => {
+      renderPlayground({
+        initialProvider: "spotify-track",
+        initialUrl: "https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs",
+      });
+
+      const select = container?.querySelector("select") as HTMLSelectElement;
+      const input = container?.querySelector(
+        'input[aria-label="URL input"]',
+      ) as HTMLInputElement;
+      const descriptor = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        "value",
+      );
+
+      act(() => {
+        descriptor?.set?.call(
+          input,
+          "https://www.youtube.com/watch?v=9bZkp7q19f0",
+        );
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(select.value).toBe("all");
+
+      act(() => {
+        select.value = "youtube";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      act(() => {
+        descriptor?.set?.call(
+          input,
+          "https://www.youtube.com/watch?v=EJxwWpaGoJs",
+        );
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(select.value).toBe("youtube");
+    });
   });
 });

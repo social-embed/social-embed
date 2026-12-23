@@ -189,7 +189,14 @@ export function LibPlayground({
   }, [state, mode]);
 
   const handleUrlChange = useCallback((url: string) => {
-    setState((prev) => ({ ...prev, seed: undefined, url }));
+    setState((prev) => {
+      const providerFilter =
+        prev.providerFilter !== "all" &&
+        transformUrl(url).provider !== prev.providerFilter
+          ? "all"
+          : prev.providerFilter;
+      return { ...prev, providerFilter, seed: undefined, url };
+    });
   }, []);
 
   const handleProviderChange = useCallback((providerFilter: ProviderFilter) => {
