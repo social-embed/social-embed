@@ -50,14 +50,27 @@ export const getDailyMotionIdFromUrl = (url: string): string => {
  *
  * @example
  * ```ts
+ * console.log(getDailyMotionEmbedUrlFromId("x7znrd0"));
+ * // "https://www.dailymotion.com/embed/video/x7znrd0"
+ * ```
+ */
+export const getDailyMotionEmbedUrlFromId = (id: string): string => {
+  // Additional query parameters like `?autoplay=1` may be appended if desired.
+  return `https://www.dailymotion.com/embed/video/${id}`;
+};
+
+/**
+ * Alias for {@link getDailyMotionEmbedUrlFromId}.
+ *
+ * @deprecated Use {@link getDailyMotionEmbedUrlFromId} instead; scheduled for removal in 1.0.0.
+ *
+ * @example
+ * ```ts
  * console.log(getDailyMotionEmbedFromId("x7znrd0"));
  * // "https://www.dailymotion.com/embed/video/x7znrd0"
  * ```
  */
-export const getDailyMotionEmbedFromId = (id: string): string => {
-  // Additional query parameters like `?autoplay=1` may be appended if desired.
-  return `https://www.dailymotion.com/embed/video/${id}`;
-};
+export const getDailyMotionEmbedFromId = getDailyMotionEmbedUrlFromId;
 
 /**
  * A provider implementation for detecting and building embed URLs for DailyMotion videos.
@@ -85,7 +98,7 @@ export const DailyMotionProvider: EmbedProvider = {
    * @returns A fully embeddable iframe URL for DailyMotion.
    */
   getEmbedUrlFromId(id: string): string {
-    return getDailyMotionEmbedFromId(id);
+    return getDailyMotionEmbedUrlFromId(id);
   },
 
   /**

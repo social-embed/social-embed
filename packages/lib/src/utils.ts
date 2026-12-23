@@ -1,5 +1,5 @@
-import { defaultRegistry } from "./index"; // or import from "./registry"
 import { assertUrlLength, type EmbedProvider } from "./provider";
+import { defaultRegistry } from "./registry";
 
 export const isString = (val: unknown): val is string => {
   return typeof val === "string";

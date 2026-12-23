@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { defaultRegistry } from "./index";
 import { isValidUrl } from "./providers/generic"; // or wherever
+import { defaultRegistry } from "./registry";
 import { convertUrlToEmbedUrl } from "./utils";
 
 describe("utils test", () => {

@@ -25,7 +25,10 @@ export const SPOTIFY_TYPES = [
   "episode",
 ] as const;
 
-type SpotifyType = (typeof SPOTIFY_TYPES)[number];
+/**
+ * Supported Spotify content types derived from {@link SPOTIFY_TYPES}.
+ */
+export type SpotifyType = (typeof SPOTIFY_TYPES)[number];
 
 /**
  * A regex that matches open or embed-style Spotify URLs.
@@ -89,7 +92,9 @@ export const spotifySymbolRegex = new RegExp(
  * @remarks
  * Returns `["", ""]` if there's no valid match.
  */
-export function getSpotifyIdAndTypeFromUrl(url: string): [string, string] {
+export function getSpotifyIdAndTypeFromUrl(
+  url: string,
+): [string, SpotifyType | ""] {
   if (!url) {
     return ["", ""];
   }
@@ -103,7 +108,7 @@ export function getSpotifyIdAndTypeFromUrl(url: string): [string, string] {
 
   // match[1] => type (track/album/playlist/artist/show/episode)
   // match[2] => the 22-char ID
-  const spotifyType = match[1] ?? "";
+  const spotifyType = (match[1] ?? "") as SpotifyType | "";
   const spotifyId = match[2] ?? "";
   return [spotifyId, spotifyType];
 }

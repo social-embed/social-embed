@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   convertUrlToEmbedUrl,
   getDailyMotionEmbedFromId,
+  getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
   getEdPuzzleIdFromUrl,
@@ -77,6 +78,10 @@ describe("convertUrlToEmbedUrl", () => {
 
     expect(getDailyMotionIdFromUrl("dailymotion.com/video/x7znrd0")).toEqual(
       "x7znrd0",
+    );
+
+    expect(getDailyMotionEmbedUrlFromId("x7znrd0")).toEqual(
+      "https://www.dailymotion.com/embed/video/x7znrd0",
     );
 
     expect(getDailyMotionEmbedFromId("x7znrd0")).toEqual(
