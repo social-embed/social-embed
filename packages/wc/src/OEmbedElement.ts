@@ -6,6 +6,7 @@
  */
 
 import {
+  defaultRegistry,
   getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
@@ -24,10 +25,13 @@ import {
   getYouTubeIdFromUrl,
   isValidUrl,
   isYouTubeShortsUrl,
+  resolveProviderEmbedUrl,
   YOUTUBE_SHORTS_DIMENSIONS,
 } from "@social-embed/lib";
 import { html, LitElement, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
+
+export { defaultRegistry };
 
 /**
  * Represents dimension properties (width, height) as well as their unit-infused variations.
@@ -224,15 +228,7 @@ export class OEmbedElement extends LitElement {
         default: {
           let embedUrl = "";
           try {
-            const rawId = resolvedProvider.getIdFromUrl(this.url);
-            if (Array.isArray(rawId)) {
-              const [id, ...rest] = rawId;
-              embedUrl = id
-                ? resolvedProvider.getEmbedUrlFromId(id, ...rest)
-                : "";
-            } else {
-              embedUrl = rawId ? resolvedProvider.getEmbedUrlFromId(rawId) : "";
-            }
+            embedUrl = resolveProviderEmbedUrl(resolvedProvider, this.url);
           } catch {
             embedUrl = "";
           }
