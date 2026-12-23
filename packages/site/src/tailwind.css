@@ -900,6 +900,15 @@ html:has(.mermaid-viewer[open]) {
   }
 }
 
+/* Keep customizable base-select webviews aligned with custom chevrons */
+select.appearance-none {
+  align-items: center;
+}
+
+select.appearance-none::picker-icon {
+  display: none;
+}
+
 /* Keep Expressive Code copy button visually compact (32px box, 18px icon) while preserving a 44px touch target */
 @media (pointer: coarse) {
   .expressive-code .frame .copy button {
