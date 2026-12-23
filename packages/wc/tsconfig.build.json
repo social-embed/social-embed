@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
+    "declarationMap": false,
     "rootDir": "./src",
+    "sourceMap": false,
     "types": []
   },
   "exclude": ["test/**"],

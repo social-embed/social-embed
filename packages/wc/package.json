@@ -7,13 +7,14 @@
   "typings": "./dist/OEmbedElement.d.ts",
   "type": "module",
   "files": [
-    "dist",
-    "custom-elements.json"
+    "dist"
   ],
   "exports": {
     ".": {
-      "types": "./dist/OEmbedElement.d.ts",
-      "import": "./dist/OEmbedElement.js",
+      "import": {
+        "types": "./dist/OEmbedElement.d.ts",
+        "default": "./dist/OEmbedElement.js"
+      },
       "require": "./dist/OEmbedElement.umd.cjs"
     }
   },

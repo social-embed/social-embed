@@ -1,109 +1,99 @@
 {
-  "version": "experimental",
   "tags": [
     {
+      "attributes": [
+        {
+          "description": "The URL or ID (if supported)",
+          "name": "url",
+          "type": "string"
+        },
+        {
+          "default": "\"560\"",
+          "description": "Pass-through of width attribute",
+          "name": "width",
+          "type": "string"
+        },
+        {
+          "default": "\"315\"",
+          "description": "Pass-through of height attribute",
+          "name": "height",
+          "type": "string"
+        },
+        {
+          "default": "\"0\"",
+          "description": "Pass-through of frameborder attribute, only used in iframe embeds.",
+          "name": "frameborder",
+          "type": "string"
+        },
+        {
+          "default": "\"true\"",
+          "description": "For YouTube only. Passing anything other than 1/true omits the tag.",
+          "name": "allowfullscreen",
+          "type": "string | boolean | undefined"
+        },
+        {
+          "description": "Accessible iframe title. Auto-generated from provider name (e.g. 'YouTube embed') if not set. Falls back to 'Embedded content' for unknown providers.",
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "description": "Renders embeds from <o-embed url=\"\"> tags",
       "name": "o-embed",
-      "path": "./src/OEmbedElement.ts",
-      "description": "`<o-embed>` is a LitElement-based web component that automatically detects and\nrenders embeddable `<iframe>`s for media URLs, including YouTube, Vimeo, Spotify, etc.",
+      "path": "./src/o-embed.ts",
       "properties": [
         {
-          "name": "properties",
-          "description": "Reactive properties for the component.\nUsing static properties instead of decorators for CDN compatibility.",
-          "type": "{ allowfullscreen: { type: StringConstructor; }; frameborder: { type: StringConstructor; }; height: { type: StringConstructor; }; title: { ...; }; url: { ...; }; width: { ...; }; }",
-          "default": "{\"allowfullscreen\":{\"type\":\"String\"},\"frameborder\":{\"type\":\"String\"},\"height\":{\"type\":\"String\"},\"title\":{\"type\":\"String\"},\"url\":{\"type\":\"String\"},\"width\":{\"type\":\"String\"}}"
+          "default": "\"css`\\n    :host {\\n      border: 0;\\n      padding: 0;\\n    }\\n  `\"",
+          "name": "styles",
+          "type": "CSSResult"
         },
         {
+          "attribute": "url",
+          "description": "The URL or ID (if supported)",
           "name": "url",
-          "description": "The URL or ID (if supported) for the embedded media.\nCommonly points to a YouTube, Vimeo, or other recognized service link.",
           "type": "string"
         },
         {
+          "attribute": "width",
+          "default": "\"560\"",
+          "description": "Pass-through of width attribute",
           "name": "width",
-          "description": "A pass-through of the `width` attribute for the `<iframe>`.",
-          "type": "string",
-          "default": "\"560\""
-        },
-        {
-          "name": "height",
-          "description": "A pass-through of the `height` attribute for the `<iframe>`.",
-          "type": "string",
-          "default": "\"315\""
-        },
-        {
-          "name": "frameborder",
-          "description": "A pass-through of the `frameborder` attribute, only used in certain embeds.",
-          "type": "string",
-          "default": "\"0\""
-        },
-        {
-          "name": "allowfullscreen",
-          "description": "Controls the \"allowfullscreen\" attribute on certain iframes (e.g. YouTube).\nPassing anything other than `1`/`true` causes the attribute to be omitted.",
-          "type": "string | boolean | undefined",
-          "default": "\"true\""
-        },
-        {
-          "name": "title",
-          "description": "An accessible title for the rendered `<iframe>`.\nAuto-generated from the provider name if not set (e.g. \"YouTube embed\").\nFalls back to \"Embedded content\" for unknown providers.",
           "type": "string"
         },
         {
-          "name": "provider",
-          "description": "The matched provider object, determined by calling `getProviderFromUrl(this.url)`.\nIf the URL is recognized, `.name` will be a string like `\"YouTube\"`.",
-          "type": "{ name: string; } | undefined"
+          "attribute": "height",
+          "default": "\"315\"",
+          "description": "Pass-through of height attribute",
+          "name": "height",
+          "type": "string"
         },
         {
-          "name": "spotifyDefaultDimensions",
-          "description": "Default dimension overrides for Spotify content.\nWill be used if the user hasn't supplied their own `width`/`height`.",
-          "type": "Dimensions",
-          "default": "{\"height\":\"352\",\"heightWithUnits\":\"352px\",\"width\":\"100%\",\"widthWithUnits\":\"100%\"}"
+          "attribute": "frameborder",
+          "default": "\"0\"",
+          "description": "Pass-through of frameborder attribute, only used in iframe embeds.",
+          "name": "frameborder",
+          "type": "string"
         },
         {
-          "name": "vimeoDefaultDimensions",
-          "description": "Default dimension overrides for Vimeo content.",
-          "type": "Dimensions",
-          "default": "{\"height\":\"268\",\"heightWithUnits\":\"268px\",\"width\":\"640\",\"widthWithUnits\":\"640px\"}"
+          "attribute": "allowfullscreen",
+          "default": "\"true\"",
+          "description": "For YouTube only. Passing anything other than 1/true omits the tag.",
+          "name": "allowfullscreen",
+          "type": "string | boolean | undefined"
         },
         {
-          "name": "youTubeShortsDefaultDimensions",
-          "description": "[object Object],[object Object],[object Object]",
-          "type": "Dimensions",
-          "default": "{}"
-        },
-        {
-          "name": "edPuzzleDefaultDimensions",
-          "description": "Default dimension overrides for EdPuzzle content.",
-          "type": "Dimensions",
-          "default": "{\"height\":\"404\",\"heightWithUnits\":\"404px\",\"width\":\"470\",\"widthWithUnits\":\"470px\"}"
-        },
-        {
-          "name": "wistiaDefaultDimensions",
-          "description": "Default dimension overrides for Wistia content.",
-          "type": "Dimensions",
-          "default": "{\"height\":\"404\",\"heightWithUnits\":\"404px\",\"width\":\"470\",\"widthWithUnits\":\"470px\"}"
-        },
-        {
-          "name": "loomDefaultDimensions",
-          "description": "Default dimension overrides for Loom content.",
-          "type": "Dimensions",
-          "default": "{\"height\":\"404\",\"heightWithUnits\":\"404px\",\"width\":\"470\",\"widthWithUnits\":\"470px\"}"
+          "attribute": "title",
+          "description": "Accessible iframe title. Auto-generated from provider name (e.g. 'YouTube embed') if not set. Falls back to 'Embedded content' for unknown providers.",
+          "name": "title",
+          "type": "string"
         }
       ],
       "slots": [
         {
-          "name": "",
-          "description": "Optional slot for passing child content (rendered after the iframe)."
-        }
-      ],
-      "cssProperties": [
-        {
-          "name": "--social-embed-iframe-width",
-          "description": "Overrides the rendered iframe width attribute."
-        },
-        {
-          "name": "--social-embed-iframe-height",
-          "description": "Overrides the rendered iframe height attribute."
+          "description": "Directly pass through child contents to bottom of embed, optional.",
+          "name": ""
         }
       ]
     }
-  ]
+  ],
+  "version": "experimental"
 }
