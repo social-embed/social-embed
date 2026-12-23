@@ -94,7 +94,7 @@ console.log(videoId); // "x7znrd0"
 ```
 
 ```typescript
-console.log(getDailyMotionEmbedFromId("x7znrd0"));
+console.log(getDailyMotionEmbedUrlFromId("x7znrd0"));
 // "https://www.dailymotion.com/embed/video/x7znrd0"
 ```
 

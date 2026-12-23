@@ -7,17 +7,19 @@ sidebar:
 
 import { Aside } from '../../../../components/mdx';
 
-`<o-embed>` builds embed URLs for the built-in providers only. A provider you register with `defaultRegistry.register()` changes what [`@social-embed/lib`](/lib/) returns to your code. It does not change what `<o-embed>` renders: the published [`@social-embed/wc`](/wc/) bundle carries its own copy of the library, and the element never calls a custom provider's `getEmbedUrlFromId()`.
+`<o-embed>` renders custom providers registered on its `defaultRegistry` instance by calling `convertUrlToEmbedUrl()` and validating the result with `isValidUrl()`. Matched custom providers render `<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>` with no generic sandbox. If the converted embed URL is empty or fails `isValidUrl()`, `<o-embed>` renders `No provider found for <url>`.
 
-A URL that no built-in provider matches goes to the [generic fallback](/wc/providers/generic/), which uses the URL unchanged as the iframe `src`. To embed a custom provider, convert the URL with the library and give `<o-embed>` the result.
+The standalone CDN bundle (`dist/OEmbedElement.js`) bundles its own copy of `@social-embed/lib`, so registering a provider on a separate copy of `@social-embed/lib` does not affect the CDN element. In that case, convert the URL with your `@social-embed/lib` instance and pass the embed URL to `<o-embed>`.
+
+A URL that no registered provider matches goes to the [generic fallback](/wc/providers/generic/), which frames the URL unchanged inside a sandboxed `<iframe>`.
 
 ## Default dimensions
 
-The generic fallback uses the default iframe dimensions: **560 x 315 pixels**. The built-in providers have hardcoded dimension overrides (Spotify gets 100% x 352px, YouTube Shorts gets 347 x 616px, etc.), but every other URL gets the generic default.
+Custom providers and the generic fallback use the default iframe dimensions: **560 × 315 pixels**. Built-in providers override these defaults (Spotify uses `100%` × `352px`, YouTube Shorts uses `347` × `616px`, and so on).
 
 ## Overriding dimensions
 
-You can override dimensions per-element with [attributes](/wc/configuration/attributes-and-styling/#dimensions):
+Override dimensions per element with [attributes](/wc/configuration/attributes-and-styling/#dimensions):
 
 ```html
 <o-embed url="https://myplatform.com/embed/abc123" width="800" height="450"></o-embed>
@@ -36,17 +38,37 @@ o-embed {
   CSS custom properties take visual precedence over HTML attributes. Use them for responsive layouts.
 </Aside>
 
-## Example: embedding a custom provider
+## Example: bundled with `@social-embed/lib`
 
-Register the provider, convert the page URL to its embed URL, and set that as the element's [`url`](/wc/api-reference/attributes/url/):
+When your bundler shares one `@social-embed/lib` module instance with `@social-embed/wc`, registering a provider on `defaultRegistry` lets `<o-embed>` render the original page URL directly:
 
 ```ts
 import "@social-embed/wc";
+import { defaultRegistry } from "@social-embed/lib";
+
+defaultRegistry.register({
+  name: "MyPlatform",
+  canParseUrl: (url) => /^https:\/\/myplatform\.com\/video\/[-\w]+$/.test(url),
+  getIdFromUrl: (url) => url.split("/").pop() || "",
+  getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
+});
+
+const embed = document.createElement("o-embed");
+embed.setAttribute("url", "https://myplatform.com/video/abc123");
+document.body.append(embed);
+// <iframe src="https://myplatform.com/embed/abc123" title="MyPlatform embed" width="560" height="315" allowfullscreen>
+```
+
+## Example: standalone CDN bundle
+
+When loading the prebuilt `dist/OEmbedElement.js` CDN bundle alongside a separate `@social-embed/lib` import, convert the URL first and pass the embed URL to `<o-embed>`:
+
+```ts
 import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";
 
 defaultRegistry.register({
   name: "MyPlatform",
-  canParseUrl: (url) => /myplatform\.com\/video\//.test(url),
+  canParseUrl: (url) => /^https:\/\/myplatform\.com\/video\/[-\w]+$/.test(url),
   getIdFromUrl: (url) => url.split("/").pop() || "",
   getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
 });
@@ -57,8 +79,6 @@ document.body.append(embed);
 // <iframe src="https://myplatform.com/embed/abc123" width="560" height="315">
 ```
 
-Without the conversion, `<o-embed url="https://myplatform.com/video/abc123">` frames the video page itself, not the player.
-
-The converted URL still renders through the [generic fallback](/wc/providers/generic/#security-attributes), so the iframe is sandboxed and has no [`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/) or `allow` permissions: the player cannot go fullscreen.
+In this CDN path, `<o-embed>` treats the pre-converted URL through the [generic fallback](/wc/providers/generic/#security-attributes), so the iframe is sandboxed and omits [`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/).
 
 See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full `EmbedProvider` interface.

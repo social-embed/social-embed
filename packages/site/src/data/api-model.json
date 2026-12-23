@@ -96,8 +96,8 @@
         "params": [],
         "signature": "const defaultProviders: EmbedProvider[]",
         "source": {
-          "file": "packages/lib/src/index.ts",
-          "line": 19
+          "file": "packages/lib/src/registry.ts",
+          "line": 85
         },
         "summary": "Built-in providers registered in {@link defaultRegistry}.",
         "valueType": "EmbedProvider[]"
@@ -112,8 +112,8 @@
         "params": [],
         "signature": "const defaultRegistry: EmbedProviderRegistry",
         "source": {
-          "file": "packages/lib/src/index.ts",
-          "line": 32
+          "file": "packages/lib/src/registry.ts",
+          "line": 98
         },
         "summary": "Create a default registry and register all built-in providers.",
         "valueType": "EmbedProviderRegistry"
@@ -236,7 +236,7 @@
             "signature": "findProviderByUrl(url: string): EmbedProvider | undefined",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 65
+              "line": 72
             }
           },
           {
@@ -256,7 +256,7 @@
             "signature": "getProviderByName(name: string): EmbedProvider | undefined",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 55
+              "line": 62
             }
           },
           {
@@ -270,7 +270,7 @@
             "signature": "listProviders(): EmbedProvider[]",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 45
+              "line": 52
             }
           },
           {
@@ -290,7 +290,7 @@
             "signature": "register(provider: EmbedProvider): void",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 36
+              "line": 43
             }
           }
         ],
@@ -300,7 +300,7 @@
         "signature": "class EmbedProviderRegistry",
         "source": {
           "file": "packages/lib/src/registry.ts",
-          "line": 12
+          "line": 19
         },
         "summary": "Registry class for managing a collection of {@link EmbedProvider} instances."
       },
@@ -320,15 +320,15 @@
           {
             "description": "The YouTube video ID.",
             "name": "id",
-            "type": "string | undefined"
+            "type": "string"
           }
         ],
         "returnType": "string",
-        "returns": "An embeddable URL in the form `https://www.youtube.com/embed/<id>`.",
-        "signature": "function getYouTubeEmbedUrlFromId(id: string | undefined): string",
+        "returns": "An embeddable URL in the form `https://www.youtube.com/embed/<id>`, or an empty string if `id` is empty.",
+        "signature": "function getYouTubeEmbedUrlFromId(id: string): string",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 93
+          "line": 99
         },
         "summary": "Constructs a YouTube embed URL from a 11-character video ID."
       },
@@ -357,9 +357,10 @@
         "signature": "function getYouTubeIdFromUrl(url: string | undefined): string",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 73
+          "line": 78
         },
-        "summary": "Extracts an 11-character YouTube video ID from a given URL string."
+        "summary": "Extracts an 11-character YouTube video ID from a given URL string.",
+        "throws": "If `url` length exceeds 1000 characters."
       },
       {
         "anchor": "isYouTubeShortsUrl",
@@ -385,7 +386,7 @@
         "signature": "function isYouTubeShortsUrl(url: string | undefined): boolean",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 35
+          "line": 39
         },
         "summary": "Checks if a URL is a YouTube Shorts URL."
       },
@@ -401,7 +402,7 @@
         "signature": "const YOUTUBE_SHORTS_DIMENSIONS: { readonly height: 616; readonly width: 347; }",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 47
+          "line": 51
         },
         "summary": "Default dimensions for YouTube Shorts embeds (9:16 portrait aspect ratio).",
         "valueType": "{ readonly height: 616; readonly width: 347; }"
@@ -418,7 +419,7 @@
         "signature": "const YouTubeProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 105
+          "line": 111
         },
         "summary": "A provider implementation for YouTube, satisfying the {@link EmbedProvider} interface.",
         "valueType": "EmbedProvider"
@@ -434,7 +435,7 @@
         "signature": "const youTubeShortsRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 21
+          "line": 25
         },
         "summary": "Regex to detect YouTube Shorts URLs specifically.",
         "valueType": "RegExp"
@@ -451,7 +452,7 @@
         "signature": "const youTubeUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/youtube.ts",
-          "line": 15
+          "line": 19
         },
         "summary": "Regex matcher for YouTube URLs.",
         "valueType": "RegExp"
@@ -486,7 +487,7 @@
         "signature": "function getSpotifyEmbedUrlFromIdAndType(id: string, ...args: unknown[]): string",
         "source": {
           "file": "packages/lib/src/providers/spotify.ts",
-          "line": 120
+          "line": 134
         },
         "summary": "Constructs an embeddable Spotify URL from an ID and optional content type."
       },
@@ -510,14 +511,15 @@
           }
         ],
         "remarks": "Returns `[\"\", \"\"]` if there's no valid match.",
-        "returnType": "[string, string]",
+        "returnType": "[string, \"\" | \"track\" | \"album\" | \"playlist\" | \"artist\" | \"show\" | \"episode\"]",
         "returns": "A tuple `[id, type]`, where `id` is the 22-char ID and `type` is one of `track`, `album`, `playlist`, `artist`, `show`, or `episode`.",
-        "signature": "function getSpotifyIdAndTypeFromUrl(url: string): [string, string]",
+        "signature": "function getSpotifyIdAndTypeFromUrl(url: string): [string, SpotifyType | \"\"]",
         "source": {
           "file": "packages/lib/src/providers/spotify.ts",
-          "line": 87
+          "line": 95
         },
-        "summary": "Extracts the Spotify ID and type from a given Spotify URL or URI."
+        "summary": "Extracts the Spotify ID and type from a given Spotify URL or URI.",
+        "throws": "If `url` length exceeds 1000 characters."
       },
       {
         "anchor": "SPOTIFY_TYPES",
@@ -531,7 +533,7 @@
         "signature": "const SPOTIFY_TYPES: readonly [\"track\", \"album\", \"playlist\", \"artist\", \"show\", \"episode\"]",
         "source": {
           "file": "packages/lib/src/providers/spotify.ts",
-          "line": 15
+          "line": 19
         },
         "summary": "A list of supported Spotify content types recognized by the library:\n- track\n- album\n- playlist\n- artist\n- show (podcast)\n- episode (podcast episode)",
         "valueType": "readonly [\"track\", \"album\", \"playlist\", \"artist\", \"show\", \"episode\"]"
@@ -548,7 +550,7 @@
         "signature": "const SpotifyProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/spotify.ts",
-          "line": 143
+          "line": 157
         },
         "summary": "A provider object implementing the {@link EmbedProvider} interface for Spotify.",
         "valueType": "EmbedProvider"
@@ -565,10 +567,26 @@
         "signature": "const spotifySymbolRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/spotify.ts",
-          "line": 66
+          "line": 73
         },
         "summary": "A regex that matches Spotify URIs, such as:\n- `spotify:track:1w4etUoKfql47wtTFq031f`\n- `spotify:album:1DFixLWuPkv3KT3TnV35m3`\n- `spotify:artist:1Xyo4u8uXC1ZmMpatF05PJ`\n- `spotify:show:5YEXv3C5fnMA3lFzNim4Ya`\n- `spotify:episode:4XplJhQEj1Qp6QzrbA5sYk`",
         "valueType": "RegExp"
+      },
+      {
+        "anchor": "SpotifyType",
+        "examples": [],
+        "group": "Spotify",
+        "kind": "type",
+        "members": [],
+        "name": "SpotifyType",
+        "params": [],
+        "signature": "type SpotifyType = \"track\" | \"album\" | \"playlist\" | \"artist\" | \"show\" | \"episode\"",
+        "source": {
+          "file": "packages/lib/src/providers/spotify.ts",
+          "line": 31
+        },
+        "summary": "Supported Spotify content types derived from {@link SPOTIFY_TYPES}.",
+        "valueType": "\"track\" | \"album\" | \"playlist\" | \"artist\" | \"show\" | \"episode\""
       },
       {
         "anchor": "spotifyUrlRegex",
@@ -587,7 +605,7 @@
         "signature": "const spotifyUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/spotify.ts",
-          "line": 49
+          "line": 56
         },
         "summary": "A regex that matches open or embed-style Spotify URLs.",
         "valueType": "RegExp"
@@ -622,7 +640,7 @@
         "signature": "function getVimeoEmbedUrlFromId(id: string, hash?: string): string",
         "source": {
           "file": "packages/lib/src/providers/vimeo.ts",
-          "line": 86
+          "line": 97
         },
         "summary": "Constructs an embeddable Vimeo URL from the given numeric video ID."
       },
@@ -651,9 +669,10 @@
         "signature": "function getVimeoHashFromUrl(url: string): string",
         "source": {
           "file": "packages/lib/src/providers/vimeo.ts",
-          "line": 52
+          "line": 61
         },
-        "summary": "Extracts the privacy hash that an unlisted Vimeo video carries in its URL."
+        "summary": "Extracts the privacy hash that an unlisted Vimeo video carries in its URL.",
+        "throws": "If `url` length exceeds 1000 characters."
       },
       {
         "anchor": "getVimeoIdFromUrl",
@@ -679,9 +698,10 @@
         "signature": "function getVimeoIdFromUrl(url: string): string",
         "source": {
           "file": "packages/lib/src/providers/vimeo.ts",
-          "line": 29
+          "line": 34
         },
-        "summary": "Extracts the numeric Vimeo video ID from a given URL."
+        "summary": "Extracts the numeric Vimeo video ID from a given URL.",
+        "throws": "If `url` length exceeds 1000 characters."
       },
       {
         "anchor": "VimeoProvider",
@@ -695,7 +715,7 @@
         "signature": "const VimeoProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/vimeo.ts",
-          "line": 99
+          "line": 110
         },
         "summary": "A provider implementation for Vimeo, conforming to the {@link EmbedProvider} interface.",
         "valueType": "EmbedProvider"
@@ -712,7 +732,7 @@
         "signature": "const vimeoUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/vimeo.ts",
-          "line": 14
+          "line": 18
         },
         "summary": "A regex pattern that matches Vimeo video URLs.",
         "valueType": "RegExp"
@@ -729,7 +749,7 @@
         "signature": "const DailyMotionProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/dailymotion.ts",
-          "line": 62
+          "line": 82
         },
         "summary": "A provider implementation for detecting and building embed URLs for DailyMotion videos.",
         "valueType": "EmbedProvider"
@@ -751,7 +771,7 @@
         "signature": "const dailyMotionUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/dailymotion.ts",
-          "line": 19
+          "line": 23
         },
         "summary": "A regular expression for matching DailyMotion video links.",
         "valueType": "RegExp"
@@ -770,6 +790,33 @@
         "name": "getDailyMotionEmbedFromId",
         "params": [
           {
+            "description": "",
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "signature": "function getDailyMotionEmbedFromId(id: string): string",
+        "source": {
+          "file": "packages/lib/src/providers/dailymotion.ts",
+          "line": 73
+        },
+        "summary": "Alias for {@link getDailyMotionEmbedUrlFromId}."
+      },
+      {
+        "anchor": "getDailyMotionEmbedUrlFromId",
+        "examples": [
+          {
+            "code": "console.log(getDailyMotionEmbedUrlFromId(\"x7znrd0\"));\n// \"https://www.dailymotion.com/embed/video/x7znrd0\"",
+            "lang": "ts"
+          }
+        ],
+        "group": "DailyMotion",
+        "kind": "function",
+        "members": [],
+        "name": "getDailyMotionEmbedUrlFromId",
+        "params": [
+          {
             "description": "The DailyMotion video ID.",
             "name": "id",
             "type": "string"
@@ -777,10 +824,10 @@
         ],
         "returnType": "string",
         "returns": "A URL suitable for embedding in an `<iframe>`.",
-        "signature": "function getDailyMotionEmbedFromId(id: string): string",
+        "signature": "function getDailyMotionEmbedUrlFromId(id: string): string",
         "source": {
           "file": "packages/lib/src/providers/dailymotion.ts",
-          "line": 50
+          "line": 57
         },
         "summary": "Constructs an embeddable DailyMotion URL from the given ID."
       },
@@ -808,9 +855,10 @@
         "signature": "function getDailyMotionIdFromUrl(url: string): string",
         "source": {
           "file": "packages/lib/src/providers/dailymotion.ts",
-          "line": 34
+          "line": 39
         },
-        "summary": "Extracts a DailyMotion video ID from a given URL string."
+        "summary": "Extracts a DailyMotion video ID from a given URL string.",
+        "throws": "If `url` length exceeds 1000 characters."
       },
       {
         "anchor": "getLoomEmbedUrlFromId",
@@ -836,7 +884,7 @@
         "signature": "function getLoomEmbedUrlFromId(id: string): string",
         "source": {
           "file": "packages/lib/src/providers/loom.ts",
-          "line": 82
+          "line": 85
         },
         "summary": "Constructs an embeddable Loom URL from a Loom video ID."
       },
@@ -864,7 +912,7 @@
         "signature": "function getLoomIdFromUrl(url: string | undefined): string",
         "source": {
           "file": "packages/lib/src/providers/loom.ts",
-          "line": 60
+          "line": 65
         },
         "summary": "Returns the Loom video ID from a shared link.",
         "throws": "If `url` length exceeds 1000 characters (a safety guard)."
@@ -880,7 +928,7 @@
         "signature": "const LoomProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/loom.ts",
-          "line": 88
+          "line": 91
         },
         "summary": "A provider implementation for Loom, adhering to the {@link EmbedProvider} interface.",
         "valueType": "EmbedProvider"
@@ -889,7 +937,7 @@
         "anchor": "loomUrlRegex",
         "examples": [
           {
-            "code": "// Matches:\n//   https://loom.com/share/e883f70b219a49f6ba7fbeac71a72604\n//   https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+            "code": "// Matches:\n//   https://loom.com/share/e883f70b219a49f6ba7fbeac71a72604\n//   https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604\n//   https://www.loom.com/embed/e883f70b219a49f6ba7fbeac71a72604",
             "lang": "ts"
           }
         ],
@@ -898,11 +946,11 @@
         "members": [],
         "name": "loomUrlRegex",
         "params": [],
-        "remarks": "This pattern allows for:\n- Optional protocol (e.g. `https://`)\n- Optional `www.`\n- `loom.com/share/`\n- A capture group of letters, digits, dashes, or underscores.",
+        "remarks": "This pattern allows for:\n- Optional protocol (e.g. `https://`)\n- Optional `www.`\n- `loom.com/share/` or `loom.com/embed/`\n- A capture group of letters, digits, dashes, or underscores.",
         "signature": "const loomUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/loom.ts",
-          "line": 44
+          "line": 49
         },
         "summary": "Matches an ID from Loom URLs that look like:\n`https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604`",
         "valueType": "RegExp"
@@ -919,7 +967,7 @@
         "signature": "const EdPuzzleProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/edpuzzle.ts",
-          "line": 68
+          "line": 70
         },
         "summary": "A provider implementation for EdPuzzle, following the {@link EmbedProvider} interface.",
         "valueType": "EmbedProvider"
@@ -932,11 +980,11 @@
         "members": [],
         "name": "edPuzzleUrlRegex",
         "params": [],
-        "remarks": "Matches IDs from URLs like:\n`https://edpuzzle.com/media/606b413369971e424ec6021e`\n`https://www.edpuzzle.com/media/606b413369971e424ec6021e`",
+        "remarks": "Matches IDs from URLs like:\n`https://edpuzzle.com/media/606b413369971e424ec6021e`\n`https://www.edpuzzle.com/media/606b413369971e424ec6021e`\n`https://edpuzzle.com/embed/media/606b413369971e424ec6021e`",
         "signature": "const edPuzzleUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/edpuzzle.ts",
-          "line": 19
+          "line": 24
         },
         "summary": "A regex pattern that matches an Edpuzzle media ID from a URL.",
         "valueType": "RegExp"
@@ -965,7 +1013,7 @@
         "signature": "function getEdPuzzleEmbedUrlFromId(id: string): string",
         "source": {
           "file": "packages/lib/src/providers/edpuzzle.ts",
-          "line": 58
+          "line": 60
         },
         "summary": "Constructs a standard EdPuzzle embed URL from a given EdPuzzle media ID."
       },
@@ -993,7 +1041,7 @@
         "signature": "function getEdPuzzleIdFromUrl(url: string | undefined): string",
         "source": {
           "file": "packages/lib/src/providers/edpuzzle.ts",
-          "line": 35
+          "line": 40
         },
         "summary": "Returns the EdPuzzle media ID from a given URL string.",
         "throws": "If `url` length exceeds 1000 characters (for security/performance reasons)."
@@ -1022,7 +1070,7 @@
         "signature": "function getWistiaEmbedUrlFromId(id: string): string",
         "source": {
           "file": "packages/lib/src/providers/wistia.ts",
-          "line": 85
+          "line": 87
         },
         "summary": "Constructs a Wistia embed URL from a media ID."
       },
@@ -1050,7 +1098,7 @@
         "signature": "function getWistiaIdFromUrl(url: string | undefined): string",
         "source": {
           "file": "packages/lib/src/providers/wistia.ts",
-          "line": 63
+          "line": 67
         },
         "summary": "Extracts the Wistia media ID from a given URL string.",
         "throws": "If `url` length is >1000 (a safeguard)."
@@ -1071,7 +1119,7 @@
         "signature": "const WistiaProvider: EmbedProvider",
         "source": {
           "file": "packages/lib/src/providers/wistia.ts",
-          "line": 98
+          "line": 100
         },
         "summary": "A provider implementation for Wistia, following the {@link EmbedProvider} interface.",
         "valueType": "EmbedProvider"
@@ -1087,7 +1135,7 @@
         "signature": "const wistiaUrlRegex: RegExp",
         "source": {
           "file": "packages/lib/src/providers/wistia.ts",
-          "line": 47
+          "line": 51
         },
         "summary": "Regex pattern to match Wistia media IDs from URL formats such as:\n\n- `https://support.wistia.com/medias/26sk4lmiix`\n- `https://support.wistia.com/embed/26sk4lmiix`\n- `https://acme.wistia.com/medias/26sk4lmiix`\n- `https://fast.wistia.com/medias/26sk4lmiix`\n- `https://fast.wistia.com/embed/iframe/26sk4lmiix`\n- `https://fast.wistia.net/embed/iframe/26sk4lmiix`\n- `https://www.wistia.com/medias/26sk4lmiix`\n- `https://support.wi.st/medias/26sk4lmiix`, the short domain\n  [Wistia's embed docs](https://wistia.com/support/developers/construct-an-embed-code)\n  mention",
         "valueType": "RegExp"
@@ -1105,7 +1153,7 @@
         "name": "allowfullscreen",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 121
+          "line": 122
         },
         "type": "string | boolean | undefined"
       },
@@ -1117,7 +1165,7 @@
         "name": "frameborder",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 113
+          "line": 114
         },
         "type": "string"
       },
@@ -1129,7 +1177,7 @@
         "name": "height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 106
+          "line": 107
         },
         "type": "string"
       },
@@ -1140,7 +1188,7 @@
         "name": "title",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 128
+          "line": 129
         },
         "type": "string"
       },
@@ -1151,7 +1199,7 @@
         "name": "url",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 92
+          "line": 93
         },
         "type": "string"
       },
@@ -1163,7 +1211,7 @@
         "name": "width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 99
+          "line": 100
         },
         "type": "string"
       }
@@ -1177,7 +1225,7 @@
         "name": "--social-embed-iframe-width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 74
+          "line": 75
         }
       },
       {
@@ -1187,7 +1235,7 @@
         "name": "--social-embed-iframe-height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 74
+          "line": 75
         }
       }
     ],
@@ -1216,7 +1264,7 @@
         "signature": "calculateDefaultDimensions(options?: { defaults?: Dimensions; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 335
+          "line": 352
         }
       },
       {
@@ -1237,7 +1285,7 @@
         "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 287
+          "line": 304
         }
       },
       {
@@ -1250,7 +1298,7 @@
         "signature": "instanceStyle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 156
+          "line": 157
         }
       },
       {
@@ -1263,7 +1311,7 @@
         "signature": "render(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 184
+          "line": 185
         }
       },
       {
@@ -1283,7 +1331,7 @@
         "signature": "renderDailyMotion(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 364
+          "line": 381
         }
       },
       {
@@ -1303,7 +1351,7 @@
         "signature": "renderEdPuzzle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 559
+          "line": 575
         }
       },
       {
@@ -1322,7 +1370,7 @@
         "signature": "renderIframe(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 518
+          "line": 534
         }
       },
       {
@@ -1342,7 +1390,7 @@
         "signature": "renderLoom(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 660
+          "line": 676
         }
       },
       {
@@ -1362,7 +1410,7 @@
         "signature": "renderSpotify(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 260
+          "line": 276
         }
       },
       {
@@ -1382,7 +1430,7 @@
         "signature": "renderVimeo(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 415
+          "line": 431
         }
       },
       {
@@ -1402,7 +1450,7 @@
         "signature": "renderWistia(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 610
+          "line": 626
         }
       },
       {
@@ -1426,7 +1474,7 @@
         "signature": "renderYouTube(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 470
+          "line": 486
         }
       }
     ],
@@ -1440,7 +1488,7 @@
         "signature": "provider: { name: string; } | undefined",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 143
+          "line": 144
         }
       }
     ],
@@ -1453,13 +1501,13 @@
         "name": "default",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 74
+          "line": 75
         }
       }
     ],
     "source": {
       "file": "packages/wc/src/OEmbedElement.ts",
-      "line": 74
+      "line": 75
     },
     "staticDefaults": [
       {
@@ -1472,7 +1520,7 @@
         "signature": "static edPuzzleDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 537
+          "line": 553
         },
         "valueType": "Dimensions"
       },
@@ -1486,7 +1534,7 @@
         "signature": "static loomDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 638
+          "line": 654
         },
         "valueType": "Dimensions"
       },
@@ -1500,7 +1548,7 @@
         "signature": "static spotifyDefaultDimensions: Dimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 238
+          "line": 254
         },
         "valueType": "Dimensions"
       },
@@ -1514,7 +1562,7 @@
         "signature": "static vimeoDefaultDimensions: Dimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 392
+          "line": 408
         },
         "valueType": "Dimensions"
       },
@@ -1528,7 +1576,7 @@
         "signature": "static wistiaDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 587
+          "line": 603
         },
         "valueType": "Dimensions"
       },
@@ -1542,7 +1590,7 @@
         "signature": "static youTubeShortsDefaultDimensions: Dimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 442
+          "line": 458
         },
         "valueType": "Dimensions"
       }
@@ -1564,7 +1612,7 @@
             "signature": "height: string",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 44
+              "line": 45
             },
             "valueType": "string"
           },
@@ -1577,7 +1625,7 @@
             "signature": "heightWithUnits: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 54
+              "line": 55
             },
             "valueType": "string | undefined"
           },
@@ -1590,7 +1638,7 @@
             "signature": "width: string",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 39
+              "line": 40
             },
             "valueType": "string"
           },
@@ -1603,7 +1651,7 @@
             "signature": "widthWithUnits: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 49
+              "line": 50
             },
             "valueType": "string | undefined"
           }
@@ -1612,7 +1660,7 @@
         "signature": "interface Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 35
+          "line": 36
         },
         "summary": "Represents dimension properties (width, height) as well as their unit-infused variations."
       }
