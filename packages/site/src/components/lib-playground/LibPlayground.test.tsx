@@ -1,8 +1,9 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProviderFilter } from "./constants";
 import { LibPlayground } from "./LibPlayground";
+import { updateLibUrlWithState } from "./libPlaygroundState";
 
 // Mock the URL state functions
 vi.mock("./libPlaygroundState", async (importOriginal) => {
@@ -16,6 +17,10 @@ vi.mock("./libPlaygroundState", async (importOriginal) => {
 
 let root: Root | null = null;
 let container: HTMLElement | null = null;
+
+beforeEach(() => {
+  vi.mocked(updateLibUrlWithState).mockClear();
+});
 
 afterEach(() => {
   if (root) {
@@ -186,6 +191,55 @@ describe("LibPlayground", () => {
 
       const wrapper = container?.querySelector(".custom-class");
       expect(wrapper).toBeTruthy();
+    });
+  });
+
+  describe("state sync and reroll", () => {
+    test("syncs URL state immediately without waiting for a debounce", () => {
+      renderPlayground({
+        initialProvider: "youtube",
+        initialUrl: "https://www.youtube.com/watch?v=EJxwWpaGoJs",
+      });
+      const mockUpdate = vi.mocked(updateLibUrlWithState);
+      mockUpdate.mockClear();
+
+      const select = container?.querySelector("select") as HTMLSelectElement;
+      act(() => {
+        select.value = "vimeo";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(mockUpdate).toHaveBeenCalledTimes(1);
+      expect(mockUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ providerFilter: "vimeo" }),
+      );
+
+      const rerollButton = container?.querySelector(
+        'button[title="Reroll"]',
+      ) as HTMLButtonElement;
+      act(() => {
+        rerollButton.click();
+      });
+      expect(mockUpdate).toHaveBeenCalledTimes(2);
+    });
+
+    test("rerolling on a multi-URL provider changes the URL", () => {
+      const initialUrl = "https://www.youtube.com/watch?v=EJxwWpaGoJs";
+      renderPlayground({
+        initialProvider: "youtube",
+        initialUrl,
+      });
+
+      const rerollButton = container?.querySelector(
+        'button[title="Reroll"]',
+      ) as HTMLButtonElement;
+      act(() => {
+        rerollButton.click();
+      });
+
+      const input = container?.querySelector(
+        'input[aria-label="URL input"]',
+      ) as HTMLInputElement;
+      expect(input.value).not.toBe(initialUrl);
     });
   });
 });

@@ -182,13 +182,10 @@ export function LibPlayground({
     [state.url],
   );
 
-  // Sync state to URL (debounced) - only in full mode
+  // Sync state to URL immediately - only in full mode
   useEffect(() => {
     if (mode === "mini") return; // Don't sync URL in mini mode
-    const timeout = setTimeout(() => {
-      updateLibUrlWithState(state);
-    }, 300);
-    return () => clearTimeout(timeout);
+    updateLibUrlWithState(state);
   }, [state, mode]);
 
   const handleUrlChange = useCallback((url: string) => {
@@ -215,10 +212,17 @@ export function LibPlayground({
   }, []);
 
   const handleReroll = useCallback(() => {
-    const newSeed = generateSeed();
-    const newUrl = selectRandomUrl(state.providerFilter, newSeed);
+    const pool = getUrlPoolForFilter(state.providerFilter);
+    let newSeed = generateSeed();
+    let newUrl = selectRandomUrl(state.providerFilter, newSeed);
+    if (pool.length > 1) {
+      for (let attempt = 0; attempt < 5 && newUrl === state.url; attempt++) {
+        newSeed = generateSeed();
+        newUrl = selectRandomUrl(state.providerFilter, newSeed);
+      }
+    }
     setState((prev) => ({ ...prev, seed: newSeed, url: newUrl }));
-  }, [state.providerFilter]);
+  }, [state.providerFilter, state.url]);
 
   const isMini = mode === "mini";
 
