@@ -17,14 +17,20 @@ export interface ConsoleEntry {
 
 interface PreviewPaneProps {
   code: string;
+  liveCode?: string;
+  reloadVersion?: number;
   wcUrl: string;
   onConsoleMessage?: (entry: ConsoleEntry) => void;
   className?: string;
 }
 
 export interface PreviewPaneHandle {
-  /** Update an attribute on elements matching the selector without full reload */
-  updateAttribute: (selector: string, attribute: string, value: string) => void;
+  /** Update an attribute on elements matching the selector without full reload. Returns false if the iframe is not yet loaded. */
+  updateAttribute: (
+    selector: string,
+    attribute: string,
+    value: string,
+  ) => boolean;
 }
 
 /**
@@ -137,8 +143,19 @@ export function generateSrcdoc(
  * Sandboxed iframe preview for the playground.
  */
 export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
-  function PreviewPane({ code, wcUrl, onConsoleMessage, className = "" }, ref) {
+  function PreviewPane(
+    {
+      code,
+      liveCode,
+      reloadVersion = 0,
+      wcUrl,
+      onConsoleMessage,
+      className = "",
+    },
+    ref,
+  ) {
     const iframeRef = useRef<HTMLIFrameElement>(null);
+    const loadedKeyRef = useRef<string | null>(null);
     const [isDark, setIsDark] = useState(() =>
       typeof document !== "undefined"
         ? document.documentElement.dataset.theme === "dark"
@@ -159,10 +176,46 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
       return () => observer.disconnect();
     }, []);
 
+    // Regenerate srcdoc from liveCode whenever code, CDN, theme, or reloadVersion
+    // changes, while reactive rerolls mutate only liveCode without reloading.
+    const [snapshot, setSnapshot] = useState(() => ({
+      isDark,
+      reloadVersion,
+      renderedCode: liveCode ?? code,
+      triggerCode: code,
+      wcUrl,
+    }));
+
+    if (
+      snapshot.triggerCode !== code ||
+      snapshot.wcUrl !== wcUrl ||
+      snapshot.isDark !== isDark ||
+      snapshot.reloadVersion !== reloadVersion
+    ) {
+      setSnapshot({
+        isDark,
+        reloadVersion,
+        renderedCode: liveCode ?? code,
+        triggerCode: code,
+        wcUrl,
+      });
+    }
+
+    const srcdoc = useMemo(
+      () =>
+        generateSrcdoc(snapshot.renderedCode, snapshot.wcUrl, snapshot.isDark),
+      [snapshot.renderedCode, snapshot.wcUrl, snapshot.isDark],
+    );
+    const srcdocKey = `${reloadVersion}\0${srcdoc}`;
+
     // Expose updateAttribute method to parent via ref
     const updateAttribute = useCallback(
-      (selector: string, attribute: string, value: string) => {
-        iframeRef.current?.contentWindow?.postMessage(
+      (selector: string, attribute: string, value: string): boolean => {
+        const win = iframeRef.current?.contentWindow;
+        if (!win || loadedKeyRef.current !== srcdocKey) {
+          return false;
+        }
+        win.postMessage(
           {
             attribute,
             selector,
@@ -171,17 +224,12 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
           },
           "*",
         );
+        return true;
       },
-      [],
+      [srcdocKey],
     );
 
     useImperativeHandle(ref, () => ({ updateAttribute }), [updateAttribute]);
-
-    // Generate srcdoc from inputs
-    const srcdoc = useMemo(
-      () => generateSrcdoc(code, wcUrl, isDark),
-      [code, wcUrl, isDark],
-    );
 
     // Listen for postMessage from iframe
     const handleMessage = useCallback(
@@ -221,6 +269,10 @@ export const PreviewPane = forwardRef<PreviewPaneHandle, PreviewPaneProps>(
         <iframe
           allow="fullscreen; encrypted-media; picture-in-picture"
           className="flex-1 min-h-[260px] md:min-h-0 w-full border-0"
+          key={reloadVersion}
+          onLoad={() => {
+            loadedKeyRef.current = srcdocKey;
+          }}
           ref={iframeRef}
           sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           srcDoc={srcdoc}
