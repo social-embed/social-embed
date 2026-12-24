@@ -9,6 +9,24 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Breaking changes
+
+- **YouTube embed helper**: `getYouTubeEmbedUrlFromId()` now requires a non-empty ID and returns `""` for empty input instead of an invalid `/embed/undefined` URL ([#100](https://github.com/social-embed/social-embed/pull/100)).
+  - Migration: pass a non-empty ID, or check for `""` before using the returned URL.
+- **Consistent URL length limit**: All built-in providers now enforce the 1000-character limit consistently. Detection and conversion helpers (`canParseUrl()`, `getProviderFromUrl()`, `convertUrlToEmbedUrl()`, `isYouTubeShortsUrl()`) return empty or `false` without throwing, while direct ID and hash extractors throw `Error("URL too long")` ([#100](https://github.com/social-embed/social-embed/pull/100)).
+  - Migration: guard URLs over 1000 characters before calling direct extractors, or use `convertUrlToEmbedUrl()` / `canParseUrl()` instead.
+
+### Enhancements
+
+- **Provider registry**: Add `EmbedProviderRegistry.unregister()` to remove a registered provider by name, and export `resolveProviderEmbedUrl()` to convert a URL with an already-matched provider ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **DailyMotion and Spotify API**: Add `getDailyMotionEmbedUrlFromId()` to match sibling providers (keeping `getDailyMotionEmbedFromId()` as a deprecated alias), and export `SpotifyType` for typed Spotify resource results ([#100](https://github.com/social-embed/social-embed/pull/100)).
+
+### Bug fixes
+
+- **URL validation**: Reject look-alike hostnames, invalid schemes, embedded provider links, and malformed trailing characters on EdPuzzle, Loom, and Vimeo URLs; accept EdPuzzle and Loom `/embed/` URLs so repeated conversion is idempotent ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **Empty IDs**: `convertUrlToEmbedUrl()` now returns `""` when a provider cannot extract an ID ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **Packaging and types**: Stop shipping test declarations and broken source maps in the npm tarball, and emit explicit ESM declaration imports so TypeScript `node16`/`nodenext` consumers resolve types cleanly ([#100](https://github.com/social-embed/social-embed/pull/100)).
+
 ## 0.1.0-next.17 (2026-12-19)
 
 ### Bug fixes
