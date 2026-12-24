@@ -18,12 +18,10 @@ permissions:
 
 jobs:
   publish:
-    # Block forks and require owner for PRs
+    # Block fork PRs; only writers can push branches to this repository
     if: |
-      github.event_name != 'pull_request' || (
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.event.pull_request.author_association == 'OWNER'
-      )
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     environment: cdn-preview
     env:
