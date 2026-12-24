@@ -12,7 +12,8 @@
   "exports": {
     ".": {
       "types": "./dist/OEmbedElement.d.ts",
-      "default": "./dist/OEmbedElement.js"
+      "import": "./dist/OEmbedElement.js",
+      "require": "./dist/OEmbedElement.umd.cjs"
     }
   },
   "scripts": {
