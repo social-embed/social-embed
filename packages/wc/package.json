@@ -11,11 +11,8 @@
   ],
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/OEmbedElement.d.ts",
-        "default": "./dist/OEmbedElement.js"
-      },
-      "require": "./dist/OEmbedElement.umd.cjs"
+      "types": "./dist/OEmbedElement.d.ts",
+      "default": "./dist/OEmbedElement.js"
     }
   },
   "scripts": {
@@ -35,7 +32,6 @@
     "update": "ncu",
     "lint": "pnpm run lint:lit-analyzer",
     "lint:lit-analyzer": "lit-analyzer -- --rules.no-boolean-in-attribute-binding off --rules.no-incompatible-type-binding off --rules.no-unknown-attribute off",
-    "analyze": "wca analyze \"src/**/*.ts\" --outFile ../site/custom-elements.json",
     "serve": "vite preview",
     "pretest": "pnpm --filter @social-embed/lib build",
     "test": "vitest run",
@@ -94,8 +90,7 @@
     "rimraf": "^6.1.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2",
-    "web-component-analyzer": "^2.0.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"
