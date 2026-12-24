@@ -21,6 +21,14 @@ describe("EmbedProviderRegistry Type Tests", () => {
     >();
     expectTypeOf<Registry["register"]>().returns.toBeVoid();
 
+    // Test unregister method
+    expectTypeOf<Registry>().toHaveProperty("unregister");
+    expectTypeOf<Registry["unregister"]>().toBeFunction();
+    expectTypeOf<Registry["unregister"]>().parameters.toEqualTypeOf<
+      [name: string]
+    >();
+    expectTypeOf<Registry["unregister"]>().returns.toEqualTypeOf<boolean>();
+
     // Test listProviders method
     expectTypeOf<Registry>().toHaveProperty("listProviders");
     expectTypeOf<Registry["listProviders"]>().toBeFunction();

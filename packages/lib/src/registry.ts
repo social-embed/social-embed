@@ -45,6 +45,16 @@ export class EmbedProviderRegistry {
   }
 
   /**
+   * Removes a registered provider by name.
+   *
+   * @param name - A provider’s `name` property.
+   * @returns `true` if a provider was removed, or `false` if none matched.
+   */
+  unregister(name: string): boolean {
+    return this.providers.delete(name);
+  }
+
+  /**
    * Lists all registered providers.
    *
    * @returns An array of all currently registered {@link EmbedProvider} instances.

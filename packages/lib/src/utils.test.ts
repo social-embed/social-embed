@@ -42,7 +42,12 @@ describe("utils test", () => {
       getIdFromUrl: () => "",
       name,
     });
-    expect(convertUrlToEmbedUrl("https://empty-id.test/video")).toBe("");
+    try {
+      expect(convertUrlToEmbedUrl("https://empty-id.test/video")).toBe("");
+    } finally {
+      defaultRegistry.unregister(name);
+    }
+    expect(defaultRegistry.getProviderByName(name)).toBeUndefined();
   });
 
   it("matcher rejects non-strings, enforces length limit, and matches strings/RegExp", () => {

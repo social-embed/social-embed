@@ -1,5 +1,5 @@
 import { defaultRegistry } from "@social-embed/lib";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { expectShadowDomEventually, fixture, html } from "./utils";
 import "../src/OEmbedElement";
 import type { OEmbedElement } from "../src/OEmbedElement";
@@ -771,8 +771,27 @@ describe("o-embed", () => {
   });
 
   describe("Custom providers and registration", () => {
+    const baselineProviderCount = defaultRegistry.listProviders().length;
+    const registeredNames: string[] = [];
+    const registerTestProvider = (
+      provider: Parameters<typeof defaultRegistry.register>[0],
+    ) => {
+      registeredNames.push(provider.name);
+      defaultRegistry.register(provider);
+    };
+
+    afterEach(() => {
+      while (registeredNames.length > 0) {
+        const name = registeredNames.pop();
+        if (name) defaultRegistry.unregister(name);
+      }
+      expect(defaultRegistry.listProviders()).toHaveLength(
+        baselineProviderCount,
+      );
+    });
+
     it("renders custom provider embed URL without generic sandbox", async () => {
-      defaultRegistry.register({
+      registerTestProvider({
         canParseUrl: (url) =>
           url.startsWith("https://custom-embed.test/video/"),
         getEmbedUrlFromId: (id) => `https://custom-embed.test/embed/${id}`,
@@ -799,7 +818,7 @@ describe("o-embed", () => {
 
     it("invokes custom provider canParseUrl only once per render", async () => {
       let calls = 0;
-      defaultRegistry.register({
+      registerTestProvider({
         canParseUrl: (url) => {
           if (!url.startsWith("https://single-call.test/")) return false;
           calls += 1;
@@ -820,7 +839,7 @@ describe("o-embed", () => {
     });
 
     it("handles throwing and empty-id custom providers without crashing", async () => {
-      defaultRegistry.register({
+      registerTestProvider({
         canParseUrl: (url) => url.startsWith("https://throwing-custom.test/"),
         getEmbedUrlFromId: (id) => `https://throwing-custom.test/embed/${id}`,
         getIdFromUrl: () => {
@@ -828,7 +847,7 @@ describe("o-embed", () => {
         },
         name: "ThrowingCustomTest",
       });
-      defaultRegistry.register({
+      registerTestProvider({
         canParseUrl: (url) => url.startsWith("https://empty-custom.test/"),
         getEmbedUrlFromId: (id) => `https://empty-custom.test/embed/${id}`,
         getIdFromUrl: () => "",
@@ -849,7 +868,7 @@ describe("o-embed", () => {
     });
 
     it("renders tuple-returning custom provider embed URL", async () => {
-      defaultRegistry.register({
+      registerTestProvider({
         canParseUrl: (url) => url.startsWith("https://custom-tuple.test/"),
         getEmbedUrlFromId: (id, ...args) =>
           `https://custom-tuple.test/embed/${String(args[0])}/${id}`,
@@ -872,7 +891,7 @@ describe("o-embed", () => {
     });
 
     it("rejects custom provider returning an unsafe embed URL", async () => {
-      defaultRegistry.register({
+      registerTestProvider({
         canParseUrl: (url) => url.startsWith("https://unsafe-custom.test/"),
         getEmbedUrlFromId: () => "javascript:alert(1)",
         getIdFromUrl: () => "unsafe1",

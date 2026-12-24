@@ -130,7 +130,7 @@
         "signature": "const defaultProviders: EmbedProvider[]",
         "source": {
           "file": "packages/lib/src/registry.ts",
-          "line": 85
+          "line": 95
         },
         "summary": "Built-in providers registered in {@link defaultRegistry}.",
         "valueType": "EmbedProvider[]"
@@ -146,7 +146,7 @@
         "signature": "const defaultRegistry: EmbedProviderRegistry",
         "source": {
           "file": "packages/lib/src/registry.ts",
-          "line": 98
+          "line": 108
         },
         "summary": "Create a default registry and register all built-in providers.",
         "valueType": "EmbedProviderRegistry"
@@ -269,7 +269,7 @@
             "signature": "findProviderByUrl(url: string): EmbedProvider | undefined",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 72
+              "line": 82
             }
           },
           {
@@ -289,7 +289,7 @@
             "signature": "getProviderByName(name: string): EmbedProvider | undefined",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 62
+              "line": 72
             }
           },
           {
@@ -303,7 +303,7 @@
             "signature": "listProviders(): EmbedProvider[]",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 52
+              "line": 62
             }
           },
           {
@@ -324,6 +324,26 @@
             "source": {
               "file": "packages/lib/src/registry.ts",
               "line": 43
+            }
+          },
+          {
+            "description": "Removes a registered provider by name.",
+            "examples": [],
+            "kind": "method",
+            "name": "unregister",
+            "params": [
+              {
+                "description": "A provider’s `name` property.",
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "returnType": "boolean",
+            "returns": "`true` if a provider was removed, or `false` if none matched.",
+            "signature": "unregister(name: string): boolean",
+            "source": {
+              "file": "packages/lib/src/registry.ts",
+              "line": 53
             }
           }
         ],
