@@ -142,7 +142,7 @@ function mountQuill(initialHtml: string): Quill {
     fromIndex: number,
     rawToIndex: number,
     url: string,
-  ): { adjustedToIndex: number; moveDelta: Delta } => {
+  ): { adjustedToIndex: number; moveDelta: InstanceType<typeof Delta> } => {
     const adjustedToIndex =
       fromIndex < rawToIndex ? rawToIndex - 1 : rawToIndex;
     const moveDelta =

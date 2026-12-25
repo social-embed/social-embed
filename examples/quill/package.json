@@ -5,7 +5,7 @@
   "license": "BSD-3-Clause",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node test-e2e.mjs"
   },
