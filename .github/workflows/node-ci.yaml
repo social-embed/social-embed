@@ -7,6 +7,10 @@ on:
     branches: ["**"]
   workflow_call:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -97,3 +101,59 @@ jobs:
 
       - name: bun consumer example
         run: node scripts/test-consumers.mjs --bun-only
+
+  integrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Disable AppArmor
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+        shell: bash
+
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+          cache: "pnpm"
+
+      - name: project - install
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-chromium-shell-${{ runner.os }}-
+
+      - name: "playwright: Install chromium shell"
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @social-embed/wc exec playwright install chromium --only-shell
+
+      - name: build
+        run: pnpm build
+
+      - name: integration examples E2E
+        env:
+          PW_ARTIFACT_DIR: ${{ runner.temp }}/integration-failures
+        run: pnpm run test:integrations
+
+      - name: build embedded examples and site
+        run: |
+          pnpm run examples:build
+          pnpm --filter @social-embed/site build
+
+      - name: Upload Playwright reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-failure-artifacts
+          path: ${{ runner.temp }}/integration-failures
+          if-no-files-found: ignore
