@@ -58,6 +58,12 @@ function mountQuill(initialHtml: string): Quill {
   );
 
   const delta = instance.clipboard.convert({ html: initialHtml });
+  const lastOp = delta.ops[delta.ops.length - 1];
+  // Keep a trailing empty line after a final BlockEmbed so the caret can sit
+  // after the embed for arrow navigation, pasting, and Backspace deletion.
+  if (lastOp && typeof lastOp.insert !== "string") {
+    delta.insert("\n");
+  }
   instance.setContents(delta, "silent");
   instance.history.clear();
 
