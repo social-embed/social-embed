@@ -18,6 +18,7 @@
     "knip:fix": "knip --fix",
     "build:watch": "pnpm run --recursive build:watch",
     "test": "pnpm run --recursive test",
+    "test:consumers": "node scripts/test-consumers.mjs",
     "test:watch": "pnpm run --recursive test:watch",
     "ncu": "pnpm run ncu-local -u; pnpm run --recursive ncu",
     "ncu-local": "ncu",

@@ -68,3 +68,32 @@ jobs:
 
       - name: test
         run: pnpm test
+
+      - name: consumer examples
+        run: pnpm run test:consumers
+
+  consumers-bun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+          cache: "pnpm"
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: project - install
+        run: pnpm install --frozen-lockfile
+
+      - name: build
+        run: pnpm build
+
+      - name: bun consumer example
+        run: node scripts/test-consumers.mjs --bun-only

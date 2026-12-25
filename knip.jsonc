@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "ignore": ["examples/**"],
   "ignoreBinaries": [
     // npm-check-updates invoked via the `ncu` shell name in the
     // root `update:all`/`ncu-local` scripts, not a declared

@@ -1,0 +1,13 @@
+{
+  "name": "consumer-node-and-bun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test-esm.mjs && node test-require.cjs && node test-ssr.mjs",
+    "test:bun": "bun test-esm.mjs && bun test-ssr.mjs"
+  },
+  "dependencies": {
+    "@social-embed/lib": "0.0.0",
+    "@social-embed/wc": "0.0.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "consumer-browser-esm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test-browser.mjs"
+  },
+  "dependencies": {
+    "@social-embed/lib": "0.0.0",
+    "@social-embed/wc": "0.0.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
