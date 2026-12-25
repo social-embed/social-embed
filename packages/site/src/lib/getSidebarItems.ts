@@ -3,6 +3,7 @@
  */
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
+import { EXAMPLE_CATALOG } from "./exampleCatalog";
 
 type DocsEntry = CollectionEntry<"docs">;
 
@@ -184,6 +185,18 @@ export async function getSidebarItems(
     ),
   );
 
+  const libIntegrationItems: SidebarLink[] = EXAMPLE_CATALOG.map((entry) => ({
+    href: `/lib/examples/${entry.slug}/`,
+    label: entry.sidebarLabel,
+  }));
+  const wcIntegrationItems: SidebarLink[] = [
+    { href: "/wc/examples/", label: "All Integrations" },
+    ...EXAMPLE_CATALOG.map((entry) => ({
+      href: `/wc/examples/${entry.slug}/`,
+      label: entry.sidebarLabel,
+    })),
+  ];
+
   if (section === "lib") {
     const libItems = [
       ...(await getItemsFromDirectory("lib")),
@@ -199,12 +212,12 @@ export async function getSidebarItems(
         items: [
           { href: "/lib/playground/", label: "Interactive" },
           { href: "/lib/playground/external/", label: "More Sandboxes" },
-          { href: "/lib/examples/astro/", label: "Astro 7" },
-          { href: "/lib/examples/tiptap/", label: "TipTap 3" },
-          { href: "/lib/examples/quill/", label: "Quill 2" },
-          { href: "/lib/examples/lexical/", label: "Lexical" },
         ],
         label: "Lib Playground",
+      },
+      {
+        items: libIntegrationItems,
+        label: "Integrations",
       },
     ];
   }
@@ -226,13 +239,12 @@ export async function getSidebarItems(
         items: [
           { href: "/wc/playground/", label: "Interactive" },
           { href: "/wc/playground/external/", label: "More Sandboxes" },
-          { href: "/wc/examples/", label: "All Examples" },
-          { href: "/wc/examples/astro/", label: "Astro 7" },
-          { href: "/wc/examples/tiptap/", label: "TipTap 3" },
-          { href: "/wc/examples/quill/", label: "Quill 2" },
-          { href: "/wc/examples/lexical/", label: "Lexical" },
         ],
         label: "WC Playground",
+      },
+      {
+        items: wcIntegrationItems,
+        label: "Integrations",
       },
     ];
   }
@@ -262,12 +274,14 @@ export async function getSidebarItems(
       items: [
         { href: "/lib/playground/", label: "Interactive" },
         { href: "/lib/playground/external/", label: "More Sandboxes" },
-        { href: "/lib/examples/astro/", label: "Astro 7" },
-        { href: "/lib/examples/tiptap/", label: "TipTap 3" },
-        { href: "/lib/examples/quill/", label: "Quill 2" },
-        { href: "/lib/examples/lexical/", label: "Lexical" },
       ],
       label: "Lib Playground",
+    },
+
+    // Lib Integrations
+    {
+      items: libIntegrationItems,
+      label: "Integrations",
     },
 
     // Web Component section
@@ -284,13 +298,14 @@ export async function getSidebarItems(
       items: [
         { href: "/wc/playground/", label: "Interactive" },
         { href: "/wc/playground/external/", label: "More Sandboxes" },
-        { href: "/wc/examples/", label: "All Examples" },
-        { href: "/wc/examples/astro/", label: "Astro 7" },
-        { href: "/wc/examples/tiptap/", label: "TipTap 3" },
-        { href: "/wc/examples/quill/", label: "Quill 2" },
-        { href: "/wc/examples/lexical/", label: "Lexical" },
       ],
       label: "WC Playground",
+    },
+
+    // WC Integrations
+    {
+      items: wcIntegrationItems,
+      label: "Integrations",
     },
   ];
 }

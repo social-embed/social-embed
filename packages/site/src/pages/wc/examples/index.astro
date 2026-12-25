@@ -2,32 +2,52 @@
 import Sidebar from "../../../components/docs/Sidebar.astro";
 import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
 import { EXAMPLE_CATALOG } from "../../../lib/exampleCatalog";
+
+const liveExamples = EXAMPLE_CATALOG.filter(
+  (entry) => entry.embedHeight !== undefined,
+);
+const testRunnerIntegrations = EXAMPLE_CATALOG.filter(
+  (entry) => entry.embedHeight === undefined,
+);
 ---
 
 <MarkdownLayout
   frontmatter={{
     description:
-      "Standalone runnable examples integrating <o-embed> with Astro 7, TipTap 3, Quill 2, and Lexical.",
+      "Runnable framework/editor examples and CI-tested Vitest, Jest, and Playwright integration guides for @social-embed/lib and <o-embed>.",
     tableOfContents: false,
-    title: "Web Component Examples",
+    title: "Web Component Integrations",
   }}
 >
   <Sidebar slot="sidebar" currentPath={Astro.url.pathname} />
 
   <p>
-    Each example lives outside the workspace under <code>examples/</code>, runs
-    standalone with standard npm dependencies, passes Playwright Chromium
-    end-to-end checks against freshly packed tarballs, and renders live here
-    inside an isolated iframe.
+    Every integration reads directly from <code>examples/</code> outside the
+    workspace and is tested against freshly packed tarballs in CI.
   </p>
 
+  <h2>Frameworks &amp; editors</h2>
+  <p>Live demos rendered inside isolated iframes alongside their source:</p>
   <ul>
-    {EXAMPLE_CATALOG.map((example) => (
+    {liveExamples.map((example) => (
       <li>
         <a href={`/wc/examples/${example.slug}/`}>
           <strong>{example.title}</strong>
         </a>{" "}
         (<code>{example.license}</code>) — {example.summary}
+      </li>
+    ))}
+  </ul>
+
+  <h2>Test runners</h2>
+  <p>CI-tested configuration and source files (no live iframe embed):</p>
+  <ul>
+    {testRunnerIntegrations.map((integration) => (
+      <li>
+        <a href={`/wc/examples/${integration.slug}/`}>
+          <strong>{integration.title}</strong>
+        </a>{" "}
+        (<code>{integration.license}</code>) — {integration.summary}
       </li>
     ))}
   </ul>

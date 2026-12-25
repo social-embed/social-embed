@@ -11,13 +11,15 @@ interface Props {
 }
 
 const { example, section } = Astro.props;
-const embedSrc = `/examples-embed/${example.slug}/`;
-const devCommand = `pnpm run dev:example -- ${example.name}`;
-const testCommand = `node scripts/test-consumers.mjs --only ${example.name}`;
+const hasLiveDemo = example.embedHeight !== undefined;
+const embedSrc = hasLiveDemo ? `/examples-embed/${example.slug}/` : undefined;
 const sectionLabel = section === "wc" ? "Web Component" : "Library";
 
 const headings = [
-  { depth: 2, slug: "live-demo", text: "Live demo" },
+  ...(hasLiveDemo ? [{ depth: 2, slug: "live-demo", text: "Live demo" }] : []),
+  ...(example.notes && example.notes.length > 0
+    ? [{ depth: 2, slug: "setup-options", text: "Setup options" }]
+    : []),
   { depth: 2, slug: "source", text: "Source" },
   { depth: 2, slug: "run-locally", text: "Run locally" },
 ];
@@ -27,7 +29,7 @@ const headings = [
   frontmatter={{
     description: example.description,
     tableOfContents: true,
-    title: `${example.title} (${sectionLabel} example)`,
+    title: `${example.title} (${sectionLabel} integration)`,
   }}
   headings={headings}
 >
@@ -35,31 +37,55 @@ const headings = [
 
   <p>{example.summary}</p>
   <p>
-    License: <code>{example.license}</code>. Source directory:{" "}
-    <code>examples/{example.name}/</code>.
+    License: <code>{example.license}</code>.{" "}
+    {example.sourceDirs.length === 1
+      ? "Source directory:"
+      : "Source directories:"}{" "}
+    {example.sourceDirs.map((dir, index) => (
+      <>
+        {index > 0 && ", "}
+        <code>{dir}</code>
+      </>
+    ))}
+    .
   </p>
 
-  <h2 id="live-demo">Live demo</h2>
+  {hasLiveDemo && embedSrc && (
+    <>
+      <h2 id="live-demo">Live demo</h2>
 
-  <div class="example-actions">
-    <LinkButton
-      href={embedSrc}
-      variant="secondary"
-      icon="external"
-      iconPlacement="start"
-    >
-      Open standalone
-    </LinkButton>
-  </div>
+      <div class="example-actions">
+        <LinkButton
+          href={embedSrc}
+          variant="secondary"
+          icon="external"
+          iconPlacement="start"
+        >
+          Open standalone
+        </LinkButton>
+      </div>
 
-  <iframe
-    title={`${example.title} live social-embed example`}
-    src={embedSrc}
-    width="100%"
-    height={example.embedHeight}
-    loading="lazy"
-    class="example-iframe"
-  ></iframe>
+      <iframe
+        title={`${example.title} live social-embed example`}
+        src={embedSrc}
+        width="100%"
+        height={example.embedHeight}
+        loading="lazy"
+        class="example-iframe"
+      ></iframe>
+    </>
+  )}
+
+  {example.notes && example.notes.length > 0 && (
+    <>
+      <h2 id="setup-options">Setup options</h2>
+      <ul>
+        {example.notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    </>
+  )}
 
   <h2 id="source">Source</h2>
 
@@ -73,11 +99,15 @@ const headings = [
 
   <h2 id="run-locally">Run locally</h2>
 
-  <p>Start this standalone example with fresh local packages:</p>
-  <Code code={devCommand} lang="bash" />
+  {example.devCommand && (
+    <>
+      <p>Start this standalone example with fresh local packages:</p>
+      <Code code={example.devCommand} lang="bash" />
+    </>
+  )}
 
-  <p>Run its Playwright Chromium end-to-end check:</p>
-  <Code code={testCommand} lang="bash" />
+  <p>Run the consumer check(s) against freshly packed tarballs:</p>
+  <Code code={example.testCommand} lang="bash" />
 </MarkdownLayout>
 
 <style>
