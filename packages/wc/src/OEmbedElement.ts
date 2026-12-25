@@ -797,7 +797,7 @@ export class OEmbedElement extends LitElement {
         src="${url}"
         title="${this.getIframeTitle()}"
         frameborder=${ifDefined(this.frameborder)}
-        allow="autoplay; fullscreen; picture-in-picture"
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
         allowfullscreen=${ifDefined(this.shouldAllowFullscreen())}
       ></iframe>
       <slot></slot>

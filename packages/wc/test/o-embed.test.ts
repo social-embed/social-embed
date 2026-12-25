@@ -132,11 +132,9 @@ describe("o-embed", () => {
     expect(src).toContain("148751763");
 
     // Check for Vimeo-specific attributes
-    const allowAttr = iframe?.getAttribute("allow");
-    expect(allowAttr).toBeTruthy();
-    if (allowAttr) {
-      expect(allowAttr).toContain("autoplay");
-    }
+    expect(iframe?.getAttribute("allow")).toBe(
+      "autoplay; fullscreen; picture-in-picture; encrypted-media",
+    );
 
     expect(iframe?.hasAttribute("allowfullscreen")).toBe(true);
   });
