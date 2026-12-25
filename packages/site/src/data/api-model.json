@@ -1199,6 +1199,17 @@
   "wc": {
     "attributes": [
       {
+        "anchor": "attr-activation",
+        "description": "Opt-in interaction guard mode. Defaults to immediate interaction (`undefined`).\nSet to `\"click\"` to lock iframe pointer events until activated by click, `Enter`, or `Space`.",
+        "examples": [],
+        "name": "activation",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 117
+        },
+        "type": "\"click\" | \"immediate\" | undefined"
+      },
+      {
         "anchor": "attr-allowfullscreen",
         "defaultValue": "\"true\"",
         "description": "Controls the \"allowfullscreen\" attribute on certain iframes (e.g. YouTube).\nPassing anything other than `1`/`true` causes the attribute to be omitted.",
@@ -1206,7 +1217,7 @@
         "name": "allowfullscreen",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 125
+          "line": 152
         },
         "type": "string | boolean | undefined"
       },
@@ -1218,7 +1229,7 @@
         "name": "frameborder",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 117
+          "line": 144
         },
         "type": "string"
       },
@@ -1230,7 +1241,7 @@
         "name": "height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 110
+          "line": 137
         },
         "type": "string"
       },
@@ -1241,7 +1252,7 @@
         "name": "title",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 132
+          "line": 159
         },
         "type": "string"
       },
@@ -1252,7 +1263,7 @@
         "name": "url",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 96
+          "line": 123
         },
         "type": "string"
       },
@@ -1264,7 +1275,7 @@
         "name": "width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 103
+          "line": 130
         },
         "type": "string"
       }
@@ -1273,22 +1284,42 @@
     "cssProps": [
       {
         "anchor": "css-social-embed-iframe-width",
-        "description": "Overrides the rendered iframe width attribute.",
+        "description": "Overrides the rendered iframe width.",
         "examples": [],
         "name": "--social-embed-iframe-width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 78
+          "line": 98
         }
       },
       {
         "anchor": "css-social-embed-iframe-height",
-        "description": "Overrides the rendered iframe height attribute.",
+        "description": "Overrides the rendered iframe height.",
         "examples": [],
         "name": "--social-embed-iframe-height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 78
+          "line": 98
+        }
+      },
+      {
+        "anchor": "css-social-embed-guard-outline",
+        "description": "Outline used on `:focus-visible` while guarded.",
+        "examples": [],
+        "name": "--social-embed-guard-outline",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 98
+        }
+      },
+      {
+        "anchor": "css-social-embed-guard-outline-offset",
+        "description": "Outline offset used on `:focus-visible`.",
+        "examples": [],
+        "name": "--social-embed-guard-outline-offset",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 98
         }
       }
     ],
@@ -1299,6 +1330,18 @@
       }
     ],
     "methods": [
+      {
+        "anchor": "method-activate",
+        "description": "Unlocks pointer interaction on a guarded (`activation=\"click\"`) embed and\nemits a bubbling, composed `o-embed-activate` event.",
+        "examples": [],
+        "name": "activate",
+        "returnType": "void",
+        "signature": "activate(): void",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 260
+        }
+      },
       {
         "anchor": "method-calculateDefaultDimensions",
         "description": "A helper that finalizes width & height, adding `px` if no unit is present.",
@@ -1317,7 +1360,31 @@
         "signature": "calculateDefaultDimensions(options?: { defaults?: Dimensions; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 361
+          "line": 706
+        }
+      },
+      {
+        "anchor": "method-connectedCallback",
+        "description": "Attaches guard pointer, drag, click, and keyboard listeners and syncs the\ninitial `:state(locked)` / `:state(interactive)` state.",
+        "examples": [],
+        "name": "connectedCallback",
+        "returnType": "void",
+        "signature": "connectedCallback(): void",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 214
+        }
+      },
+      {
+        "anchor": "method-disconnectedCallback",
+        "description": "Removes guard listeners, resets interactive state, and detaches any active\noutside-pointer listener.",
+        "examples": [],
+        "name": "disconnectedCallback",
+        "returnType": "void",
+        "signature": "disconnectedCallback(): void",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 228
         }
       },
       {
@@ -1338,7 +1405,7 @@
         "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 313
+          "line": 658
         }
       },
       {
@@ -1351,7 +1418,19 @@
         "signature": "instanceStyle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 160
+          "line": 478
+        }
+      },
+      {
+        "anchor": "method-lock",
+        "description": "Re-locks pointer interaction on a guarded (`activation=\"click\"`) embed and\nemits a bubbling, composed `o-embed-lock` event.",
+        "examples": [],
+        "name": "lock",
+        "returnType": "void",
+        "signature": "lock(): void",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 280
         }
       },
       {
@@ -1364,7 +1443,7 @@
         "signature": "render(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 188
+          "line": 531
         }
       },
       {
@@ -1384,7 +1463,7 @@
         "signature": "renderDailyMotion(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 390
+          "line": 735
         }
       },
       {
@@ -1404,7 +1483,7 @@
         "signature": "renderEdPuzzle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 584
+          "line": 933
         }
       },
       {
@@ -1423,7 +1502,7 @@
         "signature": "renderIframe(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 543
+          "line": 891
         }
       },
       {
@@ -1443,7 +1522,7 @@
         "signature": "renderLoom(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 685
+          "line": 1036
         }
       },
       {
@@ -1463,7 +1542,7 @@
         "signature": "renderSpotify(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 285
+          "line": 629
         }
       },
       {
@@ -1483,7 +1562,7 @@
         "signature": "renderVimeo(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 440
+          "line": 786
         }
       },
       {
@@ -1503,7 +1582,7 @@
         "signature": "renderWistia(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 635
+          "line": 985
         }
       },
       {
@@ -1527,12 +1606,23 @@
         "signature": "renderYouTube(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 495
+          "line": 842
         }
       }
     ],
     "package": "@social-embed/wc",
     "properties": [
+      {
+        "anchor": "prop-isInteractive",
+        "description": "Whether the iframe is currently interactive. Always `true` unless\n`activation=\"click\"` is set on a rendered iframe embed and it is locked.",
+        "examples": [],
+        "name": "isInteractive",
+        "signature": "readonly isInteractive: boolean",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 206
+        }
+      },
       {
         "anchor": "prop-provider",
         "description": "The matched provider object, determined by calling `getProviderFromUrl(this.url)`.\nIf the URL is recognized, `.name` will be a string like `\"YouTube\"`.",
@@ -1541,11 +1631,11 @@
         "signature": "provider: { name: string; } | undefined",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 147
+          "line": 174
         }
       }
     ],
-    "remarks": "- If the provided `url` is unrecognized, it falls back to a generic `<iframe>` if valid.\n- If the `url` is syntactically invalid, it displays a short message: \"No provider found.\"",
+    "remarks": "- If the provided `url` is unrecognized, it falls back to a generic `<iframe>` if valid.\n- If the `url` is syntactically invalid, it displays a short message: \"No provider found.\"\n- Interaction guard is opt-in via `activation=\"click\"`; default `<o-embed>` embeds stay\n  immediately interactive.",
     "slots": [
       {
         "anchor": "slot-default",
@@ -1554,13 +1644,13 @@
         "name": "default",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 78
+          "line": 98
         }
       }
     ],
     "source": {
       "file": "packages/wc/src/OEmbedElement.ts",
-      "line": 78
+      "line": 98
     },
     "staticDefaults": [
       {
@@ -1573,7 +1663,7 @@
         "signature": "static edPuzzleDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 562
+          "line": 911
         },
         "valueType": "Dimensions"
       },
@@ -1587,7 +1677,7 @@
         "signature": "static loomDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 663
+          "line": 1014
         },
         "valueType": "Dimensions"
       },
@@ -1601,7 +1691,7 @@
         "signature": "static spotifyDefaultDimensions: Dimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 263
+          "line": 607
         },
         "valueType": "Dimensions"
       },
@@ -1615,7 +1705,7 @@
         "signature": "static vimeoDefaultDimensions: Dimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 417
+          "line": 763
         },
         "valueType": "Dimensions"
       },
@@ -1629,7 +1719,7 @@
         "signature": "static wistiaDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 612
+          "line": 962
         },
         "valueType": "Dimensions"
       },
@@ -1643,7 +1733,7 @@
         "signature": "static youTubeShortsDefaultDimensions: Dimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 467
+          "line": 814
         },
         "valueType": "Dimensions"
       }
@@ -1716,6 +1806,46 @@
           "line": 39
         },
         "summary": "Represents dimension properties (width, height) as well as their unit-infused variations."
+      },
+      {
+        "anchor": "OEmbedGuardEventDetail",
+        "examples": [],
+        "kind": "interface",
+        "members": [
+          {
+            "description": "The recognized provider name, if any.",
+            "examples": [],
+            "kind": "property",
+            "name": "provider",
+            "params": [],
+            "signature": "provider: string | undefined",
+            "source": {
+              "file": "packages/wc/src/OEmbedElement.ts",
+              "line": 67
+            },
+            "valueType": "string | undefined"
+          },
+          {
+            "description": "The configured embed URL.",
+            "examples": [],
+            "kind": "property",
+            "name": "url",
+            "params": [],
+            "signature": "url: string | undefined",
+            "source": {
+              "file": "packages/wc/src/OEmbedElement.ts",
+              "line": 69
+            },
+            "valueType": "string | undefined"
+          }
+        ],
+        "name": "OEmbedGuardEventDetail",
+        "signature": "interface OEmbedGuardEventDetail",
+        "source": {
+          "file": "packages/wc/src/OEmbedElement.ts",
+          "line": 65
+        },
+        "summary": "Event detail emitted by `<o-embed>` guard lifecycle events\n(`o-embed-activate` and `o-embed-lock`)."
       }
     ]
   }

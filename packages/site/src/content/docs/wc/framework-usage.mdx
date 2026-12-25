@@ -69,7 +69,9 @@ Import the opt-in React 19 JSX type augmentation shipped with `@social-embed/wc`
 import type {} from "@social-embed/wc/react";
 ```
 
-This augments `declare module "react"` with `DetailedHTMLProps<HTMLAttributes<OEmbedElement> & OEmbedJSXAttributes, OEmbedElement>`, providing `url`, `width`, `height`, `allowfullscreen`, `frameborder`, and standard HTML/React props such as `className`, `style`, and `ref`.
+This augments `declare module "react"` with `DetailedHTMLProps<HTMLAttributes<OEmbedElement> & OEmbedJSXAttributes, OEmbedElement>`, providing `url`, `width`, `height`, `allowfullscreen`, `frameborder`, `activation`, and standard HTML/React props such as `className`, `style`, and `ref`.
+
+When gating [`activation="click"`](/wc/api-reference/attributes/activation/) in React 18+, use `onClickCapture` rather than `onClick`: React's delegated bubble listener runs after `<o-embed>`'s own click listener.
 
 ## Vue 3
 

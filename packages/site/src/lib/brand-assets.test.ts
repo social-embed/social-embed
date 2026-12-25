@@ -43,16 +43,23 @@ describe("generated brand assets", () => {
         const bgG = raw.data[1];
         const bgB = raw.data[2];
         const ch = raw.info.channels;
-        for (let y = 0; y < height; y += 1) {
+        let mismatch: string | null = null;
+        for (let y = 0; y < height && !mismatch; y += 1) {
           for (let x = 0; x < width; x += 1) {
             if (x >= 80 && x < width - 80 && y >= 80 && y < height - 80)
               continue;
             const i = (y * width + x) * ch;
-            expect(raw.data[i]).toBe(bgR);
-            expect(raw.data[i + 1]).toBe(bgG);
-            expect(raw.data[i + 2]).toBe(bgB);
+            if (
+              raw.data[i] !== bgR ||
+              raw.data[i + 1] !== bgG ||
+              raw.data[i + 2] !== bgB
+            ) {
+              mismatch = `${file} pixel (${x},${y}) = rgb(${raw.data[i]},${raw.data[i + 1]},${raw.data[i + 2]}), expected rgb(${bgR},${bgG},${bgB})`;
+              break;
+            }
           }
         }
+        expect(mismatch).toBeNull();
       }
     }
   });
@@ -68,16 +75,19 @@ describe("generated brand assets", () => {
       const bgR = data[0];
       const bgG = data[1];
       const bgB = data[2];
-      for (let y = 0; y < size; y += 1) {
+      let mismatch: string | null = null;
+      for (let y = 0; y < size && !mismatch; y += 1) {
         for (let x = 0; x < size; x += 1) {
           const d2 = (x + 0.5 - center) ** 2 + (y + 0.5 - center) ** 2;
           if (d2 <= safeR2) continue;
           const i = (y * size + x) * info.channels;
-          expect(data[i]).toBe(bgR);
-          expect(data[i + 1]).toBe(bgG);
-          expect(data[i + 2]).toBe(bgB);
+          if (data[i] !== bgR || data[i + 1] !== bgG || data[i + 2] !== bgB) {
+            mismatch = `maskable-${size}.png pixel (${x},${y}) = rgb(${data[i]},${data[i + 1]},${data[i + 2]}), expected rgb(${bgR},${bgG},${bgB})`;
+            break;
+          }
         }
       }
+      expect(mismatch).toBeNull();
     }
   });
 

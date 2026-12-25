@@ -19,13 +19,24 @@ type BundleType = "lib" | "wc";
 
 interface BundleCache {
   code: string;
-  hash: string;
+  hashedFile: string;
   map: string;
 }
 
 export function getHashedBundleName(baseName: string, code: string): string {
   const hash = createHash("sha256").update(code).digest("hex").slice(0, 8);
   return `${baseName}.${hash}.js`;
+}
+
+export function rewriteSourceMappingUrl(
+  code: string,
+  base: string,
+  hashedMap: string,
+): string {
+  return code.replace(
+    new RegExp(`//# sourceMappingURL=${base}\\.js\\.map(?=\\s*$)`),
+    `//# sourceMappingURL=${hashedMap}`,
+  );
 }
 
 export function localCdnPlugin(): Plugin {
@@ -83,13 +94,12 @@ export function localCdnPlugin(): Plugin {
       if (Array.isArray(result)) {
         for (const output of result[0].output) {
           if (output.type === "chunk" && output.isEntry) {
-            const hash = createHash("sha256")
-              .update(output.code)
-              .digest("hex")
-              .slice(0, 8);
             cache.set(type, {
               code: output.code,
-              hash,
+              hashedFile: getHashedBundleName(
+                isLib ? "lib" : "o-embed",
+                output.code,
+              ),
               map: output.map?.toString() ?? "",
             });
           }
@@ -203,8 +213,8 @@ export function localCdnPlugin(): Plugin {
         ensureBuilt("lib", defaultLogger),
         ensureBuilt("wc", defaultLogger),
       ]);
-      const libFile = libCache ? `lib.${libCache.hash}.js` : "lib.js";
-      const wcFile = wcCache ? `o-embed.${wcCache.hash}.js` : "o-embed.js";
+      const libFile = libCache?.hashedFile ?? "lib.js";
+      const wcFile = wcCache?.hashedFile ?? "o-embed.js";
       return `export const LOCAL_CDN_URLS = { lib: "/cdn/${libFile}", wc: "/cdn/${wcFile}" };`;
     },
 
@@ -229,12 +239,9 @@ export function localCdnPlugin(): Plugin {
       ]);
 
       const writePair = async (base: string, entry: BundleCache) => {
-        const hashedFile = `${base}.${entry.hash}.js`;
+        const hashedFile = entry.hashedFile;
         const hashedMap = `${hashedFile}.map`;
-        const hashedCode = entry.code.replace(
-          new RegExp(`//# sourceMappingURL=${base}\\.js\\.map$`),
-          `//# sourceMappingURL=${hashedMap}`,
-        );
+        const hashedCode = rewriteSourceMappingUrl(entry.code, base, hashedMap);
         await writeFile(resolve(cdnDir, `${base}.js`), entry.code);
         await writeFile(resolve(cdnDir, `${base}.js.map`), entry.map);
         await writeFile(resolve(cdnDir, hashedFile), hashedCode);

@@ -4,6 +4,7 @@
  */
 
 import {
+  GLOBAL_REROLL_EXCLUDED_PROVIDERS,
   PROVIDER_CHECK_ORDER,
   type ProviderType,
   URL_POOLS,
@@ -209,9 +210,9 @@ export function getProviderDisplayInfo(
  */
 export function getUrlPoolForFilter(filter: ProviderFilter): readonly string[] {
   if (filter === "all") {
-    return PROVIDER_CHECK_ORDER.flatMap(
-      (provider) => URL_POOLS[provider] ?? [],
-    );
+    return PROVIDER_CHECK_ORDER.filter(
+      (provider) => !GLOBAL_REROLL_EXCLUDED_PROVIDERS.has(provider),
+    ).flatMap((provider) => URL_POOLS[provider] ?? []);
   }
   return URL_POOLS[filter] ?? [];
 }

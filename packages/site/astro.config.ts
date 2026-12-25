@@ -10,6 +10,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import { apiLinkCheckIntegration } from "./plugins/astro-api-link-check";
 import { codeStylesheetIntegration } from "./plugins/astro-code-stylesheet";
+import { examplesEmbedIntegration } from "./plugins/astro-examples-embed";
 import { markdownTwinsIntegration } from "./plugins/astro-markdown-twins";
 import { pagefindIntegration } from "./plugins/astro-pagefind-integration";
 import { pageHeads } from "./plugins/astro-sitemap-heads";
@@ -170,6 +171,8 @@ export default defineConfig({
     pagefindIntegration(),
     codeStylesheetIntegration(),
     markdownTwinsIntegration(),
+    // Must stay last so raw iframe sub-builds skip Pagefind, EC hoisting, and .md twins.
+    examplesEmbedIntegration(),
   ],
   // Markdown processing for pure Astro pages.
   // Astro 7's native Rust Markdown processor. Heading ids are built in;

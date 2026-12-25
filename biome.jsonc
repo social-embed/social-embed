@@ -21,6 +21,7 @@
       "!**/static",
       "!**/public",
       "!**/.astro",
+      "!**/.examples-embed",
       "!**/build",
       "!**/playwright-report",
       "!**/docs"

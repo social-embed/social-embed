@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TipTap + social-embed example</title>
+  </head>
+  <body>
+    <main class="app">
+      <h1>TipTap + social-embed</h1>
+      <p class="hint">
+        Click once to select or drag to reorder; click again or press
+        <code>Enter</code>/<code>Space</code> to interact. Click outside, press
+        <code>Escape</code> before focus enters the iframe, or use
+        <strong>Lock embed</strong>.
+      </p>
+      <div class="toolbar">
+        <button id="insert-yt" type="button">Insert YouTube</button>
+        <button id="insert-vm" type="button">Insert Vimeo</button>
+        <button
+          id="insert-random"
+          class="reroll-btn"
+          type="button"
+          title="Insert a random confirmed media embed"
+        >
+          <span aria-hidden="true">🎲</span> Random embed
+        </button>
+        <button id="reload-html" type="button">Reload from HTML</button>
+      </div>
+      <div class="embed-actions">
+        <span id="state-pill" class="state-pill" data-state="idle">Idle</span>
+        <div class="action-buttons">
+          <button
+            id="move-up"
+            class="action-btn"
+            type="button"
+            aria-disabled="true"
+            title="Move selected embed up (Alt+ArrowUp)"
+          >
+            ↑ Up
+          </button>
+          <button
+            id="move-down"
+            class="action-btn"
+            type="button"
+            aria-disabled="true"
+            title="Move selected embed down (Alt+ArrowDown)"
+          >
+            ↓ Down
+          </button>
+          <button
+            id="lock-embed"
+            class="action-btn"
+            type="button"
+            aria-disabled="true"
+            title="Re-lock the active embed (useful when focus is inside a cross-origin iframe)"
+          >
+            Lock embed
+          </button>
+        </div>
+      </div>
+      <div id="editor" class="editor" aria-label="TipTap editor"></div>
+      <div
+        id="embed-status"
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+      <section class="output">
+        <h2>Serialized HTML (<code>editor.getHTML()</code>)</h2>
+        <pre id="html-out"></pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -33,6 +33,7 @@ jobs:
       - name: Build site
         run: |
           pnpm build
+          pnpm run examples:build
           pnpm --filter @social-embed/site build
 
       - name: Configure AWS Credentials

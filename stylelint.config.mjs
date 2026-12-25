@@ -9,6 +9,7 @@ export default {
     "**/node_modules/**",
     "**/dist/**",
     "**/.astro/**",
+    "**/.examples-embed/**",
     "**/public/**",
     "**/docs/**",
   ],

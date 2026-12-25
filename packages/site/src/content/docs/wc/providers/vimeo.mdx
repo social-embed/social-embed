@@ -55,6 +55,19 @@ url="https://vimeo.com/134668506" width="1080" height="536"></o-embed>
 
 <o-embed url="https://vimeo.com/channels/staffpicks/134668506" width="1080" height="536"></o-embed>
 
+## Responsive 16:9 sizing
+
+Vimeo's default dimensions remain `640` × `268`. To render Vimeo embeds at a responsive `16:9` ratio:
+
+```css
+o-embed[url*="vimeo.com"] {
+  width: min(640px, 100%);
+  aspect-ratio: 16 / 9;
+  --social-embed-iframe-width: 100%;
+  --social-embed-iframe-height: 100%;
+}
+```
+
 ## Unlisted videos
 
 Vimeo shares an unlisted video as `https://vimeo.com/<id>/<hash>`. Its player loads the video only when it receives that hash, so `<o-embed>` passes it to the iframe as `?h=<hash>`. Use the link as Vimeo gives it:

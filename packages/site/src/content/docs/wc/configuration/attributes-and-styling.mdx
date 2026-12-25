@@ -18,6 +18,7 @@ import { Aside } from '../../../../components/mdx';
 | [`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/) | `string \| boolean` | `"true"` | Enable fullscreen button. Omitted for Spotify and generic embeds. |
 | [`frameborder`](/wc/api-reference/attributes/frameborder/) | `string` | `"0"` | Iframe border width. Deprecated in HTML5 but kept for backward compatibility. |
 | [`title`](/wc/api-reference/attributes/title/) | `string` | (auto-generated) | Accessible iframe title. See [Title (accessibility)](#title-accessibility) below. |
+| [`activation`](/wc/api-reference/attributes/activation/) | `"click" \| "immediate"` | *(none)* | Default embeds stay immediately interactive. Set `"click"` only in [rich-text editors](/integration-patterns/#selecting-dragging-and-interacting) or draggable canvases. |
 
 ## URL
 
@@ -105,6 +106,34 @@ o-embed {
 ```
 
 For providers with fixed heights (such as Spotify at `352px`), set `min-height: 352px` and `--social-embed-iframe-height: 352px` instead of `aspect-ratio`.
+
+### Proportional scaling on narrow screens
+
+When both resolved dimensions are fixed pixel lengths (for example `560px` × `315px` or `640px` × `268px`), `<o-embed>` sets `max-width: 100%`, `height: auto`, and `aspect-ratio: <width> / <height>` on the shadow `<iframe>` so it shrinks proportionally without distortion. Percentage-width providers such as Spotify keep their fixed pixel height (`100%` × `352px`).
+
+### Responsive 16:9 Vimeo
+
+Vimeo's default dimensions remain `640` × `268`. To render Vimeo embeds at a responsive `16:9` ratio without changing the default for other providers:
+
+```css
+o-embed[url*="vimeo.com"] {
+  width: min(640px, 100%);
+  aspect-ratio: 16 / 9;
+  --social-embed-iframe-width: 100%;
+  --social-embed-iframe-height: 100%;
+}
+```
+
+## Styling the iframe (`::part(iframe)`)
+
+Every rendered iframe exposes `part="iframe"`, so you can style borders, corners, or shadows from outside the Shadow DOM without piercing internals:
+
+```css
+o-embed::part(iframe) {
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.2);
+}
+```
 
 ## Fullscreen
 

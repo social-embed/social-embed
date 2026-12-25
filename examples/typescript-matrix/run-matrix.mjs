@@ -1,6 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const root = process.cwd();
 const tscBin = path.resolve("node_modules/.bin/tsc");
@@ -44,15 +48,24 @@ export function Video() {
       width="640"
       height="360"
       allowfullscreen="true"
+      activation="click"
       className="video"
     />
   );
 }
 
+export function ImmediateVideo() {
+  return <o-embed url="https://vimeo.com/76979871" activation="immediate" />;
+}
+
 export function BadVideo() {
   return (
-    // @ts-expect-error -- url prop must be string
-    <o-embed url={123} />
+    <>
+      {/* @ts-expect-error -- url prop must be string */}
+      <o-embed url={123} />
+      {/* @ts-expect-error -- activation must be click or immediate */}
+      <o-embed url="https://youtu.be/Bd8_vO5zrjo" activation="hover" />
+    </>
   );
 }
 `;
@@ -123,7 +136,10 @@ const matrix = [
   },
 ];
 
-for (const cfg of matrix) {
+const concurrency = Math.max(1, Math.min(4, os.availableParallelism()));
+let nextIndex = 0;
+
+async function runCheck(cfg) {
   const file = path.join(
     root,
     `.check-${cfg.name}.${cfg.react ? "tsx" : "ts"}`,
@@ -146,13 +162,20 @@ for (const cfg of matrix) {
       include: [file],
     };
     writeFileSync(cfgPath, JSON.stringify(tsconfig, null, 2), "utf8");
-    execFileSync(tscBin, ["-p", cfgPath], {
-      cwd: root,
-      stdio: "inherit",
-    });
+    await execFileAsync(tscBin, ["-p", cfgPath], { cwd: root });
     console.log(`PASS ts-matrix:${cfg.name}`);
   } finally {
     rmSync(file, { force: true });
     rmSync(cfgPath, { force: true });
   }
 }
+
+await Promise.all(
+  Array.from({ length: Math.min(concurrency, matrix.length) }, async () => {
+    while (nextIndex < matrix.length) {
+      const cfg = matrix[nextIndex];
+      nextIndex += 1;
+      await runCheck(cfg);
+    }
+  }),
+);

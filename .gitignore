@@ -26,3 +26,9 @@ playwright-report/
 
 # astro
 .astro/
+packages/site/.examples-embed/
+
+# standalone examples
+examples/*/node_modules/
+examples/*/dist/
+examples/*/.astro/
