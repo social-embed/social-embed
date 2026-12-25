@@ -31,14 +31,18 @@ const MIME_TYPES: Record<string, string> = {
  * them into `dist/examples-embed/<name>/` after Pagefind, Expressive Code
  * stylesheet hoisting, and Markdown twins finish.
  */
-export function examplesEmbedIntegration(): AstroIntegration {
-  const stageRoot = path.resolve(import.meta.dirname, "../.examples-embed");
+export function examplesEmbedIntegration(options?: {
+  stageRoot?: string;
+}): AstroIntegration {
+  const stageRoot =
+    options?.stageRoot ??
+    path.resolve(import.meta.dirname, "../.examples-embed");
 
   return {
     hooks: {
       "astro:build:done": ({ dir, logger }) => {
         if (!existsSync(stageRoot)) {
-          logger.info("No staged examples in .examples-embed/; skipping copy.");
+          logger.warn("No staged examples in .examples-embed/; skipping copy.");
           return;
         }
         const outRoot = path.join(fileURLToPath(dir), "examples-embed");
@@ -57,10 +61,17 @@ export function examplesEmbedIntegration(): AstroIntegration {
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(
           (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-            const rawUrl = req.url ?? "";
-            const pathname = decodeURIComponent(rawUrl.split("?", 1)[0] ?? "");
-            if (!pathname.startsWith(MOUNT_PREFIX)) {
+            const rawPath = (req.url ?? "").split("?", 1)[0] ?? "";
+            if (!rawPath.startsWith(MOUNT_PREFIX)) {
               next();
+              return;
+            }
+            let pathname: string;
+            try {
+              pathname = decodeURIComponent(rawPath);
+            } catch {
+              res.statusCode = 400;
+              res.end("Bad request");
               return;
             }
             if (!existsSync(stageRoot)) {
