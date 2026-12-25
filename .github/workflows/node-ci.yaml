@@ -101,9 +101,13 @@ jobs:
         if: matrix.node-version != '24.x'
         run: pnpm --filter @social-embed/lib test
 
-      - name: consumer examples (full + bun)
+      - name: consumer examples (full)
         if: matrix.node-version == '24.x'
-        run: bun --version && node scripts/test-consumers.mjs --exclude typescript-matrix
+        run: node scripts/test-consumers.mjs --exclude typescript-matrix
+
+      - name: consumer examples (bun install)
+        if: matrix.node-version == '24.x'
+        run: bun --version && node scripts/test-consumers.mjs --bun-only
 
       - name: consumer examples (node-only)
         if: matrix.node-version != '24.x'

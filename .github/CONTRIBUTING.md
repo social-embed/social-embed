@@ -30,8 +30,22 @@ $ pnpm --filter @social-embed/wc exec playwright install chromium
 
 ## The gates
 
-CI (`.github/workflows/node-ci.yaml`) is the order of record, and it runs
-exactly these, across the Node matrix above:
+CI (`.github/workflows/node-ci.yaml`) is the order of record. To keep matrix
+runs fast without dropping coverage, checks are split across jobs:
+
+- Node `22.x`: `check-workarounds`, `astro sync`, `format:check`, `lint`,
+  `lint:css`, `lint:type-aware`, `pnpm build`, `@social-embed/lib` tests, and
+  `node scripts/test-consumers.mjs --node-only`.
+- Node `24.x`: `pnpm build`, `@social-embed/lib` and `@social-embed/wc`
+  Chromium tests, `node scripts/test-consumers.mjs --exclude typescript-matrix`,
+  and `node scripts/test-consumers.mjs --bun-only`.
+- Node `26.x`: `pnpm build`, `@social-embed/lib` tests, `--node-only`
+  consumers, and `node scripts/test-consumers.mjs --only typescript-matrix`.
+- `integrations` (Node `24.x`): `pnpm build`, `@social-embed/site` tests,
+  `pnpm run test:integrations`, `pnpm run examples:build`, and
+  `pnpm --filter @social-embed/site build`.
+
+Run these locally:
 
 ```console
 $ pnpm run format:check
@@ -233,14 +247,17 @@ A release goes out in this order:
 2. The owner pushes the commit, then the tag.
 3. `.github/workflows/publish.yml` runs [the gates](#the-gates) on the tagged
    commit, builds and packs both packages with pnpm, and stages the tarballs
-   with `npm stage publish` under the `latest` dist-tag, the lib first.
+   with `npm stage publish` (the lib first). Prerelease versions (containing
+   `-`, such as `0.3.0-alpha.4`) stage under the `next` dist-tag; stable
+   versions stage under `latest`.
 4. The owner approves the staged versions on npmjs.com, under "Staged
    Packages" in the account menu, the lib before the wc or both in one batch.
-   Nothing is public until then. Approval moves the `latest` dist-tag.
-5. The workflow's `dist-tags` job waits up to an hour for the approval, points
-   the `next` dist-tag at the same version, and passes once the registry shows
-   `latest` and `next` on it for both packages. When the approval comes later,
-   re-run the failed job.
+   Nothing is public until then.
+5. The workflow's `dist-tags` job waits up to an hour for the approval and
+   confirms `next` points at the prerelease version (or that both `latest` and
+   `next` point at a stable version) for both packages. When the approval
+   comes later, re-run the workflow via
+   `gh workflow run publish.yml -f version=<version>`.
 
 The workflow authenticates through npm
 [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm
