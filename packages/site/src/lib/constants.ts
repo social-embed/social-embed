@@ -19,6 +19,14 @@ export type ProviderType =
   | "wistia";
 
 /**
+ * Providers excluded from global ("all") random URL pools because their
+ * embeds return 403 Forbidden for generic cross-origin requests. They remain
+ * available when explicitly selected by provider.
+ */
+export const GLOBAL_REROLL_EXCLUDED_PROVIDERS: ReadonlySet<ProviderType> =
+  new Set(["dailymotion", "edpuzzle"]);
+
+/**
  * URL pools per provider - used for random URL selection in playground.
  * Add more URLs to increase variety when rerolling.
  */

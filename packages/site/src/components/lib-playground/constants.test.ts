@@ -141,6 +141,17 @@ describe("constants", () => {
       expect(allUrls.some((url) => url.includes("vimeo"))).toBe(true);
     });
 
+    it("excludes dailymotion and edpuzzle from 'all' while keeping per-provider pools", () => {
+      const allUrls = getUrlPoolForFilter("all");
+      expect(allUrls.some((url) => /dailymotion\.com|dai\.ly/i.test(url))).toBe(
+        false,
+      );
+      expect(allUrls.some((url) => /edpuzzle\.com/i.test(url))).toBe(false);
+
+      expect(getUrlPoolForFilter("dailymotion").length).toBeGreaterThan(0);
+      expect(getUrlPoolForFilter("edpuzzle").length).toBeGreaterThan(0);
+    });
+
     it("returns empty array for unknown provider", () => {
       const urls = getUrlPoolForFilter("unknown-provider" as ProviderFilter);
       expect(urls).toEqual([]);
