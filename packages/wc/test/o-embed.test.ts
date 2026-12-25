@@ -931,6 +931,38 @@ describe("o-embed", () => {
         1,
       );
     });
+
+    it("ignores inherited white-space: pre-wrap from rich-text editors", async () => {
+      const wrapper = await fixture<HTMLElement>(
+        html`<div style="white-space: pre-wrap; line-height: 24px;">
+          <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
+        </div>`,
+      );
+      const el = wrapper.querySelector("o-embed") as OEmbedElement;
+      await el.updateComplete;
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe).toBeTruthy();
+      expect(getComputedStyle(el).whiteSpace).toBe("normal");
+      const hostRect = el.getBoundingClientRect();
+      const iframeRect = (iframe as HTMLIFrameElement).getBoundingClientRect();
+      expect(Math.abs(hostRect.height - iframeRect.height)).toBeLessThanOrEqual(
+        1,
+      );
+    });
+
+    it("clamps shadow iframe width to narrow containers", async () => {
+      const wrapper = await fixture<HTMLElement>(
+        html`<div style="width: 360px;">
+          <o-embed url="https://vimeo.com/76979871"></o-embed>
+        </div>`,
+      );
+      const el = wrapper.querySelector("o-embed") as OEmbedElement;
+      await el.updateComplete;
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe).toBeTruthy();
+      const iframeRect = (iframe as HTMLIFrameElement).getBoundingClientRect();
+      expect(iframeRect.width).toBeLessThanOrEqual(360);
+    });
   });
 
   describe("Reactive properties and shared registry", () => {
