@@ -231,7 +231,7 @@ export class OEmbedElement extends LitElement {
     this.removeEventListener("dragstart", this.handleHostDragStart);
     this.removeEventListener("click", this.handleHostClick);
     this.removeEventListener("keydown", this.handleHostKeyDown);
-    this._interactive = false;
+    this.clearInteractiveState();
     this._pointerDownPos = null;
     this._pointerDragged = false;
     this.detachOutsidePointerListener();
@@ -242,19 +242,15 @@ export class OEmbedElement extends LitElement {
     changedProperties: Map<PropertyKey, unknown>,
   ): void {
     super.updated(changedProperties);
-    if (changedProperties.has("activation") && !this.isGuardEnabled()) {
-      this._interactive = false;
-    }
     if (
-      changedProperties.has("activation") ||
+      (changedProperties.has("activation") && !this.isGuardEnabled()) ||
       changedProperties.has("url") ||
-      changedProperties.has("title")
+      !this.isGuardActive()
     ) {
-      if (!this.isGuardActive()) {
-        this._interactive = false;
-      }
-      this.syncGuardState();
+      this.clearInteractiveState();
+      return;
     }
+    this.syncGuardState();
   }
 
   /**
@@ -283,8 +279,14 @@ export class OEmbedElement extends LitElement {
    */
   public lock(): void {
     if (!this.isGuardActive() || !this._interactive) return;
+    this.clearInteractiveState();
+  }
+
+  private clearInteractiveState(): void {
+    const wasInteractive = this._interactive;
     this._interactive = false;
     this.syncGuardState();
+    if (!wasInteractive) return;
     this.dispatchEvent(
       new CustomEvent<OEmbedGuardEventDetail>("o-embed-lock", {
         bubbles: true,

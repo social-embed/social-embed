@@ -1237,15 +1237,40 @@ describe("o-embed", () => {
       );
       expect(el.isInteractive).toBe(false);
 
-      // Activate, disconnect, and reconnect -> resets to locked cleanly.
+      // Activate, disconnect -> syncs guard state and emits o-embed-lock;
+      // reconnect -> stays locked cleanly.
       el.activate();
       expect(el.isInteractive).toBe(true);
+      let disconnectLocks = 0;
+      const onDisconnectLock = () => {
+        disconnectLocks += 1;
+      };
+      el.addEventListener("o-embed-lock", onDisconnectLock);
       const parent = el.parentElement;
       el.remove();
+      expect(el.isInteractive).toBe(false);
+      expect(el.matches(":state(interactive)")).toBe(false);
+      expect(disconnectLocks).toBe(1);
+      el.removeEventListener("o-embed-lock", onDisconnectLock);
       parent?.appendChild(el);
       await el.updateComplete;
       expect(el.isInteractive).toBe(false);
       expect(el.matches(":state(locked)")).toBe(true);
+
+      // Changing url while unlocked re-locks and emits o-embed-lock.
+      el.activate();
+      expect(el.isInteractive).toBe(true);
+      let urlLocks = 0;
+      const onUrlLock = () => {
+        urlLocks += 1;
+      };
+      el.addEventListener("o-embed-lock", onUrlLock);
+      el.url = "https://vimeo.com/76979871";
+      await el.updateComplete;
+      expect(el.isInteractive).toBe(false);
+      expect(el.matches(":state(locked)")).toBe(true);
+      expect(urlLocks).toBe(1);
+      el.removeEventListener("o-embed-lock", onUrlLock);
     });
   });
 });

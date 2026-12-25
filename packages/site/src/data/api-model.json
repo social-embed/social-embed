@@ -1339,7 +1339,7 @@
         "signature": "activate(): void",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 264
+          "line": 260
         }
       },
       {
@@ -1360,7 +1360,7 @@
         "signature": "calculateDefaultDimensions(options?: { defaults?: Dimensions; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 703
+          "line": 705
         }
       },
       {
@@ -1405,7 +1405,7 @@
         "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 655
+          "line": 657
         }
       },
       {
@@ -1418,7 +1418,7 @@
         "signature": "instanceStyle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 475
+          "line": 477
         }
       },
       {
@@ -1430,7 +1430,7 @@
         "signature": "lock(): void",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 284
+          "line": 280
         }
       },
       {
@@ -1443,7 +1443,7 @@
         "signature": "render(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 528
+          "line": 530
         }
       },
       {
@@ -1463,7 +1463,7 @@
         "signature": "renderDailyMotion(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 732
+          "line": 734
         }
       },
       {
@@ -1483,7 +1483,7 @@
         "signature": "renderEdPuzzle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 930
+          "line": 932
         }
       },
       {
@@ -1502,7 +1502,7 @@
         "signature": "renderIframe(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 888
+          "line": 890
         }
       },
       {
@@ -1522,7 +1522,7 @@
         "signature": "renderLoom(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 1033
+          "line": 1035
         }
       },
       {
@@ -1542,7 +1542,7 @@
         "signature": "renderSpotify(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 626
+          "line": 628
         }
       },
       {
@@ -1562,7 +1562,7 @@
         "signature": "renderVimeo(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 783
+          "line": 785
         }
       },
       {
@@ -1582,7 +1582,7 @@
         "signature": "renderWistia(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 982
+          "line": 984
         }
       },
       {
@@ -1606,7 +1606,7 @@
         "signature": "renderYouTube(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 839
+          "line": 841
         }
       }
     ],
@@ -1663,7 +1663,7 @@
         "signature": "static edPuzzleDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 908
+          "line": 910
         },
         "valueType": "Dimensions"
       },
@@ -1677,7 +1677,7 @@
         "signature": "static loomDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 1011
+          "line": 1013
         },
         "valueType": "Dimensions"
       },
@@ -1691,7 +1691,7 @@
         "signature": "static spotifyDefaultDimensions: Dimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 604
+          "line": 606
         },
         "valueType": "Dimensions"
       },
@@ -1705,7 +1705,7 @@
         "signature": "static vimeoDefaultDimensions: Dimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 760
+          "line": 762
         },
         "valueType": "Dimensions"
       },
@@ -1719,7 +1719,7 @@
         "signature": "static wistiaDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 959
+          "line": 961
         },
         "valueType": "Dimensions"
       },
@@ -1733,7 +1733,7 @@
         "signature": "static youTubeShortsDefaultDimensions: Dimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 811
+          "line": 813
         },
         "valueType": "Dimensions"
       }
