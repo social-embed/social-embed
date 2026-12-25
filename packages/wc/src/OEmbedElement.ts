@@ -59,16 +59,36 @@ export interface Dimensions {
 }
 
 /**
+ * Event detail emitted by `<o-embed>` guard lifecycle events
+ * (`o-embed-activate` and `o-embed-lock`).
+ */
+export interface OEmbedGuardEventDetail {
+  /** The recognized provider name, if any. */
+  provider?: string;
+  /** The configured embed URL. */
+  url?: string;
+}
+
+/**
  * `<o-embed>` is a LitElement-based web component that automatically detects and
  * renders embeddable `<iframe>`s for media URLs, including YouTube, Vimeo, Spotify, etc.
  *
  * @remarks
  * - If the provided `url` is unrecognized, it falls back to a generic `<iframe>` if valid.
  * - If the `url` is syntactically invalid, it displays a short message: "No provider found."
+ * - Interaction guard is opt-in via `activation="click"`; default `<o-embed>` embeds stay
+ *   immediately interactive.
  *
  * @slot - Optional slot for passing child content (rendered after the iframe).
- * @cssprop --social-embed-iframe-width - Overrides the rendered iframe width attribute.
- * @cssprop --social-embed-iframe-height - Overrides the rendered iframe height attribute.
+ * @csspart iframe - The rendered iframe element.
+ * @cssstate locked - Present when `activation="click"` and pointer interaction is locked.
+ * @cssstate interactive - Present when `activation="click"` and pointer interaction is unlocked.
+ * @cssprop --social-embed-iframe-width - Overrides the rendered iframe width.
+ * @cssprop --social-embed-iframe-height - Overrides the rendered iframe height.
+ * @cssprop --social-embed-guard-outline - Outline used on `:focus-visible` while guarded.
+ * @cssprop --social-embed-guard-outline-offset - Outline offset used on `:focus-visible`.
+ * @fires o-embed-activate - Fired when a guarded embed transitions to interactive state.
+ * @fires o-embed-lock - Fired when a guarded embed transitions back to locked state.
  *
  * @example
  * ```html
@@ -81,6 +101,7 @@ export class OEmbedElement extends LitElement {
    * Using static properties instead of decorators for CDN compatibility.
    */
   static properties = {
+    activation: { reflect: true, type: String },
     allowfullscreen: { type: String },
     frameborder: { type: String },
     height: { type: String },
@@ -88,6 +109,12 @@ export class OEmbedElement extends LitElement {
     url: { type: String },
     width: { type: String },
   };
+
+  /**
+   * Opt-in interaction guard mode. Defaults to immediate interaction (`undefined`).
+   * Set to `"click"` to lock iframe pointer events until activated by click, `Enter`, or `Space`.
+   */
+  public activation: "click" | "immediate" | undefined;
 
   /**
    * The URL or ID (if supported) for the embedded media.
@@ -151,6 +178,294 @@ export class OEmbedElement extends LitElement {
       }
     | undefined;
 
+  private static readonly DRAG_THRESHOLD_PX = 5;
+
+  private internals?: ElementInternals;
+  private _interactive = false;
+  private _managedAria = false;
+  private _managedTabIndex = false;
+  private _outsideListenerAttached = false;
+  private _pointerDownPos: { x: number; y: number } | null = null;
+  private _pointerDragged = false;
+
+  public constructor() {
+    super();
+    if (typeof this.attachInternals === "function") {
+      try {
+        this.internals = this.attachInternals();
+      } catch {
+        this.internals = undefined;
+      }
+    }
+  }
+
+  /**
+   * Whether the iframe is currently interactive. Always `true` unless
+   * `activation="click"` is set on a rendered iframe embed and it is locked.
+   */
+  public get isInteractive(): boolean {
+    return !this.isGuardActive() || this._interactive;
+  }
+
+  /**
+   * Attaches guard pointer, drag, click, and keyboard listeners and syncs the
+   * initial `:state(locked)` / `:state(interactive)` state.
+   */
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    this.addEventListener("pointerdown", this.handleHostPointerDown);
+    this.addEventListener("pointermove", this.handleHostPointerMove);
+    this.addEventListener("dragstart", this.handleHostDragStart);
+    this.addEventListener("click", this.handleHostClick);
+    this.addEventListener("keydown", this.handleHostKeyDown);
+    this.syncGuardState();
+  }
+
+  /**
+   * Removes guard listeners, resets interactive state, and detaches any active
+   * outside-pointer listener.
+   */
+  public override disconnectedCallback(): void {
+    this.removeEventListener("pointerdown", this.handleHostPointerDown);
+    this.removeEventListener("pointermove", this.handleHostPointerMove);
+    this.removeEventListener("dragstart", this.handleHostDragStart);
+    this.removeEventListener("click", this.handleHostClick);
+    this.removeEventListener("keydown", this.handleHostKeyDown);
+    this._interactive = false;
+    this._pointerDownPos = null;
+    this._pointerDragged = false;
+    this.detachOutsidePointerListener();
+    super.disconnectedCallback();
+  }
+
+  protected override updated(
+    changedProperties: Map<PropertyKey, unknown>,
+  ): void {
+    super.updated(changedProperties);
+    if (changedProperties.has("activation") && !this.isGuardEnabled()) {
+      this._interactive = false;
+    }
+    if (
+      changedProperties.has("activation") ||
+      changedProperties.has("url") ||
+      changedProperties.has("title")
+    ) {
+      if (!this.isGuardActive()) {
+        this._interactive = false;
+      }
+      this.syncGuardState();
+    }
+  }
+
+  /**
+   * Unlocks pointer interaction on a guarded (`activation="click"`) embed and
+   * emits a bubbling, composed `o-embed-activate` event.
+   */
+  public activate(): void {
+    if (!this.isGuardActive() || this._interactive) return;
+    this._interactive = true;
+    this.syncGuardState();
+    this.dispatchEvent(
+      new CustomEvent<OEmbedGuardEventDetail>("o-embed-activate", {
+        bubbles: true,
+        composed: true,
+        detail: {
+          provider: this.provider?.name,
+          url: this.url,
+        },
+      }),
+    );
+  }
+
+  /**
+   * Re-locks pointer interaction on a guarded (`activation="click"`) embed and
+   * emits a bubbling, composed `o-embed-lock` event.
+   */
+  public lock(): void {
+    if (!this.isGuardActive() || !this._interactive) return;
+    this._interactive = false;
+    this.syncGuardState();
+    this.dispatchEvent(
+      new CustomEvent<OEmbedGuardEventDetail>("o-embed-lock", {
+        bubbles: true,
+        composed: true,
+        detail: {
+          provider: this.provider?.name,
+          url: this.url,
+        },
+      }),
+    );
+  }
+
+  private isGuardEnabled(): boolean {
+    return this.activation === "click";
+  }
+
+  private hasRenderedIframe(): boolean {
+    return Boolean(this.shadowRoot?.querySelector("iframe"));
+  }
+
+  private isGuardActive(): boolean {
+    return this.isGuardEnabled() && this.hasRenderedIframe();
+  }
+
+  private syncGuardState(): void {
+    const guarded = this.isGuardActive();
+    const states = this.internals?.states;
+
+    if (states && typeof states.add === "function") {
+      if (guarded) {
+        if (this._interactive) {
+          states.delete("locked");
+          states.add("interactive");
+        } else {
+          states.delete("interactive");
+          states.add("locked");
+        }
+      } else {
+        states.delete("locked");
+        states.delete("interactive");
+      }
+    }
+
+    if (this.internals) {
+      const hasRole = "role" in this.internals;
+      const hasAriaLabel = "ariaLabel" in this.internals;
+      if (guarded) {
+        const title = this.getIframeTitle();
+        if (hasRole) {
+          this.internals.role = "group";
+        }
+        if (hasAriaLabel) {
+          this.internals.ariaLabel = this._interactive
+            ? `${title} interactive (click outside or press Escape to lock)`
+            : `${title} locked (click or press Enter or Space to interact)`;
+        }
+      } else if (this._managedAria) {
+        if (hasRole) {
+          this.internals.role = null;
+        }
+        if (hasAriaLabel) {
+          this.internals.ariaLabel = null;
+        }
+      }
+      this._managedAria = guarded;
+    }
+
+    if (guarded) {
+      if (!this.hasAttribute("tabindex")) {
+        this.setAttribute("tabindex", "0");
+        this._managedTabIndex = true;
+      }
+    } else if (this._managedTabIndex) {
+      this.removeAttribute("tabindex");
+      this._managedTabIndex = false;
+    }
+
+    if (guarded && this._interactive && this.isConnected) {
+      this.attachOutsidePointerListener();
+    } else {
+      this.detachOutsidePointerListener();
+    }
+  }
+
+  private attachOutsidePointerListener(): void {
+    if (this._outsideListenerAttached || typeof document === "undefined") {
+      return;
+    }
+    document.addEventListener(
+      "pointerdown",
+      this.handleOutsidePointerDown,
+      true,
+    );
+    this._outsideListenerAttached = true;
+  }
+
+  private detachOutsidePointerListener(): void {
+    if (!this._outsideListenerAttached || typeof document === "undefined") {
+      return;
+    }
+    document.removeEventListener(
+      "pointerdown",
+      this.handleOutsidePointerDown,
+      true,
+    );
+    this._outsideListenerAttached = false;
+  }
+
+  private readonly handleOutsidePointerDown = (event: PointerEvent): void => {
+    if (!this.isGuardActive() || !this._interactive) return;
+    if (!event.composedPath().includes(this)) {
+      this.lock();
+    }
+  };
+
+  private readonly handleHostPointerDown = (event: PointerEvent): void => {
+    if (event.button !== 0) {
+      this._pointerDownPos = null;
+      this._pointerDragged = false;
+      return;
+    }
+    this._pointerDownPos = { x: event.clientX, y: event.clientY };
+    this._pointerDragged = false;
+  };
+
+  private readonly handleHostPointerMove = (event: PointerEvent): void => {
+    if (!this._pointerDownPos || this._pointerDragged) return;
+    const distance = Math.hypot(
+      event.clientX - this._pointerDownPos.x,
+      event.clientY - this._pointerDownPos.y,
+    );
+    if (distance >= OEmbedElement.DRAG_THRESHOLD_PX) {
+      this._pointerDragged = true;
+    }
+  };
+
+  private readonly handleHostDragStart = (): void => {
+    this._pointerDragged = true;
+  };
+
+  private isSlottedLightDomEvent(event: Event): boolean {
+    const path = event.composedPath();
+    const first = path[0];
+    if (!(first instanceof Node)) return false;
+    return first !== this && !this.shadowRoot?.contains(first);
+  }
+
+  private readonly handleHostClick = (event: MouseEvent): void => {
+    const wasDragged = this._pointerDragged;
+    this._pointerDownPos = null;
+    this._pointerDragged = false;
+    if (
+      !this.isGuardActive() ||
+      this._interactive ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      wasDragged ||
+      this.isSlottedLightDomEvent(event)
+    ) {
+      return;
+    }
+    this.activate();
+  };
+
+  private readonly handleHostKeyDown = (event: KeyboardEvent): void => {
+    if (!this.isGuardActive() || event.defaultPrevented) return;
+    const hasModifier =
+      event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+    if (
+      (event.key === "Enter" || event.key === " ") &&
+      !hasModifier &&
+      !this._interactive
+    ) {
+      event.preventDefault();
+      this.activate();
+    } else if (event.key === "Escape" && this._interactive) {
+      event.preventDefault();
+      this.lock();
+    }
+  };
+
   /**
    * Creates a `<style>` block that sets width and height for the iframe based on
    * computed defaults. Called within the main `render()` logic.
@@ -161,6 +476,14 @@ export class OEmbedElement extends LitElement {
     const { widthWithUnits, heightWithUnits } = this.getDefaultDimensions(
       this.provider,
     );
+    const widthPxMatch = widthWithUnits?.match(/^(\d+(?:\.\d+)?)px$/);
+    const heightPxMatch = heightWithUnits?.match(/^(\d+(?:\.\d+)?)px$/);
+    const iframeHeightFallback =
+      widthPxMatch && heightPxMatch ? "auto" : heightWithUnits;
+    const iframeAspectRatio =
+      widthPxMatch && heightPxMatch
+        ? `${widthPxMatch[1]} / ${heightPxMatch[1]}`
+        : "auto";
     return html`
       <style>
         :host {
@@ -169,12 +492,27 @@ export class OEmbedElement extends LitElement {
           border: 0;
           white-space: normal;
         }
+        :host(:state(locked)) {
+          cursor: pointer;
+        }
+        :host(:state(locked)) iframe {
+          pointer-events: none;
+        }
+        :host(:state(interactive)) iframe {
+          pointer-events: auto;
+        }
+        :host(:state(locked):focus-visible),
+        :host(:state(interactive):focus-visible) {
+          outline: var(--social-embed-guard-outline, 2px solid Highlight);
+          outline-offset: var(--social-embed-guard-outline-offset, 2px);
+        }
         iframe {
           display: block;
           border: 0;
           max-width: 100%;
           width: var(--social-embed-iframe-width, ${widthWithUnits});
-          height: var(--social-embed-iframe-height, ${heightWithUnits});
+          height: var(--social-embed-iframe-height, ${iframeHeightFallback});
+          aspect-ratio: ${iframeAspectRatio};
         }
       </style>
     `;
@@ -238,6 +576,7 @@ export class OEmbedElement extends LitElement {
             const { width, height } = this.getDefaultDimensions(this.provider);
             embedResult = html`
               <iframe
+                part="iframe"
                 width="${width}"
                 height="${height}"
                 src="${embedUrl}"
@@ -291,6 +630,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         src="${url}"
         title="${this.getIframeTitle()}"
         width="${width}"
@@ -400,6 +740,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${url}"
@@ -450,6 +791,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${url}"
@@ -515,6 +857,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${youtubeUrl}"
@@ -546,6 +889,7 @@ export class OEmbedElement extends LitElement {
     const { width, height } = this.getDefaultDimensions(this.provider);
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${this.url}"
@@ -597,6 +941,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${embedUrl}"
@@ -648,6 +993,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${embedUrl}"
@@ -698,6 +1044,7 @@ export class OEmbedElement extends LitElement {
 
     return html`
       <iframe
+        part="iframe"
         width="${width}"
         height="${height}"
         src="${embedUrl}"
@@ -731,6 +1078,10 @@ if (typeof customElements !== "undefined" && !customElements.get("o-embed")) {
 }
 
 declare global {
+  interface HTMLElementEventMap {
+    "o-embed-activate": CustomEvent<OEmbedGuardEventDetail>;
+    "o-embed-lock": CustomEvent<OEmbedGuardEventDetail>;
+  }
   interface HTMLElementTagNameMap {
     /** Provides recognition in TS for the <o-embed> element. */
     "o-embed": OEmbedElement;

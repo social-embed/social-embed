@@ -35,6 +35,14 @@ describe("OEmbedElement Type Tests", () => {
     expectTypeOf<OEmbedElement["allowfullscreen"]>().toEqualTypeOf<
       string | boolean | undefined
     >();
+
+    expectTypeOf<OEmbedElement>().toHaveProperty("activation");
+    expectTypeOf<OEmbedElement["activation"]>().toEqualTypeOf<
+      "click" | "immediate" | undefined
+    >();
+
+    expectTypeOf<OEmbedElement>().toHaveProperty("isInteractive");
+    expectTypeOf<OEmbedElement["isInteractive"]>().toBeBoolean();
   });
 
   test("OEmbedElement should have render methods for each provider", () => {

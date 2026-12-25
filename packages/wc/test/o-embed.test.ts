@@ -680,7 +680,7 @@ describe("o-embed", () => {
       // Check the style tag in shadow DOM has correct CSS fallbacks
       const styleTag = el.shadowRoot?.querySelector("style");
       expect(styleTag?.textContent).toContain("347px");
-      expect(styleTag?.textContent).toContain("616px");
+      expect(styleTag?.textContent).toContain("aspect-ratio: 347 / 616");
       // Should NOT have the default landscape dimensions
       expect(styleTag?.textContent).not.toContain("560px");
       expect(styleTag?.textContent).not.toContain("315px");
@@ -986,6 +986,268 @@ describe("o-embed", () => {
     it("re-exports the same defaultRegistry singleton as @social-embed/lib", async () => {
       const wcMod = await import("../src/OEmbedElement");
       expect(wcMod.defaultRegistry).toBe(defaultRegistry);
+    });
+  });
+
+  describe("Opt-in interaction guard and CSS parts", () => {
+    it("adds part='iframe' to rendered iframes across providers", async () => {
+      const urls = [
+        "https://youtu.be/Bd8_vO5zrjo",
+        "https://vimeo.com/76979871",
+        "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+        "https://www.dailymotion.com/video/x8a2ke3",
+        "https://edpuzzle.com/media/60eebed0d6188041831a94d0",
+        "https://support.wistia.com/medias/e4a27b971d",
+        "https://www.loom.com/share/3f0b152c0c324dc7bc0f965b0fd2f6d0",
+        "https://example.com/generic",
+      ];
+      for (const url of urls) {
+        const el = (await fixture(
+          html`<o-embed url=${url}></o-embed>`,
+        )) as OEmbedElement;
+        const iframe = el.shadowRoot?.querySelector("iframe");
+        expect(iframe?.getAttribute("part")).toBe("iframe");
+      }
+    });
+
+    it("keeps default embeds immediately interactive with no guard state", async () => {
+      const el = (await fixture(
+        html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>`,
+      )) as OEmbedElement;
+      const iframe = el.shadowRoot?.querySelector(
+        "iframe",
+      ) as HTMLIFrameElement;
+
+      expect(el.isInteractive).toBe(true);
+      expect(el.matches(":state(locked)")).toBe(false);
+      expect(el.matches(":state(interactive)")).toBe(false);
+      expect(el.hasAttribute("tabindex")).toBe(false);
+      expect(getComputedStyle(iframe).pointerEvents).toBe("auto");
+    });
+
+    it("locks opted-in embeds until click, Enter, or Space and re-locks on Escape or outside pointerdown", async () => {
+      const el = (await fixture(
+        html`<o-embed
+          url="https://youtu.be/Bd8_vO5zrjo"
+          activation="click"
+        ></o-embed>`,
+      )) as OEmbedElement;
+      const iframe = el.shadowRoot?.querySelector(
+        "iframe",
+      ) as HTMLIFrameElement;
+
+      const events: string[] = [];
+      el.addEventListener("o-embed-activate", () => events.push("activate"));
+      el.addEventListener("o-embed-lock", () => events.push("lock"));
+
+      expect(el.isInteractive).toBe(false);
+      expect(el.matches(":state(locked)")).toBe(true);
+      expect(el.matches(":state(interactive)")).toBe(false);
+      expect(el.getAttribute("tabindex")).toBe("0");
+      expect(getComputedStyle(iframe).pointerEvents).toBe("none");
+
+      // Prevented click must not unlock (used by editors on Click 1 selection).
+      const cancelled = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+      });
+      cancelled.preventDefault();
+      el.dispatchEvent(cancelled);
+      expect(el.isInteractive).toBe(false);
+      expect(events).toEqual([]);
+
+      // Normal click unlocks and emits o-embed-activate.
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(el.isInteractive).toBe(true);
+      expect(el.matches(":state(locked)")).toBe(false);
+      expect(el.matches(":state(interactive)")).toBe(true);
+      expect(getComputedStyle(iframe).pointerEvents).toBe("auto");
+      expect(events).toEqual(["activate"]);
+
+      // Escape re-locks and emits o-embed-lock.
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Escape",
+        }),
+      );
+      expect(el.isInteractive).toBe(false);
+      expect(el.matches(":state(locked)")).toBe(true);
+      expect(getComputedStyle(iframe).pointerEvents).toBe("none");
+      expect(events).toEqual(["activate", "lock"]);
+
+      // Enter unlocks; Space while already interactive is a no-op; outside pointerdown locks.
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Enter",
+        }),
+      );
+      expect(el.isInteractive).toBe(true);
+      expect(events).toEqual(["activate", "lock", "activate"]);
+
+      document.body.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true }),
+      );
+      expect(el.isInteractive).toBe(false);
+      expect(el.matches(":state(locked)")).toBe(true);
+      expect(events).toEqual(["activate", "lock", "activate", "lock"]);
+
+      // Space unlocks.
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: " ",
+        }),
+      );
+      expect(el.isInteractive).toBe(true);
+      expect(events).toEqual([
+        "activate",
+        "lock",
+        "activate",
+        "lock",
+        "activate",
+      ]);
+    });
+
+    it("supports overriding Vimeo dimensions via CSS custom properties", async () => {
+      const el = (await fixture(
+        html`<o-embed
+          url="https://vimeo.com/76979871"
+          style="--social-embed-iframe-width: 400px; --social-embed-iframe-height: 225px;"
+        ></o-embed>`,
+      )) as OEmbedElement;
+      const iframe = el.shadowRoot?.querySelector(
+        "iframe",
+      ) as HTMLIFrameElement;
+      expect(getComputedStyle(iframe).width).toBe("400px");
+      expect(getComputedStyle(iframe).height).toBe("225px");
+    });
+
+    it("scales fixed-pixel iframes proportionally on narrow viewports while keeping Spotify fixed height", async () => {
+      const ytWrap = await fixture<HTMLElement>(
+        html`<div style="width: 360px;">
+          <o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>
+        </div>`,
+      );
+      const ytIframe = ytWrap
+        .querySelector("o-embed")
+        ?.shadowRoot?.querySelector("iframe") as HTMLIFrameElement;
+      const ytRect = ytIframe.getBoundingClientRect();
+      expect(ytRect.width).toBeLessThanOrEqual(360);
+      expect(Math.abs(ytRect.width / ytRect.height - 560 / 315)).toBeLessThan(
+        0.05,
+      );
+
+      const spWrap = await fixture<HTMLElement>(
+        html`<div style="width: 360px;">
+          <o-embed
+            url="https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"
+          ></o-embed>
+        </div>`,
+      );
+      const spIframe = spWrap
+        .querySelector("o-embed")
+        ?.shadowRoot?.querySelector("iframe") as HTMLIFrameElement;
+      expect(spIframe.getBoundingClientRect().height).toBe(352);
+
+      // Explicit width/height 100% overrides still win cleanly.
+      const overrideWrap = await fixture<HTMLElement>(
+        html`<div
+          style="width: 360px; aspect-ratio: 16 / 9; --social-embed-iframe-width: 100%; --social-embed-iframe-height: 100%;"
+        >
+          <o-embed
+            url="https://vimeo.com/76979871"
+            style="width: 100%; height: 100%;"
+          ></o-embed>
+        </div>`,
+      );
+      const ovIframe = overrideWrap
+        .querySelector("o-embed")
+        ?.shadowRoot?.querySelector("iframe") as HTMLIFrameElement;
+      const ovRect = ovIframe.getBoundingClientRect();
+      expect(Math.abs(ovRect.width / ovRect.height - 16 / 9)).toBeLessThan(
+        0.05,
+      );
+    });
+
+    it("reflects activation, skips guard on empty/invalid URLs, ignores drag/modifiers/slotted clicks, and resets on reconnect", async () => {
+      // Empty URL must not be locked or grab tabindex.
+      const empty = (await fixture(
+        html`<o-embed activation="click"></o-embed>`,
+      )) as OEmbedElement;
+      expect(empty.matches(":state(locked)")).toBe(false);
+      expect(empty.hasAttribute("tabindex")).toBe(false);
+      expect(empty.isInteractive).toBe(true);
+
+      const el = (await fixture(
+        html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"
+          ><a href="#caption" id="slot-link">Source</a></o-embed
+        >`,
+      )) as OEmbedElement;
+      el.activation = "click";
+      await el.updateComplete;
+      expect(el.getAttribute("activation")).toBe("click");
+      expect(el.matches(":state(locked)")).toBe(true);
+
+      // Drag exceeding threshold must not unlock.
+      el.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          button: 0,
+          clientX: 10,
+          clientY: 10,
+        }),
+      );
+      el.dispatchEvent(
+        new PointerEvent("pointermove", {
+          bubbles: true,
+          clientX: 22,
+          clientY: 10,
+        }),
+      );
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
+      expect(el.isInteractive).toBe(false);
+
+      // Modifier-key Enter / Space must not unlock.
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          ctrlKey: true,
+          key: " ",
+        }),
+      );
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: "Enter",
+          shiftKey: true,
+        }),
+      );
+      expect(el.isInteractive).toBe(false);
+
+      // Clicking a slotted light-DOM child must not unlock.
+      const slotLink = el.querySelector("#slot-link") as HTMLAnchorElement;
+      slotLink.addEventListener("click", (e) => e.preventDefault());
+      slotLink.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, button: 0, composed: true }),
+      );
+      expect(el.isInteractive).toBe(false);
+
+      // Activate, disconnect, and reconnect -> resets to locked cleanly.
+      el.activate();
+      expect(el.isInteractive).toBe(true);
+      const parent = el.parentElement;
+      el.remove();
+      parent?.appendChild(el);
+      await el.updateComplete;
+      expect(el.isInteractive).toBe(false);
+      expect(el.matches(":state(locked)")).toBe(true);
     });
   });
 });
