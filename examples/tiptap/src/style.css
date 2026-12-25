@@ -193,7 +193,7 @@ h1 {
   box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
-/* stylelint-disable-next-line selector-class-pattern */
+/* stylelint-disable-next-line selector-class-pattern -- ProseMirror owns .ProseMirror class name */
 .editor .ProseMirror {
   caret-color: var(--caret);
   outline: none;
@@ -220,7 +220,7 @@ h1 {
   cursor: grabbing;
 }
 
-/* stylelint-disable-next-line selector-class-pattern */
+/* stylelint-disable-next-line selector-class-pattern -- ProseMirror owns .ProseMirror-selectednode class name */
 .oembed-node-view.ProseMirror-selectednode {
   outline: 2px dashed var(--accent);
   outline-offset: 2px;

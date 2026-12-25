@@ -89,8 +89,9 @@ export function createOEmbedNode(options: OEmbedNodeOptions = {}) {
         };
 
         const onClickCapture = (event: MouseEvent) => {
+          const hadPointerDown = pointerDownPos !== null;
           const wasDragged = dragged;
-          const wasSelected = selectedAtPointerDown;
+          const wasSelected = hadPointerDown ? selectedAtPointerDown : selected;
           pointerDownPos = null;
           selectedAtPointerDown = false;
           dragged = false;
@@ -205,7 +206,12 @@ export function createOEmbedNode(options: OEmbedNodeOptions = {}) {
                 return false;
               }
               const { selection } = view.state;
-              if (!(selection instanceof NodeSelection)) return false;
+              if (
+                !(selection instanceof NodeSelection) ||
+                !selection.node.eq(draggedNode)
+              ) {
+                return false;
+              }
 
               // Resolve the nearest top-level block midpoint so drops on the
               // bottom half of a paragraph place the embed cleanly after it.
@@ -246,6 +252,7 @@ export function createOEmbedNode(options: OEmbedNodeOptions = {}) {
               tr = tr.insert(mapped, draggedNode);
               tr = tr.setSelection(NodeSelection.create(tr.doc, mapped));
               view.dispatch(tr);
+              onStateChange?.("selected", "Embed moved.");
               return true;
             },
             handleKeyDown(view, event) {
@@ -297,7 +304,16 @@ export function createOEmbedNode(options: OEmbedNodeOptions = {}) {
     },
 
     parseHTML() {
-      return [{ tag: "o-embed[url]" }];
+      return [
+        {
+          getAttrs: (el) => {
+            if (!(el instanceof HTMLElement)) return false;
+            const url = el.getAttribute("url")?.trim();
+            return url ? { url } : false;
+          },
+          tag: "o-embed[url]",
+        },
+      ];
     },
 
     renderHTML({ HTMLAttributes }) {

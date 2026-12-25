@@ -222,6 +222,64 @@ try {
         ?.hasAttribute("data-interactive"),
   );
 
+  // Pointerless synthetic click 1 selects and click 2 unlocks.
+  await page.click(".ProseMirror p");
+  await page.evaluate(() => {
+    document.querySelector(".oembed-node-view")?.click();
+  });
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".oembed-node-view")
+      ?.classList.contains("ProseMirror-selectednode"),
+  );
+  assert.equal(
+    await page.evaluate(() =>
+      document
+        .querySelector(".oembed-node-view")
+        ?.hasAttribute("data-interactive"),
+    ),
+    false,
+  );
+  await page.evaluate(() => {
+    document.querySelector(".oembed-node-view")?.click();
+  });
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".oembed-node-view")
+      ?.hasAttribute("data-interactive"),
+  );
+  await page.click("#lock-embed");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".oembed-node-view")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // parseHTML ignores blank/whitespace-only url attributes.
+  const beforeBlank = await page.locator("o-embed").count();
+  await page.evaluate(() => {
+    window.__tiptapEditor?.commands.setContent(
+      '<p>Hi</p><o-embed url="   "></o-embed>',
+    );
+  });
+  assert.equal(await page.locator("o-embed").count(), 0);
+  await page.evaluate(() => {
+    const ed = window.__tiptapEditor;
+    ed?.commands.setContent(
+      '<p>First paragraph — drag the embed above or below this text.</p><o-embed url="https://vimeo.com/76979871"></o-embed><p>Second paragraph — drop target below the embed.</p>',
+    );
+    let pos = -1;
+    ed?.state.doc.descendants((node, p) => {
+      if (node.type.name === "oEmbed") pos = p;
+    });
+    if (pos >= 0) {
+      ed?.commands.setNodeSelection(pos);
+      ed?.view.focus();
+    }
+  });
+  assert.equal(await page.locator("o-embed").count(), beforeBlank);
+
   // Space unlocks, Escape re-locks; Enter unlocks, outside click re-locks.
   await page.keyboard.press("Space");
   await page.waitForFunction(() =>
