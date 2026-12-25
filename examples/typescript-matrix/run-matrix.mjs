@@ -1,6 +1,10 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const root = process.cwd();
 const tscBin = path.resolve("node_modules/.bin/tsc");
@@ -123,7 +127,10 @@ const matrix = [
   },
 ];
 
-for (const cfg of matrix) {
+const concurrency = Math.max(1, Math.min(4, os.availableParallelism()));
+let nextIndex = 0;
+
+async function runCheck(cfg) {
   const file = path.join(
     root,
     `.check-${cfg.name}.${cfg.react ? "tsx" : "ts"}`,
@@ -146,13 +153,20 @@ for (const cfg of matrix) {
       include: [file],
     };
     writeFileSync(cfgPath, JSON.stringify(tsconfig, null, 2), "utf8");
-    execFileSync(tscBin, ["-p", cfgPath], {
-      cwd: root,
-      stdio: "inherit",
-    });
+    await execFileAsync(tscBin, ["-p", cfgPath], { cwd: root });
     console.log(`PASS ts-matrix:${cfg.name}`);
   } finally {
     rmSync(file, { force: true });
     rmSync(cfgPath, { force: true });
   }
 }
+
+await Promise.all(
+  Array.from({ length: Math.min(concurrency, matrix.length) }, async () => {
+    while (nextIndex < matrix.length) {
+      const cfg = matrix[nextIndex];
+      nextIndex += 1;
+      await runCheck(cfg);
+    }
+  }),
+);
