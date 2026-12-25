@@ -141,6 +141,8 @@ h1 {
 
 .editor o-embed {
   display: block;
+  width: fit-content;
+  max-width: 100%;
   margin: 0.75rem 0;
   padding: 0.25rem;
   border: 1px dashed var(--border-strong);
