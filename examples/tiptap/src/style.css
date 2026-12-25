@@ -73,8 +73,12 @@ body {
   max-width: 52rem;
 }
 
+h1 {
+  margin: 0 0 0.5rem;
+}
+
 .hint {
-  margin-top: 0.25rem;
+  margin: 0 0 0.75rem;
   color: var(--muted);
   font-size: 0.9rem;
 }
