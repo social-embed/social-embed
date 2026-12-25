@@ -260,16 +260,31 @@ try {
     ed.commands.setNodeSelection(pos);
     ed.view.focus();
   });
+  const htmlBeforeMove = await page.textContent("#html-out");
   await page.click("#move-down");
   await page.waitForFunction(() => {
     const html = document.getElementById("html-out")?.textContent ?? "";
     return html.indexOf("o-embed") > html.indexOf("Second paragraph");
   });
+  assert.equal(
+    await page.getAttribute("#move-down", "aria-disabled"),
+    "true",
+    "move-down should disable once the embed reaches the end",
+  );
+  assert.ok(
+    !(await page.textContent("#html-out"))?.endsWith("<p></p>"),
+    `trailingNode appended an empty <p></p>: ${await page.textContent("#html-out")}`,
+  );
   await page.click("#move-up");
   await page.waitForFunction(() => {
     const html = document.getElementById("html-out")?.textContent ?? "";
     return html.indexOf("o-embed") < html.indexOf("Second paragraph");
   });
+  assert.equal(
+    await page.textContent("#html-out"),
+    htmlBeforeMove,
+    "move-up should restore exact serialized HTML without trailing <p></p>",
+  );
   await page.keyboard.press("Alt+ArrowDown");
   await page.waitForFunction(() => {
     const html = document.getElementById("html-out")?.textContent ?? "";

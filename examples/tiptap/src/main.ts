@@ -110,6 +110,7 @@ function createEditor(content: string): Editor {
     extensions: [
       StarterKit.configure({
         dropcursor: { color: "var(--accent)", width: 3 },
+        trailingNode: false,
       }),
       createOEmbedNode({ onStateChange: setEmbedUiState }),
     ],
