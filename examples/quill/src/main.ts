@@ -138,12 +138,56 @@ function mountQuill(initialHtml: string): Quill {
   let wasSelectedAtPointerDown = false;
   let dragged = false;
 
+  const buildMoveEmbedDelta = (
+    fromIndex: number,
+    rawToIndex: number,
+    url: string,
+  ): { adjustedToIndex: number; moveDelta: Delta } => {
+    const adjustedToIndex =
+      fromIndex < rawToIndex ? rawToIndex - 1 : rawToIndex;
+    const moveDelta =
+      fromIndex < rawToIndex
+        ? new Delta()
+            .retain(fromIndex)
+            .delete(1)
+            .retain(adjustedToIndex - fromIndex)
+            .insert({ oembed: url })
+        : new Delta()
+            .retain(rawToIndex)
+            .insert({ oembed: url })
+            .retain(fromIndex - rawToIndex)
+            .delete(1);
+    return { adjustedToIndex, moveDelta };
+  };
+
+  const canConvertPasteHtml = (html: string, text: string): boolean => {
+    if (!html.trim()) return true;
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    if (doc.body.querySelector("o-embed")) return false;
+    const elements = doc.body.querySelectorAll("*");
+    if (elements.length > 1) return false;
+    if (doc.body.textContent?.trim() !== text) return false;
+    const anchor = doc.body.querySelector("a");
+    if (anchor) {
+      const href = anchor.getAttribute("href")?.trim();
+      if (!href || href !== text) return false;
+    }
+    return true;
+  };
+
   // Quill's clipboard skips addMatcher() on plain-text-only pastes (clipboard.ts),
   // so intercept bare media URLs in the capture phase before Quill handles paste.
   const onPasteCapture = (event: ClipboardEvent) => {
     const html = event.clipboardData?.getData("text/html") ?? "";
     const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
-    if (html || !text || /\s/.test(text) || !getProviderFromUrl(text)) return;
+    if (
+      !text ||
+      /\s/.test(text) ||
+      !getProviderFromUrl(text) ||
+      !canConvertPasteHtml(html, text)
+    ) {
+      return;
+    }
 
     event.preventDefault();
     event.stopPropagation();
@@ -294,21 +338,13 @@ function mountQuill(initialHtml: string): Quill {
     if (rawToIndex === null) return;
     if (rawToIndex === fromIndex || rawToIndex === fromIndex + 1) return;
 
-    const adjustedToIndex =
-      fromIndex < rawToIndex ? rawToIndex - 1 : rawToIndex;
-    const moveDelta =
-      fromIndex < rawToIndex
-        ? new Delta()
-            .retain(fromIndex)
-            .delete(1)
-            .retain(adjustedToIndex - fromIndex)
-            .insert({ oembed: url })
-        : new Delta()
-            .retain(rawToIndex)
-            .insert({ oembed: url })
-            .retain(fromIndex - rawToIndex)
-            .delete(1);
+    const { adjustedToIndex, moveDelta } = buildMoveEmbedDelta(
+      fromIndex,
+      rawToIndex,
+      url,
+    );
     instance.updateContents(moveDelta, "user");
+    instance.focus();
     instance.setSelection(adjustedToIndex, 1, "user");
     setEmbedUiState("selected", `${getProviderLabel(url)} embed moved.`);
   };
@@ -319,8 +355,11 @@ function mountQuill(initialHtml: string): Quill {
 
   const onClickCapture = (event: MouseEvent) => {
     const target = findEmbed(event, instance.root);
-    const wasDragged = dragged || pointerTarget !== target;
-    const wasSelected = wasSelectedAtPointerDown;
+    const hadPointerDown = pointerTarget !== null;
+    const wasDragged = dragged || (hadPointerDown && pointerTarget !== target);
+    const wasSelected = hadPointerDown
+      ? wasSelectedAtPointerDown
+      : Boolean(target?.hasAttribute("data-selected"));
     pointerDownPos = null;
     pointerTarget = null;
     wasSelectedAtPointerDown = false;
@@ -481,20 +520,11 @@ function mountQuill(initialHtml: string): Quill {
     const [targetLine] = instance.getLine(targetStart);
     const targetLen = targetLine ? targetLine.length() : 1;
     const rawToIndex = direction === 1 ? targetStart + targetLen : targetStart;
-    const adjustedToIndex =
-      bounds.fromIndex < rawToIndex ? rawToIndex - 1 : rawToIndex;
-    const moveDelta =
-      bounds.fromIndex < rawToIndex
-        ? new Delta()
-            .retain(bounds.fromIndex)
-            .delete(1)
-            .retain(adjustedToIndex - bounds.fromIndex)
-            .insert({ oembed: bounds.url })
-        : new Delta()
-            .retain(rawToIndex)
-            .insert({ oembed: bounds.url })
-            .retain(bounds.fromIndex - rawToIndex)
-            .delete(1);
+    const { adjustedToIndex, moveDelta } = buildMoveEmbedDelta(
+      bounds.fromIndex,
+      rawToIndex,
+      bounds.url,
+    );
     instance.updateContents(moveDelta, "user");
     instance.focus();
     instance.setSelection(adjustedToIndex, 1, "user");

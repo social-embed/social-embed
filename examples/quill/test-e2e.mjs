@@ -288,6 +288,81 @@ try {
     return html.indexOf("o-embed") < html.indexOf("Second");
   });
 
+  // Pointerless synthetic click 1 selects and click 2 unlocks.
+  await page.click(".ql-editor p");
+  await page.evaluate(() => {
+    document.querySelector("o-embed")?.click();
+  });
+  await page.waitForFunction(() =>
+    document.querySelector("o-embed")?.hasAttribute("data-selected"),
+  );
+  assert.equal(
+    await page.evaluate(() =>
+      document.querySelector("o-embed")?.hasAttribute("data-interactive"),
+    ),
+    false,
+  );
+  await page.evaluate(() => {
+    document.querySelector("o-embed")?.click();
+  });
+  await page.waitForFunction(() =>
+    document.querySelector("o-embed")?.hasAttribute("data-interactive"),
+  );
+  await page.click("#lock-embed");
+  await page.waitForFunction(
+    () => !document.querySelector("o-embed")?.hasAttribute("data-interactive"),
+  );
+
+  // Aliased <a href> HTML paste must NOT convert into an embed.
+  const countBeforeAliased = await page.locator("o-embed").count();
+  await page.evaluate(() => {
+    const q = window.__quill;
+    q.setSelection(Math.max(0, q.getLength() - 1), 0, "silent");
+    const dt = new DataTransfer();
+    dt.setData("text/plain", "https://youtu.be/Bd8_vO5zrjo");
+    dt.setData(
+      "text/html",
+      '<a href="https://example.com/other">https://youtu.be/Bd8_vO5zrjo</a>',
+    );
+    q.root.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: dt,
+      }),
+    );
+  });
+  assert.equal(await page.locator("o-embed").count(), countBeforeAliased);
+
+  // Matching single-link HTML wrapper converts into an embed.
+  const countBeforeSimpleHtml = await page.locator("o-embed").count();
+  await page.evaluate(() => {
+    const q = window.__quill;
+    q.setSelection(Math.max(0, q.getLength() - 1), 0, "silent");
+    const dt = new DataTransfer();
+    dt.setData("text/plain", "https://youtu.be/Bd8_vO5zrjo");
+    dt.setData(
+      "text/html",
+      '<a href="https://youtu.be/Bd8_vO5zrjo">https://youtu.be/Bd8_vO5zrjo</a>',
+    );
+    q.root.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: dt,
+      }),
+    );
+  });
+  await page.waitForFunction(
+    (expected) => document.querySelectorAll("o-embed").length === expected,
+    countBeforeSimpleHtml + 1,
+  );
+  await page.evaluate(() => {
+    const q = window.__quill;
+    q.history.undo();
+  });
+  assert.equal(await page.locator("o-embed").count(), countBeforeSimpleHtml);
+
   // Serialized HTML must stay clean.
   const initialHtml = await page.textContent("#html-out");
   for (const forbidden of [
