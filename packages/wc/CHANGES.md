@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.3.0-alpha.1 (2026-12-25)
+
 ### Breaking changes
 
 - **Pure ESM package and externalized dependencies**: Drop `dist/OEmbedElement.umd.cjs` and `exports["."].require`, publish `exports["."] = { types, default }` externalizing `lit` (`^3.0.0`) and `@social-embed/lib`, and ship the minified self-contained browser bundle as `dist/OEmbedElement.standalone.js` (`@social-embed/wc/standalone`) ([#107](https://github.com/social-embed/social-embed/pull/107)).

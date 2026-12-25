@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.3.0-alpha.1 (2026-12-25)
+
 ### Breaking changes
 
 - **Pure ESM package**: Drop `dist/lib.umd.cjs` and `exports["."].require`, publishing `exports["."] = { types, default }` (`"type": "module"`, `engines.node >= 22`, `"sideEffects": false`) ([#107](https://github.com/social-embed/social-embed/pull/107)).
