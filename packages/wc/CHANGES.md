@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.3.0-alpha.2 (2026-12-25)
+
 ### Bug fixes
 
 - **Shadow DOM layout in rich-text editors**: Reset `white-space: normal` on `:host` so parent `white-space: pre-wrap` styles (Quill, Lexical, `<pre>`) do not turn Lit template newlines into blank vertical space, and set `max-width: 100%` on the shadow `<iframe>` to prevent horizontal overflow in narrow containers ([#113](https://github.com/social-embed/social-embed/pull/113)).
