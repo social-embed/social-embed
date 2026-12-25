@@ -1,0 +1,34 @@
+---
+import Sidebar from "../../../components/docs/Sidebar.astro";
+import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
+import { EXAMPLE_CATALOG } from "../../../lib/exampleCatalog";
+---
+
+<MarkdownLayout
+  frontmatter={{
+    description:
+      "Standalone runnable examples integrating <o-embed> with Astro 7, TipTap 3, Quill 2, and Lexical.",
+    tableOfContents: false,
+    title: "Web Component Examples",
+  }}
+>
+  <Sidebar slot="sidebar" currentPath={Astro.url.pathname} />
+
+  <p>
+    Each example lives outside the workspace under <code>examples/</code>, runs
+    standalone with standard npm dependencies, passes Playwright Chromium
+    end-to-end checks against freshly packed tarballs, and renders live here
+    inside an isolated iframe.
+  </p>
+
+  <ul>
+    {EXAMPLE_CATALOG.map((example) => (
+      <li>
+        <a href={`/wc/examples/${example.slug}/`}>
+          <strong>{example.title}</strong>
+        </a>{" "}
+        (<code>{example.license}</code>) — {example.summary}
+      </li>
+    ))}
+  </ul>
+</MarkdownLayout>

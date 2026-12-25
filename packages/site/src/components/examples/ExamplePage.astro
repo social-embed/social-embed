@@ -1,0 +1,100 @@
+---
+import { Code } from "astro-expressive-code/components";
+import MarkdownLayout from "../../layouts/MarkdownLayout.astro";
+import { type ExampleEntry, readExampleSource } from "../../lib/exampleCatalog";
+import Sidebar from "../docs/Sidebar.astro";
+import { LinkButton, TabItem, Tabs } from "../mdx";
+
+interface Props {
+  example: ExampleEntry;
+  section: "lib" | "wc";
+}
+
+const { example, section } = Astro.props;
+const embedSrc = `/examples-embed/${example.slug}/`;
+const devCommand = `pnpm run dev:example -- ${example.name}`;
+const testCommand = `node scripts/test-consumers.mjs --only ${example.name}`;
+const sectionLabel = section === "wc" ? "Web Component" : "Library";
+
+const headings = [
+  { depth: 2, slug: "live-demo", text: "Live demo" },
+  { depth: 2, slug: "source", text: "Source" },
+  { depth: 2, slug: "run-locally", text: "Run locally" },
+];
+---
+
+<MarkdownLayout
+  frontmatter={{
+    description: example.description,
+    tableOfContents: true,
+    title: `${example.title} (${sectionLabel} example)`,
+  }}
+  headings={headings}
+>
+  <Sidebar slot="sidebar" currentPath={Astro.url.pathname} />
+
+  <p>{example.summary}</p>
+  <p>
+    License: <code>{example.license}</code>. Source directory:{" "}
+    <code>examples/{example.name}/</code>.
+  </p>
+
+  <h2 id="live-demo">Live demo</h2>
+
+  <div class="example-actions">
+    <LinkButton
+      href={embedSrc}
+      variant="secondary"
+      icon="external"
+      iconPlacement="start"
+    >
+      Open standalone
+    </LinkButton>
+  </div>
+
+  <iframe
+    title={`${example.title} live social-embed example`}
+    src={embedSrc}
+    width="100%"
+    height={example.embedHeight}
+    loading="lazy"
+    class="example-iframe"
+  ></iframe>
+
+  <h2 id="source">Source</h2>
+
+  <Tabs>
+    {example.sources.map((src) => (
+      <TabItem label={src.label}>
+        <Code code={readExampleSource(src.relPath)} lang={src.lang} />
+      </TabItem>
+    ))}
+  </Tabs>
+
+  <h2 id="run-locally">Run locally</h2>
+
+  <p>Start this standalone example with fresh local packages:</p>
+  <Code code={devCommand} lang="bash" />
+
+  <p>Run its Playwright Chromium end-to-end check:</p>
+  <Code code={testCommand} lang="bash" />
+</MarkdownLayout>
+
+<style>
+  .example-actions {
+    margin: 1rem 0;
+  }
+
+  .example-iframe {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.5rem;
+    background: var(--color-slate-50);
+  }
+
+  :global([data-theme="dark"]) .example-iframe {
+    border-color: var(--color-slate-700);
+    background: var(--color-slate-950);
+  }
+</style>

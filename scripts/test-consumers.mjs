@@ -2,19 +2,19 @@
 // each consumer example inside an isolated temporary directory so root
 // node_modules, tsconfig.json, and pnpm-workspace.yaml cannot leak in.
 //
-// Usage: node scripts/test-consumers.mjs [--only <name>] [--bun-only]
+// Usage: node scripts/test-consumers.mjs [--integrations] [--only <name>] [--bun-only]
 import { execFileSync } from "node:child_process";
-import {
-  cpSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  CORE_CONSUMER_FIXTURES,
+  INTEGRATION_EXAMPLES,
+  packWorkspaceTarballs,
+  stageExampleFixture,
+} from "./examples-manifest.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
@@ -22,6 +22,7 @@ const repoRoot = path.resolve(scriptDir, "..");
 const { values } = parseArgs({
   options: {
     "bun-only": { type: "boolean", default: false },
+    integrations: { type: "boolean", default: false },
     only: { type: "string" },
   },
 });
@@ -39,22 +40,16 @@ function hasCommand(cmd) {
   }
 }
 
-const fixtures = [
-  { name: "node-and-bun", bun: true },
-  { name: "vitest-jsdom" },
-  { name: "vitest-happy-dom" },
-  { name: "vitest-browser" },
-  { name: "jest-esm" },
-  { name: "jest-cjs-babel" },
-  { name: "jest-cjs-require-esm", minNode: "24.9" },
-  { name: "typescript-matrix" },
-  { name: "browser-esm" },
+const allFixtures = [
+  ...CORE_CONSUMER_FIXTURES.map((f) => ({ ...f, isIntegration: false })),
+  ...INTEGRATION_EXAMPLES.map((f) => ({ ...f, isIntegration: true })),
 ];
 
-const selected = fixtures.filter((fixture) => {
+const selected = allFixtures.filter((fixture) => {
   if (values["bun-only"]) return fixture.bun;
   if (values.only) return fixture.name === values.only;
-  return true;
+  if (values.integrations) return fixture.isIntegration;
+  return !fixture.isIntegration;
 });
 
 if (selected.length === 0) {
@@ -64,26 +59,8 @@ if (selected.length === 0) {
 
 const tarballDir = mkdtempSync(path.join(os.tmpdir(), "se-tarballs-"));
 try {
-  const libTgz = path.join(tarballDir, "social-embed-lib.tgz");
-  const wcTgz = path.join(tarballDir, "social-embed-wc.tgz");
-
   console.log("Packing @social-embed/lib and @social-embed/wc...");
-  execFileSync(
-    "pnpm",
-    ["--filter", "@social-embed/lib", "pack", "--out", libTgz],
-    {
-      cwd: repoRoot,
-      stdio: "inherit",
-    },
-  );
-  execFileSync(
-    "pnpm",
-    ["--filter", "@social-embed/wc", "pack", "--out", wcTgz],
-    {
-      cwd: repoRoot,
-      stdio: "inherit",
-    },
-  );
+  const { libTgz, wcTgz } = packWorkspaceTarballs(repoRoot, tarballDir);
 
   const bunAvailable = hasCommand("bun");
   const runResults = [];
@@ -102,27 +79,13 @@ try {
       path.join(os.tmpdir(), `se-consumer-${fixture.name}-`),
     );
     try {
-      cpSync(srcDir, workDir, { recursive: true });
-
-      const pkgPath = path.join(workDir, "package.json");
-      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-      if (pkg.dependencies?.["@social-embed/lib"]) {
-        pkg.dependencies["@social-embed/lib"] = `file:${libTgz}`;
-      }
-      if (pkg.dependencies?.["@social-embed/wc"]) {
-        pkg.dependencies["@social-embed/wc"] = `file:${wcTgz}`;
-      }
-      pkg.overrides = {
-        ...pkg.overrides,
-        "@social-embed/lib": `file:${libTgz}`,
-      };
-      writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
-
-      writeFileSync(
-        path.join(workDir, "pnpm-workspace.yaml"),
-        `overrides:\n  "@social-embed/lib": "file:${libTgz}"\nallowBuilds:\n  "@parcel/watcher": false\n`,
-        "utf8",
-      );
+      stageExampleFixture({
+        allowBuilds: fixture.allowBuilds,
+        libTgz,
+        srcDir,
+        wcTgz,
+        workDir,
+      });
 
       console.log(`\n=== consumer: ${fixture.name} ===`);
       if (values["bun-only"]) {
@@ -139,6 +102,12 @@ try {
           cwd: workDir,
           stdio: "inherit",
         });
+        if (fixture.isIntegration) {
+          execFileSync("pnpm", ["run", "build"], {
+            cwd: workDir,
+            stdio: "inherit",
+          });
+        }
         execFileSync("pnpm", ["run", "test"], {
           cwd: workDir,
           stdio: "inherit",
