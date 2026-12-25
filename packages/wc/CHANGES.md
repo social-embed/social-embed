@@ -9,7 +9,7 @@ sidebar:
 
 ### Bug fixes
 
-- **Interaction guard lifecycle**: Synchronize guard state and emit `o-embed-lock` when an unlocked element disconnects, changes `url`, or disables the guard ([#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Interaction guard lifecycle**: Synchronize guard state and emit `o-embed-lock` when an unlocked element disconnects, changes `url`, or disables the guard, and ignore `Enter`/`Space` from slotted light-DOM children while keeping `Escape` to lock ([#113](https://github.com/social-embed/social-embed/pull/113)).
 - **Vimeo iframe permissions**: Include `encrypted-media` in the Vimeo iframe's `allow` attribute to prevent browser Permissions-Policy console warnings ([#113](https://github.com/social-embed/social-embed/pull/113)).
 
 <!-- _Enter the most recent changes here_ -->

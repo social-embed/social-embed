@@ -1229,11 +1229,40 @@ describe("o-embed", () => {
       );
       expect(el.isInteractive).toBe(false);
 
-      // Clicking a slotted light-DOM child must not unlock.
+      // Clicking or pressing Enter/Space on a slotted light-DOM child must not unlock.
       const slotLink = el.querySelector("#slot-link") as HTMLAnchorElement;
       slotLink.addEventListener("click", (e) => e.preventDefault());
       slotLink.dispatchEvent(
         new MouseEvent("click", { bubbles: true, button: 0, composed: true }),
+      );
+      slotLink.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          key: "Enter",
+        }),
+      );
+      slotLink.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          key: " ",
+        }),
+      );
+      expect(el.isInteractive).toBe(false);
+
+      // Escape from a slotted child inside an unlocked embed still re-locks.
+      el.activate();
+      expect(el.isInteractive).toBe(true);
+      slotLink.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          key: "Escape",
+        }),
       );
       expect(el.isInteractive).toBe(false);
 

@@ -458,7 +458,8 @@ export class OEmbedElement extends LitElement {
     if (
       (event.key === "Enter" || event.key === " ") &&
       !hasModifier &&
-      !this._interactive
+      !this._interactive &&
+      !this.isSlottedLightDomEvent(event)
     ) {
       event.preventDefault();
       this.activate();
