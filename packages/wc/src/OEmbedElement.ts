@@ -724,7 +724,7 @@ export class OEmbedElement extends LitElement {
 }
 
 // Register the custom element (decorator-free for CDN compatibility)
-if (!customElements.get("o-embed")) {
+if (typeof customElements !== "undefined" && !customElements.get("o-embed")) {
   customElements.define("o-embed", OEmbedElement);
 }
 
@@ -732,12 +732,5 @@ declare global {
   interface HTMLElementTagNameMap {
     /** Provides recognition in TS for the <o-embed> element. */
     "o-embed": OEmbedElement;
-  }
-
-  // If you're using JSX/TSX, include a declaration for the custom element:
-  namespace JSX {
-    interface IntrinsicElements {
-      "o-embed": Partial<OEmbedElement>;
-    }
   }
 }

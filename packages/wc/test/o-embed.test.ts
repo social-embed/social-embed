@@ -932,4 +932,28 @@ describe("o-embed", () => {
       );
     });
   });
+
+  describe("Reactive properties and shared registry", () => {
+    it("re-renders when reactive properties change after connect", async () => {
+      const el = (await fixture(
+        html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>`,
+      )) as OEmbedElement;
+      el.width = "640";
+      el.height = "360";
+      el.frameborder = "1";
+      el.allowfullscreen = "false";
+      await el.updateComplete;
+
+      const iframe = el.shadowRoot?.querySelector("iframe");
+      expect(iframe?.getAttribute("width")).toBe("640");
+      expect(iframe?.getAttribute("height")).toBe("360");
+      expect(iframe?.getAttribute("frameborder")).toBe("1");
+      expect(iframe?.hasAttribute("allowfullscreen")).toBe(false);
+    });
+
+    it("re-exports the same defaultRegistry singleton as @social-embed/lib", async () => {
+      const wcMod = await import("../src/OEmbedElement");
+      expect(wcMod.defaultRegistry).toBe(defaultRegistry);
+    });
+  });
 });

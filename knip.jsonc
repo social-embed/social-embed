@@ -50,6 +50,9 @@
       // with the explicit entry returned a "Remove redundant entry
       // pattern" hint — auto-discovery already covers it.
       "ignoreBinaries": ["ncu"],
+      // react.d.ts is an opt-in type-only augmentation for React 19
+      // consumers (@social-embed/wc/react), not a runtime dependency.
+      "ignoreDependencies": ["@types/react", "react"],
     },
   },
 }

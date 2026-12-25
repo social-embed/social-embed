@@ -20,6 +20,21 @@ const { values } = parseArgs({
 });
 const tag = values.tag ?? process.env.RELEASE_TAG ?? "";
 
+function collectExportTargets(exportsField) {
+  const targets = [];
+  if (typeof exportsField === "string") {
+    targets.push(exportsField);
+    return targets;
+  }
+  if (!exportsField || typeof exportsField !== "object") {
+    return targets;
+  }
+  for (const value of Object.values(exportsField)) {
+    targets.push(...collectExportTargets(value));
+  }
+  return targets;
+}
+
 const failures = [];
 const manifests = PACKAGES.map(({ dir, name }) => {
   const manifest = JSON.parse(
@@ -37,6 +52,22 @@ for (const { dir, manifest } of manifests) {
     failures.push(
       `${dir}/package.json is at ${manifest.version}, but ${PACKAGES[0].dir} is at ${version}`,
     );
+  }
+  if (manifest.type !== "module") {
+    failures.push(`${dir}/package.json must set "type": "module"`);
+  }
+  const rootExport = manifest.exports?.["."];
+  if (!rootExport || typeof rootExport !== "object") {
+    failures.push(`${dir}/package.json exports["."] must be an object`);
+  } else {
+    if ("require" in rootExport) {
+      failures.push(`${dir}/package.json exports["."] must not define require`);
+    }
+    if (!rootExport.default || !rootExport.types) {
+      failures.push(
+        `${dir}/package.json exports["."] must define both types and default`,
+      );
+    }
   }
   const changelog = readFileSync(path.join(dir, "CHANGES.md"), "utf8");
   const dated = changelog
@@ -65,7 +96,7 @@ if (values.tarballs) {
       const tar = (...args) => execFileSync("tar", args, { encoding: "utf8" });
       return {
         file,
-        files: new Set(tar("-tzf", tarball).split("\n")),
+        files: new Set(tar("-tzf", tarball).split("\n").filter(Boolean)),
         manifest: JSON.parse(tar("-xzOf", tarball, "package/package.json")),
       };
     });
@@ -80,8 +111,27 @@ if (values.tarballs) {
     if (manifest.version !== version) {
       failures.push(`${file} is at ${manifest.version}, not ${version}`);
     }
-    for (const entry of [manifest.main, manifest.module]) {
-      if (!files.has(path.posix.join("package", entry))) {
+    for (const packedFile of files) {
+      if (packedFile.endsWith(".umd.cjs")) {
+        failures.push(`${file} must not contain legacy UMD file ${packedFile}`);
+      }
+      if (packedFile.endsWith(".map")) {
+        failures.push(`${file} must not contain source map ${packedFile}`);
+      }
+      if (packedFile.includes(".test.d.ts")) {
+        failures.push(
+          `${file} must not contain test declaration ${packedFile}`,
+        );
+      }
+    }
+    const requiredTargets = new Set([
+      ...collectExportTargets(manifest.exports),
+      manifest.module,
+    ]);
+    for (const entry of requiredTargets) {
+      if (!entry) continue;
+      const normalized = path.posix.join("package", entry);
+      if (!files.has(normalized)) {
         failures.push(`${file} does not contain ${entry}; was it built?`);
       }
     }
