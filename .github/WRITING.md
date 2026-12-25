@@ -378,11 +378,10 @@ element rather than a drifting family:
   provider branch. Document it on the class with `@slot - <description>`, per
   the existing `@slot - Optional slot for passing child content (rendered
   after the iframe).`
-- **TS consumers get two augmentations**, both required together:
-  `HTMLElementTagNameMap` for `document.createElement("o-embed")` and
-  DOM-query call sites, and the `JSX` `IntrinsicElements` namespace for
-  JSX/TSX consumers. Add both when adding an element; one without the other
-  half-documents the type.
+- **TS consumers get `HTMLElementTagNameMap` by default and opt-in React 19
+  JSX typing via `@social-embed/wc/react` (`packages/wc/react.d.ts`).** The
+  element module omits global `namespace JSX` so non-React JSX frameworks do
+  not collide.
 - **Template bindings are linted separately from script.** `lint:lit-analyzer`
   catches invalid attribute bindings and unknown attributes inside `html`
   templates that `oxlint` cannot see, because it understands Lit's

@@ -17,26 +17,21 @@ For reactive URL binding patterns (dynamic updates, preview-as-you-type), see [R
 
 ## TypeScript
 
-Importing `@social-embed/wc` automatically augments global types:
+Importing `@social-embed/wc` automatically augments `HTMLElementTagNameMap`:
 
 ```ts
-// These declarations ship with the package (OEmbedElement.ts):
+// Ships with the package (OEmbedElement.ts):
 declare global {
   interface HTMLElementTagNameMap {
     "o-embed": OEmbedElement;
   }
-  namespace JSX {
-    interface IntrinsicElements {
-      "o-embed": Partial<OEmbedElement>;
-    }
-  }
 }
 ```
 
-This means `document.querySelector("o-embed")` returns `OEmbedElement`. The `JSX` declaration applies where JSX types come from the global `JSX` namespace, as with `@types/react` 18. `@types/react` 19 reads JSX types from the `react` module and ignores it.
+This means `document.querySelector("o-embed")` returns `OEmbedElement`. JSX typing is opt-in so non-React JSX frameworks (Preact, Solid, Astro) do not suffer global `JSX` namespace collisions.
 
 <Aside type="tip">
-  With `@types/react` 19, `<o-embed>` in TSX is a type error until you add the [React TypeScript augmentation](#react-typescript-augmentation).
+  With React 19 and `@types/react` 19, opt in with `import type {} from "@social-embed/wc/react";` — see [React TypeScript augmentation](#react-typescript-augmentation).
 </Aside>
 
 ## React
@@ -67,30 +62,14 @@ export function MediaEmbed({ url }) {
 
 ### React TypeScript augmentation
 
-The package's `JSX.IntrinsicElements` declaration is global. `@types/react` 19 reads JSX types from the `react` module instead, so TSX reports `Property 'o-embed' does not exist on type 'JSX.IntrinsicElements'`. Augment the `react` module in a declaration file:
+Import the opt-in React 19 JSX type augmentation shipped with `@social-embed/wc` in a declaration file (for example `src/global.d.ts`):
 
 ```ts
-// global.d.ts
-import type { OEmbedElement } from "@social-embed/wc";
-import type { DetailedHTMLProps, HTMLAttributes } from "react";
-
-declare module "react" {
-  namespace JSX {
-    interface IntrinsicElements {
-      "o-embed": DetailedHTMLProps<
-        HTMLAttributes<OEmbedElement> & {
-          url?: string;
-          width?: string;
-          height?: string;
-          allowfullscreen?: string | boolean;
-          frameborder?: string;
-        },
-        OEmbedElement
-      >;
-    }
-  }
-}
+// src/global.d.ts
+import type {} from "@social-embed/wc/react";
 ```
+
+This augments `declare module "react"` with `DetailedHTMLProps<HTMLAttributes<OEmbedElement> & OEmbedJSXAttributes, OEmbedElement>`, providing `url`, `width`, `height`, `allowfullscreen`, `frameborder`, and standard HTML/React props such as `className`, `style`, and `ref`.
 
 ## Vue 3
 
@@ -187,7 +166,7 @@ export class EmbedComponent {
 
 ## SSR (Next.js, Nuxt, SvelteKit, Astro)
 
-`<o-embed>` registers itself via `customElements.define()`, which requires the browser DOM. Do not import `@social-embed/wc` during server-side rendering (use [`@social-embed/lib`](/lib/) if you need embed URLs on the server).
+`<o-embed>` guards top-level registration with `typeof customElements !== "undefined"`, so importing `@social-embed/wc` during SSR or in partial DOM runtimes will not throw `ReferenceError`. However, custom elements only upgrade in the browser DOM, so load `@social-embed/wc` on the client (use [`@social-embed/lib`](/lib/) if you need embed URLs on the server).
 
 **The HTML tag is safe to include in SSR output.** The browser treats `<o-embed>` as an unknown element until JavaScript loads and upgrades it. Use [slot content](/wc/accessibility/#slot-fallback) as a fallback:
 

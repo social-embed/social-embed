@@ -37,7 +37,7 @@ convertUrlToEmbedUrl(url); // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ## Current limits
 
 - **Start-time query parameters**: timestamps such as YouTube `?t=95` are not currently preserved in converted embed URLs.
-- **Custom provider scope**: registering a provider on `defaultRegistry` extends `@social-embed/lib` in your app; it does not automatically extend the published `<o-embed>` CDN bundle. See [Custom providers in the web component](/wc/configuration/custom-providers/).
+- **Custom provider scope**: in npm installs, registering on `defaultRegistry` extends both `@social-embed/lib` and `<o-embed>` through one shared singleton; standalone CDN bundle users import `defaultRegistry` from `dist/OEmbedElement.standalone.js`. See [Custom providers in the web component](/wc/configuration/custom-providers/).
 - **Unsupported platforms**: Twitter/X, Instagram, and TikTok are not included, and no external oEmbed HTTP requests are made.
 
 ## What to read next

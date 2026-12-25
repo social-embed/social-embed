@@ -6,6 +6,81 @@ sidebar:
   order: 45
 ---
 
+## Upcoming release (pure ESM)
+
+`@social-embed/lib` and `@social-embed/wc` now ship pure ESM (`"type": "module"`, `exports["."] = { types, default }`), drop `.umd.cjs` builds and `exports["."].require`, externalize `lit` and `@social-embed/lib` in `@social-embed/wc`'s default npm entry, and move React 19 JSX typing to an opt-in subpath (`@social-embed/wc/react`). `engines.node` remains `>=22`.
+
+### Pure ESM and Jest + `jsdom`
+
+`require("@social-embed/lib")` works natively on Node.js `>=22` via `require(esm)`. In Jest 30 + `jsdom`, flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including `lit@3`). Choose one of four tested setups (matching `examples/` in the repository):
+
+1. **Jest 30 native ESM** (`NODE_OPTIONS=--experimental-vm-modules`, `"type": "module"`):
+
+   ```js
+   // jest.config.mjs
+   export default {
+     testEnvironment: "jsdom",
+     transform: {},
+   };
+   ```
+
+2. **Jest `>=30.5` CJS `require(esm)`** (Node `>=24.9`, `NODE_OPTIONS=--experimental-vm-modules`):
+
+   ```js
+   // jest.config.cjs
+   module.exports = {
+     testEnvironment: "jsdom",
+     transform: {},
+   };
+   ```
+
+3. **Jest 30 CJS with `babel-jest`** (no Node flags, works on Node 22/24/26). Use a project-wide `babel.config.cjs` (not `.babelrc`, which Babel ignores inside `node_modules`) and allowlist `@social-embed` plus `lit`'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
+
+   ```js
+   // babel.config.cjs
+   module.exports = {
+     presets: [["@babel/preset-env", { targets: { node: "current" } }]],
+   };
+   ```
+
+   ```js
+   // jest.config.cjs
+   module.exports = {
+     testEnvironment: "jsdom",
+     transformIgnorePatterns: [
+       "/node_modules/(?!(\\.pnpm/(@social-embed\\+|lit@|@lit\\+|lit-html@|lit-element@|@lit-labs\\+)|(@social-embed|lit|@lit|lit-html|lit-element|@lit-labs)/))",
+     ],
+   };
+   ```
+
+4. **Vitest** (native ESM with no Node flags): use `environment: "jsdom"` for silent iframe handling, `environment: "happy-dom"` (note: `happy-dom` disables iframe page loading by default and logs `NotSupportedError` to its page console when an `<iframe>` connects), or `@vitest/browser-playwright` Chromium browser mode.
+
+### Classic `<script src>` and raw CDN URLs
+
+Replace classic non-module `<script src=".../OEmbedElement.umd.cjs">` and `<script src=".../lib.umd.cjs">` tags with `<script type="module">`:
+
+- **npm-rewriting CDNs** (resolve externalized `lit` and `@social-embed/lib` automatically):
+  - `https://esm.sh/@social-embed/wc` / `https://esm.sh/@social-embed/lib`
+  - `https://cdn.jsdelivr.net/npm/@social-embed/wc/+esm` / `https://cdn.jsdelivr.net/npm/@social-embed/lib/+esm`
+- **Raw un-rewritten CDN URLs** (self-contained bundle with `lit` and `@social-embed/lib` inlined, no import map needed):
+  - `https://unpkg.com/@social-embed/wc/dist/OEmbedElement.standalone.js`
+  - `https://cdn.jsdelivr.net/npm/@social-embed/wc/dist/OEmbedElement.standalone.js`
+  - `https://unpkg.com/@social-embed/lib/dist/lib.js`
+
+### React 19 JSX typing
+
+The ambient global `declare global { namespace JSX { ... } }` augmentation is removed from `@social-embed/wc` to avoid polluting non-React JSX projects. React 19 TypeScript consumers opt in with one line in a declaration file (such as `src/global.d.ts`):
+
+```ts
+import type {} from "@social-embed/wc/react";
+```
+
+`HTMLElementTagNameMap` remains registered automatically when you import `@social-embed/wc`.
+
+### SSR and partial DOM imports
+
+`@social-embed/wc` now guards top-level registration with `typeof customElements !== "undefined"`, so importing it in SSR or partial DOM runtimes without `customElements` no longer throws `ReferenceError`. Keep dynamic client-side imports so `<o-embed>` registers in the browser.
+
 ## 0.1.0-next.14 (2026-12-17)
 
 - **For library consumers**:

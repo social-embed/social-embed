@@ -65,7 +65,7 @@ export const MyCustomProvider: EmbedProvider = {
 
 Registering on `defaultRegistry` makes `convertUrlToEmbedUrl()` and `getProviderFromUrl()` recognize your provider automatically:
 
-> **Note:** Registering on `defaultRegistry` extends `@social-embed/lib` in your application code. It does not automatically extend the published `<o-embed>` bundle loaded from a CDN unless you bundle [`@social-embed/wc`](/wc/) against the same registry instance. See [Custom providers in the web component](/wc/configuration/custom-providers/).
+> **Note:** In npm installs, `@social-embed/wc` externalizes `@social-embed/lib`, so registering on `defaultRegistry` extends `<o-embed>` automatically. When loading the standalone browser CDN bundle (`dist/OEmbedElement.standalone.js`), import `defaultRegistry` from that same standalone module URL. See [Custom providers in the web component](/wc/configuration/custom-providers/).
 
 ```ts
 import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";

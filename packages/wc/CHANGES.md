@@ -9,6 +9,17 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Breaking changes
+
+- **Pure ESM package and externalized dependencies**: Drop `dist/OEmbedElement.umd.cjs` and `exports["."].require`, publish `exports["."] = { types, default }` externalizing `lit` (`^3.0.0`) and `@social-embed/lib`, and ship the minified self-contained browser bundle as `dist/OEmbedElement.standalone.js` (`@social-embed/wc/standalone`) (#???).
+  - Migration: npm bundlers deduplicate `lit` and share one `defaultRegistry` singleton automatically. Replace classic `<script src=".../OEmbedElement.umd.cjs">` and raw un-rewritten `dist/OEmbedElement.js` CDN URLs with `https://esm.sh/@social-embed/wc`, `https://cdn.jsdelivr.net/npm/@social-embed/wc/+esm`, or `dist/OEmbedElement.standalone.js`. For Jest 30 + `jsdom` CJS suites, see [Migration notes](https://social-embed.org/migration/).
+- **Opt-in React 19 JSX typing**: Remove the ambient global `JSX.IntrinsicElements` declaration to prevent collisions in non-React JSX projects (#???).
+  - Migration: add `import type {} from "@social-embed/wc/react";` in a TypeScript declaration file (for example `src/global.d.ts`).
+
+### Enhancements
+
+- **SSR-safe imports and explicit bundler metadata**: Guard top-level `customElements` registration with `typeof customElements !== "undefined"` so importing `@social-embed/wc` without a DOM no longer throws `ReferenceError`, set `useDefineForClassFields: false` explicitly, and declare scoped `"sideEffects"` so bundlers preserve `<o-embed>` registration (#???).
+
 ## 0.2.0 (2026-12-24)
 
 First stable release after the `0.1.0-next.*` prerelease series, consolidating Lit 3, decorator-free CDN compatibility, YouTube Shorts portrait sizing, unlisted Vimeo privacy hashes, expanded Wistia support, shadow `<iframe>` layout fixes, and Node.js `>=22` baseline. Changes below reflect updates since `0.1.0-next.17` (replacing `0.2.0-alpha.1`).
