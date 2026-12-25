@@ -48,15 +48,24 @@ export function Video() {
       width="640"
       height="360"
       allowfullscreen="true"
+      activation="click"
       className="video"
     />
   );
 }
 
+export function ImmediateVideo() {
+  return <o-embed url="https://vimeo.com/76979871" activation="immediate" />;
+}
+
 export function BadVideo() {
   return (
-    // @ts-expect-error -- url prop must be string
-    <o-embed url={123} />
+    <>
+      {/* @ts-expect-error -- url prop must be string */}
+      <o-embed url={123} />
+      {/* @ts-expect-error -- activation must be click or immediate */}
+      <o-embed url="https://youtu.be/Bd8_vO5zrjo" activation="hover" />
+    </>
   );
 }
 `;

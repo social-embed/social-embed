@@ -1173,13 +1173,20 @@ describe("o-embed", () => {
     });
 
     it("reflects activation, skips guard on empty/invalid URLs, ignores drag/modifiers/slotted clicks, and resets on reconnect", async () => {
-      // Empty URL must not be locked or grab tabindex.
+      // Empty and invalid URLs must not be locked or grab tabindex.
       const empty = (await fixture(
         html`<o-embed activation="click"></o-embed>`,
       )) as OEmbedElement;
       expect(empty.matches(":state(locked)")).toBe(false);
       expect(empty.hasAttribute("tabindex")).toBe(false);
       expect(empty.isInteractive).toBe(true);
+
+      const invalid = (await fixture(
+        html`<o-embed activation="click" url="not-a-url"></o-embed>`,
+      )) as OEmbedElement;
+      expect(invalid.matches(":state(locked)")).toBe(false);
+      expect(invalid.hasAttribute("tabindex")).toBe(false);
+      expect(invalid.isInteractive).toBe(true);
 
       const el = (await fixture(
         html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"
