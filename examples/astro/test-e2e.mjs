@@ -25,8 +25,20 @@ const EMBED_HOST_GLOBS = [
 ];
 
 const server = http.createServer((req, res) => {
-  const pathname = decodeURIComponent((req.url ?? "/").split("?", 1)[0]);
+  let pathname;
+  try {
+    pathname = decodeURIComponent((req.url ?? "/").split("?", 1)[0]);
+  } catch {
+    res.writeHead(400);
+    res.end("Bad request");
+    return;
+  }
   let filePath = path.resolve(distDir, `.${pathname}`);
+  if (filePath !== distDir && !filePath.startsWith(`${distDir}${path.sep}`)) {
+    res.writeHead(403);
+    res.end("Forbidden");
+    return;
+  }
   if (existsSync(filePath) && statSync(filePath).isDirectory()) {
     filePath = path.join(filePath, "index.html");
   }
