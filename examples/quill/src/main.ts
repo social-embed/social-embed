@@ -161,15 +161,22 @@ function mountQuill(initialHtml: string): Quill {
   };
 
   const canConvertPasteHtml = (html: string, text: string): boolean => {
-    if (!html.trim()) return true;
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    if (doc.body.querySelector("o-embed")) return false;
-    const elements = doc.body.querySelectorAll("*");
-    if (elements.length > 1) return false;
-    if (doc.body.textContent?.trim() !== text) return false;
-    const anchor = doc.body.querySelector("a");
-    if (anchor) {
-      const href = anchor.getAttribute("href")?.trim();
+    const trimmed = html
+      .replaceAll("<!--StartFragment-->", "")
+      .replaceAll("<!--EndFragment-->", "")
+      .trim();
+    if (!trimmed || trimmed === text) return true;
+    const match = /^<([a-z][a-z0-9-]*)(\s[^<>]*)?>([^<>]*)<\/\1>$/i.exec(
+      trimmed,
+    );
+    if (!match) return false;
+    const tag = match[1].toLowerCase();
+    const attrs = match[2] ?? "";
+    const innerText = match[3].trim();
+    if (tag === "o-embed" || innerText !== text) return false;
+    if (tag === "a") {
+      const hrefMatch = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+      const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? "").trim();
       if (!href || href !== text) return false;
     }
     return true;

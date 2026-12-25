@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -24,6 +24,34 @@ const EMBED_HOST_GLOBS = [
   "https://fast.wistia.net/**",
 ];
 
+function collectStaticFiles(rootDir) {
+  const files = new Map();
+  const walk = (dir, prefix) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      const urlPath = `${prefix}/${entry.name}`;
+      if (entry.isDirectory()) {
+        walk(fullPath, urlPath);
+      } else if (entry.isFile()) {
+        const asset = {
+          body: readFileSync(fullPath),
+          contentType:
+            MIME_TYPES[path.extname(entry.name)] ?? "application/octet-stream",
+        };
+        files.set(urlPath, asset);
+        if (entry.name === "index.html") {
+          files.set(prefix ? `${prefix}/` : "/", asset);
+          if (prefix) files.set(prefix, asset);
+        }
+      }
+    }
+  };
+  walk(rootDir, "");
+  return files;
+}
+
+const staticFiles = collectStaticFiles(distDir);
+
 const server = http.createServer((req, res) => {
   let pathname;
   try {
@@ -33,25 +61,14 @@ const server = http.createServer((req, res) => {
     res.end("Bad request");
     return;
   }
-  let filePath = path.resolve(distDir, `.${pathname}`);
-  if (filePath !== distDir && !filePath.startsWith(`${distDir}${path.sep}`)) {
-    res.writeHead(403);
-    res.end("Forbidden");
-    return;
-  }
-  if (existsSync(filePath) && statSync(filePath).isDirectory()) {
-    filePath = path.join(filePath, "index.html");
-  }
-  if (!existsSync(filePath) || !statSync(filePath).isFile()) {
+  const asset = staticFiles.get(pathname);
+  if (!asset) {
     res.writeHead(404);
     res.end("Not found");
     return;
   }
-  res.writeHead(200, {
-    "Content-Type":
-      MIME_TYPES[path.extname(filePath)] ?? "application/octet-stream",
-  });
-  res.end(readFileSync(filePath));
+  res.writeHead(200, { "Content-Type": asset.contentType });
+  res.end(asset.body);
 });
 
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -419,9 +436,11 @@ try {
     );
   });
   await page.waitForFunction(() =>
-    [...document.querySelectorAll("o-embed")]
-      .map((el) => el.shadowRoot?.querySelector("iframe")?.getAttribute("src"))
-      .includes("https://www.youtube.com/embed/Bd8_vO5zrjo"),
+    [...document.querySelectorAll("o-embed")].some(
+      (el) =>
+        el.shadowRoot?.querySelector("iframe")?.getAttribute("src") ===
+        "https://www.youtube.com/embed/Bd8_vO5zrjo",
+    ),
   );
 
   // Undo/redo verifies paste is a single step.
@@ -434,9 +453,11 @@ try {
   // Round-trip into a fresh editor instance.
   await page.evaluate(() => window.__reloadTipTapFromHtml?.());
   await page.waitForFunction(() =>
-    [...document.querySelectorAll("o-embed")]
-      .map((el) => el.shadowRoot?.querySelector("iframe")?.getAttribute("src"))
-      .includes("https://www.youtube.com/embed/Bd8_vO5zrjo"),
+    [...document.querySelectorAll("o-embed")].some(
+      (el) =>
+        el.shadowRoot?.querySelector("iframe")?.getAttribute("src") ===
+        "https://www.youtube.com/embed/Bd8_vO5zrjo",
+    ),
   );
 
   // Delete selected oEmbed node via Backspace.
