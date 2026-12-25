@@ -2,8 +2,7 @@ name: Deploy Site
 
 on:
   push:
-    # Preview deploy for feat/standalone-examples-suite (PR #113); revert to [master] before merge.
-    branches: [master, feat/standalone-examples-suite]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
