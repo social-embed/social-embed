@@ -55,13 +55,13 @@ const examplesRoot = findExamplesRoot();
 export const EXAMPLE_CATALOG: ExampleEntry[] = [
   {
     description:
-      "Standalone Astro 7 app using @social-embed/lib and @social-embed/wc with SSR-safe builds, client hydration, and shared defaultRegistry.",
+      "Standalone Astro app using @social-embed/lib and @social-embed/wc with SSR-safe builds, client hydration, and shared defaultRegistry.",
     devCommand: "pnpm run dev:example -- astro",
     docsLinks: [{ href: "https://docs.astro.build/", label: "Astro docs" }],
     embedHeight: 640,
     license: "MIT",
     name: "astro",
-    sidebarLabel: "Astro 7",
+    sidebarLabel: "Astro",
     slug: "astro",
     sourceDirs: ["examples/astro/"],
     sources: [
@@ -83,7 +83,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     ],
     summary: [
       "Builds cleanly under ",
-      { href: "https://docs.astro.build/", label: "Astro 7" },
+      { href: "https://docs.astro.build/", label: "Astro" },
       " SSR without ",
       { code: "customElements" },
       " globals, hydrates ",
@@ -100,11 +100,11 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       ".",
     ],
     testCommand: "node scripts/test-consumers.mjs --only astro",
-    title: "Astro 7",
+    title: "Astro",
   },
   {
     description:
-      "Standalone TipTap 3 / ProseMirror editor integrating <o-embed> as an atomic block node with URL paste handling and HTML round-trip serialization.",
+      "Standalone TipTap / ProseMirror editor integrating <o-embed> as an atomic block node with URL paste handling, opt-in click guard, drag-and-drop reordering, and HTML round-trip serialization.",
     devCommand: "pnpm run dev:example -- tiptap",
     docsLinks: [
       {
@@ -119,7 +119,52 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     embedHeight: 680,
     license: "MIT",
     name: "tiptap",
-    sidebarLabel: "TipTap 3",
+    notes: [
+      [
+        "Uses ",
+        {
+          code: 'activation="click"',
+          href: "/wc/api-reference/attributes/activation/",
+        },
+        " on the editor DOM node so the first click selects/drags and the second click (or ",
+        { code: "Enter" },
+        "/",
+        { code: "Space" },
+        ") unlocks the player, while ",
+        { code: "renderHTML()" },
+        " keeps serialized HTML clean as ",
+        { code: '<o-embed url="...">' },
+        ".",
+      ],
+      [
+        "Pairs block-midpoint ",
+        { code: "handleDrop" },
+        " reordering with ",
+        { code: "↑" },
+        "/",
+        { code: "↓" },
+        " buttons and ",
+        { code: "Alt+ArrowUp" },
+        "/",
+        { code: "Alt+ArrowDown" },
+        " shortcuts.",
+      ],
+      [
+        "Uses an external Lock embed button with ",
+        { code: "aria-disabled" },
+        " (not ",
+        { code: "disabled" },
+        ") to handle the cross-origin iframe ",
+        { code: "Escape" },
+        " caveat; see ",
+        {
+          href: "/integration-patterns/#selecting-dragging-and-interacting",
+          label: "Selecting, dragging, and interacting",
+        },
+        ".",
+      ],
+    ],
+    sidebarLabel: "TipTap",
     slug: "tiptap",
     sourceDirs: ["examples/tiptap/"],
     sources: [
@@ -169,11 +214,11 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       ".",
     ],
     testCommand: "node scripts/test-consumers.mjs --only tiptap",
-    title: "TipTap 3 / ProseMirror",
+    title: "TipTap / ProseMirror",
   },
   {
     description:
-      "Standalone Quill 2 editor registering a custom BlockEmbed blot for <o-embed> with bare-URL paste handling and clean getSemanticHTML() serialization.",
+      "Standalone Quill editor registering a custom BlockEmbed blot for <o-embed> with bare-URL paste handling, opt-in click guard, drag-and-drop reordering, and clean getSemanticHTML() serialization.",
     devCommand: "pnpm run dev:example -- quill",
     docsLinks: [
       { href: "https://quilljs.com/docs/api/", label: "Quill docs" },
@@ -185,7 +230,54 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     embedHeight: 680,
     license: "BSD-3-Clause",
     name: "quill",
-    sidebarLabel: "Quill 2",
+    notes: [
+      [
+        "Applies ",
+        {
+          code: 'activation="click"',
+          href: "/wc/api-reference/attributes/activation/",
+        },
+        " in ",
+        { code: "OEmbedBlot.create()" },
+        " while ",
+        { code: "html()" },
+        " emits clean ",
+        { code: '<o-embed url="..."></o-embed>' },
+        ".",
+      ],
+      [
+        "Quill's ",
+        { code: "Scroll.handleDragStart" },
+        " calls ",
+        { code: "preventDefault()" },
+        " unconditionally; a capture-phase ",
+        { code: "dragstart" },
+        " ",
+        { code: "stopPropagation()" },
+        " lets locked embeds drag and reorder via a single undoable Delta.",
+      ],
+      [
+        "Adds ",
+        { code: "ArrowLeft" },
+        "/",
+        { code: "ArrowRight" },
+        " block navigation, ",
+        { code: "↑" },
+        "/",
+        { code: "↓" },
+        " buttons (",
+        { code: "Alt+Arrow" },
+        "), and an ",
+        { code: "aria-disabled" },
+        " Lock embed button; see ",
+        {
+          href: "/integration-patterns/#selecting-dragging-and-interacting",
+          label: "Selecting, dragging, and interacting",
+        },
+        ".",
+      ],
+    ],
+    sidebarLabel: "Quill",
     slug: "quill",
     sourceDirs: ["examples/quill/"],
     sources: [
@@ -227,11 +319,11 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       ".",
     ],
     testCommand: "node scripts/test-consumers.mjs --only quill",
-    title: "Quill 2",
+    title: "Quill",
   },
   {
     description:
-      "Standalone vanilla Lexical editor implementing a block DecoratorNode for <o-embed> with PASTE_COMMAND handling and @lexical/html round-tripping.",
+      "Standalone vanilla Lexical editor implementing a block DecoratorNode for <o-embed> with PASTE_COMMAND handling, opt-in click guard, drag-and-drop reordering, and @lexical/html round-tripping.",
     devCommand: "pnpm run dev:example -- lexical",
     docsLinks: [
       { href: "https://lexical.dev/docs/intro", label: "Lexical docs" },
@@ -243,6 +335,49 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     embedHeight: 680,
     license: "MIT",
     name: "lexical",
+    notes: [
+      [
+        "Applies ",
+        {
+          code: 'activation="click"',
+          href: "/wc/api-reference/attributes/activation/",
+        },
+        " in ",
+        { code: "OEmbedNode.createDOM()" },
+        " while ",
+        { code: "exportDOM()" },
+        " emits clean ",
+        { code: '<o-embed url="...">' },
+        ".",
+      ],
+      [
+        "Lexical's ",
+        { code: "DRAGSTART_COMMAND" },
+        " covers ",
+        { code: "RangeSelection" },
+        " only; native capture-phase drag handlers pass ",
+        { code: "{ editor }" },
+        " to ",
+        { code: "getEditorState().read()" },
+        " and reorder via ",
+        { code: "insertBefore" },
+        "/",
+        { code: "insertAfter" },
+        ".",
+      ],
+      [
+        "Stops ",
+        { code: "click" },
+        " propagation in capture phase on both Click 1 and Click 2 so Lexical does not clear ",
+        { code: "NodeSelection" },
+        " on mobile tap; see ",
+        {
+          href: "/integration-patterns/#selecting-dragging-and-interacting",
+          label: "Selecting, dragging, and interacting",
+        },
+        ".",
+      ],
+    ],
     sidebarLabel: "Lexical",
     slug: "lexical",
     sourceDirs: ["examples/lexical/"],
@@ -413,7 +548,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
   },
   {
     description:
-      "Jest 30 + jsdom configurations for loading pure-ESM @social-embed/lib and <o-embed> via native ESM, Node >=24.9 require(esm), or babel-jest.",
+      "Jest + jsdom configurations for loading pure-ESM @social-embed/lib and <o-embed> via native ESM, Node >=24.9 require(esm), or babel-jest.",
     docsLinks: [
       {
         href: "https://jestjs.io/docs/ecmascript-modules",
@@ -526,7 +661,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     ],
     summary: [
       "Covers three CI-tested ",
-      { href: "https://jestjs.io/docs/ecmascript-modules", label: "Jest 30" },
+      { href: "https://jestjs.io/docs/ecmascript-modules", label: "Jest" },
       " + ",
       { code: "jsdom", href: "https://github.com/jsdom/jsdom" },
       " setups for pure-ESM ",

@@ -44,6 +44,7 @@ describe("api-model.json", () => {
   it("contains OEmbedElement attributes, default slot, and CSS custom properties", () => {
     expect(apiModel.wc.tagName).toBe("o-embed");
     expect(apiModel.wc.attributes.map((a) => a.name).sort()).toEqual([
+      "activation",
       "allowfullscreen",
       "frameborder",
       "height",
@@ -53,8 +54,23 @@ describe("api-model.json", () => {
     ]);
     expect(apiModel.wc.slots.map((s) => s.name)).toContain("default");
     expect(apiModel.wc.cssProps.map((c) => c.name).sort()).toEqual([
+      "--social-embed-guard-outline",
+      "--social-embed-guard-outline-offset",
       "--social-embed-iframe-height",
       "--social-embed-iframe-width",
+    ]);
+    expect(apiModel.wc.properties.map((p) => p.name)).toContain(
+      "isInteractive",
+    );
+    expect(apiModel.wc.methods.map((m) => m.name)).toContain("activate");
+    expect(apiModel.wc.methods.map((m) => m.name)).toContain("lock");
+    const guardEvent = apiModel.wc.types.find(
+      (t) => t.name === "OEmbedGuardEventDetail",
+    );
+    expect(guardEvent?.kind).toBe("interface");
+    expect(guardEvent?.members.map((m) => m.name).sort()).toEqual([
+      "provider",
+      "url",
     ]);
     const dimensions = apiModel.wc.types.find((t) => t.name === "Dimensions");
     expect(dimensions?.kind).toBe("interface");

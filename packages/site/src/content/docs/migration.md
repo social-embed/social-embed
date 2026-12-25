@@ -10,11 +10,19 @@ sidebar:
 
 `@social-embed/lib` and `@social-embed/wc` now ship pure ESM (`"type": "module"`, `exports["."] = { types, default }`), drop `.umd.cjs` builds and `exports["."].require`, externalize `lit` and `@social-embed/lib` in `@social-embed/wc`'s default npm entry, and move React 19 JSX typing to an opt-in subpath (`@social-embed/wc/react`). `engines.node` remains `>=22`.
 
+### Shadow DOM styling, proportional sizing, and opt-in editor guard
+
+These additions are backward-compatible and require no changes for standard `<o-embed url="...">` embeds:
+
+- **Iframe CSS part**: every rendered iframe exposes `part="iframe"` for styling with `o-embed::part(iframe)`.
+- **Proportional fixed-pixel scaling**: when both resolved dimensions are fixed pixel lengths, `<o-embed>` emits `height: auto` and `aspect-ratio: <width> / <height>` so embeds shrink proportionally inside narrow containers. Percentage-width providers such as Spotify keep their fixed pixel height (`100%` × `352px`).
+- **Opt-in interaction guard**: default embeds remain immediately interactive with no outline. Rich-text editors and draggable canvases can opt into [`activation="click"`](/wc/api-reference/attributes/activation/) to lock iframe pointer events via `:state(locked)`/`:state(interactive)`, control state with `activate()`, `lock()`, and `isInteractive`, and listen for `o-embed-activate` / `o-embed-lock`. See [Selecting, dragging, and interacting](/integration-patterns/#selecting-dragging-and-interacting).
+
 ### Pure ESM and Jest + `jsdom`
 
-`require("@social-embed/lib")` works natively on Node.js `>=22.12` via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require). In [Jest 30](https://jestjs.io/docs/ecmascript-modules) + [`jsdom`](https://github.com/jsdom/jsdom), flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including [`lit@3`](https://lit.dev/docs/)). Choose one of four tested setups (matching `examples/` in the repository; see [Jest](/wc/examples/jest/) and [Vitest](/wc/examples/vitest/) integrations):
+`require("@social-embed/lib")` works natively on Node.js `>=22.12` via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require). In [Jest](https://jestjs.io/docs/ecmascript-modules) + [`jsdom`](https://github.com/jsdom/jsdom), flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including [`lit@3`](https://lit.dev/docs/)). Choose one of four tested setups (matching `examples/` in the repository; see [Jest](/wc/examples/jest/) and [Vitest](/wc/examples/vitest/) integrations):
 
-1. **[Jest 30 native ESM](https://jestjs.io/docs/ecmascript-modules)** ([`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules), `"type": "module"`):
+1. **[Jest native ESM](https://jestjs.io/docs/ecmascript-modules)** ([`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules), `"type": "module"`):
 
    ```js
    // jest.config.mjs
@@ -34,7 +42,7 @@ sidebar:
    };
    ```
 
-3. **Jest 30 CJS with [`babel-jest`](https://jestjs.io/docs/getting-started#using-babel)** (no Node flags, works on Node 22/24/26). Install `@babel/core`, `@babel/preset-env`, and `babel-jest` as dev dependencies, use a project-wide [`babel.config.cjs`](https://babeljs.io/docs/config-files#project-wide-configuration) (not `.babelrc`, which Babel ignores inside `node_modules`), and configure [`transformIgnorePatterns`](https://jestjs.io/docs/configuration#transformignorepatterns-arraystring) to allowlist `@social-embed` plus [`lit`](https://lit.dev/docs/)'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
+3. **Jest CJS with [`babel-jest`](https://jestjs.io/docs/getting-started#using-babel)** (no Node flags, works on Node 22/24/26). Install `@babel/core`, `@babel/preset-env`, and `babel-jest` as dev dependencies, use a project-wide [`babel.config.cjs`](https://babeljs.io/docs/config-files#project-wide-configuration) (not `.babelrc`, which Babel ignores inside `node_modules`), and configure [`transformIgnorePatterns`](https://jestjs.io/docs/configuration#transformignorepatterns-arraystring) to allowlist `@social-embed` plus [`lit`](https://lit.dev/docs/)'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
 
    ```js
    // babel.config.cjs
