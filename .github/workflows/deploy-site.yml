@@ -2,7 +2,8 @@ name: Deploy Site
 
 on:
   push:
-    branches: [master]
+    # Preview deploy for feat/standalone-examples-suite (PR #113); revert to [master] before merge.
+    branches: [master, feat/standalone-examples-suite]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,7 @@ jobs:
       - name: Build site
         run: |
           pnpm build
+          pnpm run examples:build
           pnpm --filter @social-embed/site build
 
       - name: Configure AWS Credentials
