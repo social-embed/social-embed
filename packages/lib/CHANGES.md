@@ -11,7 +11,7 @@ sidebar:
 
 ### Breaking changes
 
-- **Pure ESM package**: Drop `dist/lib.umd.cjs` and `exports["."].require`, publishing `exports["."] = { types, default }` (`"type": "module"`, `engines.node >= 22`, `"sideEffects": false`) (#???).
+- **Pure ESM package**: Drop `dist/lib.umd.cjs` and `exports["."].require`, publishing `exports["."] = { types, default }` (`"type": "module"`, `engines.node >= 22`, `"sideEffects": false`) ([#107](https://github.com/social-embed/social-embed/pull/107)).
   - Migration: switch classic `<script src=".../lib.umd.cjs">` tags to `<script type="module">`, and in Jest 30 + `jsdom` CJS suites run with `NODE_OPTIONS=--experimental-vm-modules` (Node `>=24.9`), configure `babel-jest` with `transformIgnorePatterns`, or migrate to Vitest. See [Migration notes](https://social-embed.org/migration/).
 
 ## 0.2.0 (2026-12-24)
