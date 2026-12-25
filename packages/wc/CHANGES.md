@@ -9,7 +9,9 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
-## 0.2.0-alpha.1 (2026-12-24)
+## 0.2.0 (2026-12-24)
+
+First stable release after the `0.1.0-next.*` prerelease series, consolidating Lit 3, decorator-free CDN compatibility, YouTube Shorts portrait sizing, unlisted Vimeo privacy hashes, expanded Wistia support, shadow `<iframe>` layout fixes, and Node.js `>=22` baseline. Changes below reflect updates since `0.1.0-next.17` (replacing `0.2.0-alpha.1`).
 
 ### Enhancements
 

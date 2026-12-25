@@ -7,6 +7,14 @@ Here you can find project-wide changes. For more detailed changes:
 - [`@social-embed/lib`](https://social-embed.org/lib/release-notes)
 - [`@social-embed/wc`](https://social-embed.org/wc/release-notes)
 
+## 0.2.0 (2026-12-24)
+
+First stable release of `@social-embed/lib` and `@social-embed/wc` after the `0.1.0-next.*` prerelease series (`0.1.0-next.0` through `0.1.0-next.17`).
+
+- **Unified release**: `@social-embed/lib` and `@social-embed/wc` ship together at `0.2.0`, require Node.js `>=22`, and are published from CI via npm trusted publishing ([#74](https://github.com/social-embed/social-embed/issues/74)).
+- **Highlights since `0.0.x`**: Extensible `EmbedProviderRegistry` with `register()` and `unregister()`, YouTube Shorts detection and portrait dimensions ([#51](https://github.com/social-embed/social-embed/pull/51)), unlisted Vimeo privacy hashes ([#72](https://github.com/social-embed/social-embed/pull/72), [#43](https://github.com/social-embed/social-embed/issues/43)), expanded Spotify and Wistia URL support ([#77](https://github.com/social-embed/social-embed/pull/77), [#78](https://github.com/social-embed/social-embed/issues/78)), Lit 3 and decorator-free CDN compatibility ([#50](https://github.com/social-embed/social-embed/pull/50)), clean npm tarballs and `node16`/`nodenext` TypeScript declarations, and custom-provider rendering in `<o-embed>` ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **Release details**: See [`@social-embed/lib` release notes](https://social-embed.org/lib/release-notes) and [`@social-embed/wc` release notes](https://social-embed.org/wc/release-notes) for breaking changes, inline migrations, and per-package fixes.
+
 ## 0.1 (prerelease)
 
 `0.1` is published as `0.1.0-next.N` prereleases. No final `0.1.0` has been released.
