@@ -12,7 +12,7 @@ sidebar:
 
 ### Pure ESM and Jest + `jsdom`
 
-`require("@social-embed/lib")` works natively on Node.js `>=22` via `require(esm)`. In Jest 30 + `jsdom`, flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including `lit@3`). Choose one of four tested setups (matching `examples/` in the repository):
+`require("@social-embed/lib")` works natively on Node.js `>=22.12` via `require(esm)`. In Jest 30 + `jsdom`, flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including `lit@3`). Choose one of four tested setups (matching `examples/` in the repository):
 
 1. **Jest 30 native ESM** (`NODE_OPTIONS=--experimental-vm-modules`, `"type": "module"`):
 
@@ -34,7 +34,7 @@ sidebar:
    };
    ```
 
-3. **Jest 30 CJS with `babel-jest`** (no Node flags, works on Node 22/24/26). Use a project-wide `babel.config.cjs` (not `.babelrc`, which Babel ignores inside `node_modules`) and allowlist `@social-embed` plus `lit`'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
+3. **Jest 30 CJS with `babel-jest`** (no Node flags, works on Node 22/24/26). Install `@babel/core`, `@babel/preset-env`, and `babel-jest` as dev dependencies, use a project-wide `babel.config.cjs` (not `.babelrc`, which Babel ignores inside `node_modules`), and allowlist `@social-embed` plus `lit`'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
 
    ```js
    // babel.config.cjs

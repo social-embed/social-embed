@@ -101,6 +101,13 @@ const matrix = [
     react: false,
   },
   {
+    name: "react19-node16",
+    module: "Node16",
+    moduleResolution: "Node16",
+    skipLibCheck: false,
+    react: true,
+  },
+  {
     name: "react19-nodenext",
     module: "NodeNext",
     moduleResolution: "NodeNext",
