@@ -1,0 +1,190 @@
+import { createEmptyHistoryState, registerHistory } from "@lexical/history";
+import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
+import { registerRichText } from "@lexical/rich-text";
+import { mergeRegister } from "@lexical/utils";
+import { getProviderFromUrl } from "@social-embed/lib";
+import "@social-embed/wc";
+import {
+  $createNodeSelection,
+  $createParagraphNode,
+  $getRoot,
+  $getSelection,
+  $insertNodes,
+  $isNodeSelection,
+  $isParagraphNode,
+  $setSelection,
+  COMMAND_PRIORITY_HIGH,
+  createEditor,
+  PASTE_COMMAND,
+  REDO_COMMAND,
+  UNDO_COMMAND,
+  type LexicalEditor,
+} from "lexical";
+import { $createOEmbedNode, $isOEmbedNode, OEmbedNode } from "./oembed-node";
+import "./style.css";
+
+const editorEl = document.getElementById("editor");
+const htmlOutEl = document.getElementById("html-out");
+if (!editorEl || !htmlOutEl) {
+  throw new Error("Missing editor or output container");
+}
+
+function serializeHtml(instance: LexicalEditor): string {
+  return instance
+    .getEditorState()
+    .read(() => $generateHtmlFromNodes(instance, null), { editor: instance });
+}
+
+function loadHtml(instance: LexicalEditor, html: string) {
+  instance.update(
+    () => {
+      const parser = new DOMParser();
+      const dom = parser.parseFromString(html, "text/html");
+      const nodes = $generateNodesFromDOM(instance, dom);
+      const root = $getRoot();
+      root.clear();
+      if (nodes.length > 0) {
+        root.append(...nodes);
+      } else {
+        root.append($createParagraphNode());
+      }
+    },
+    { discrete: true },
+  );
+}
+
+function mountLexical(initialHtml: string): {
+  cleanup: () => void;
+  editor: LexicalEditor;
+} {
+  const instance = createEditor({
+    namespace: "social-embed-lexical",
+    nodes: [OEmbedNode],
+    onError: (err) => {
+      throw err;
+    },
+  });
+  instance.setRootElement(editorEl);
+
+  const unregister = mergeRegister(
+    registerRichText(instance),
+    registerHistory(instance, createEmptyHistoryState(), 300),
+    instance.registerCommand(
+      PASTE_COMMAND,
+      (event: ClipboardEvent | InputEvent | KeyboardEvent) => {
+        if (!(event instanceof ClipboardEvent)) return false;
+        const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
+        if (!text || /\s/.test(text) || !getProviderFromUrl(text)) return false;
+
+        event.preventDefault();
+        instance.update(() => {
+          $insertNodes([$createOEmbedNode(text), $createParagraphNode()]);
+        });
+        return true;
+      },
+      COMMAND_PRIORITY_HIGH,
+    ),
+    instance.registerUpdateListener(() => {
+      htmlOutEl!.textContent = serializeHtml(instance);
+    }),
+  );
+
+  loadHtml(instance, initialHtml);
+  htmlOutEl!.textContent = serializeHtml(instance);
+
+  return {
+    cleanup: () => {
+      unregister();
+      instance.setRootElement(null);
+    },
+    editor: instance,
+  };
+}
+
+const initialHtml = `<p>Paste a media URL below or click a sample button.</p><o-embed url="https://vimeo.com/76979871"></o-embed><p></p>`;
+let current = mountLexical(initialHtml);
+
+function insertUrl(url: string) {
+  current.editor.update(() => {
+    const root = $getRoot();
+    root.append($createOEmbedNode(url), $createParagraphNode());
+  });
+}
+
+document.getElementById("insert-yt")?.addEventListener("click", () => {
+  insertUrl("https://youtu.be/Bd8_vO5zrjo");
+});
+
+document.getElementById("insert-vm")?.addEventListener("click", () => {
+  insertUrl("https://vimeo.com/76979871");
+});
+
+document.getElementById("reload-html")?.addEventListener("click", () => {
+  const serialized = serializeHtml(current.editor);
+  current.cleanup();
+  current = mountLexical(serialized);
+  window.__lexicalEditor = current.editor;
+});
+
+declare global {
+  interface Window {
+    __lexicalEditor?: LexicalEditor;
+    __lexicalFocusLastParagraph?: () => void;
+    __lexicalHtml?: () => string;
+    __lexicalIsOEmbedNodeSelected?: () => boolean;
+    __lexicalRedo?: () => void;
+    __lexicalSelectLastOEmbed?: () => void;
+    __lexicalUndo?: () => void;
+    __reloadLexicalFromHtml?: () => string;
+  }
+}
+
+window.__lexicalEditor = current.editor;
+window.__lexicalHtml = () => serializeHtml(current.editor);
+window.__lexicalUndo = () => {
+  current.editor.dispatchCommand(UNDO_COMMAND, undefined);
+};
+window.__lexicalRedo = () => {
+  current.editor.dispatchCommand(REDO_COMMAND, undefined);
+};
+window.__lexicalFocusLastParagraph = () => {
+  current.editor.update(
+    () => {
+      const last = $getRoot().getLastChild();
+      if ($isParagraphNode(last)) {
+        last.selectStart();
+      }
+    },
+    { discrete: true },
+  );
+};
+window.__lexicalIsOEmbedNodeSelected = () =>
+  current.editor.getEditorState().read(() => {
+    const selection = $getSelection();
+    if (!$isNodeSelection(selection)) return false;
+    return selection.getNodes().some((node) => $isOEmbedNode(node));
+  });
+window.__lexicalSelectLastOEmbed = () => {
+  current.editor.update(
+    () => {
+      const children = $getRoot().getChildren();
+      for (let i = children.length - 1; i >= 0; i -= 1) {
+        const node = children[i];
+        if ($isOEmbedNode(node)) {
+          const selection = $createNodeSelection();
+          selection.add(node.getKey());
+          $setSelection(selection);
+          return;
+        }
+      }
+    },
+    { discrete: true },
+  );
+};
+window.__reloadLexicalFromHtml = () => {
+  const serialized = serializeHtml(current.editor);
+  current.cleanup();
+  current = mountLexical(serialized);
+  window.__lexicalEditor = current.editor;
+  return serialized;
+};

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TipTap 3 + social-embed example</title>
+  </head>
+  <body>
+    <main class="app">
+      <h1>TipTap 3 + social-embed</h1>
+      <p class="hint">
+        Paste any supported media URL (YouTube, Vimeo, Spotify, Loom, Wistia,
+        EdPuzzle, DailyMotion) directly into the editor, or insert a sample:
+      </p>
+      <div class="toolbar">
+        <button id="insert-yt" type="button">Insert YouTube</button>
+        <button id="insert-vm" type="button">Insert Vimeo</button>
+        <button id="reload-html" type="button">Reload from HTML</button>
+      </div>
+      <div id="editor" class="editor" aria-label="TipTap editor"></div>
+      <section class="output">
+        <h2>Serialized HTML (<code>editor.getHTML()</code>)</h2>
+        <pre id="html-out"></pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

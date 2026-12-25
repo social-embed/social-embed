@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quill 2 + social-embed example</title>
+  </head>
+  <body>
+    <main class="app">
+      <h1>Quill 2 + social-embed</h1>
+      <p class="hint">
+        Paste any supported bare media URL into the editor, or insert a sample:
+      </p>
+      <div class="toolbar">
+        <button id="insert-yt" type="button">Insert YouTube</button>
+        <button id="insert-vm" type="button">Insert Vimeo</button>
+        <button id="reload-html" type="button">Reload from HTML</button>
+      </div>
+      <div id="editor-host" class="editor-host">
+        <div id="editor"></div>
+      </div>
+      <section class="output">
+        <h2>Semantic HTML (<code>quill.getSemanticHTML()</code>)</h2>
+        <pre id="html-out"></pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
