@@ -10,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     strategy:
       matrix:
@@ -39,8 +40,8 @@ jobs:
       - name: project - install
         run: pnpm install --frozen-lockfile
 
-      - name: "playwright: Install browsers"
-        run: pnpm --filter @social-embed/wc exec playwright install --with-deps
+      - name: "playwright: Install chromium"
+        run: pnpm --filter @social-embed/wc exec playwright install chromium --only-shell
 
       # Generates .astro/types.d.ts for the site type-check.
       - name: Astro sync

@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider.js";
 
 /**
  * A regular expression for matching DailyMotion video links.
@@ -24,6 +28,7 @@ export const dailyMotionUrlRegex =
  *
  * @param url - The URL that may match DailyMotion patterns.
  * @returns The extracted DailyMotion video ID, or an empty string if none found.
+ * @throws If `url` length exceeds 1000 characters.
  *
  * @example
  * ```ts
@@ -32,6 +37,8 @@ export const dailyMotionUrlRegex =
  * ```
  */
 export const getDailyMotionIdFromUrl = (url: string): string => {
+  if (!url) return "";
+  assertUrlLength(url);
   return url.match(dailyMotionUrlRegex)?.[1] ?? "";
 };
 
@@ -43,14 +50,28 @@ export const getDailyMotionIdFromUrl = (url: string): string => {
  *
  * @example
  * ```ts
+ * console.log(getDailyMotionEmbedUrlFromId("x7znrd0"));
+ * // "https://www.dailymotion.com/embed/video/x7znrd0"
+ * ```
+ */
+export const getDailyMotionEmbedUrlFromId = (id: string): string => {
+  // Additional query parameters like `?autoplay=1` may be appended if desired.
+  return `https://www.dailymotion.com/embed/video/${id}`;
+};
+
+/**
+ * Alias for {@link getDailyMotionEmbedUrlFromId}.
+ *
+ * @deprecated Use `getDailyMotionEmbedUrlFromId` ({@link getDailyMotionEmbedUrlFromId}) instead; scheduled for removal in 1.0.0.
+ *
+ * @example
+ * ```ts
  * console.log(getDailyMotionEmbedFromId("x7znrd0"));
  * // "https://www.dailymotion.com/embed/video/x7znrd0"
  * ```
  */
-export const getDailyMotionEmbedFromId = (id: string): string => {
-  // Additional query parameters like `?autoplay=1` may be appended if desired.
-  return `https://www.dailymotion.com/embed/video/${id}`;
-};
+export const getDailyMotionEmbedFromId = (id: string): string =>
+  getDailyMotionEmbedUrlFromId(id);
 
 /**
  * A provider implementation for detecting and building embed URLs for DailyMotion videos.
@@ -67,6 +88,7 @@ export const DailyMotionProvider: EmbedProvider = {
    * @returns `true` if the URL belongs to DailyMotion, otherwise `false`.
    */
   canParseUrl(url: string): boolean {
+    if (!url || !isWithinUrlLength(url)) return false;
     return dailyMotionUrlRegex.test(url);
   },
 
@@ -77,7 +99,7 @@ export const DailyMotionProvider: EmbedProvider = {
    * @returns A fully embeddable iframe URL for DailyMotion.
    */
   getEmbedUrlFromId(id: string): string {
-    return getDailyMotionEmbedFromId(id);
+    return getDailyMotionEmbedUrlFromId(id);
   },
 
   /**

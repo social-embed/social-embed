@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isValidUrl } from "./providers/generic"; // or wherever
-import { convertUrlToEmbedUrl } from "./utils";
+import { defaultRegistry } from "./registry";
+import { convertUrlToEmbedUrl, matcher } from "./utils";
 
 describe("utils test", () => {
   it("should convert recognized URLs", () => {
@@ -31,5 +32,31 @@ describe("utils test", () => {
 
   it("should accept http: URLs", () => {
     expect(isValidUrl("http://example.com")).toBe(true);
+  });
+
+  it("returns empty string when a provider extracts an empty id", () => {
+    const name = "EmptyIdTestProvider";
+    defaultRegistry.register({
+      canParseUrl: (url) => url.startsWith("https://empty-id.test/"),
+      getEmbedUrlFromId: (id) => `https://empty-id.test/embed/${id}`,
+      getIdFromUrl: () => "",
+      name,
+    });
+    try {
+      expect(convertUrlToEmbedUrl("https://empty-id.test/video")).toBe("");
+    } finally {
+      defaultRegistry.unregister(name);
+    }
+    expect(defaultRegistry.getProviderByName(name)).toBeUndefined();
+  });
+
+  it("matcher rejects non-strings, enforces length limit, and matches strings/RegExp", () => {
+    expect(matcher("abc")("xxabcyy")).toBe(true);
+    expect(matcher(/abc/)("xxabcyy")).toBe(true);
+    expect(matcher("abc")(123 as unknown as string)).toBe(false);
+    expect(matcher(/abc/)({ toString: () => "abc" } as unknown as string)).toBe(
+      false,
+    );
+    expect(() => matcher("abc")("a".repeat(1001))).toThrow("URL too long");
   });
 });

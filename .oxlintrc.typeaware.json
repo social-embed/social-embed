@@ -80,6 +80,14 @@
     "typescript/no-deprecated": "warn"
   },
 
+  "overrides": [
+    {
+      // Covers the deprecated getDailyMotionEmbedFromId alias until 1.0.0.
+      "files": ["packages/lib/test/index.test.ts"],
+      "rules": { "typescript/no-deprecated": "off" }
+    }
+  ],
+
   // NOT inherited via `extends` -- copied VERBATIM from .oxlintrc.json.
   // Keep the two lists identical.
   "ignorePatterns": [

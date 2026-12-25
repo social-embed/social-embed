@@ -140,14 +140,14 @@ const embedUrl = getSpotifyEmbedUrlFromIdAndType(id, type);
 
 ```ts
 import {
-  getDailyMotionEmbedFromId,
+  getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
 } from "@social-embed/lib";
 
 const dmId = getDailyMotionIdFromUrl("dailymotion.com/video/x7znrd0");
 // "x7znrd0"
 
-const embedUrl = getDailyMotionEmbedFromId(dmId);
+const embedUrl = getDailyMotionEmbedUrlFromId(dmId);
 // "https://www.dailymotion.com/embed/video/x7znrd0"
 ```
 

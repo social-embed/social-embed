@@ -9,6 +9,17 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+### Enhancements
+
+- **Custom providers**: Export `defaultRegistry` from `@social-embed/wc` so custom providers registered on it render directly in `<o-embed>` with `allowfullscreen` and without the generic sandbox, even when using the prebuilt bundle; empty, throwing, or unsafe embed URLs fall back cleanly ([#100](https://github.com/social-embed/social-embed/pull/100)).
+
+### Bug fixes
+
+- **Spotify default size**: Spotify embeds now render at their intended `100%` × `352` dimensions instead of `560` × `315` ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **DailyMotion fullscreen and picture-in-picture**: Restore `fullscreen` and `picture-in-picture` permissions on DailyMotion iframes ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **Duplicate imports**: Importing `@social-embed/wc` or loading the bundle more than once no longer throws a custom-element registration error ([#100](https://github.com/social-embed/social-embed/pull/100)).
+- **Packaging and types**: Ship only built outputs in the npm tarball and add TypeScript declarations to `exports["."]` so `node16`, `nodenext`, and `bundler` consumers resolve `<o-embed>` types cleanly ([#100](https://github.com/social-embed/social-embed/pull/100)).
+
 ## 0.1.0-next.17 (2026-12-19)
 
 ### Enhancements

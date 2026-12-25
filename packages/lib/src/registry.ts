@@ -1,4 +1,11 @@
-import type { EmbedProvider } from "./provider";
+import type { EmbedProvider } from "./provider.js";
+import { DailyMotionProvider } from "./providers/dailymotion.js";
+import { EdPuzzleProvider } from "./providers/edpuzzle.js";
+import { LoomProvider } from "./providers/loom.js";
+import { SpotifyProvider } from "./providers/spotify.js";
+import { VimeoProvider } from "./providers/vimeo.js";
+import { WistiaProvider } from "./providers/wistia.js";
+import { YouTubeProvider } from "./providers/youtube.js";
 
 /**
  * Registry class for managing a collection of {@link EmbedProvider} instances.
@@ -38,6 +45,16 @@ export class EmbedProviderRegistry {
   }
 
   /**
+   * Removes a registered provider by name.
+   *
+   * @param name - A provider’s `name` property.
+   * @returns `true` if a provider was removed, or `false` if none matched.
+   */
+  unregister(name: string): boolean {
+    return this.providers.delete(name);
+  }
+
+  /**
    * Lists all registered providers.
    *
    * @returns An array of all currently registered {@link EmbedProvider} instances.
@@ -70,4 +87,25 @@ export class EmbedProviderRegistry {
     }
     return undefined;
   }
+}
+
+/**
+ * Built-in providers registered in {@link defaultRegistry}.
+ */
+export const defaultProviders: EmbedProvider[] = [
+  DailyMotionProvider,
+  EdPuzzleProvider,
+  LoomProvider,
+  SpotifyProvider,
+  VimeoProvider,
+  WistiaProvider,
+  YouTubeProvider,
+];
+
+/**
+ * Create a default registry and register all built-in providers.
+ */
+export const defaultRegistry = new EmbedProviderRegistry();
+for (const provider of defaultProviders) {
+  defaultRegistry.register(provider);
 }

@@ -1,6 +1,10 @@
 {
   "compilerOptions": {
-    "composite": false
+    "composite": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "stripInternal": true
   },
+  "exclude": ["test/**", "src/**/*.test.ts", "src/**/*.test-d.ts"],
   "extends": "./tsconfig.json"
 }

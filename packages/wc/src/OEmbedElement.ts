@@ -6,7 +6,8 @@
  */
 
 import {
-  getDailyMotionEmbedFromId,
+  defaultRegistry,
+  getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
   getEdPuzzleIdFromUrl,
@@ -24,10 +25,13 @@ import {
   getYouTubeIdFromUrl,
   isValidUrl,
   isYouTubeShortsUrl,
+  resolveProviderEmbedUrl,
   YOUTUBE_SHORTS_DIMENSIONS,
 } from "@social-embed/lib";
 import { html, LitElement, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
+
+export { defaultRegistry };
 
 /**
  * Represents dimension properties (width, height) as well as their unit-infused variations.
@@ -182,7 +186,8 @@ export class OEmbedElement extends LitElement {
    * @returns A lit template containing the correct `<iframe>` or an error message.
    */
   public render(): TemplateResult {
-    this.provider = getProviderFromUrl(this.url);
+    const resolvedProvider = getProviderFromUrl(this.url);
+    this.provider = resolvedProvider;
 
     // Return early if no URL was provided at all
     if (!this.url || this.url === "") {
@@ -192,13 +197,13 @@ export class OEmbedElement extends LitElement {
     let embedResult: TemplateResult;
 
     // If no recognized provider, fallback to a generic iframe or error message
-    if (!this.provider) {
+    if (!resolvedProvider) {
       embedResult = isValidUrl(this.url)
         ? this.renderIframe() // fallback if the URL is syntactically valid
         : html`No provider found for ${this.url}`;
     } else {
       // Switch on provider.name to call the appropriate embed rendering method
-      switch (this.provider.name) {
+      switch (resolvedProvider.name) {
         case "YouTube":
           embedResult = this.renderYouTube();
           break;
@@ -220,11 +225,31 @@ export class OEmbedElement extends LitElement {
         case "Loom":
           embedResult = this.renderLoom();
           break;
-        default:
-          embedResult = isValidUrl(this.url)
-            ? this.renderIframe()
-            : html`No provider found for ${this.url}`;
+        default: {
+          let embedUrl = "";
+          try {
+            embedUrl = resolveProviderEmbedUrl(resolvedProvider, this.url);
+          } catch {
+            embedUrl = "";
+          }
+          if (embedUrl && isValidUrl(embedUrl)) {
+            const { width, height } = this.getDefaultDimensions(this.provider);
+            embedResult = html`
+              <iframe
+                width="${width}"
+                height="${height}"
+                src="${embedUrl}"
+                title="${this.getIframeTitle()}"
+                frameborder=${ifDefined(this.frameborder)}
+                allowfullscreen=${ifDefined(this.shouldAllowFullscreen())}
+              ></iframe>
+              <slot></slot>
+            `;
+          } else {
+            embedResult = html`No provider found for ${this.url}`;
+          }
           break;
+        }
       }
     }
 
@@ -260,16 +285,17 @@ export class OEmbedElement extends LitElement {
   public renderSpotify(): TemplateResult {
     const [spotifyId, spotifyType] = getSpotifyIdAndTypeFromUrl(this.url);
     const url = getSpotifyEmbedUrlFromIdAndType(spotifyId, spotifyType);
+    const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
       <iframe
         src="${url}"
         title="${this.getIframeTitle()}"
-        width="${this.width}"
+        width="${width}"
         frameborder=${ifDefined(
           this.frameborder ? this.frameborder : undefined,
         )}
-        height="${this.height}"
+        height="${height}"
         allowtransparency="true"
         allow="encrypted-media"
       ></iframe>
@@ -366,13 +392,12 @@ export class OEmbedElement extends LitElement {
     if (!dailyMotionId) {
       return html`Could not find dailyMotionId in ${this.url}`;
     }
-    const url = getDailyMotionEmbedFromId(dailyMotionId);
+    const url = getDailyMotionEmbedUrlFromId(dailyMotionId);
 
     const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
       <iframe
-        allow="autoplay"
         width="${width}"
         height="${height}"
         src="${url}"
@@ -699,7 +724,9 @@ export class OEmbedElement extends LitElement {
 }
 
 // Register the custom element (decorator-free for CDN compatibility)
-customElements.define("o-embed", OEmbedElement);
+if (!customElements.get("o-embed")) {
+  customElements.define("o-embed", OEmbedElement);
+}
 
 declare global {
   interface HTMLElementTagNameMap {

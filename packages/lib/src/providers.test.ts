@@ -1,16 +1,30 @@
 import { describe, expect, it } from "vitest";
 // Import the providers under test
-import { EdPuzzleProvider } from "./providers/edpuzzle";
-import { LoomProvider } from "./providers/loom";
-import { SpotifyProvider } from "./providers/spotify";
-import { VimeoProvider } from "./providers/vimeo";
-import { WistiaProvider } from "./providers/wistia";
 import {
+  DailyMotionProvider,
+  getDailyMotionIdFromUrl,
+} from "./providers/dailymotion";
+import { EdPuzzleProvider, getEdPuzzleIdFromUrl } from "./providers/edpuzzle";
+import { getLoomIdFromUrl, LoomProvider } from "./providers/loom";
+import {
+  getSpotifyIdAndTypeFromUrl,
+  SpotifyProvider,
+} from "./providers/spotify";
+import {
+  getVimeoHashFromUrl,
+  getVimeoIdFromUrl,
+  VimeoProvider,
+} from "./providers/vimeo";
+import { getWistiaIdFromUrl, WistiaProvider } from "./providers/wistia";
+import {
+  getYouTubeEmbedUrlFromId,
+  getYouTubeIdFromUrl,
   isYouTubeShortsUrl,
   YOUTUBE_SHORTS_DIMENSIONS,
   YouTubeProvider,
 } from "./providers/youtube";
 import { EmbedProviderRegistry } from "./registry";
+import { convertUrlToEmbedUrl, getProviderFromUrl } from "./utils";
 
 describe("EdPuzzleProvider", () => {
   it("should detect and parse EdPuzzle URLs", () => {
@@ -31,6 +45,45 @@ describe("EdPuzzleProvider", () => {
     expect(embedUrl).toBe(
       "https://edpuzzle.com/embed/media/606b413369971e424ec6021e",
     );
+  });
+
+  it.each([
+    "https://edpuzzle.com/media/606b413369971e424ec6021e",
+    "https://www.edpuzzle.com/media/606b413369971e424ec6021e",
+    "http://edpuzzle.com/media/606b413369971e424ec6021e",
+    "//edpuzzle.com/media/606b413369971e424ec6021e",
+    "edpuzzle.com/media/606b413369971e424ec6021e",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e/",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e?ref=share#t=10",
+    "https://WWW.EDPUZZLE.COM/media/606b413369971e424ec6021e",
+    "https://edpuzzle.com/embed/media/606b413369971e424ec6021e",
+  ])("should read the media ID from %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(EdPuzzleProvider);
+
+    const provider = registry.findProviderByUrl(url);
+    expect(provider?.name).toBe("EdPuzzle");
+    expect(provider?.getIdFromUrl(url)).toBe("606b413369971e424ec6021e");
+  });
+
+  it.each([
+    "https://edpuzzleXcom=media/123",
+    "https://edpuzzleXcom/media/123",
+    "https://edpuzzle.com=media/123",
+    "https://eviledpuzzle.com/media/123",
+    "https://edpuzzle.com.evil.test/media/123",
+    "https://edpuzzle.com@evil.test/media/123",
+    "https://example.com/?q=https://edpuzzle.com/media/606b413369971e424ec6021e",
+    "ftp://edpuzzle.com/media/123",
+    "http:edpuzzle.com/media/123",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e/extra",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e?a=1 foo",
+    "https://edpuzzle.com/media/606b413369971e424ec6021e#frag\u00a0",
+  ])("should not match the invalid or look-alike URL %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(EdPuzzleProvider);
+
+    expect(registry.findProviderByUrl(url)).toBeUndefined();
   });
 
   it("should return undefined for non-EdPuzzle links", () => {
@@ -65,6 +118,47 @@ describe("LoomProvider", () => {
     expect(embedUrl).toBe(
       "https://www.loom.com/embed/e883f70b219a49f6ba7fbeac71a72604",
     );
+  });
+
+  it.each([
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+    "https://loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+    "http://loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+    "//www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+    "loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604/",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604?sid=1#t=5",
+    "https://WWW.LOOM.COM/share/e883f70b219a49f6ba7fbeac71a72604",
+    "https://www.loom.com/embed/e883f70b219a49f6ba7fbeac71a72604",
+  ])("should read the video ID from %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(LoomProvider);
+
+    const provider = registry.findProviderByUrl(url);
+    expect(provider?.name).toBe("Loom");
+    expect(provider?.getIdFromUrl(url)).toBe(
+      "e883f70b219a49f6ba7fbeac71a72604",
+    );
+  });
+
+  it.each([
+    "https://loomXcom=share/123",
+    "https://loomXcom/share/123",
+    "https://loom.com=share/123",
+    "https://evilloom.com/share/123",
+    "https://loom.com.evil.test/share/123",
+    "https://loom.com@evil.test/share/123",
+    "https://example.com/?q=https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604",
+    "ftp://www.loom.com/share/123",
+    "http:loom.com/share/123",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604/extra",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604?a=1 foo",
+    "https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604#frag\u00a0",
+  ])("should not match the invalid or look-alike URL %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(LoomProvider);
+
+    expect(registry.findProviderByUrl(url)).toBeUndefined();
   });
 
   it("should return undefined for non-Loom links", () => {
@@ -286,9 +380,68 @@ describe("VimeoProvider", () => {
       "123456789",
       "0a1b2c3d4e",
     ]);
+    expect(
+      VimeoProvider.getIdFromUrl("https://vimeo.com/123456789/0a1b2c3d4e"),
+    ).toEqual(["123456789", "0a1b2c3d4e"]);
+    expect(
+      VimeoProvider.getIdFromUrl("https://vimeo.com/123456789/123456789a"),
+    ).toEqual(["123456789", "123456789a"]);
+    expect(
+      VimeoProvider.getIdFromUrl(
+        "https://vimeo.com/123456789/0a1b2c3d4e?ref=123456789",
+      ),
+    ).toEqual(["123456789", "0a1b2c3d4e"]);
     expect(VimeoProvider.getEmbedUrlFromId("123456789", "0a1b2c3d4e")).toBe(
       "https://player.vimeo.com/video/123456789?h=0a1b2c3d4e",
     );
+  });
+
+  it.each([
+    "https://vimeo.com/134668506",
+    "https://www.vimeo.com/134668506",
+    "http://vimeo.com/134668506",
+    "//vimeo.com/134668506",
+    "vimeo.com/134668506",
+    "https://vimeo.com/134668506/",
+    "https://vimeo.com/134668506?share=copy#t=10",
+    "https://VIMEO.COM/134668506",
+    "https://vimeo.com/channels/staffpicks/134668506",
+    "https://vimeo.com/channels/my-channel/134668506",
+    "https://vimeo.com/groups/shortfilms/videos/134668506",
+    "https://player.vimeo.com/video/134668506",
+    "https://player.vimeo.com/video/134668506?h=0a1b2c3d4e",
+  ])("should read the video ID from %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(VimeoProvider);
+
+    const provider = registry.findProviderByUrl(url);
+    expect(provider?.name).toBe("Vimeo");
+    const rawId = provider?.getIdFromUrl(url);
+    expect(Array.isArray(rawId) ? rawId[0] : rawId).toBe("134668506");
+  });
+
+  it.each([
+    "https://example.com/?q=https://vimeo.com/134668506",
+    "https://evilvimeo.com/134668506",
+    "https://vimeo.com.evil.test/134668506",
+    "https://vimeo.com@evil.test/134668506",
+    "https://vimeoXcom/134668506",
+    "https://vimeo.example.com/123456789/0a1b2c3d4e",
+    "ftp://vimeo.com/134668506",
+    "http:vimeo.com/134668506",
+    "https://vimeo.com/1346685060a1b2c3d4e",
+    "https://vimeo.com/123456789\u00a0",
+    "https://vimeo.com/123456789/0a1b2c3d4e\u00a0",
+    "https://vimeo.com/134668506/foo bar",
+    "https://vimeo.com/134668506?a=1\nevil",
+    "https://vimeo.com/134668506\r",
+    "https://vimeo.com/groups/foo?x=/videos/134668506",
+    "https://vimeo.com/groups/foo#x/videos/134668506",
+  ])("should not match the invalid or look-alike URL %s", (url) => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(VimeoProvider);
+
+    expect(registry.findProviderByUrl(url)).toBeUndefined();
   });
 
   it("should return undefined for non-Vimeo links", () => {
@@ -551,5 +704,102 @@ describe("YouTubeProvider", () => {
         YOUTUBE_SHORTS_DIMENSIONS.width / YOUTUBE_SHORTS_DIMENSIONS.height;
       expect(aspectRatio).toBeCloseTo(9 / 16, 1);
     });
+  });
+
+  describe("getYouTubeEmbedUrlFromId", () => {
+    it("returns empty string for empty or undefined input", () => {
+      expect(getYouTubeEmbedUrlFromId("")).toBe("");
+      expect(
+        (getYouTubeEmbedUrlFromId as (id?: string) => string)(undefined),
+      ).toBe("");
+    });
+  });
+});
+
+describe("URL length limit", () => {
+  const padding = `?p=${"a".repeat(1000)}`;
+
+  it.each([
+    {
+      extractId: getDailyMotionIdFromUrl,
+      name: "DailyMotion",
+      provider: DailyMotionProvider,
+      url: `https://www.dailymotion.com/video/x7znrd0${padding}`,
+    },
+    {
+      extractId: getEdPuzzleIdFromUrl,
+      name: "EdPuzzle",
+      provider: EdPuzzleProvider,
+      url: `https://edpuzzle.com/media/606b413369971e424ec6021e${padding}`,
+    },
+    {
+      extractId: getLoomIdFromUrl,
+      name: "Loom",
+      provider: LoomProvider,
+      url: `https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604${padding}`,
+    },
+    {
+      extractId: getSpotifyIdAndTypeFromUrl,
+      name: "Spotify",
+      provider: SpotifyProvider,
+      url: `https://open.spotify.com/track/1w4etUoKfql47wtTFq031f${padding}`,
+    },
+    {
+      extractId: getVimeoIdFromUrl,
+      name: "Vimeo",
+      provider: VimeoProvider,
+      url: `https://vimeo.com/134668506${padding}`,
+    },
+    {
+      extractId: getWistiaIdFromUrl,
+      name: "Wistia",
+      provider: WistiaProvider,
+      url: `https://support.wistia.com/medias/26sk4lmiix${padding}`,
+    },
+    {
+      extractId: getYouTubeIdFromUrl,
+      name: "YouTube",
+      provider: YouTubeProvider,
+      url: `https://www.youtube.com/watch?v=9bZkp7q19f0&p=${"a".repeat(1000)}`,
+    },
+  ])(
+    "handles >1000-char URL consistently for $name",
+    ({ extractId, provider, url }) => {
+      expect(url.length).toBeGreaterThan(1000);
+      expect(provider.canParseUrl(url)).toBe(false);
+      expect(getProviderFromUrl(url)).toBeUndefined();
+      expect(convertUrlToEmbedUrl(url)).toBe("");
+      expect(() => extractId(url)).toThrow("URL too long");
+    },
+  );
+
+  it("handles >1000-char URLs in Vimeo hash and YouTube Shorts helpers", () => {
+    const longVimeo = `https://vimeo.com/123456789/0a1b2c3d4e${padding}`;
+    const longShorts = `https://www.youtube.com/shorts/eWasNsSa42s${padding}`;
+    expect(() => getVimeoHashFromUrl(longVimeo)).toThrow("URL too long");
+    expect(isYouTubeShortsUrl(longShorts)).toBe(false);
+  });
+
+  it("enforces exact 1000 vs 1001 character boundary and rejects non-strings", () => {
+    const base = "https://vimeo.com/134668506?p=";
+    const exact1000 = base + "a".repeat(1000 - base.length);
+    const over1001 = base + "a".repeat(1001 - base.length);
+    expect(exact1000.length).toBe(1000);
+    expect(over1001.length).toBe(1001);
+    expect(VimeoProvider.canParseUrl(exact1000)).toBe(true);
+    expect(getVimeoIdFromUrl(exact1000)).toBe("134668506");
+    expect(VimeoProvider.canParseUrl(over1001)).toBe(false);
+    expect(() => getVimeoIdFromUrl(over1001)).toThrow("URL too long");
+
+    const spoofedObject = {
+      length: 0,
+      toString: () => `https://vimeo.com/123456789${" ".repeat(2000)}`,
+    };
+    expect(VimeoProvider.canParseUrl(spoofedObject as unknown as string)).toBe(
+      false,
+    );
+    expect(() => getVimeoIdFromUrl(spoofedObject as unknown as string)).toThrow(
+      TypeError,
+    );
   });
 });

@@ -5,15 +5,18 @@ import apiModel from "../data/api-model.json";
 import { tokenizeType } from "./api-type-tokens";
 
 describe("api-model.json", () => {
-  it("contains all 41 @social-embed/lib exports with non-empty TSDoc summaries", () => {
-    expect(apiModel.lib.exports).toHaveLength(41);
+  it("contains all 44 @social-embed/lib exports with non-empty TSDoc summaries", () => {
+    expect(apiModel.lib.exports).toHaveLength(44);
     const names = apiModel.lib.exports.map((e) => e.name);
     expect(names).toContain("convertUrlToEmbedUrl");
+    expect(names).toContain("resolveProviderEmbedUrl");
     expect(names).toContain("getProviderFromUrl");
     expect(names).toContain("EmbedProvider");
     expect(names).toContain("EmbedProviderRegistry");
     expect(names).toContain("isValidUrl");
     expect(names).toContain("defaultProviders");
+    expect(names).toContain("SpotifyType");
+    expect(names).toContain("getDailyMotionEmbedUrlFromId");
     expect(apiModel.lib.exports.filter((e) => !e.summary)).toEqual([]);
 
     const convert = apiModel.lib.exports.find(

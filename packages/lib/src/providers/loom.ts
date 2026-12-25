@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider.js";
 
 /**
  * Detecting and parsing for Loom URLs.
@@ -31,7 +35,7 @@ import type { EmbedProvider } from "../provider";
  * This pattern allows for:
  * - Optional protocol (e.g. `https://`)
  * - Optional `www.`
- * - `loom.com/share/`
+ * - `loom.com/share/` or `loom.com/embed/`
  * - A capture group of letters, digits, dashes, or underscores.
  *
  * @example
@@ -39,10 +43,11 @@ import type { EmbedProvider } from "../provider";
  * // Matches:
  * //   https://loom.com/share/e883f70b219a49f6ba7fbeac71a72604
  * //   https://www.loom.com/share/e883f70b219a49f6ba7fbeac71a72604
+ * //   https://www.loom.com/embed/e883f70b219a49f6ba7fbeac71a72604
  * ```
  */
 export const loomUrlRegex =
-  /^(?:(?:https?):)?(?:\/\/)?(?:www\.)?loom.com[=/]share\/([-\w]+)/;
+  /^(?:https?:\/\/|\/\/)?(?:www\.)?loom\.com\/(?:share|embed)\/([-\w]+)\/?(?:[?#]\S*)?$/i;
 
 /**
  * Returns the Loom video ID from a shared link.
@@ -59,9 +64,7 @@ export const loomUrlRegex =
  */
 export const getLoomIdFromUrl = (url: string | undefined): string => {
   if (url) {
-    if (url.length > 1000) {
-      throw new Error("URL too long");
-    }
+    assertUrlLength(url);
     return url.match(loomUrlRegex)?.[1] ?? "";
   }
   return "";
@@ -93,6 +96,7 @@ export const LoomProvider: EmbedProvider = {
    * @returns `true` if Loom recognized; otherwise `false`.
    */
   canParseUrl(url: string): boolean {
+    if (!url || !isWithinUrlLength(url)) return false;
     return loomUrlRegex.test(url);
   },
 

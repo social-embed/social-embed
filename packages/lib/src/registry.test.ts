@@ -82,4 +82,17 @@ describe("EmbedProviderRegistry", () => {
     const embedUrl = foundByUrl?.getEmbedUrlFromId("xyz123");
     expect(embedUrl).toBe("https://mycustom.example.com/embed/xyz123");
   });
+
+  it("should unregister a registered provider by name", () => {
+    const registry = new EmbedProviderRegistry();
+    registry.register(YouTubeProvider);
+
+    expect(registry.unregister("YouTube")).toBe(true);
+    expect(registry.getProviderByName("YouTube")).toBeUndefined();
+    expect(
+      registry.findProviderByUrl("https://www.youtube.com/watch?v=FTQbiNvZqaY"),
+    ).toBeUndefined();
+    expect(registry.unregister("YouTube")).toBe(false);
+    expect(registry.unregister("Missing")).toBe(false);
+  });
 });

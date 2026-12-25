@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider.js";
 
 /**
  * Regex matcher for YouTube URLs.
@@ -33,7 +37,7 @@ export const youTubeShortsRegex = /youtube\.com\/shorts\//i;
  * ```
  */
 export const isYouTubeShortsUrl = (url: string | undefined): boolean => {
-  if (!url) return false;
+  if (!url || !isWithinUrlLength(url)) return false;
   return youTubeShortsRegex.test(url);
 };
 
@@ -54,6 +58,7 @@ export const YOUTUBE_SHORTS_DIMENSIONS = {
  *
  * @param url - The string potentially representing a YouTube link (can be `undefined`).
  * @returns The extracted video ID, or an empty string if no match is found.
+ * @throws If `url` length exceeds 1000 characters.
  *
  * @example
  * ```ts
@@ -72,6 +77,7 @@ export const YOUTUBE_SHORTS_DIMENSIONS = {
  */
 export const getYouTubeIdFromUrl = (url: string | undefined): string => {
   if (url) {
+    assertUrlLength(url);
     // credit: https://stackoverflow.com/a/42442074
     return url.match(youTubeUrlRegex)?.[1] ?? "";
   }
@@ -82,7 +88,7 @@ export const getYouTubeIdFromUrl = (url: string | undefined): string => {
  * Constructs a YouTube embed URL from a 11-character video ID.
  *
  * @param id - The YouTube video ID.
- * @returns An embeddable URL in the form `https://www.youtube.com/embed/<id>`.
+ * @returns An embeddable URL in the form `https://www.youtube.com/embed/<id>`, or an empty string if `id` is empty.
  *
  * @example
  * ```ts
@@ -90,8 +96,8 @@ export const getYouTubeIdFromUrl = (url: string | undefined): string => {
  * // "https://www.youtube.com/embed/FTQbiNvZqaY"
  * ```
  */
-export const getYouTubeEmbedUrlFromId = (id: string | undefined): string => {
-  return `https://www.youtube.com/embed/${id}`;
+export const getYouTubeEmbedUrlFromId = (id: string): string => {
+  return id ? `https://www.youtube.com/embed/${id}` : "";
 };
 
 /**
@@ -110,6 +116,7 @@ export const YouTubeProvider: EmbedProvider = {
    * @returns `true` if the URL matches YouTube patterns; otherwise `false`.
    */
   canParseUrl(url: string) {
+    if (!url || !isWithinUrlLength(url)) return false;
     return youTubeUrlRegex.test(url);
   },
 

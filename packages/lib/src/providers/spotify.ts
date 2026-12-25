@@ -1,4 +1,8 @@
-import type { EmbedProvider } from "../provider";
+import {
+  assertUrlLength,
+  type EmbedProvider,
+  isWithinUrlLength,
+} from "../provider.js";
 
 /**
  * A list of supported Spotify content types recognized by the library:
@@ -21,7 +25,10 @@ export const SPOTIFY_TYPES = [
   "episode",
 ] as const;
 
-type SpotifyType = (typeof SPOTIFY_TYPES)[number];
+/**
+ * Supported Spotify content types derived from {@link SPOTIFY_TYPES}.
+ */
+export type SpotifyType = (typeof SPOTIFY_TYPES)[number];
 
 /**
  * A regex that matches open or embed-style Spotify URLs.
@@ -72,6 +79,7 @@ export const spotifySymbolRegex = new RegExp(
  *
  * @param url - A Spotify web URL or `spotify:` URI.
  * @returns A tuple `[id, type]`, where `id` is the 22-char ID and `type` is one of `track`, `album`, `playlist`, `artist`, `show`, or `episode`.
+ * @throws If `url` length exceeds 1000 characters.
  * @example
  * ```ts
  * // For "https://open.spotify.com/track/1w4etUoKfql47wtTFq031f"
@@ -84,7 +92,13 @@ export const spotifySymbolRegex = new RegExp(
  * @remarks
  * Returns `["", ""]` if there's no valid match.
  */
-export function getSpotifyIdAndTypeFromUrl(url: string): [string, string] {
+export function getSpotifyIdAndTypeFromUrl(
+  url: string,
+): [string, SpotifyType | ""] {
+  if (!url) {
+    return ["", ""];
+  }
+  assertUrlLength(url);
   // Attempt to match both open URLs and spotify: URIs
   const match = url.match(spotifyUrlRegex) || url.match(spotifySymbolRegex);
   if (!match) {
@@ -94,7 +108,7 @@ export function getSpotifyIdAndTypeFromUrl(url: string): [string, string] {
 
   // match[1] => type (track/album/playlist/artist/show/episode)
   // match[2] => the 22-char ID
-  const spotifyType = match[1] ?? "";
+  const spotifyType = (match[1] ?? "") as SpotifyType | "";
   const spotifyId = match[2] ?? "";
   return [spotifyId, spotifyType];
 }
@@ -148,6 +162,7 @@ export const SpotifyProvider: EmbedProvider = {
    * @returns `true` if the pattern matches, otherwise `false`.
    */
   canParseUrl(url: string): boolean {
+    if (!url || !isWithinUrlLength(url)) return false;
     return spotifyUrlRegex.test(url) || spotifySymbolRegex.test(url);
   },
 

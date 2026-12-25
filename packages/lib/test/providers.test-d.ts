@@ -81,13 +81,13 @@ describe("Provider Implementations Type Tests", () => {
     expectTypeOf(getSpotifyIdAndTypeFromUrl).parameters.toEqualTypeOf<
       [url: string]
     >();
-    expectTypeOf(getSpotifyIdAndTypeFromUrl).returns.toExtend<
-      [string, string] | []
+    expectTypeOf(getSpotifyIdAndTypeFromUrl).returns.toEqualTypeOf<
+      [string, SpotifyType | ""]
     >();
 
     expectTypeOf(getSpotifyEmbedUrlFromIdAndType).toBeFunction();
     expectTypeOf(getSpotifyEmbedUrlFromIdAndType).parameters.toEqualTypeOf<
-      [id: string, type: string]
+      [id: string, ...args: unknown[]]
     >();
     expectTypeOf(getSpotifyEmbedUrlFromIdAndType).returns.toBeString();
   });
@@ -99,4 +99,5 @@ import {
   getSpotifyIdAndTypeFromUrl,
   getYouTubeEmbedUrlFromId,
   getYouTubeIdFromUrl,
+  type SpotifyType,
 } from "../src";
