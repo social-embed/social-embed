@@ -290,6 +290,17 @@ function mountLexical(initialHtml: string): {
     dropIndicator.hidden = false;
   };
 
+  const resetEmbedHostState = (key: string) => {
+    const dom = instance.getElementByKey(key);
+    if (dom instanceof HTMLElement) {
+      if ("lock" in dom && typeof (dom as OEmbedElement).lock === "function") {
+        (dom as OEmbedElement).lock();
+      }
+      dom.draggable = true;
+      dom.removeAttribute("data-interactive");
+    }
+  };
+
   const onDropCapture = (event: DragEvent) => {
     const sourceKey =
       dragSourceKey ?? event.dataTransfer?.getData(EMBED_DRAG_MIME) ?? null;
@@ -300,22 +311,38 @@ function mountLexical(initialHtml: string): {
     clearDragState();
     if (!pos) return;
 
-    instance.update(() => {
-      const sourceNode = $getNodeByKey(sourceKey);
-      if (!$isOEmbedNode(sourceNode)) return;
-      const targetNode = $getNearestNodeFromDOMNode(pos.el);
-      if (!targetNode) return;
-      const topTarget = targetNode.getTopLevelElement();
-      if (!topTarget || topTarget.getKey() === sourceNode.getKey()) return;
-      if (pos.placeAfter) {
-        topTarget.insertAfter(sourceNode);
-      } else {
-        topTarget.insertBefore(sourceNode);
-      }
-      const sel = $createNodeSelection();
-      sel.add(sourceNode.getKey());
-      $setSelection(sel);
-    });
+    let moved = false;
+    instance.update(
+      () => {
+        const sourceNode = $getNodeByKey(sourceKey);
+        if (!$isOEmbedNode(sourceNode)) return;
+        const targetNode = $getNearestNodeFromDOMNode(pos.el);
+        if (!targetNode) return;
+        const topTarget = targetNode.getTopLevelElement();
+        if (!topTarget || topTarget.getKey() === sourceNode.getKey()) return;
+        if (
+          (pos.placeAfter &&
+            topTarget.getNextSibling()?.getKey() === sourceNode.getKey()) ||
+          (!pos.placeAfter &&
+            topTarget.getPreviousSibling()?.getKey() === sourceNode.getKey())
+        ) {
+          return;
+        }
+        resetEmbedHostState(sourceNode.getKey());
+        if (pos.placeAfter) {
+          topTarget.insertAfter(sourceNode);
+        } else {
+          topTarget.insertBefore(sourceNode);
+        }
+        const sel = $createNodeSelection();
+        sel.add(sourceNode.getKey());
+        $setSelection(sel);
+        moved = true;
+      },
+      { discrete: true },
+    );
+    if (!moved) return;
+    syncMoveButtons();
     setEmbedUiState("selected", "Embed moved.");
   };
 
@@ -327,8 +354,11 @@ function mountLexical(initialHtml: string): {
   // click handler does not clear NodeSelection and immediately re-lock on touch.
   const onClickCapture = (event: MouseEvent) => {
     const target = findEmbed(event, editorEl!);
-    const wasDragged = dragged || pointerTarget !== target;
-    const wasSelected = wasSelectedAtPointerDown;
+    const hadPointerDown = pointerTarget !== null;
+    const wasDragged = dragged || (hadPointerDown && pointerTarget !== target);
+    const wasSelected = hadPointerDown
+      ? wasSelectedAtPointerDown
+      : Boolean(target?.hasAttribute("data-selected"));
     pointerDownPos = null;
     pointerTarget = null;
     wasSelectedAtPointerDown = false;
@@ -432,23 +462,32 @@ function mountLexical(initialHtml: string): {
   };
 
   moveLexicalSelected = (direction: -1 | 1) => {
-    instance.update(() => {
-      const sel = $getSelection();
-      if (!$isNodeSelection(sel)) return;
-      const embed = sel.getNodes().find((n) => $isOEmbedNode(n));
-      if (!embed) return;
-      const sibling =
-        direction === -1 ? embed.getPreviousSibling() : embed.getNextSibling();
-      if (!sibling) return;
-      if (direction === -1) {
-        sibling.insertBefore(embed);
-      } else {
-        sibling.insertAfter(embed);
-      }
-      const nextSel = $createNodeSelection();
-      nextSel.add(embed.getKey());
-      $setSelection(nextSel);
-    });
+    let moved = false;
+    instance.update(
+      () => {
+        const sel = $getSelection();
+        if (!$isNodeSelection(sel)) return;
+        const embed = sel.getNodes().find((n) => $isOEmbedNode(n));
+        if (!embed) return;
+        const sibling =
+          direction === -1
+            ? embed.getPreviousSibling()
+            : embed.getNextSibling();
+        if (!sibling) return;
+        resetEmbedHostState(embed.getKey());
+        if (direction === -1) {
+          sibling.insertBefore(embed);
+        } else {
+          sibling.insertAfter(embed);
+        }
+        const nextSel = $createNodeSelection();
+        nextSel.add(embed.getKey());
+        $setSelection(nextSel);
+        moved = true;
+      },
+      { discrete: true },
+    );
+    if (!moved) return;
     editorEl!.focus();
     syncMoveButtons();
     setEmbedUiState(

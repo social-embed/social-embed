@@ -257,6 +257,79 @@ try {
     return html.indexOf("o-embed") < html.indexOf("Second paragraph");
   });
 
+  // Adjacent-sibling no-op drop (bottom half of previous paragraph) must not announce a move.
+  await page.evaluate(() => {
+    const status = document.getElementById("embed-status");
+    if (status) status.textContent = "sentinel";
+    const src = document.querySelector("o-embed");
+    const firstP = document.querySelector("#editor p");
+    const rect = firstP.getBoundingClientRect();
+    const dt = new DataTransfer();
+    src.dispatchEvent(
+      new DragEvent("dragstart", {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer: dt,
+      }),
+    );
+    firstP.dispatchEvent(
+      new DragEvent("drop", {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + 12,
+        clientY: rect.bottom - 2,
+        dataTransfer: dt,
+      }),
+    );
+    src.dispatchEvent(
+      new DragEvent("dragend", { bubbles: true, cancelable: true }),
+    );
+  });
+  assert.equal(await page.textContent("#embed-status"), "sentinel");
+
+  // Pointerless synthetic click 1 selects and click 2 unlocks; Alt+ArrowDown reparenting resets interactive flags.
+  await page.click("h1");
+  await page.evaluate(() => {
+    document.querySelector("o-embed")?.click();
+  });
+  await page.waitForFunction(() =>
+    document.querySelector("o-embed")?.hasAttribute("data-selected"),
+  );
+  assert.equal(
+    await page.evaluate(() =>
+      document.querySelector("o-embed")?.hasAttribute("data-interactive"),
+    ),
+    false,
+  );
+  await page.evaluate(() => {
+    document.querySelector("o-embed")?.click();
+  });
+  await page.waitForFunction(() =>
+    document.querySelector("o-embed")?.hasAttribute("data-interactive"),
+  );
+  await page.evaluate(() => {
+    document.getElementById("editor")?.focus();
+  });
+  await page.keyboard.press("Alt+ArrowDown");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  const afterReparent = await page.evaluate(() => {
+    const el = document.querySelector("o-embed");
+    return {
+      draggable: el?.draggable,
+      interactive: el?.hasAttribute("data-interactive"),
+    };
+  });
+  assert.equal(afterReparent.interactive, false);
+  assert.equal(afterReparent.draggable, true);
+  await page.keyboard.press("Alt+ArrowUp");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+
   // Serialized HTML must stay clean.
   const initialHtml = await page.textContent("#html-out");
   for (const forbidden of [
