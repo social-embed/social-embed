@@ -1,33 +1,37 @@
 /**
  * Vite plugin that builds and serves the CDN bundles on-demand.
  *
- * This plugin intercepts requests to /cdn/*.js and builds the bundles
- * in-memory using vite.build(). Results are cached and automatically
- * invalidated when source files change.
- *
- * Benefits:
- * - No predev step required
- * - Automatic rebuild on source changes
- * - In-memory caching (no disk I/O)
- * - Deduplicates concurrent build requests
+ * This plugin intercepts requests to /cdn/*.js during dev and emits both
+ * content-hashed (/cdn/o-embed.<hash>.js) and stable alias (/cdn/o-embed.js)
+ * bundles during production builds.
  */
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { resolve } from "node:path";
 import { build, type Connect, type Plugin } from "vite";
 
 const SOURCE_PATTERNS = [/packages\/lib\/src\//, /packages\/wc\/src\//];
+const VIRTUAL_ID = "virtual:local-cdn-urls";
+const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
 
 type BundleType = "lib" | "wc";
 
 interface BundleCache {
   code: string;
+  hash: string;
   map: string;
+}
+
+export function getHashedBundleName(baseName: string, code: string): string {
+  const hash = createHash("sha256").update(code).digest("hex").slice(0, 8);
+  return `${baseName}.${hash}.js`;
 }
 
 export function localCdnPlugin(): Plugin {
   const cache = new Map<BundleType, BundleCache>();
   const buildPromises = new Map<BundleType, Promise<void>>();
+  let isBuild = false;
 
   // Get the packages directory (site -> packages)
   const packagesDir = resolve(import.meta.dirname, "../..");
@@ -79,8 +83,13 @@ export function localCdnPlugin(): Plugin {
       if (Array.isArray(result)) {
         for (const output of result[0].output) {
           if (output.type === "chunk" && output.isEntry) {
+            const hash = createHash("sha256")
+              .update(output.code)
+              .digest("hex")
+              .slice(0, 8);
             cache.set(type, {
               code: output.code,
+              hash,
               map: output.map?.toString() ?? "",
             });
           }
@@ -97,7 +106,35 @@ export function localCdnPlugin(): Plugin {
     }
   }
 
+  async function ensureBuilt(
+    type: BundleType,
+    logger: {
+      info: (msg: string) => void;
+      error: (msg: string) => void;
+    },
+  ): Promise<BundleCache | undefined> {
+    if (!cache.has(type)) {
+      if (!buildPromises.has(type)) {
+        const promise = buildBundle(type, logger).finally(() => {
+          buildPromises.delete(type);
+        });
+        buildPromises.set(type, promise);
+      }
+      await buildPromises.get(type);
+    }
+    return cache.get(type);
+  }
+
+  const defaultLogger = {
+    error: (msg: string) => console.error(msg),
+    info: (msg: string) => console.log(msg),
+  };
+
   return {
+    configResolved(config) {
+      isBuild = config.command === "build";
+    },
+
     configureServer(server) {
       // Watch for source changes and invalidate cache
       server.watcher.on("change", (file) => {
@@ -116,8 +153,10 @@ export function localCdnPlugin(): Plugin {
         const url = req.url ?? "";
 
         // Match /cdn/lib.js, /cdn/lib.js.map, /cdn/o-embed.js, /cdn/o-embed.js.map
-        const libMatch = url.match(/^\/cdn\/lib\.js(\.map)?$/);
-        const wcMatch = url.match(/^\/cdn\/o-embed\.js(\.map)?$/);
+        const libMatch = url.match(/^\/cdn\/lib(?:\.[a-f0-9]+)?\.js(\.map)?$/);
+        const wcMatch = url.match(
+          /^\/cdn\/o-embed(?:\.[a-f0-9]+)?\.js(\.map)?$/,
+        );
 
         if (!libMatch && !wcMatch) {
           return next();
@@ -126,26 +165,15 @@ export function localCdnPlugin(): Plugin {
         const type: BundleType = libMatch ? "lib" : "wc";
         const isMap = !!(libMatch?.[1] || wcMatch?.[1]);
 
-        // Build if needed (with deduplication)
-        if (!cache.has(type)) {
-          if (!buildPromises.has(type)) {
-            const promise = buildBundle(type, server.config.logger).finally(
-              () => {
-                buildPromises.delete(type);
-              },
-            );
-            buildPromises.set(type, promise);
-          }
-          try {
-            await buildPromises.get(type);
-          } catch {
-            res.statusCode = 500;
-            res.end("Build failed");
-            return;
-          }
+        let bundleCache: BundleCache | undefined;
+        try {
+          bundleCache = await ensureBuilt(type, server.config.logger);
+        } catch {
+          res.statusCode = 500;
+          res.end("Build failed");
+          return;
         }
 
-        const bundleCache = cache.get(type);
         if (!bundleCache) {
           res.statusCode = 500;
           res.end("Build failed");
@@ -166,7 +194,26 @@ export function localCdnPlugin(): Plugin {
       });
     },
 
+    async load(id) {
+      if (id !== RESOLVED_VIRTUAL_ID) return null;
+      if (!isBuild) {
+        return `export const LOCAL_CDN_URLS = { lib: "/cdn/lib.js", wc: "/cdn/o-embed.js" };`;
+      }
+      const [libCache, wcCache] = await Promise.all([
+        ensureBuilt("lib", defaultLogger),
+        ensureBuilt("wc", defaultLogger),
+      ]);
+      const libFile = libCache ? `lib.${libCache.hash}.js` : "lib.js";
+      const wcFile = wcCache ? `o-embed.${wcCache.hash}.js` : "o-embed.js";
+      return `export const LOCAL_CDN_URLS = { lib: "/cdn/${libFile}", wc: "/cdn/${wcFile}" };`;
+    },
+
     name: "local-cdn",
+
+    resolveId(id) {
+      if (id === VIRTUAL_ID) return RESOLVED_VIRTUAL_ID;
+      return null;
+    },
 
     async writeBundle(options) {
       // Build CDN bundles for production
@@ -176,29 +223,30 @@ export function localCdnPlugin(): Plugin {
       // Ensure cdn directory exists
       await mkdir(cdnDir, { recursive: true });
 
-      // Build both bundles
-      const logger = {
-        error: (msg: string) => console.error(msg),
-        info: (msg: string) => console.log(msg),
-      };
-
-      await Promise.all([
-        buildBundle("lib", logger),
-        buildBundle("wc", logger),
+      const [libCache, wcCache] = await Promise.all([
+        ensureBuilt("lib", defaultLogger),
+        ensureBuilt("wc", defaultLogger),
       ]);
 
-      // Write to disk
-      const libCache = cache.get("lib");
-      const wcCache = cache.get("wc");
+      const writePair = async (base: string, entry: BundleCache) => {
+        const hashedFile = `${base}.${entry.hash}.js`;
+        const hashedMap = `${hashedFile}.map`;
+        const hashedCode = entry.code.replace(
+          new RegExp(`//# sourceMappingURL=${base}\\.js\\.map$`),
+          `//# sourceMappingURL=${hashedMap}`,
+        );
+        await writeFile(resolve(cdnDir, `${base}.js`), entry.code);
+        await writeFile(resolve(cdnDir, `${base}.js.map`), entry.map);
+        await writeFile(resolve(cdnDir, hashedFile), hashedCode);
+        await writeFile(resolve(cdnDir, hashedMap), entry.map);
+      };
 
       if (libCache) {
-        await writeFile(resolve(cdnDir, "lib.js"), libCache.code);
-        await writeFile(resolve(cdnDir, "lib.js.map"), libCache.map);
+        await writePair("lib", libCache);
       }
 
       if (wcCache) {
-        await writeFile(resolve(cdnDir, "o-embed.js"), wcCache.code);
-        await writeFile(resolve(cdnDir, "o-embed.js.map"), wcCache.map);
+        await writePair("o-embed", wcCache);
       }
     },
   };

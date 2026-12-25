@@ -2,6 +2,7 @@
  * CDN source configuration for the playground.
  * Supports local builds, major CDNs, and custom URLs.
  */
+import { LOCAL_CDN_URLS } from "virtual:local-cdn-urls";
 
 export type CdnSourceType =
   | "local"
@@ -51,23 +52,23 @@ export function getCdnUrls(source: CdnSource): { lib: string; wc: string } {
   switch (source.type) {
     case "local":
       return {
-        lib: "/cdn/lib.js",
-        wc: "/cdn/o-embed.js",
+        lib: LOCAL_CDN_URLS.lib,
+        wc: LOCAL_CDN_URLS.wc,
       };
     case "cdn-dev":
       return {
         lib: "https://cdn.social-embed.org/canary/master/latest/@social-embed/lib/dist/lib.js",
-        wc: "https://cdn.social-embed.org/canary/master/latest/@social-embed/wc/dist/OEmbedElement.js",
+        wc: "https://cdn.social-embed.org/canary/master/latest/@social-embed/wc/dist/OEmbedElement.standalone.js",
       };
     case "jsdelivr":
       return {
         lib: "https://cdn.jsdelivr.net/npm/@social-embed/lib/dist/lib.js",
-        wc: "https://cdn.jsdelivr.net/npm/@social-embed/wc/dist/OEmbedElement.js",
+        wc: "https://cdn.jsdelivr.net/npm/@social-embed/wc/dist/OEmbedElement.standalone.js",
       };
     case "unpkg":
       return {
         lib: "https://unpkg.com/@social-embed/lib/dist/lib.js",
-        wc: "https://unpkg.com/@social-embed/wc/dist/OEmbedElement.js",
+        wc: "https://unpkg.com/@social-embed/wc/dist/OEmbedElement.standalone.js",
       };
     case "esm-sh":
       return {

@@ -13,7 +13,22 @@ export default getViteConfig({
   oxc: {
     jsx: { runtime: "automatic" },
   },
-  plugins: [viteMdxMergeHeadings()],
+  plugins: [
+    viteMdxMergeHeadings(),
+    {
+      load(id) {
+        if (id === "\0virtual:local-cdn-urls") {
+          return `export const LOCAL_CDN_URLS = { lib: "/cdn/lib.js", wc: "/cdn/o-embed.js" };`;
+        }
+        return null;
+      },
+      name: "local-cdn-urls-stub",
+      resolveId(id) {
+        if (id === "virtual:local-cdn-urls") return "\0virtual:local-cdn-urls";
+        return null;
+      },
+    },
+  ],
   test: {
     // happy-dom provides DOM APIs for React component tests
     environment: "happy-dom",
