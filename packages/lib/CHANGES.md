@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.2.0-alpha.1 (2026-12-24)
+
 ### Breaking changes
 
 - **YouTube embed helper**: `getYouTubeEmbedUrlFromId()` now requires a non-empty ID and returns `""` for empty input instead of an invalid `/embed/undefined` URL ([#100](https://github.com/social-embed/social-embed/pull/100)).

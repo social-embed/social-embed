@@ -9,6 +9,8 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.2.0-alpha.1 (2026-12-24)
+
 ### Enhancements
 
 - **Custom providers**: Export `defaultRegistry` from `@social-embed/wc` so custom providers registered on it render directly in `<o-embed>` with `allowfullscreen` and without the generic sandbox, even when using the prebuilt bundle; empty, throwing, or unsafe embed URLs fall back cleanly ([#100](https://github.com/social-embed/social-embed/pull/100)).
