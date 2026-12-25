@@ -20,7 +20,7 @@ These additions are backward-compatible and require no changes for standard `<o-
 
 ### Pure ESM and Jest + `jsdom`
 
-`require("@social-embed/lib")` works natively on Node.js `>=22.12` via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require). In [Jest](https://jestjs.io/docs/ecmascript-modules) + [`jsdom`](https://github.com/jsdom/jsdom), flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including [`lit@3`](https://lit.dev/docs/)). Choose one of four tested setups (matching `examples/` in the repository; see [Jest](/wc/examples/jest/) and [Vitest](/wc/examples/vitest/) integrations):
+`require("@social-embed/lib")` works natively on Node.js `>=22.12` via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require). In [Jest](https://jestjs.io/docs/ecmascript-modules) + [`jsdom`](https://github.com/jsdom/jsdom), flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including [`lit@3`](https://lit.dev/docs/)). Choose one of four tested setups (matching [`examples/`](https://github.com/social-embed/social-embed/tree/master/examples) in the repository; see [Jest](/wc/examples/jest/) and [Vitest](/wc/examples/vitest/) integrations):
 
 1. **[Jest native ESM](https://jestjs.io/docs/ecmascript-modules)** ([`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules), `"type": "module"`):
 

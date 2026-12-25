@@ -1,7 +1,11 @@
 ---
 import { Code } from "astro-expressive-code/components";
 import MarkdownLayout from "../../layouts/MarkdownLayout.astro";
-import { type ExampleEntry, readExampleSource } from "../../lib/exampleCatalog";
+import {
+  type ExampleEntry,
+  githubSourceUrl,
+  readExampleSource,
+} from "../../lib/exampleCatalog";
 import Sidebar from "../docs/Sidebar.astro";
 import { LinkButton, TabItem, Tabs } from "../mdx";
 import RichInline from "./RichInline.astro";
@@ -54,7 +58,9 @@ const headings = [
     {example.sourceDirs.map((dir, index) => (
       <>
         {index > 0 && ", "}
-        <code>{dir}</code>
+        <a href={githubSourceUrl(dir)}>
+          <code>{dir}</code>
+        </a>
       </>
     ))}
     .

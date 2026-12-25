@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { REPO_URL } from "./seo";
 
 interface ExampleSourceFile {
   label: string;
@@ -51,6 +52,13 @@ function findExamplesRoot(): string {
 }
 
 const examplesRoot = findExamplesRoot();
+
+export function githubSourceUrl(repoPath: string): string {
+  const isDirectory = repoPath.endsWith("/");
+  const normalized = repoPath.replace(/^\/+/, "").replace(/\/+$/, "");
+  const kind = isDirectory ? "tree" : "blob";
+  return `${REPO_URL}/${kind}/master/${normalized}`;
+}
 
 export const EXAMPLE_CATALOG: ExampleEntry[] = [
   {
@@ -444,7 +452,10 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       [
         { code: "jsdom", href: "https://github.com/jsdom/jsdom" },
         " (",
-        { code: "examples/vitest-jsdom/" },
+        {
+          code: "examples/vitest-jsdom/",
+          href: githubSourceUrl("examples/vitest-jsdom/"),
+        },
         "): fast unit tests using ",
         {
           code: 'environment: "jsdom"',
@@ -460,7 +471,10 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       [
         { code: "happy-dom", href: "https://github.com/capricorn86/happy-dom" },
         " (",
-        { code: "examples/vitest-happy-dom/" },
+        {
+          code: "examples/vitest-happy-dom/",
+          href: githubSourceUrl("examples/vitest-happy-dom/"),
+        },
         "): lightweight DOM environment using ",
         {
           code: 'environment: "happy-dom"',
@@ -470,7 +484,10 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       ],
       [
         "Browser mode (",
-        { code: "examples/vitest-browser/" },
+        {
+          code: "examples/vitest-browser/",
+          href: githubSourceUrl("examples/vitest-browser/"),
+        },
         "): real Chromium Shadow DOM rendering via ",
         {
           code: "@vitest/browser-playwright",
@@ -568,7 +585,10 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     notes: [
       [
         "Native ESM (",
-        { code: "examples/jest-esm/" },
+        {
+          code: "examples/jest-esm/",
+          href: githubSourceUrl("examples/jest-esm/"),
+        },
         "): runs Jest with ",
         {
           code: "NODE_OPTIONS=--experimental-vm-modules",
@@ -585,7 +605,10 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
           href: "https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require",
         },
         " (",
-        { code: "examples/jest-cjs-require-esm/" },
+        {
+          code: "examples/jest-cjs-require-esm/",
+          href: githubSourceUrl("examples/jest-cjs-require-esm/"),
+        },
         "): requires Node ",
         { code: ">=24.9" },
         " and ",
@@ -597,7 +620,10 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       ],
       [
         "Flag-free CommonJS (",
-        { code: "examples/jest-cjs-babel/" },
+        {
+          code: "examples/jest-cjs-babel/",
+          href: githubSourceUrl("examples/jest-cjs-babel/"),
+        },
         "): uses ",
         {
           code: "babel-jest",
@@ -694,14 +720,20 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     notes: [
       [
         "Standalone bundle (",
-        { code: "examples/browser-esm/" },
+        {
+          code: "examples/browser-esm/",
+          href: githubSourceUrl("examples/browser-esm/"),
+        },
         "): serves ",
         { code: "@social-embed/wc/dist/OEmbedElement.standalone.js" },
         " directly with zero bundler or import map.",
       ],
       [
         "Deterministic CI stubs (",
-        { code: "examples/astro/test-e2e.mjs" },
+        {
+          code: "examples/astro/test-e2e.mjs",
+          href: githubSourceUrl("examples/astro/test-e2e.mjs"),
+        },
         "): intercepts third-party embed hosts with ",
         {
           code: "page.route()",
