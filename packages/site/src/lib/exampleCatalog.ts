@@ -7,18 +7,24 @@ interface ExampleSourceFile {
   relPath: string;
 }
 
+export type InlineSegment =
+  | string
+  | { code: string; href?: string }
+  | { href: string; label: string };
+
 export interface ExampleEntry {
   description: string;
   devCommand?: string;
+  docsLinks: Array<{ href: string; label: string }>;
   embedHeight?: number;
   license: string;
   name: string;
-  notes?: string[];
+  notes?: InlineSegment[][];
   sidebarLabel: string;
   slug: string;
   sourceDirs: string[];
   sources: ExampleSourceFile[];
-  summary: string;
+  summary: InlineSegment[];
   testCommand: string;
   title: string;
 }
@@ -51,6 +57,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     description:
       "Standalone Astro 7 app using @social-embed/lib and @social-embed/wc with SSR-safe builds, client hydration, and shared defaultRegistry.",
     devCommand: "pnpm run dev:example -- astro",
+    docsLinks: [{ href: "https://docs.astro.build/", label: "Astro docs" }],
     embedHeight: 640,
     license: "MIT",
     name: "astro",
@@ -74,8 +81,24 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "astro/package.json",
       },
     ],
-    summary:
-      "Builds cleanly under Astro 7 SSR without customElements globals, hydrates <o-embed> on the client, and shares one defaultRegistry singleton between @social-embed/lib and @social-embed/wc.",
+    summary: [
+      "Builds cleanly under ",
+      { href: "https://docs.astro.build/", label: "Astro 7" },
+      " SSR without ",
+      { code: "customElements" },
+      " globals, hydrates ",
+      { code: "<o-embed>" },
+      " on the client, and shares one ",
+      {
+        code: "defaultRegistry",
+        href: "/lib/api-reference/registry/defaultRegistry/",
+      },
+      " singleton between ",
+      { code: "@social-embed/lib", href: "/lib/" },
+      " and ",
+      { code: "@social-embed/wc", href: "/wc/" },
+      ".",
+    ],
     testCommand: "node scripts/test-consumers.mjs --only astro",
     title: "Astro 7",
   },
@@ -83,6 +106,16 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     description:
       "Standalone TipTap 3 / ProseMirror editor integrating <o-embed> as an atomic block node with URL paste handling and HTML round-trip serialization.",
     devCommand: "pnpm run dev:example -- tiptap",
+    docsLinks: [
+      {
+        href: "https://tiptap.dev/docs/editor/getting-started/overview",
+        label: "TipTap docs",
+      },
+      {
+        href: "https://prosemirror.net/docs/ref/",
+        label: "ProseMirror ref",
+      },
+    ],
     embedHeight: 680,
     license: "MIT",
     name: "tiptap",
@@ -106,8 +139,35 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "tiptap/package.json",
       },
     ],
-    summary:
-      "Uses an atomic ProseMirror node, handlePaste with getProviderFromUrl(), and a NodeView whose ignoreMutation preserves selection mutations so the caret never traps.",
+    summary: [
+      "Uses an ",
+      {
+        href: "https://tiptap.dev/docs/editor/extensions/custom-extensions/create-new/node",
+        label: "atomic ProseMirror node",
+      },
+      ", ",
+      {
+        code: "handlePaste",
+        href: "https://prosemirror.net/docs/ref/#view.EditorProps.handlePaste",
+      },
+      " with ",
+      {
+        code: "getProviderFromUrl()",
+        href: "/lib/api-reference/universal/getProviderFromUrl/",
+      },
+      ", and a ",
+      {
+        code: "NodeView",
+        href: "https://prosemirror.net/docs/ref/#view.NodeView",
+      },
+      " whose ",
+      { code: "ignoreMutation" },
+      " preserves ",
+      { code: "selection" },
+      " mutations so the caret never traps around ",
+      { code: "<o-embed>" },
+      ".",
+    ],
     testCommand: "node scripts/test-consumers.mjs --only tiptap",
     title: "TipTap 3 / ProseMirror",
   },
@@ -115,6 +175,13 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     description:
       "Standalone Quill 2 editor registering a custom BlockEmbed blot for <o-embed> with bare-URL paste handling and clean getSemanticHTML() serialization.",
     devCommand: "pnpm run dev:example -- quill",
+    docsLinks: [
+      { href: "https://quilljs.com/docs/api/", label: "Quill docs" },
+      {
+        href: "https://quilljs.com/docs/guides/cloning-medium-with-parchment/",
+        label: "Parchment guide",
+      },
+    ],
     embedHeight: 680,
     license: "BSD-3-Clause",
     name: "quill",
@@ -138,8 +205,27 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "quill/package.json",
       },
     ],
-    summary:
-      "Extends Quill BlockEmbed with an explicit html() serializer and intercepts bare plain-text URL pastes before Quill skips clipboard matchers.",
+    summary: [
+      "Extends Quill ",
+      {
+        code: "BlockEmbed",
+        href: "https://quilljs.com/docs/guides/cloning-medium-with-parchment/",
+      },
+      " with ",
+      { code: 'contenteditable="false"' },
+      " and an explicit ",
+      { code: "html()" },
+      " serializer for clean ",
+      { code: "getSemanticHTML()" },
+      " output, and intercepts bare plain-text URL pastes before ",
+      {
+        href: "https://quilljs.com/docs/modules/clipboard/",
+        label: "Clipboard",
+      },
+      " skips matchers for ",
+      { code: "<o-embed>" },
+      ".",
+    ],
     testCommand: "node scripts/test-consumers.mjs --only quill",
     title: "Quill 2",
   },
@@ -147,6 +233,13 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
     description:
       "Standalone vanilla Lexical editor implementing a block DecoratorNode for <o-embed> with PASTE_COMMAND handling and @lexical/html round-tripping.",
     devCommand: "pnpm run dev:example -- lexical",
+    docsLinks: [
+      { href: "https://lexical.dev/docs/intro", label: "Lexical docs" },
+      {
+        href: "https://lexical.dev/docs/packages/lexical-html",
+        label: "@lexical/html",
+      },
+    ],
     embedHeight: 680,
     license: "MIT",
     name: "lexical",
@@ -170,21 +263,96 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "lexical/package.json",
       },
     ],
-    summary:
-      'Uses a vanilla DecoratorNode (isInline: false, decorate: null) with exportDOM/importDOM preserving <o-embed url="..."> instead of raw <iframe> markup.',
+    summary: [
+      "Uses a vanilla ",
+      {
+        code: "DecoratorNode",
+        href: "https://lexical.dev/docs/concepts/nodes",
+      },
+      " (",
+      { code: "isInline: false" },
+      ", ",
+      { code: "decorate: null" },
+      ") with ",
+      { code: "exportDOM" },
+      "/",
+      { code: "importDOM" },
+      " via ",
+      {
+        code: "@lexical/html",
+        href: "https://lexical.dev/docs/packages/lexical-html",
+      },
+      " and ",
+      { code: "PASTE_COMMAND" },
+      ", preserving ",
+      { code: '<o-embed url="...">' },
+      " instead of raw ",
+      { code: "<iframe>" },
+      " markup.",
+    ],
     testCommand: "node scripts/test-consumers.mjs --only lexical",
     title: "Lexical",
   },
   {
     description:
       "Vitest configurations for testing pure-ESM @social-embed/lib and <o-embed> in jsdom, happy-dom, and real Chromium via @vitest/browser-playwright.",
+    docsLinks: [
+      { href: "https://vitest.dev/guide/", label: "Vitest docs" },
+      {
+        href: "https://vitest.dev/guide/browser/",
+        label: "Vitest Browser Mode",
+      },
+    ],
     license: "MIT",
     name: "vitest",
     notes: [
-      "jsdom (examples/vitest-jsdom/): fast unit tests covering URL conversion, defaultRegistry sharing, and Shadow DOM output.",
-      "happy-dom (examples/vitest-happy-dom/): lightweight DOM environment for CI unit suites.",
-      "Browser mode (examples/vitest-browser/): real Chromium Shadow DOM rendering via @vitest/browser-playwright.",
-      "Call defaultRegistry.unregister(name) in afterEach so custom providers never leak across tests.",
+      [
+        { code: "jsdom", href: "https://github.com/jsdom/jsdom" },
+        " (",
+        { code: "examples/vitest-jsdom/" },
+        "): fast unit tests using ",
+        {
+          code: 'environment: "jsdom"',
+          href: "https://vitest.dev/config/environment",
+        },
+        " covering URL conversion, ",
+        {
+          code: "defaultRegistry",
+          href: "/lib/api-reference/registry/defaultRegistry/",
+        },
+        " sharing, and Shadow DOM output.",
+      ],
+      [
+        { code: "happy-dom", href: "https://github.com/capricorn86/happy-dom" },
+        " (",
+        { code: "examples/vitest-happy-dom/" },
+        "): lightweight DOM environment using ",
+        {
+          code: 'environment: "happy-dom"',
+          href: "https://vitest.dev/config/environment",
+        },
+        " for CI unit suites.",
+      ],
+      [
+        "Browser mode (",
+        { code: "examples/vitest-browser/" },
+        "): real Chromium Shadow DOM rendering via ",
+        {
+          code: "@vitest/browser-playwright",
+          href: "https://vitest.dev/guide/browser/",
+        },
+        ".",
+      ],
+      [
+        "Call ",
+        {
+          code: "defaultRegistry.unregister(name)",
+          href: "/lib/api-reference/registry/EmbedProviderRegistry/unregister/",
+        },
+        " in ",
+        { code: "afterEach" },
+        " so custom providers never leak across tests.",
+      ],
     ],
     sidebarLabel: "Vitest",
     slug: "vitest",
@@ -220,8 +388,22 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "vitest-jsdom/package.json",
       },
     ],
-    summary:
-      "Runs @social-embed/lib and @social-embed/wc directly as pure ESM with zero transform config in jsdom, happy-dom, and Playwright browser mode.",
+    summary: [
+      "Runs ",
+      { code: "@social-embed/lib", href: "/lib/" },
+      " and ",
+      { code: "@social-embed/wc", href: "/wc/" },
+      " directly as pure ESM with zero transform config in ",
+      { code: "jsdom", href: "https://github.com/jsdom/jsdom" },
+      ", ",
+      { code: "happy-dom", href: "https://github.com/capricorn86/happy-dom" },
+      ", and ",
+      {
+        code: "@vitest/browser-playwright",
+        href: "https://vitest.dev/guide/browser/",
+      },
+      ".",
+    ],
     testCommand: [
       "node scripts/test-consumers.mjs --only vitest-jsdom",
       "node scripts/test-consumers.mjs --only vitest-happy-dom",
@@ -232,12 +414,76 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
   {
     description:
       "Jest 30 + jsdom configurations for loading pure-ESM @social-embed/lib and <o-embed> via native ESM, Node >=24.9 require(esm), or babel-jest.",
+    docsLinks: [
+      {
+        href: "https://jestjs.io/docs/ecmascript-modules",
+        label: "Jest ESM docs",
+      },
+      {
+        href: "https://jestjs.io/docs/configuration",
+        label: "Jest config",
+      },
+      {
+        href: "https://babeljs.io/docs/config-files#project-wide-configuration",
+        label: "Babel config",
+      },
+    ],
     license: "MIT",
     name: "jest",
     notes: [
-      "Native ESM (examples/jest-esm/): runs Jest with NODE_OPTIONS=--experimental-vm-modules and transform: {}.",
-      "CommonJS require(esm) (examples/jest-cjs-require-esm/): requires Node >=24.9 and NODE_OPTIONS=--experimental-vm-modules.",
-      "Flag-free CommonJS (examples/jest-cjs-babel/): uses babel-jest with transformIgnorePatterns allowing @social-embed/* and lit packages.",
+      [
+        "Native ESM (",
+        { code: "examples/jest-esm/" },
+        "): runs Jest with ",
+        {
+          code: "NODE_OPTIONS=--experimental-vm-modules",
+          href: "https://jestjs.io/docs/ecmascript-modules",
+        },
+        " and ",
+        { code: "transform: {}" },
+        ".",
+      ],
+      [
+        "CommonJS ",
+        {
+          code: "require(esm)",
+          href: "https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require",
+        },
+        " (",
+        { code: "examples/jest-cjs-require-esm/" },
+        "): requires Node ",
+        { code: ">=24.9" },
+        " and ",
+        {
+          code: "NODE_OPTIONS=--experimental-vm-modules",
+          href: "https://jestjs.io/docs/ecmascript-modules",
+        },
+        ".",
+      ],
+      [
+        "Flag-free CommonJS (",
+        { code: "examples/jest-cjs-babel/" },
+        "): uses ",
+        {
+          code: "babel-jest",
+          href: "https://jestjs.io/docs/getting-started#using-babel",
+        },
+        " with project-wide ",
+        {
+          code: "babel.config.cjs",
+          href: "https://babeljs.io/docs/config-files#project-wide-configuration",
+        },
+        " and ",
+        {
+          code: "transformIgnorePatterns",
+          href: "https://jestjs.io/docs/configuration#transformignorepatterns-arraystring",
+        },
+        " allowing ",
+        { code: "@social-embed/*" },
+        " and ",
+        { code: "lit", href: "https://lit.dev/docs/" },
+        " packages.",
+      ],
     ],
     sidebarLabel: "Jest",
     slug: "jest",
@@ -278,8 +524,19 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "jest-esm/package.json",
       },
     ],
-    summary:
-      "Covers three CI-tested Jest 30 + jsdom setups for pure-ESM @social-embed/lib and @social-embed/wc packages (including lit@3).",
+    summary: [
+      "Covers three CI-tested ",
+      { href: "https://jestjs.io/docs/ecmascript-modules", label: "Jest 30" },
+      " + ",
+      { code: "jsdom", href: "https://github.com/jsdom/jsdom" },
+      " setups for pure-ESM ",
+      { code: "@social-embed/lib", href: "/lib/" },
+      " and ",
+      { code: "@social-embed/wc", href: "/wc/" },
+      " packages (including ",
+      { code: "lit@3", href: "https://lit.dev/docs/" },
+      ").",
+    ],
     testCommand: [
       "node scripts/test-consumers.mjs --only jest-esm",
       "node scripts/test-consumers.mjs --only jest-cjs-require-esm",
@@ -290,11 +547,33 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
   {
     description:
       "Playwright Chromium end-to-end testing patterns for <o-embed>, including standalone browser bundles and deterministic page.route() embed stubs.",
+    docsLinks: [
+      { href: "https://playwright.dev/docs/intro", label: "Playwright docs" },
+      {
+        href: "https://playwright.dev/docs/network#handle-requests",
+        label: "Network routing",
+      },
+    ],
     license: "Apache-2.0",
     name: "playwright",
     notes: [
-      "Standalone bundle (examples/browser-esm/): serves @social-embed/wc/dist/OEmbedElement.standalone.js directly with zero bundler or import map.",
-      "Deterministic CI stubs (examples/astro/test-e2e.mjs): intercepts third-party embed hosts with page.route() so tests never flake on network latency or provider bot checks.",
+      [
+        "Standalone bundle (",
+        { code: "examples/browser-esm/" },
+        "): serves ",
+        { code: "@social-embed/wc/dist/OEmbedElement.standalone.js" },
+        " directly with zero bundler or import map.",
+      ],
+      [
+        "Deterministic CI stubs (",
+        { code: "examples/astro/test-e2e.mjs" },
+        "): intercepts third-party embed hosts with ",
+        {
+          code: "page.route()",
+          href: "https://playwright.dev/docs/network#handle-requests",
+        },
+        " so tests never flake on network latency or provider bot checks.",
+      ],
     ],
     sidebarLabel: "Playwright",
     slug: "playwright",
@@ -316,8 +595,13 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
         relPath: "astro/test-e2e.mjs",
       },
     ],
-    summary:
-      "Verifies <o-embed> rendering, Shadow DOM attributes, custom providers, and editor paste/round-trip flows in real Chromium.",
+    summary: [
+      "Uses ",
+      { href: "https://playwright.dev/docs/intro", label: "Playwright" },
+      " to verify ",
+      { code: "<o-embed>" },
+      " rendering, Shadow DOM attributes, custom providers, and editor paste/round-trip flows in real Chromium.",
+    ],
     testCommand: [
       "node scripts/test-consumers.mjs --only browser-esm",
       "pnpm run test:integrations",

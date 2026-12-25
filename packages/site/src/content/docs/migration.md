@@ -12,9 +12,9 @@ sidebar:
 
 ### Pure ESM and Jest + `jsdom`
 
-`require("@social-embed/lib")` works natively on Node.js `>=22.12` via `require(esm)`. In Jest 30 + `jsdom`, flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including `lit@3`). Choose one of four tested setups (matching `examples/` in the repository):
+`require("@social-embed/lib")` works natively on Node.js `>=22.12` via [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require). In [Jest 30](https://jestjs.io/docs/ecmascript-modules) + [`jsdom`](https://github.com/jsdom/jsdom), flag-free CommonJS suites hit `ERR_REQUIRE_ESM` on pure-ESM packages (including [`lit@3`](https://lit.dev/docs/)). Choose one of four tested setups (matching `examples/` in the repository; see [Jest](/wc/examples/jest/) and [Vitest](/wc/examples/vitest/) integrations):
 
-1. **Jest 30 native ESM** (`NODE_OPTIONS=--experimental-vm-modules`, `"type": "module"`):
+1. **[Jest 30 native ESM](https://jestjs.io/docs/ecmascript-modules)** ([`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules), `"type": "module"`):
 
    ```js
    // jest.config.mjs
@@ -24,7 +24,7 @@ sidebar:
    };
    ```
 
-2. **Jest `>=30.5` CJS `require(esm)`** (Node `>=24.9`, `NODE_OPTIONS=--experimental-vm-modules`):
+2. **Jest `>=30.5` CJS [`require(esm)`](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)** (Node `>=24.9`, [`NODE_OPTIONS=--experimental-vm-modules`](https://jestjs.io/docs/ecmascript-modules)):
 
    ```js
    // jest.config.cjs
@@ -34,7 +34,7 @@ sidebar:
    };
    ```
 
-3. **Jest 30 CJS with `babel-jest`** (no Node flags, works on Node 22/24/26). Install `@babel/core`, `@babel/preset-env`, and `babel-jest` as dev dependencies, use a project-wide `babel.config.cjs` (not `.babelrc`, which Babel ignores inside `node_modules`), and allowlist `@social-embed` plus `lit`'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
+3. **Jest 30 CJS with [`babel-jest`](https://jestjs.io/docs/getting-started#using-babel)** (no Node flags, works on Node 22/24/26). Install `@babel/core`, `@babel/preset-env`, and `babel-jest` as dev dependencies, use a project-wide [`babel.config.cjs`](https://babeljs.io/docs/config-files#project-wide-configuration) (not `.babelrc`, which Babel ignores inside `node_modules`), and configure [`transformIgnorePatterns`](https://jestjs.io/docs/configuration#transformignorepatterns-arraystring) to allowlist `@social-embed` plus [`lit`](https://lit.dev/docs/)'s transitive ESM packages (pattern covers both flat npm/yarn and pnpm `.pnpm/` layouts):
 
    ```js
    // babel.config.cjs
@@ -53,7 +53,7 @@ sidebar:
    };
    ```
 
-4. **Vitest** (native ESM with no Node flags): use `environment: "jsdom"` for silent iframe handling, `environment: "happy-dom"` (note: `happy-dom` disables iframe page loading by default and logs `NotSupportedError` to its page console when an `<iframe>` connects), or `@vitest/browser-playwright` Chromium browser mode.
+4. **[Vitest](https://vitest.dev/guide/)** (native ESM with no Node flags): use [`environment: "jsdom"`](https://vitest.dev/config/environment) for silent iframe handling, [`environment: "happy-dom"`](https://github.com/capricorn86/happy-dom) (note: `happy-dom` disables iframe page loading by default and logs `NotSupportedError` to its page console when an `<iframe>` connects), or [`@vitest/browser-playwright`](https://vitest.dev/guide/browser/) Chromium browser mode.
 
 ### Classic `<script src>` and raw CDN URLs
 

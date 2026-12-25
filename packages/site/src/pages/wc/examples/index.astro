@@ -1,5 +1,6 @@
 ---
 import Sidebar from "../../../components/docs/Sidebar.astro";
+import RichInline from "../../../components/examples/RichInline.astro";
 import MarkdownLayout from "../../../layouts/MarkdownLayout.astro";
 import { EXAMPLE_CATALOG } from "../../../lib/exampleCatalog";
 
@@ -34,7 +35,8 @@ const testRunnerIntegrations = EXAMPLE_CATALOG.filter(
         <a href={`/wc/examples/${example.slug}/`}>
           <strong>{example.title}</strong>
         </a>{" "}
-        (<code>{example.license}</code>) — {example.summary}
+        (<code>{example.license}</code>) —{" "}
+        <RichInline segments={example.summary} />
       </li>
     ))}
   </ul>
@@ -47,7 +49,8 @@ const testRunnerIntegrations = EXAMPLE_CATALOG.filter(
         <a href={`/wc/examples/${integration.slug}/`}>
           <strong>{integration.title}</strong>
         </a>{" "}
-        (<code>{integration.license}</code>) — {integration.summary}
+        (<code>{integration.license}</code>) —{" "}
+        <RichInline segments={integration.summary} />
       </li>
     ))}
   </ul>

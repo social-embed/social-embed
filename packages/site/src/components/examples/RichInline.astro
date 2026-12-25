@@ -1,0 +1,25 @@
+---
+import type { InlineSegment } from "../../lib/exampleCatalog";
+
+interface Props {
+  segments: InlineSegment[];
+}
+
+const { segments } = Astro.props;
+---
+
+{segments.map((segment) => {
+  if (typeof segment === "string") {
+    return segment;
+  }
+  if ("code" in segment) {
+    return segment.href ? (
+      <a href={segment.href}>
+        <code>{segment.code}</code>
+      </a>
+    ) : (
+      <code>{segment.code}</code>
+    );
+  }
+  return <a href={segment.href}>{segment.label}</a>;
+})}

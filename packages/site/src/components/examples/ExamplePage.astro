@@ -4,6 +4,7 @@ import MarkdownLayout from "../../layouts/MarkdownLayout.astro";
 import { type ExampleEntry, readExampleSource } from "../../lib/exampleCatalog";
 import Sidebar from "../docs/Sidebar.astro";
 import { LinkButton, TabItem, Tabs } from "../mdx";
+import RichInline from "./RichInline.astro";
 
 interface Props {
   example: ExampleEntry;
@@ -35,9 +36,18 @@ const headings = [
 >
   <Sidebar slot="sidebar" currentPath={Astro.url.pathname} />
 
-  <p>{example.summary}</p>
   <p>
-    License: <code>{example.license}</code>.{" "}
+    <RichInline segments={example.summary} />
+  </p>
+  <p>
+    License: <code>{example.license}</code>. Docs:{" "}
+    {example.docsLinks.map((doc, index) => (
+      <>
+        {index > 0 && ", "}
+        <a href={doc.href}>{doc.label}</a>
+      </>
+    ))}
+    .{" "}
     {example.sourceDirs.length === 1
       ? "Source directory:"
       : "Source directories:"}{" "}
@@ -81,7 +91,9 @@ const headings = [
       <h2 id="setup-options">Setup options</h2>
       <ul>
         {example.notes.map((note) => (
-          <li>{note}</li>
+          <li>
+            <RichInline segments={note} />
+          </li>
         ))}
       </ul>
     </>
