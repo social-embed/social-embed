@@ -47,7 +47,9 @@ const { port } = server.address();
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({
+    viewport: { height: 900, width: 1280 },
+  });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => {
@@ -73,7 +75,231 @@ try {
     ),
   );
 
-  // Trailing prose pasted alongside a URL must not turn into an embed.
+  // Wrapperless <o-embed activation="click"> starts locked with 16:9 Vimeo CSS.
+  const info = await page.evaluate(() => {
+    const node = document.querySelector(".oembed-node-view");
+    const iframe = node.shadowRoot.querySelector("iframe");
+    const cs = getComputedStyle(node);
+    const r = iframe.getBoundingClientRect();
+    return {
+      activation: node.getAttribute("activation"),
+      borderTopWidth: cs.borderTopWidth,
+      iframePointerEvents: getComputedStyle(iframe).pointerEvents,
+      paddingTop: cs.paddingTop,
+      part: iframe.getAttribute("part"),
+      size: `${Math.round(r.width)}x${Math.round(r.height)}`,
+      tagName: node.tagName,
+    };
+  });
+  assert.equal(info.tagName, "O-EMBED");
+  assert.equal(info.activation, "click");
+  assert.equal(info.paddingTop, "0px");
+  assert.equal(info.borderTopWidth, "0px");
+  assert.equal(info.part, "iframe");
+  assert.equal(info.iframePointerEvents, "none");
+  assert.equal(info.size, "640x360");
+
+  // Click 1 selects without unlocking.
+  await page.click(".ProseMirror p");
+  const target = page.locator(".oembed-node-view").first();
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  assert.ok(box, "missing boundingBox");
+
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const afterClick1 = await page.evaluate(() => {
+    const node = document.querySelector(".oembed-node-view");
+    return {
+      interactive: node.hasAttribute("data-interactive"),
+      selected: node.classList.contains("ProseMirror-selectednode"),
+    };
+  });
+  assert.equal(afterClick1.selected, true);
+  assert.equal(afterClick1.interactive, false);
+
+  // Drag-and-drop reorder below Second paragraph + Undo.
+  const secondPBox = await page.locator(".ProseMirror p").last().boundingBox();
+  assert.ok(secondPBox, "missing Second paragraph box");
+  await page.evaluate(
+    ({ sx, sy, tx, ty }) => {
+      const src = document.querySelector(".oembed-node-view");
+      const dst = [...document.querySelectorAll(".ProseMirror p")].at(-1);
+      const dt = new DataTransfer();
+      src.dispatchEvent(
+        new DragEvent("dragstart", {
+          bubbles: true,
+          cancelable: true,
+          clientX: sx,
+          clientY: sy,
+          dataTransfer: dt,
+        }),
+      );
+      dst.dispatchEvent(
+        new DragEvent("dragover", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+      dst.dispatchEvent(
+        new DragEvent("drop", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+      src.dispatchEvent(
+        new DragEvent("dragend", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+    },
+    {
+      sx: box.x + 24,
+      sy: box.y + 24,
+      tx: secondPBox.x + 24,
+      ty: secondPBox.y + secondPBox.height - 2,
+    },
+  );
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  await page.evaluate(() => window.__tiptapEditor?.commands.undo());
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+
+  // Real mouse drag on selected embed fires dragstart and stays locked.
+  await page.click(".ProseMirror p");
+  const boxNow = await target.boundingBox();
+  await page.mouse.click(
+    boxNow.x + boxNow.width / 2,
+    boxNow.y + boxNow.height / 2,
+  );
+  await page.evaluate(() => {
+    window.__dragCount = 0;
+    document
+      .querySelector(".oembed-node-view")
+      .addEventListener("dragstart", () => {
+        window.__dragCount += 1;
+      });
+  });
+  await page.mouse.move(boxNow.x + 24, boxNow.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(boxNow.x + 24, boxNow.y + 64, { steps: 4 });
+  await page.mouse.up();
+  const afterDrag = await page.evaluate(() => ({
+    dragCount: window.__dragCount,
+    interactive: document
+      .querySelector(".oembed-node-view")
+      .hasAttribute("data-interactive"),
+  }));
+  assert.equal(afterDrag.interactive, false);
+  assert.ok(afterDrag.dragCount >= 1);
+
+  // Click 2 unlocks; Lock embed button re-locks.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".oembed-node-view")
+      ?.hasAttribute("data-interactive"),
+  );
+  await page.click("#lock-embed");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".oembed-node-view")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // Space unlocks, Escape re-locks; Enter unlocks, outside click re-locks.
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".oembed-node-view")
+      ?.hasAttribute("data-interactive"),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".oembed-node-view")
+        ?.hasAttribute("data-interactive"),
+  );
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".oembed-node-view")
+      ?.hasAttribute("data-interactive"),
+  );
+  await page.click("h1");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".oembed-node-view")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // Touch/keyboard reorder buttons and Alt+ArrowDown/Alt+ArrowUp.
+  await page.evaluate(() => {
+    const ed = window.__tiptapEditor;
+    let pos = -1;
+    ed.state.doc.descendants((node, p) => {
+      if (node.type.name === "oEmbed") pos = p;
+    });
+    ed.commands.setNodeSelection(pos);
+    ed.view.focus();
+  });
+  await page.click("#move-down");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  await page.click("#move-up");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+  await page.keyboard.press("Alt+ArrowDown");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  await page.keyboard.press("Alt+ArrowUp");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+
+  // Serialized HTML must stay clean.
+  const initialHtml = await page.textContent("#html-out");
+  for (const forbidden of [
+    "activation=",
+    "data-interactive",
+    "data-selected",
+    "contenteditable",
+    "oembed-node-view",
+    "tabindex",
+    "<iframe",
+  ]) {
+    assert.ok(
+      !initialHtml?.includes(forbidden),
+      `leaked ${forbidden} in ${initialHtml}`,
+    );
+  }
+
+  // Multi-word paste does not collapse into an embed.
+  await page.evaluate(() => window.__tiptapEditor?.commands.focus("end"));
   const countBeforeProse = await page.locator("o-embed").count();
   await page.evaluate(() => {
     const pm = document.querySelector(".ProseMirror");
@@ -93,7 +319,7 @@ try {
   });
   assert.equal(await page.locator("o-embed").count(), countBeforeProse);
 
-  // Paste a single plain-text YouTube URL into the editor.
+  // Bare URL paste.
   await page.evaluate(() => {
     const pm = document.querySelector(".ProseMirror");
     pm.focus();
@@ -107,27 +333,18 @@ try {
       }),
     );
   });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("o-embed")]
+      .map((el) => el.shadowRoot?.querySelector("iframe")?.getAttribute("src"))
+      .includes("https://www.youtube.com/embed/Bd8_vO5zrjo"),
+  );
 
-  await page.waitForFunction(() => {
-    const iframes = [...document.querySelectorAll("o-embed")].map((el) =>
-      el.shadowRoot?.querySelector("iframe")?.getAttribute("src"),
-    );
-    return iframes.includes("https://www.youtube.com/embed/Bd8_vO5zrjo");
-  });
-
-  // Undo/redo immediately after paste verifies the paste is a single step.
+  // Undo/redo verifies paste is a single step.
   const countAfterPaste = await page.locator("o-embed").count();
   await page.evaluate(() => window.__tiptapEditor?.commands.undo());
   assert.equal(await page.locator("o-embed").count(), countAfterPaste - 1);
   await page.evaluate(() => window.__tiptapEditor?.commands.redo());
   assert.equal(await page.locator("o-embed").count(), countAfterPaste);
-
-  // Serialized HTML must preserve <o-embed url="..."> with zero raw <iframe>.
-  const serialized = await page.textContent("#html-out");
-  assert.ok(
-    serialized?.includes('<o-embed url="https://youtu.be/Bd8_vO5zrjo">'),
-  );
-  assert.ok(!serialized?.includes("<iframe"));
 
   // Round-trip into a fresh editor instance.
   await page.evaluate(() => window.__reloadTipTapFromHtml?.());

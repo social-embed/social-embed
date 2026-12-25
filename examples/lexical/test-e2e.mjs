@@ -47,7 +47,9 @@ const { port } = server.address();
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({
+    viewport: { height: 900, width: 1280 },
+  });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => {
@@ -73,7 +75,206 @@ try {
     ),
   );
 
-  // Multi-word paste containing a URL must not collapse into an embed.
+  // Wrapperless <o-embed activation="click"> starts locked with 16:9 Vimeo CSS.
+  const info = await page.evaluate(() => {
+    const embed = document.querySelector("o-embed");
+    const iframe = embed.shadowRoot.querySelector("iframe");
+    const cs = getComputedStyle(embed);
+    const r = iframe.getBoundingClientRect();
+    return {
+      activation: embed.getAttribute("activation"),
+      borderTopWidth: cs.borderTopWidth,
+      iframePointerEvents: getComputedStyle(iframe).pointerEvents,
+      paddingTop: cs.paddingTop,
+      part: iframe.getAttribute("part"),
+      size: `${Math.round(r.width)}x${Math.round(r.height)}`,
+    };
+  });
+  assert.equal(info.activation, "click");
+  assert.equal(info.paddingTop, "0px");
+  assert.equal(info.borderTopWidth, "0px");
+  assert.equal(info.part, "iframe");
+  assert.equal(info.iframePointerEvents, "none");
+  assert.equal(info.size, "640x360");
+
+  await page.click("#editor p");
+  const target = page.locator("#editor o-embed").first();
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  assert.ok(box, "missing boundingBox");
+
+  // Click 1 selects without unlocking.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector("#editor o-embed")
+        ?.getAttribute("data-selected") === "true",
+  );
+  const afterClick1 = await page.evaluate(() =>
+    document.querySelector("#editor o-embed").hasAttribute("data-interactive"),
+  );
+  assert.equal(afterClick1, false);
+
+  // Drag-and-drop reorder below Second paragraph + Undo.
+  const secondPBox = await page.locator("#editor p").last().boundingBox();
+  assert.ok(secondPBox, "missing Second paragraph box");
+  await page.evaluate(
+    ({ sx, sy, tx, ty }) => {
+      const src = document.querySelector("#editor o-embed");
+      const dst = [...document.querySelectorAll("#editor p")].at(-1);
+      const dt = new DataTransfer();
+      src.dispatchEvent(
+        new DragEvent("dragstart", {
+          bubbles: true,
+          cancelable: true,
+          clientX: sx,
+          clientY: sy,
+          dataTransfer: dt,
+        }),
+      );
+      dst.dispatchEvent(
+        new DragEvent("dragover", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+      dst.dispatchEvent(
+        new DragEvent("drop", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+      src.dispatchEvent(
+        new DragEvent("dragend", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+    },
+    {
+      sx: box.x + 24,
+      sy: box.y + 24,
+      tx: secondPBox.x + 24,
+      ty: secondPBox.y + secondPBox.height - 2,
+    },
+  );
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  await page.evaluate(() => window.__lexicalUndo?.());
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+
+  // Drag gesture (>5px) must not unlock.
+  const boxNow = await page.locator("#editor o-embed").first().boundingBox();
+  await page.mouse.move(boxNow.x + 24, boxNow.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(boxNow.x + 48, boxNow.y + 24, { steps: 4 });
+  await page.mouse.up();
+  const afterDrag = await page.evaluate(() =>
+    document.querySelector("#editor o-embed").hasAttribute("data-interactive"),
+  );
+  assert.equal(afterDrag, false);
+
+  // Click 2 unlocks; Lock embed button re-locks.
+  await page.evaluate(() => {
+    const node = document.querySelector("#editor o-embed");
+    if (node.getAttribute("data-selected") !== "true") {
+      window.__lexicalSelectLastOEmbed?.();
+    }
+  });
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() =>
+    document.querySelector("#editor o-embed")?.hasAttribute("data-interactive"),
+  );
+  await page.click("#lock-embed");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector("#editor o-embed")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // Space unlocks, Escape re-locks; Enter unlocks, outside click re-locks.
+  await page.evaluate(() => window.__lexicalSelectLastOEmbed?.());
+  await page.evaluate(() => document.getElementById("editor")?.focus());
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() =>
+    document.querySelector("#editor o-embed")?.hasAttribute("data-interactive"),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector("#editor o-embed")
+        ?.hasAttribute("data-interactive"),
+  );
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() =>
+    document.querySelector("#editor o-embed")?.hasAttribute("data-interactive"),
+  );
+  await page.click("h1");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector("#editor o-embed")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // Touch/keyboard reorder buttons and Alt+ArrowDown/Alt+ArrowUp.
+  await page.evaluate(() => window.__lexicalSelectLastOEmbed?.());
+  await page.click("#move-down");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  await page.click("#move-up");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+  await page.keyboard.press("Alt+ArrowDown");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second paragraph");
+  });
+  await page.keyboard.press("Alt+ArrowUp");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second paragraph");
+  });
+
+  // Serialized HTML must stay clean.
+  const initialHtml = await page.textContent("#html-out");
+  for (const forbidden of [
+    "activation=",
+    "data-interactive",
+    "data-selected",
+    "contenteditable",
+    "tabindex",
+    "<iframe",
+  ]) {
+    assert.ok(
+      !initialHtml?.includes(forbidden),
+      `leaked ${forbidden} in ${initialHtml}`,
+    );
+  }
+
+  // Multi-word paste does not collapse into an embed.
+  await page.evaluate(() => window.__lexicalFocusLastParagraph?.());
   const countBeforeProse = await page.locator("o-embed").count();
   await page.evaluate(() => {
     const ed = document.getElementById("editor");
@@ -93,7 +294,7 @@ try {
   });
   assert.equal(await page.locator("o-embed").count(), countBeforeProse);
 
-  // Paste plain-text YouTube URL via Lexical PASTE_COMMAND.
+  // Bare plain-text URL paste via Lexical PASTE_COMMAND.
   await page.evaluate(() => {
     const ed = document.getElementById("editor");
     ed.focus();
@@ -107,7 +308,6 @@ try {
       }),
     );
   });
-
   await page.waitForFunction(() =>
     [...document.querySelectorAll("o-embed")]
       .map((el) => el.shadowRoot?.querySelector("iframe")?.getAttribute("src"))
@@ -143,7 +343,6 @@ try {
     countAfterInsert,
   );
 
-  // ArrowLeft from trailing paragraph selects OEmbedNode; Backspace deletes it.
   await page.evaluate(() => window.__lexicalFocusLastParagraph?.());
   await page.keyboard.press("ArrowLeft");
   await page.waitForFunction(
@@ -155,7 +354,7 @@ try {
     countAfterInsert - 1,
   );
 
-  // Random embed button inserts a confirmed embed URL that renders a shadow iframe.
+  // Random embed button.
   const countBeforeRandom = await page.locator("o-embed").count();
   await page.click("#insert-random");
   await page.waitForFunction(

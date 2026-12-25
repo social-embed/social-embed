@@ -25,7 +25,7 @@ function convertOEmbedElement(
 }
 
 /**
- * Vanilla Lexical block DecoratorNode for `<o-embed url="...">`.
+ * Vanilla Lexical block DecoratorNode for `<o-embed activation="click" url="...">`.
  * Returning `null` from `decorate()` keeps the example framework-free while
  * LexicalMutations treats DecoratorNode subtrees (including Shadow DOM) as
  * unmanaged.
@@ -73,9 +73,12 @@ export class OEmbedNode extends DecoratorNode<null> {
   }
 
   override createDOM(): HTMLElement {
-    const element = document.createElement("o-embed");
-    element.setAttribute("url", this.__url);
-    return element;
+    const embed = document.createElement("o-embed");
+    embed.setAttribute("url", this.__url);
+    embed.setAttribute("activation", "click");
+    embed.draggable = true;
+    embed.tabIndex = -1;
+    return embed;
   }
 
   override updateDOM(): boolean {

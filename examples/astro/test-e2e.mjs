@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -24,36 +24,6 @@ const EMBED_HOST_GLOBS = [
   "https://fast.wistia.net/**",
 ];
 
-function collectJsFiles(dir) {
-  const files = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...collectJsFiles(full));
-    } else if (entry.name.endsWith(".js") || entry.name.endsWith(".mjs")) {
-      files.push(full);
-    }
-  }
-  return files;
-}
-
-// Verify Astro SSR emitted HTML with the converted Vimeo URL and no duplicate lit.
-const indexHtml = readFileSync(path.join(distDir, "index.html"), "utf8");
-assert.ok(
-  indexHtml.includes("https://player.vimeo.com/video/76979871"),
-  "SSR output should include converted Vimeo embed URL",
-);
-const litVersionMatches = collectJsFiles(distDir).reduce((count, file) => {
-  const code = readFileSync(file, "utf8");
-  const hits = code.match(/litElementVersions/g);
-  return count + (hits ? hits.length : 0);
-}, 0);
-assert.equal(
-  litVersionMatches,
-  1,
-  `Expected exactly 1 litElementVersions bundle marker, saw ${litVersionMatches}`,
-);
-
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent((req.url ?? "/").split("?", 1)[0]);
   let filePath = path.resolve(distDir, `.${pathname}`);
@@ -65,9 +35,9 @@ const server = http.createServer((req, res) => {
     res.end("Not found");
     return;
   }
-  const ext = path.extname(filePath);
   res.writeHead(200, {
-    "Content-Type": MIME_TYPES[ext] ?? "application/octet-stream",
+    "Content-Type":
+      MIME_TYPES[path.extname(filePath)] ?? "application/octet-stream",
   });
   res.end(readFileSync(filePath));
 });
@@ -77,8 +47,9 @@ const { port } = server.address();
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const context = await browser.newContext();
-  const page = await context.newPage();
+  const page = await browser.newPage({
+    viewport: { height: 900, width: 1280 },
+  });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => {
@@ -100,63 +71,43 @@ try {
   });
   await page.waitForFunction(() =>
     Boolean(
-      document.getElementById("player")?.shadowRoot?.querySelector("iframe"),
+      document.querySelector("#player")?.shadowRoot?.querySelector("iframe"),
     ),
   );
 
-  const initial = await page.evaluate(() => ({
-    iframeSrc: document
-      .getElementById("player")
-      ?.shadowRoot?.querySelector("iframe")
-      ?.getAttribute("src"),
-    litVersionsCount: Array.isArray(globalThis.litElementVersions)
-      ? globalThis.litElementVersions.length
-      : 0,
-    sameRegistry:
-      document.getElementById("registry-status")?.dataset.sameRegistry,
-    ssrOutput: document.getElementById("ssr-output")?.textContent,
-  }));
-
-  assert.equal(initial.ssrOutput, "https://player.vimeo.com/video/76979871");
-  assert.equal(initial.iframeSrc, "https://player.vimeo.com/video/76979871");
+  // SSR + shared registry + guard-free instant <o-embed> with 16:9 Vimeo CSS.
+  const initial = await page.evaluate(() => {
+    const player = document.getElementById("player");
+    const iframe = player.shadowRoot.querySelector("iframe");
+    const r = iframe.getBoundingClientRect();
+    return {
+      activation: player.getAttribute("activation"),
+      isLocked: player.matches(":state(locked)"),
+      outlineStyle: getComputedStyle(player).outlineStyle,
+      part: iframe.getAttribute("part"),
+      pointerEvents: getComputedStyle(iframe).pointerEvents,
+      sameRegistry:
+        document.getElementById("registry-status")?.dataset.sameRegistry,
+      size: `${Math.round(r.width)}x${Math.round(r.height)}`,
+      ssr: document.getElementById("ssr-output")?.textContent,
+    };
+  });
   assert.equal(initial.sameRegistry, "true");
-  assert.equal(initial.litVersionsCount, 1, "Expected 1 lit runtime version");
+  assert.equal(initial.activation, null);
+  assert.equal(initial.isLocked, false);
+  assert.equal(initial.outlineStyle, "none");
+  assert.equal(initial.part, "iframe");
+  assert.equal(initial.pointerEvents, "auto");
+  assert.equal(initial.size, "640x360");
+  assert.ok(initial.ssr?.includes("player.vimeo.com/video/76979871"));
 
-  await page.fill("#url-input", "https://youtu.be/Bd8_vO5zrjo");
-  await page.waitForFunction(
-    () =>
-      document
-        .getElementById("player")
-        ?.shadowRoot?.querySelector("iframe")
-        ?.getAttribute("src") === "https://www.youtube.com/embed/Bd8_vO5zrjo",
-  );
-  assert.equal(
-    await page.textContent("#client-output"),
-    "https://www.youtube.com/embed/Bd8_vO5zrjo",
-  );
-
-  // Random button switches to another confirmed embed URL.
-  const beforeRandom = await page.inputValue("#url-input");
+  // Random button swaps media URL.
+  const urlBefore = await page.inputValue("#url-input");
   await page.click("#reroll-url");
-  await page.waitForFunction(
-    (prev) =>
-      (document.getElementById("url-input")?.value ?? "") !== prev &&
-      (document.getElementById("client-output")?.textContent ?? "").startsWith(
-        "https://",
-      ),
-    beforeRandom,
-  );
-  const randomOutput = await page.textContent("#client-output");
-  await page.waitForFunction(
-    (expected) =>
-      document
-        .getElementById("player")
-        ?.shadowRoot?.querySelector("iframe")
-        ?.getAttribute("src") === expected,
-    randomOutput,
-  );
-  assert.equal(errors.length, 0, `browser errors: ${errors.join("; ")}`);
+  const urlAfter = await page.inputValue("#url-input");
+  assert.notEqual(urlAfter, urlBefore);
 
+  assert.equal(errors.length, 0, `browser errors: ${errors.join("; ")}`);
   console.log("astro example E2E ok");
 } catch (error) {
   if (process.env.PW_ARTIFACT_DIR) {

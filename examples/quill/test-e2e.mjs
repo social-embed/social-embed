@@ -47,7 +47,9 @@ const { port } = server.address();
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({
+    viewport: { height: 900, width: 1280 },
+  });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => {
@@ -81,6 +83,226 @@ try {
   });
   assert.notEqual(darkIconStroke, "rgb(68, 68, 68)");
   assert.equal(darkIconStroke, "rgb(241, 245, 249)");
+  await page.evaluate(() => {
+    delete document.documentElement.dataset.theme;
+  });
+
+  // Wrapperless <o-embed activation="click"> starts locked with 16:9 Vimeo CSS.
+  const info = await page.evaluate(() => {
+    const embed = document.querySelector("o-embed");
+    const iframe = embed.shadowRoot.querySelector("iframe");
+    const cs = getComputedStyle(embed);
+    const r = iframe.getBoundingClientRect();
+    return {
+      activation: embed.getAttribute("activation"),
+      borderTopWidth: cs.borderTopWidth,
+      iframePointerEvents: getComputedStyle(iframe).pointerEvents,
+      paddingTop: cs.paddingTop,
+      part: iframe.getAttribute("part"),
+      size: `${Math.round(r.width)}x${Math.round(r.height)}`,
+    };
+  });
+  assert.equal(info.activation, "click");
+  assert.equal(info.paddingTop, "0px");
+  assert.equal(info.borderTopWidth, "0px");
+  assert.equal(info.part, "iframe");
+  assert.equal(info.iframePointerEvents, "none");
+  assert.equal(info.size, "640x360");
+
+  await page.click(".ql-editor p");
+  const target = page.locator(".ql-editor o-embed").first();
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  assert.ok(box, "missing boundingBox");
+
+  // Click 1 selects without unlocking.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".ql-editor o-embed")
+        ?.getAttribute("data-selected") === "true",
+  );
+  const afterClick1 = await page.evaluate(() =>
+    document
+      .querySelector(".ql-editor o-embed")
+      .hasAttribute("data-interactive"),
+  );
+  assert.equal(afterClick1, false);
+
+  // Drag-and-drop reorder below Second paragraph + Undo.
+  const secondPBox = await page.locator(".ql-editor p").last().boundingBox();
+  assert.ok(secondPBox, "missing Second paragraph box");
+  await page.evaluate(
+    ({ sx, sy, tx, ty }) => {
+      const src = document.querySelector(".ql-editor o-embed");
+      const dst = [...document.querySelectorAll(".ql-editor p")].at(-1);
+      const dt = new DataTransfer();
+      src.dispatchEvent(
+        new DragEvent("dragstart", {
+          bubbles: true,
+          cancelable: true,
+          clientX: sx,
+          clientY: sy,
+          dataTransfer: dt,
+        }),
+      );
+      dst.dispatchEvent(
+        new DragEvent("dragover", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+      dst.dispatchEvent(
+        new DragEvent("drop", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+      src.dispatchEvent(
+        new DragEvent("dragend", {
+          bubbles: true,
+          cancelable: true,
+          clientX: tx,
+          clientY: ty,
+          dataTransfer: dt,
+        }),
+      );
+    },
+    {
+      sx: box.x + 24,
+      sy: box.y + 24,
+      tx: secondPBox.x + 24,
+      ty: secondPBox.y + secondPBox.height - 2,
+    },
+  );
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second");
+  });
+  await page.evaluate(() => window.__quill?.history.undo());
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second");
+  });
+
+  // Drag gesture (>5px) must not unlock.
+  const boxNow = await page.locator(".ql-editor o-embed").first().boundingBox();
+  await page.mouse.move(boxNow.x + 24, boxNow.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(boxNow.x + 48, boxNow.y + 24, { steps: 4 });
+  await page.mouse.up();
+  const afterDrag = await page.evaluate(() =>
+    document
+      .querySelector(".ql-editor o-embed")
+      .hasAttribute("data-interactive"),
+  );
+  assert.equal(afterDrag, false);
+
+  const selectEmbed = () =>
+    page.evaluate(() => {
+      const q = window.__quill;
+      let idx = 0;
+      for (const op of q.getContents().ops) {
+        if (typeof op.insert === "object" && op.insert?.oembed) {
+          q.focus();
+          q.setSelection(idx, 1, "user");
+          return idx;
+        }
+        idx += typeof op.insert === "string" ? op.insert.length : 1;
+      }
+      return -1;
+    });
+  await selectEmbed();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".ql-editor o-embed")
+      ?.hasAttribute("data-interactive"),
+  );
+
+  // External Lock embed button re-locks.
+  await page.click("#lock-embed");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".ql-editor o-embed")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // Space unlocks, Escape re-locks; Enter unlocks, outside click re-locks.
+  await selectEmbed();
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".ql-editor o-embed")
+      ?.hasAttribute("data-interactive"),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".ql-editor o-embed")
+        ?.hasAttribute("data-interactive"),
+  );
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() =>
+    document
+      .querySelector(".ql-editor o-embed")
+      ?.hasAttribute("data-interactive"),
+  );
+  await page.click("h1");
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector(".ql-editor o-embed")
+        ?.hasAttribute("data-interactive"),
+  );
+
+  // Touch/keyboard reorder buttons and Alt+ArrowDown/Alt+ArrowUp.
+  await selectEmbed();
+  await page.click("#move-down");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second");
+  });
+  await page.click("#move-up");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second");
+  });
+  await page.keyboard.press("Alt+ArrowDown");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") > html.indexOf("Second");
+  });
+  await page.keyboard.press("Alt+ArrowUp");
+  await page.waitForFunction(() => {
+    const html = document.getElementById("html-out")?.textContent ?? "";
+    return html.indexOf("o-embed") < html.indexOf("Second");
+  });
+
+  // Serialized HTML must stay clean.
+  const initialHtml = await page.textContent("#html-out");
+  for (const forbidden of [
+    "activation=",
+    "data-interactive",
+    "data-selected",
+    "contenteditable",
+    "tabindex",
+    "<iframe",
+  ]) {
+    assert.ok(
+      !initialHtml?.includes(forbidden),
+      `leaked ${forbidden} in ${initialHtml}`,
+    );
+  }
 
   // Multi-word paste containing a URL must not collapse into an embed.
   const countBeforeProse = await page.locator("o-embed").count();
@@ -102,14 +324,13 @@ try {
   });
   assert.equal(await page.locator("o-embed").count(), countBeforeProse);
 
-  // Bare plain-text URL paste (no text/html payload).
+  // Bare plain-text URL paste.
   await page.evaluate(() => {
     const q = window.__quill;
     q.setSelection(Math.max(0, q.getLength() - 1), 0, "silent");
-    const root = q.root;
     const dt = new DataTransfer();
     dt.setData("text/plain", "https://youtu.be/Bd8_vO5zrjo");
-    root.dispatchEvent(
+    q.root.dispatchEvent(
       new ClipboardEvent("paste", {
         bubbles: true,
         cancelable: true,
@@ -117,7 +338,6 @@ try {
       }),
     );
   });
-
   await page.waitForFunction(() =>
     [...document.querySelectorAll("o-embed")]
       .map((el) => el.shadowRoot?.querySelector("iframe")?.getAttribute("src"))
@@ -141,7 +361,7 @@ try {
       .includes("https://www.youtube.com/embed/Bd8_vO5zrjo"),
   );
 
-  // Arrow navigation and Backspace deletion + Undo/Redo.
+  // Insert, Undo/Redo, Arrow navigation, and Backspace deletion.
   await page.click("#insert-yt");
   const countAfterInsert = await page.locator("o-embed").count();
   await page.evaluate(() => window.__quill?.history.undo());
@@ -165,9 +385,6 @@ try {
     () =>
       document.querySelectorAll('o-embed[data-selected="true"]').length === 1,
   );
-  const selectedHtml = await page.textContent("#html-out");
-  assert.ok(!selectedHtml?.includes("data-selected"));
-  assert.ok(!selectedHtml?.includes("contenteditable"));
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(
     (expected) => window.__quill?.getSelection()?.index === expected,
@@ -178,7 +395,6 @@ try {
       document.querySelectorAll('o-embed[data-selected="true"]').length === 0,
   );
 
-  // Select the embedded block boundary and delete via keyboard Backspace.
   await page.evaluate(() => {
     const q = window.__quill;
     q.focus();
@@ -190,7 +406,7 @@ try {
     countAfterInsert - 1,
   );
 
-  // Random embed button inserts a confirmed embed URL that renders a shadow iframe.
+  // Random embed button.
   const countBeforeRandom = await page.locator("o-embed").count();
   await page.click("#insert-random");
   await page.waitForFunction(

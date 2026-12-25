@@ -4,9 +4,12 @@ import { registerRichText } from "@lexical/rich-text";
 import { mergeRegister } from "@lexical/utils";
 import { getProviderFromUrl } from "@social-embed/lib";
 import "@social-embed/wc";
+import type { OEmbedElement } from "@social-embed/wc";
 import {
   $createNodeSelection,
   $createParagraphNode,
+  $getNearestNodeFromDOMNode,
+  $getNodeByKey,
   $getRoot,
   $getSelection,
   $insertNodes,
@@ -19,14 +22,74 @@ import {
   REDO_COMMAND,
   UNDO_COMMAND,
   type LexicalEditor,
+  type NodeKey,
 } from "lexical";
 import { $createOEmbedNode, $isOEmbedNode, OEmbedNode } from "./oembed-node";
 import "./style.css";
 
+const DRAG_THRESHOLD_PX = 5;
+const EMBED_DRAG_MIME = "application/x-social-embed-key";
+
 const editorEl = document.getElementById("editor");
 const htmlOutEl = document.getElementById("html-out");
+const statePillEl = document.getElementById("state-pill");
+const statusEl = document.getElementById("embed-status");
+const moveUpBtnEl = document.getElementById(
+  "move-up",
+) as HTMLButtonElement | null;
+const moveDownBtnEl = document.getElementById(
+  "move-down",
+) as HTMLButtonElement | null;
+const lockBtnEl = document.getElementById(
+  "lock-embed",
+) as HTMLButtonElement | null;
 if (!editorEl || !htmlOutEl) {
   throw new Error("Missing editor or output container");
+}
+
+type EmbedState = "idle" | "selected" | "interactive";
+
+let lastAnnouncement = "";
+
+function getProviderLabel(url: string): string {
+  return getProviderFromUrl(url)?.name ?? "Media";
+}
+
+function hasModifier(event: KeyboardEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+}
+
+function setEmbedUiState(state: EmbedState, message?: string) {
+  if (statePillEl) {
+    statePillEl.dataset.state = state;
+    statePillEl.textContent =
+      state === "interactive"
+        ? "Interactive — click outside, Esc, or Lock"
+        : state === "selected"
+          ? "Selected — drag or click again"
+          : "Idle";
+  }
+  if (lockBtnEl) {
+    lockBtnEl.setAttribute("aria-disabled", String(state !== "interactive"));
+  }
+  if (message && statusEl) {
+    const next = message === lastAnnouncement ? `${message}\u00A0` : message;
+    lastAnnouncement = next;
+    statusEl.textContent = next;
+  }
+}
+
+function findEmbed(event: Event, root: HTMLElement): OEmbedElement | null {
+  for (const node of event.composedPath()) {
+    if (
+      node instanceof HTMLElement &&
+      root.contains(node) &&
+      node.tagName === "O-EMBED"
+    ) {
+      return node as OEmbedElement;
+    }
+  }
+  return null;
 }
 
 function serializeHtml(instance: LexicalEditor): string {
@@ -53,6 +116,8 @@ function loadHtml(instance: LexicalEditor, html: string) {
   );
 }
 
+let moveLexicalSelected: ((direction: -1 | 1) => void) | null = null;
+
 function mountLexical(initialHtml: string): {
   cleanup: () => void;
   editor: LexicalEditor;
@@ -65,6 +130,332 @@ function mountLexical(initialHtml: string): {
     },
   });
   instance.setRootElement(editorEl);
+
+  const lockAll = () => {
+    for (const embed of editorEl!.querySelectorAll<OEmbedElement>("o-embed")) {
+      embed.lock();
+    }
+  };
+
+  const getSelectedTarget = (): OEmbedElement | null => {
+    return editorEl!.querySelector<OEmbedElement>(
+      'o-embed[data-selected="true"]',
+    );
+  };
+
+  const selectTargetNode = (target: OEmbedElement) => {
+    instance.update(
+      () => {
+        const node = $getNearestNodeFromDOMNode(target);
+        if (!$isOEmbedNode(node)) return;
+        const selection = $createNodeSelection();
+        selection.add(node.getKey());
+        $setSelection(selection);
+      },
+      { discrete: true },
+    );
+  };
+
+  let pointerDownPos: { x: number; y: number } | null = null;
+  let pointerTarget: OEmbedElement | null = null;
+  let wasSelectedAtPointerDown = false;
+  let dragged = false;
+
+  const onPointerDownCapture = (event: PointerEvent) => {
+    if (event.button !== 0) {
+      pointerDownPos = null;
+      pointerTarget = null;
+      wasSelectedAtPointerDown = false;
+      dragged = false;
+      return;
+    }
+    const target = findEmbed(event, editorEl!);
+    if (!target) return;
+    pointerTarget = target;
+    pointerDownPos = { x: event.clientX, y: event.clientY };
+    wasSelectedAtPointerDown = target.hasAttribute("data-selected");
+    dragged = false;
+  };
+
+  const onPointerMoveCapture = (event: PointerEvent) => {
+    if (!pointerDownPos || dragged) return;
+    if (
+      Math.hypot(
+        event.clientX - pointerDownPos.x,
+        event.clientY - pointerDownPos.y,
+      ) >= DRAG_THRESHOLD_PX
+    ) {
+      dragged = true;
+    }
+  };
+
+  const dropIndicator = document.createElement("div");
+  dropIndicator.className = "drop-indicator";
+  dropIndicator.hidden = true;
+  editorEl!.parentElement?.append(dropIndicator);
+
+  let dragSourceKey: NodeKey | null = null;
+  let dragSourceEl: OEmbedElement | null = null;
+
+  const hideDropIndicator = () => {
+    dropIndicator.hidden = true;
+  };
+
+  const clearDragState = () => {
+    hideDropIndicator();
+    if (dragSourceEl) {
+      dragSourceEl.removeAttribute("data-dragging");
+      dragSourceEl = null;
+    }
+    dragSourceKey = null;
+  };
+
+  const resolveDropTarget = (
+    clientY: number,
+  ): { el: HTMLElement; lineTop: number; placeAfter: boolean } | null => {
+    const blocks = [...editorEl!.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement,
+    );
+    if (blocks.length === 0) return null;
+    const parentRect = (
+      editorEl!.parentElement ?? editorEl!
+    ).getBoundingClientRect();
+    let chosen = blocks[blocks.length - 1]!;
+    let placeAfter = true;
+    for (const block of blocks) {
+      const rect = block.getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) {
+        chosen = block;
+        placeAfter = false;
+        break;
+      }
+      chosen = block;
+      placeAfter = true;
+    }
+    const chosenRect = chosen.getBoundingClientRect();
+    return {
+      el: chosen,
+      lineTop:
+        (placeAfter ? chosenRect.bottom : chosenRect.top) - parentRect.top,
+      placeAfter,
+    };
+  };
+
+  const onDragStartCapture = (event: DragEvent) => {
+    const target = findEmbed(event, editorEl!);
+    if (!target || target.isInteractive) return;
+    let matchedKey: NodeKey | null = null;
+    let matchedUrl = "";
+    // Pass { editor: instance } so $getNearestNodeFromDOMNode resolves outside updates.
+    instance.getEditorState().read(
+      () => {
+        const node = $getNearestNodeFromDOMNode(target);
+        if ($isOEmbedNode(node)) {
+          matchedKey = node.getKey();
+          matchedUrl = node.getUrl();
+        }
+      },
+      { editor: instance },
+    );
+    if (!matchedKey) return;
+    dragged = true;
+    wasSelectedAtPointerDown = false;
+    dragSourceKey = matchedKey;
+    dragSourceEl = target;
+    target.setAttribute("data-dragging", "true");
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData(EMBED_DRAG_MIME, matchedKey);
+      event.dataTransfer.setData("text/plain", matchedUrl);
+    }
+    event.stopPropagation();
+  };
+
+  const onDragOverCapture = (event: DragEvent) => {
+    const isEmbedDrag =
+      dragSourceKey !== null ||
+      Boolean(event.dataTransfer?.types.includes(EMBED_DRAG_MIME));
+    if (!isEmbedDrag) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "move";
+    }
+    const pos = resolveDropTarget(event.clientY);
+    if (!pos) {
+      hideDropIndicator();
+      return;
+    }
+    dropIndicator.style.top = `${Math.round(pos.lineTop)}px`;
+    dropIndicator.hidden = false;
+  };
+
+  const onDropCapture = (event: DragEvent) => {
+    const sourceKey =
+      dragSourceKey ?? event.dataTransfer?.getData(EMBED_DRAG_MIME) ?? null;
+    if (!sourceKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const pos = resolveDropTarget(event.clientY);
+    clearDragState();
+    if (!pos) return;
+
+    instance.update(() => {
+      const sourceNode = $getNodeByKey(sourceKey);
+      if (!$isOEmbedNode(sourceNode)) return;
+      const targetNode = $getNearestNodeFromDOMNode(pos.el);
+      if (!targetNode) return;
+      const topTarget = targetNode.getTopLevelElement();
+      if (!topTarget || topTarget.getKey() === sourceNode.getKey()) return;
+      if (pos.placeAfter) {
+        topTarget.insertAfter(sourceNode);
+      } else {
+        topTarget.insertBefore(sourceNode);
+      }
+      const sel = $createNodeSelection();
+      sel.add(sourceNode.getKey());
+      $setSelection(sel);
+    });
+    setEmbedUiState("selected", "Embed moved.");
+  };
+
+  const onDragEndCapture = () => {
+    clearDragState();
+  };
+
+  // Stop click propagation in capture phase on both clicks so Lexical's root
+  // click handler does not clear NodeSelection and immediately re-lock on touch.
+  const onClickCapture = (event: MouseEvent) => {
+    const target = findEmbed(event, editorEl!);
+    const wasDragged = dragged || pointerTarget !== target;
+    const wasSelected = wasSelectedAtPointerDown;
+    pointerDownPos = null;
+    pointerTarget = null;
+    wasSelectedAtPointerDown = false;
+    dragged = false;
+
+    if (!target || event.button !== 0 || target.isInteractive) return;
+
+    if (wasDragged) {
+      event.preventDefault();
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (!wasSelected) {
+      selectTargetNode(target);
+      editorEl!.focus();
+      return;
+    }
+    target.activate();
+  };
+
+  const onKeyDownCapture = (event: KeyboardEvent) => {
+    const selected = getSelectedTarget();
+    const interactiveEl = editorEl!.querySelector<OEmbedElement>(
+      'o-embed[data-interactive="true"]',
+    );
+
+    if (event.key === "Escape" && interactiveEl) {
+      event.preventDefault();
+      event.stopPropagation();
+      interactiveEl.lock();
+      selectTargetNode(interactiveEl);
+      editorEl!.focus();
+      return;
+    }
+
+    if (
+      selected &&
+      (event.key === "Enter" || event.key === " ") &&
+      !hasModifier(event) &&
+      !selected.isInteractive
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      selected.activate();
+    }
+  };
+
+  const onWcActivate = (event: Event) => {
+    const embed = event.target;
+    if (!(embed instanceof HTMLElement)) return;
+    embed.draggable = false;
+    embed.setAttribute("data-interactive", "true");
+    const label = getProviderLabel(embed.getAttribute("url") ?? "");
+    setEmbedUiState(
+      "interactive",
+      `${label} embed interactive. Click outside, press Escape, or click Lock embed to lock.`,
+    );
+  };
+
+  const onWcLock = (event: Event) => {
+    const embed = event.target;
+    if (!(embed instanceof HTMLElement)) return;
+    embed.draggable = true;
+    embed.removeAttribute("data-interactive");
+    const label = getProviderLabel(embed.getAttribute("url") ?? "");
+    setEmbedUiState(
+      embed.hasAttribute("data-selected") ? "selected" : "idle",
+      `${label} embed locked.`,
+    );
+  };
+
+  editorEl!.addEventListener("pointerdown", onPointerDownCapture, true);
+  editorEl!.addEventListener("pointermove", onPointerMoveCapture, true);
+  editorEl!.addEventListener("dragstart", onDragStartCapture, true);
+  editorEl!.addEventListener("dragover", onDragOverCapture, true);
+  editorEl!.addEventListener("drop", onDropCapture, true);
+  editorEl!.addEventListener("dragend", onDragEndCapture, true);
+  editorEl!.addEventListener("click", onClickCapture, true);
+  editorEl!.addEventListener("keydown", onKeyDownCapture, true);
+  editorEl!.addEventListener("o-embed-activate", onWcActivate);
+  editorEl!.addEventListener("o-embed-lock", onWcLock);
+
+  const syncMoveButtons = () => {
+    let canUp = false;
+    let canDown = false;
+    instance.getEditorState().read(
+      () => {
+        const sel = $getSelection();
+        if (!$isNodeSelection(sel)) return;
+        const embed = sel.getNodes().find((n) => $isOEmbedNode(n));
+        if (!embed) return;
+        canUp = Boolean(embed.getPreviousSibling());
+        canDown = Boolean(embed.getNextSibling());
+      },
+      { editor: instance },
+    );
+    moveUpBtnEl?.setAttribute("aria-disabled", String(!canUp));
+    moveDownBtnEl?.setAttribute("aria-disabled", String(!canDown));
+  };
+
+  moveLexicalSelected = (direction: -1 | 1) => {
+    instance.update(() => {
+      const sel = $getSelection();
+      if (!$isNodeSelection(sel)) return;
+      const embed = sel.getNodes().find((n) => $isOEmbedNode(n));
+      if (!embed) return;
+      const sibling =
+        direction === -1 ? embed.getPreviousSibling() : embed.getNextSibling();
+      if (!sibling) return;
+      if (direction === -1) {
+        sibling.insertBefore(embed);
+      } else {
+        sibling.insertAfter(embed);
+      }
+      const nextSel = $createNodeSelection();
+      nextSel.add(embed.getKey());
+      $setSelection(nextSel);
+    });
+    editorEl!.focus();
+    syncMoveButtons();
+    setEmbedUiState(
+      "selected",
+      direction === -1 ? "Embed moved up." : "Embed moved down.",
+    );
+  };
 
   const unregister = mergeRegister(
     registerRichText(instance),
@@ -86,20 +477,43 @@ function mountLexical(initialHtml: string): {
     ),
     instance.registerUpdateListener(({ editorState }) => {
       htmlOutEl!.textContent = serializeHtml(instance);
-      for (const el of editorEl!.querySelectorAll(
-        'o-embed[data-selected="true"]',
-      )) {
-        el.removeAttribute("data-selected");
-      }
+      const selectedDoms = new Set<HTMLElement>();
       editorState.read(() => {
         const selection = $getSelection();
         if (!$isNodeSelection(selection)) return;
         for (const node of selection.getNodes()) {
           if (!$isOEmbedNode(node)) continue;
           const dom = instance.getElementByKey(node.getKey());
-          dom?.setAttribute("data-selected", "true");
+          if (dom) selectedDoms.add(dom);
         }
       });
+
+      for (const el of editorEl!.querySelectorAll<HTMLElement>(
+        '[data-selected="true"]',
+      )) {
+        if (!selectedDoms.has(el)) {
+          el.removeAttribute("data-selected");
+        }
+      }
+
+      if (selectedDoms.size === 0) {
+        lockAll();
+        syncMoveButtons();
+        setEmbedUiState("idle");
+        return;
+      }
+
+      for (const dom of selectedDoms) {
+        dom.setAttribute("data-selected", "true");
+        syncMoveButtons();
+        if (!(dom as OEmbedElement).isInteractive) {
+          const label = getProviderLabel(dom.getAttribute("url") ?? "");
+          setEmbedUiState(
+            "selected",
+            `${label} embed selected. Click again or press Enter or Space to interact.`,
+          );
+        }
+      }
     }),
   );
 
@@ -108,6 +522,17 @@ function mountLexical(initialHtml: string): {
 
   return {
     cleanup: () => {
+      editorEl!.removeEventListener("pointerdown", onPointerDownCapture, true);
+      editorEl!.removeEventListener("pointermove", onPointerMoveCapture, true);
+      editorEl!.removeEventListener("dragstart", onDragStartCapture, true);
+      editorEl!.removeEventListener("dragover", onDragOverCapture, true);
+      editorEl!.removeEventListener("drop", onDropCapture, true);
+      editorEl!.removeEventListener("dragend", onDragEndCapture, true);
+      editorEl!.removeEventListener("click", onClickCapture, true);
+      editorEl!.removeEventListener("keydown", onKeyDownCapture, true);
+      editorEl!.removeEventListener("o-embed-activate", onWcActivate);
+      editorEl!.removeEventListener("o-embed-lock", onWcLock);
+      dropIndicator.remove();
       unregister();
       instance.setRootElement(null);
     },
@@ -115,8 +540,54 @@ function mountLexical(initialHtml: string): {
   };
 }
 
-const initialHtml = `<p>Paste a media URL below or click a sample button.</p><o-embed url="https://vimeo.com/76979871"></o-embed><p></p>`;
+const initialHtml = `<p>First paragraph — drag the embed above or below this text.</p><o-embed url="https://vimeo.com/76979871"></o-embed><p>Second paragraph — drop target below the embed.</p>`;
 let current = mountLexical(initialHtml);
+
+function remountFromHtml() {
+  const serialized = serializeHtml(current.editor);
+  current.cleanup();
+  current = mountLexical(serialized);
+  window.__lexicalEditor = current.editor;
+  setEmbedUiState("idle");
+  return serialized;
+}
+
+moveUpBtnEl?.addEventListener("click", () => {
+  moveLexicalSelected?.(-1);
+});
+
+moveDownBtnEl?.addEventListener("click", () => {
+  moveLexicalSelected?.(1);
+});
+
+editorEl.addEventListener(
+  "keydown",
+  (event: KeyboardEvent) => {
+    if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        event.stopPropagation();
+        moveLexicalSelected?.(-1);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        event.stopPropagation();
+        moveLexicalSelected?.(1);
+      }
+    }
+  },
+  true,
+);
+
+// Use aria-disabled (not disabled) so clicking Lock embed from inside a
+// cross-origin iframe still fires after the capture-phase outside pointerdown.
+lockBtnEl?.addEventListener("click", () => {
+  for (const embed of editorEl.querySelectorAll<OEmbedElement>(
+    'o-embed[data-interactive="true"]',
+  )) {
+    embed.lock();
+  }
+  editorEl.focus();
+});
 
 function insertUrl(url: string) {
   current.editor.update(() => {
@@ -157,10 +628,7 @@ document.getElementById("insert-random")?.addEventListener("click", () => {
 });
 
 document.getElementById("reload-html")?.addEventListener("click", () => {
-  const serialized = serializeHtml(current.editor);
-  current.cleanup();
-  current = mountLexical(serialized);
-  window.__lexicalEditor = current.editor;
+  remountFromHtml();
 });
 
 declare global {
@@ -218,10 +686,4 @@ window.__lexicalSelectLastOEmbed = () => {
     { discrete: true },
   );
 };
-window.__reloadLexicalFromHtml = () => {
-  const serialized = serializeHtml(current.editor);
-  current.cleanup();
-  current = mountLexical(serialized);
-  window.__lexicalEditor = current.editor;
-  return serialized;
-};
+window.__reloadLexicalFromHtml = remountFromHtml;

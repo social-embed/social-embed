@@ -22,9 +22,8 @@ function escapeAttr(value: string): string {
 }
 
 /**
- * Custom Quill BlockEmbed blot for `<o-embed url="...">`.
- * Declaring `html()` keeps `quill.getSemanticHTML()` free of shadow iframe
- * markup and editor attributes.
+ * Quill BlockEmbed blot rendering `<o-embed activation="click" url="...">` in
+ * the editor while serializing clean `<o-embed url="..."></o-embed>` HTML.
  */
 export class OEmbedBlot extends BlockEmbed {
   static blotName = "oembed";
@@ -32,10 +31,12 @@ export class OEmbedBlot extends BlockEmbed {
 
   static override create(url: unknown): HTMLElement {
     const node = super.create(url);
+    const trimmed = typeof url === "string" ? url.trim() : "";
     node.setAttribute("contenteditable", "false");
-    if (typeof url === "string" && url.trim()) {
-      node.setAttribute("url", url.trim());
-    }
+    node.setAttribute("activation", "click");
+    node.draggable = true;
+    node.tabIndex = -1;
+    if (trimmed) node.setAttribute("url", trimmed);
     return node;
   }
 
