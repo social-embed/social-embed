@@ -13,13 +13,73 @@ const ssrEmbedUrl = convertUrlToEmbedUrl(initialUrl);
     <title>Astro 7 + social-embed example</title>
     <style>
       :root {
-        color-scheme: light dark;
+        color-scheme: light;
         font-family: system-ui, sans-serif;
+
+        --bg: #fff;
+        --surface: #fff;
+        --surface-subtle: #f8fafc;
+        --fg: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --border-strong: #94a3b8;
+        --accent: #4f46e5;
+        --accent-soft: rgb(79 70 229 / 0.14);
+        --caret: #4f46e5;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+
+          --bg: #020617;
+          --surface: #0f172a;
+          --surface-subtle: #1e293b;
+          --fg: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #334155;
+          --border-strong: #64748b;
+          --accent: #818cf8;
+          --accent-soft: rgb(129 140 248 / 0.2);
+          --caret: #818cf8;
+        }
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+
+        --bg: #fff;
+        --surface: #fff;
+        --surface-subtle: #f8fafc;
+        --fg: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --border-strong: #94a3b8;
+        --accent: #4f46e5;
+        --accent-soft: rgb(79 70 229 / 0.14);
+        --caret: #4f46e5;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        --bg: #020617;
+        --surface: #0f172a;
+        --surface-subtle: #1e293b;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --border-strong: #64748b;
+        --accent: #818cf8;
+        --accent-soft: rgb(129 140 248 / 0.2);
+        --caret: #818cf8;
       }
 
       body {
         margin: 0;
         padding: 1rem;
+        background: var(--bg);
+        color: var(--fg);
         line-height: 1.5;
       }
 
@@ -33,16 +93,27 @@ const ssrEmbedUrl = convertUrlToEmbedUrl(initialUrl);
       .url-input {
         flex: 1 1 18rem;
         padding: 0.5rem 0.75rem;
-        border: 1px solid #94a3b8;
+        border: 1px solid var(--border-strong);
         border-radius: 0.375rem;
+        background: var(--surface);
+        color: var(--fg);
+        caret-color: var(--caret);
         font: inherit;
+      }
+
+      .url-input:focus-visible {
+        border-color: var(--accent);
+        outline: none;
+        box-shadow: 0 0 0 2px var(--accent-soft);
       }
 
       .meta {
         margin: 0.75rem 0;
         padding: 0.75rem;
+        border: 1px solid var(--border);
         border-radius: 0.375rem;
-        background: rgb(148 163 184 / 0.14);
+        background: var(--surface-subtle);
+        color: var(--fg);
         font-family: ui-monospace, monospace;
         font-size: 0.875rem;
         overflow-wrap: anywhere;

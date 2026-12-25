@@ -73,6 +73,15 @@ try {
     ),
   );
 
+  // Dark mode must override Quill Snow's hardcoded #444 toolbar icon stroke.
+  const darkIconStroke = await page.evaluate(() => {
+    document.documentElement.dataset.theme = "dark";
+    const strokeEl = document.querySelector(".ql-snow .ql-stroke");
+    return strokeEl ? getComputedStyle(strokeEl).stroke : "";
+  });
+  assert.notEqual(darkIconStroke, "rgb(68, 68, 68)");
+  assert.equal(darkIconStroke, "rgb(241, 245, 249)");
+
   // Multi-word paste containing a URL must not collapse into an embed.
   const countBeforeProse = await page.locator("o-embed").count();
   await page.evaluate(() => {
@@ -149,16 +158,24 @@ try {
   });
   await page.keyboard.press("ArrowLeft");
   await page.waitForFunction(
-    (prev) => (window.__quill?.getSelection()?.index ?? -1) < prev,
-    endIndex,
+    (expected) => window.__quill?.getSelection()?.index === expected,
+    endIndex - 1,
   );
-  const leftIndex = await page.evaluate(
-    () => window.__quill?.getSelection()?.index ?? -1,
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('o-embed[data-selected="true"]').length === 1,
   );
+  const selectedHtml = await page.textContent("#html-out");
+  assert.ok(!selectedHtml?.includes("data-selected"));
+  assert.ok(!selectedHtml?.includes("contenteditable"));
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(
-    (prev) => (window.__quill?.getSelection()?.index ?? -1) > prev,
-    leftIndex,
+    (expected) => window.__quill?.getSelection()?.index === expected,
+    endIndex,
+  );
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('o-embed[data-selected="true"]').length === 0,
   );
 
   // Select the embedded block boundary and delete via keyboard Backspace.

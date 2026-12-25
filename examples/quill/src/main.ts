@@ -21,6 +21,7 @@ function mountQuill(initialHtml: string): Quill {
     modules: {
       toolbar: [["bold", "italic", "link"], ["clean"]],
     },
+    placeholder: "Paste a media URL or type here...",
     theme: "snow",
   });
 
@@ -66,6 +67,23 @@ function mountQuill(initialHtml: string): Quill {
   }
   instance.setContents(delta, "silent");
   instance.history.clear();
+
+  const syncSelectedEmbed = (range: { index: number } | null) => {
+    for (const el of instance.root.querySelectorAll(
+      'o-embed[data-selected="true"]',
+    )) {
+      el.removeAttribute("data-selected");
+    }
+    if (!range) return;
+    const [line] = instance.getLine(range.index);
+    if (
+      line?.domNode instanceof Element &&
+      line.domNode.tagName === "O-EMBED"
+    ) {
+      line.domNode.setAttribute("data-selected", "true");
+    }
+  };
+  instance.on("selection-change", syncSelectedEmbed);
 
   const updateReadout = () => {
     htmlOutEl!.textContent = instance.getSemanticHTML();

@@ -32,6 +32,7 @@ export class OEmbedBlot extends BlockEmbed {
 
   static override create(url: unknown): HTMLElement {
     const node = super.create(url);
+    node.setAttribute("contenteditable", "false");
     if (typeof url === "string" && url.trim()) {
       node.setAttribute("url", url.trim());
     }

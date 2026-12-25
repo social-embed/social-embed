@@ -84,8 +84,22 @@ function mountLexical(initialHtml: string): {
       },
       COMMAND_PRIORITY_HIGH,
     ),
-    instance.registerUpdateListener(() => {
+    instance.registerUpdateListener(({ editorState }) => {
       htmlOutEl!.textContent = serializeHtml(instance);
+      for (const el of editorEl!.querySelectorAll(
+        'o-embed[data-selected="true"]',
+      )) {
+        el.removeAttribute("data-selected");
+      }
+      editorState.read(() => {
+        const selection = $getSelection();
+        if (!$isNodeSelection(selection)) return;
+        for (const node of selection.getNodes()) {
+          if (!$isOEmbedNode(node)) continue;
+          const dom = instance.getElementByKey(node.getKey());
+          dom?.setAttribute("data-selected", "true");
+        }
+      });
     }),
   );
 

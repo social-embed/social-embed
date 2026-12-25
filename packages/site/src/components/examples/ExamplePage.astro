@@ -91,10 +91,53 @@ const headings = [
     border: 1px solid var(--color-slate-200);
     border-radius: 0.5rem;
     background: var(--color-slate-50);
+    color-scheme: light;
   }
 
   :global([data-theme="dark"]) .example-iframe {
     border-color: var(--color-slate-700);
     background: var(--color-slate-950);
+    color-scheme: dark;
   }
 </style>
+
+<script>
+  function syncExampleIframeTheme(iframe: HTMLIFrameElement): void {
+    const theme =
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    try {
+      const iframeRoot = iframe.contentDocument?.documentElement;
+      if (iframeRoot) {
+        iframeRoot.dataset.theme = theme;
+      }
+    } catch {
+      // Cross-origin frame access is intentionally ignored.
+    }
+  }
+
+  function syncAllExampleIframes(): void {
+    for (const iframe of document.querySelectorAll<HTMLIFrameElement>(
+      ".example-iframe",
+    )) {
+      syncExampleIframeTheme(iframe);
+      if (iframe.dataset.themeBound !== "true") {
+        iframe.dataset.themeBound = "true";
+        iframe.addEventListener("load", () => syncExampleIframeTheme(iframe));
+      }
+    }
+  }
+
+  let themeObserver: MutationObserver | undefined;
+  function initExampleThemeSync(): void {
+    syncAllExampleIframes();
+    themeObserver?.disconnect();
+    themeObserver = new MutationObserver(syncAllExampleIframes);
+    themeObserver.observe(document.documentElement, {
+      attributeFilter: ["data-theme"],
+      attributes: true,
+    });
+  }
+
+  initExampleThemeSync();
+  document.addEventListener("astro:page-load", initExampleThemeSync);
+</script>
