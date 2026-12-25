@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE_CATALOG, githubSourceUrl } from "./exampleCatalog";
+import {
+  EXAMPLE_CATALOG,
+  githubSourceUrl,
+  readExampleSource,
+} from "./exampleCatalog";
 
 const REPO_MASTER_URL =
   /^https:\/\/github\.com\/social-embed\/social-embed\/(tree|blob)\/master\/examples(\/.+)?$/;
@@ -47,6 +51,22 @@ describe("EXAMPLE_CATALOG source links", () => {
               githubSourceUrl(segment.code),
             );
           }
+        }
+      }
+    }
+  });
+
+  it("substitutes published versions for 0.0.0 placeholders and keeps testCommands single-line", () => {
+    for (const entry of EXAMPLE_CATALOG) {
+      for (const cmd of entry.testCommands) {
+        expect(cmd).not.toContain("\n");
+      }
+      for (const src of entry.sources) {
+        if (src.relPath.endsWith("package.json")) {
+          const content = readExampleSource(src.relPath);
+          expect(content, `${entry.slug}: ${src.relPath}`).not.toContain(
+            '"0.0.0"',
+          );
         }
       }
     }

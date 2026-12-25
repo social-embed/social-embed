@@ -120,12 +120,14 @@ const headings = [
   {example.devCommand && (
     <>
       <p>Start this standalone example with fresh local packages:</p>
-      <Code code={example.devCommand} lang="bash" />
+      <Code code={`$ ${example.devCommand}`} lang="console" />
     </>
   )}
 
   <p>Run the consumer check(s) against freshly packed tarballs:</p>
-  <Code code={example.testCommand} lang="bash" />
+  {example.testCommands.map((cmd) => (
+    <Code code={`$ ${cmd}`} lang="console" />
+  ))}
 </MarkdownLayout>
 
 <style>

@@ -26,7 +26,7 @@ export interface ExampleEntry {
   sourceDirs: string[];
   sources: ExampleSourceFile[];
   summary: InlineSegment[];
-  testCommand: string;
+  testCommands: string[];
   title: string;
 }
 
@@ -107,7 +107,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       { code: "@social-embed/wc", href: "/wc/" },
       ".",
     ],
-    testCommand: "node scripts/test-consumers.mjs --only astro",
+    testCommands: ["node scripts/test-consumers.mjs --only astro"],
     title: "Astro",
   },
   {
@@ -221,7 +221,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       { code: "<o-embed>" },
       ".",
     ],
-    testCommand: "node scripts/test-consumers.mjs --only tiptap",
+    testCommands: ["node scripts/test-consumers.mjs --only tiptap"],
     title: "TipTap / ProseMirror",
   },
   {
@@ -326,7 +326,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       { code: "<o-embed>" },
       ".",
     ],
-    testCommand: "node scripts/test-consumers.mjs --only quill",
+    testCommands: ["node scripts/test-consumers.mjs --only quill"],
     title: "Quill",
   },
   {
@@ -433,7 +433,7 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       { code: "<iframe>" },
       " markup.",
     ],
-    testCommand: "node scripts/test-consumers.mjs --only lexical",
+    testCommands: ["node scripts/test-consumers.mjs --only lexical"],
     title: "Lexical",
   },
   {
@@ -556,11 +556,11 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       },
       ".",
     ],
-    testCommand: [
+    testCommands: [
       "node scripts/test-consumers.mjs --only vitest-jsdom",
       "node scripts/test-consumers.mjs --only vitest-happy-dom",
       "node scripts/test-consumers.mjs --only vitest-browser",
-    ].join("\n"),
+    ],
     title: "Vitest",
   },
   {
@@ -698,11 +698,11 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       { code: "lit@3", href: "https://lit.dev/docs/" },
       ").",
     ],
-    testCommand: [
+    testCommands: [
       "node scripts/test-consumers.mjs --only jest-esm",
       "node scripts/test-consumers.mjs --only jest-cjs-require-esm",
       "node scripts/test-consumers.mjs --only jest-cjs-babel",
-    ].join("\n"),
+    ],
     title: "Jest",
   },
   {
@@ -769,14 +769,28 @@ export const EXAMPLE_CATALOG: ExampleEntry[] = [
       { code: "<o-embed>" },
       " rendering, Shadow DOM attributes, custom providers, and editor paste/round-trip flows in real Chromium.",
     ],
-    testCommand: [
+    testCommands: [
       "node scripts/test-consumers.mjs --only browser-esm",
       "pnpm run test:integrations",
-    ].join("\n"),
+    ],
     title: "Playwright",
   },
 ];
 
+const wcPackageVersion = (
+  JSON.parse(
+    readFileSync(
+      path.join(examplesRoot, "..", "packages", "wc", "package.json"),
+      "utf8",
+    ),
+  ) as { version: string }
+).version;
+
 export function readExampleSource(relPath: string): string {
-  return readFileSync(path.join(examplesRoot, relPath), "utf8");
+  const raw = readFileSync(path.join(examplesRoot, relPath), "utf8");
+  if (!relPath.endsWith("package.json")) return raw;
+  return raw.replace(
+    /("@social-embed\/(?:lib|wc)"\s*:\s*)"0\.0\.0"/g,
+    `$1"^${wcPackageVersion}"`,
+  );
 }
