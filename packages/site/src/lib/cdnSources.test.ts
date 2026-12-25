@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getHashedBundleName } from "../../plugins/vite-plugin-local-cdn";
+import {
+  getHashedBundleName,
+  rewriteSourceMappingUrl,
+} from "../../plugins/vite-plugin-local-cdn";
 import { getCdnUrls } from "./cdnSources";
 
 describe("local CDN hashing and URLs", () => {
@@ -25,5 +28,29 @@ describe("local CDN hashing and URLs", () => {
     expect(getCdnUrls({ type: "esm-sh" }).wc).toBe(
       "https://esm.sh/@social-embed/wc",
     );
+  });
+
+  it("rewrites sourceMappingURL with or without trailing newline", () => {
+    expect(
+      rewriteSourceMappingUrl(
+        "export {};\n//# sourceMappingURL=o-embed.js.map",
+        "o-embed",
+        "o-embed.deadbeef.js.map",
+      ),
+    ).toBe("export {};\n//# sourceMappingURL=o-embed.deadbeef.js.map");
+    expect(
+      rewriteSourceMappingUrl(
+        "export {};\n//# sourceMappingURL=o-embed.js.map\n",
+        "o-embed",
+        "o-embed.deadbeef.js.map",
+      ),
+    ).toBe("export {};\n//# sourceMappingURL=o-embed.deadbeef.js.map\n");
+    expect(
+      rewriteSourceMappingUrl(
+        "export {};\r\n//# sourceMappingURL=lib.js.map\r\n",
+        "lib",
+        "lib.12345678.js.map",
+      ),
+    ).toBe("export {};\r\n//# sourceMappingURL=lib.12345678.js.map\r\n");
   });
 });
