@@ -134,6 +134,27 @@ try {
     await page.textContent("#client-output"),
     "https://www.youtube.com/embed/Bd8_vO5zrjo",
   );
+
+  // Random button switches to another confirmed embed URL.
+  const beforeRandom = await page.inputValue("#url-input");
+  await page.click("#reroll-url");
+  await page.waitForFunction(
+    (prev) =>
+      (document.getElementById("url-input")?.value ?? "") !== prev &&
+      (document.getElementById("client-output")?.textContent ?? "").startsWith(
+        "https://",
+      ),
+    beforeRandom,
+  );
+  const randomOutput = await page.textContent("#client-output");
+  await page.waitForFunction(
+    (expected) =>
+      document
+        .getElementById("player")
+        ?.shadowRoot?.querySelector("iframe")
+        ?.getAttribute("src") === expected,
+    randomOutput,
+  );
   assert.equal(errors.length, 0, `browser errors: ${errors.join("; ")}`);
 
   console.log("astro example E2E ok");

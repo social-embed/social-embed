@@ -109,6 +109,21 @@ h1 {
   outline-offset: 1px;
 }
 
+.toolbar button.reroll-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-color: transparent;
+  background: linear-gradient(to right, #6366f1, #a855f7);
+  color: #fff;
+  font-weight: 600;
+}
+
+.toolbar button.reroll-btn:hover {
+  border-color: transparent;
+  background: linear-gradient(to right, #4f46e5, #9333ea);
+}
+
 .editor-host .ql-toolbar.ql-snow {
   border-color: var(--border);
   border-radius: 0.5rem 0.5rem 0 0;

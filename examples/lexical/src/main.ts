@@ -125,12 +125,37 @@ function insertUrl(url: string) {
   });
 }
 
+const SAMPLE_URLS = [
+  "https://vimeo.com/76979871",
+  "https://vimeo.com/134668506",
+  "https://youtu.be/Bd8_vO5zrjo",
+  "https://www.youtube.com/watch?v=S9HdPi9Ikhk",
+  "https://open.spotify.com/track/7Ca8EuTCyU3pjJR4TNOXqs",
+  "https://www.dailymotion.com/video/x8wipy8",
+  "https://www.loom.com/share/6670e3eba3c84dc09ada8306c7138075",
+  "https://support.wistia.com/medias/26sk4lmiix",
+  "https://edpuzzle.com/media/614e043c70f76141bae09d68",
+] as const;
+
+let lastRandomUrl: string | undefined;
+function pickRandomUrl(exclude?: string): string {
+  const candidates = SAMPLE_URLS.filter((url) => url !== exclude);
+  return (
+    candidates[Math.floor(Math.random() * candidates.length)] ?? SAMPLE_URLS[0]
+  );
+}
+
 document.getElementById("insert-yt")?.addEventListener("click", () => {
   insertUrl("https://youtu.be/Bd8_vO5zrjo");
 });
 
 document.getElementById("insert-vm")?.addEventListener("click", () => {
   insertUrl("https://vimeo.com/76979871");
+});
+
+document.getElementById("insert-random")?.addEventListener("click", () => {
+  lastRandomUrl = pickRandomUrl(lastRandomUrl);
+  insertUrl(lastRandomUrl);
 });
 
 document.getElementById("reload-html")?.addEventListener("click", () => {

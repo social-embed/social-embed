@@ -155,6 +155,21 @@ try {
     countAfterInsert - 1,
   );
 
+  // Random embed button inserts a confirmed embed URL that renders a shadow iframe.
+  const countBeforeRandom = await page.locator("o-embed").count();
+  await page.click("#insert-random");
+  await page.waitForFunction(
+    (expected) => document.querySelectorAll("o-embed").length === expected,
+    countBeforeRandom + 1,
+  );
+  await page.waitForFunction(() => {
+    const embeds = document.querySelectorAll("o-embed");
+    const last = embeds[embeds.length - 1];
+    return (
+      last?.shadowRoot?.querySelector("iframe")?.getAttribute("src") ?? ""
+    ).startsWith("https://");
+  });
+
   assert.equal(errors.length, 0, `browser errors: ${errors.join("; ")}`);
   console.log("lexical example E2E ok");
 } catch (error) {
