@@ -14,8 +14,8 @@
     "@lexical/html": "^0.54.0",
     "@lexical/rich-text": "^0.54.0",
     "@lexical/utils": "^0.54.0",
-    "@social-embed/lib": "^0.3.0-alpha.1",
-    "@social-embed/wc": "^0.3.0-alpha.1",
+    "@social-embed/lib": "^0.3.0-alpha.3",
+    "@social-embed/wc": "^0.3.0-alpha.3",
     "lexical": "^0.54.0"
   },
   "devDependencies": {

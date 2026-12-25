@@ -10,8 +10,8 @@
     "test": "node test-e2e.mjs"
   },
   "dependencies": {
-    "@social-embed/lib": "^0.3.0-alpha.1",
-    "@social-embed/wc": "^0.3.0-alpha.1",
+    "@social-embed/lib": "^0.3.0-alpha.3",
+    "@social-embed/wc": "^0.3.0-alpha.3",
     "quill": "^2.0.3"
   },
   "devDependencies": {

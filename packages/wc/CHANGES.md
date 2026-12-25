@@ -9,6 +9,14 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.3.0-alpha.3 (2026-12-25)
+
+### Enhancements
+
+- **Iframe CSS part (`::part(iframe)`)**: Add `part="iframe"` to rendered iframes across all providers and generic fallback embeds so callers can style borders, corners, and shadows from outside the Shadow DOM ([#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Proportional fixed-pixel scaling**: Emit `height: auto` and `aspect-ratio: <width> / <height>` on fixed-pixel iframes so embeds shrink proportionally inside narrow containers while preserving percentage-width providers such as Spotify (`100%` × `352px`) ([#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Opt-in interaction guard for editors**: Add `activation="click"` (default `undefined`, leaving standard embeds immediately interactive with no outline) backed by `ElementInternals` `:state(locked)` and `:state(interactive)`, `activate()`, `lock()`, `isInteractive`, `o-embed-activate` and `o-embed-lock` events (`OEmbedGuardEventDetail`), `--social-embed-guard-outline` / `--social-embed-guard-outline-offset`, and React `OEmbedJSXAttributes` support ([#113](https://github.com/social-embed/social-embed/pull/113)).
+
 ## 0.3.0-alpha.2 (2026-12-25)
 
 ### Bug fixes
