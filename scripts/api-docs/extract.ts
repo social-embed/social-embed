@@ -615,15 +615,32 @@ function extractWcModel(): ApiModel["wc"] {
               member,
             )
           : "unknown";
-      properties.push({
-        anchor: `prop-${name}`,
-        description,
-        examples: memberExamples,
-        name,
-        ...(memberRemarks ? { remarks: memberRemarks } : {}),
-        signature: `readonly ${name}: ${returnType}`,
-        source: memberSource,
-      });
+      if (attrNames.has(name)) {
+        const defaultValue = tagText(memberTags, "defaultValue")?.replace(
+          /^`|`$/g,
+          "",
+        );
+        attributes.push({
+          anchor: `attr-${name}`,
+          ...(defaultValue ? { defaultValue } : {}),
+          description,
+          examples: memberExamples,
+          name,
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
+          source: memberSource,
+          type: returnType,
+        });
+      } else {
+        properties.push({
+          anchor: `prop-${name}`,
+          description,
+          examples: memberExamples,
+          name,
+          ...(memberRemarks ? { remarks: memberRemarks } : {}),
+          signature: `readonly ${name}: ${returnType}`,
+          source: memberSource,
+        });
+      }
     } else if (ts.isMethodDeclaration(member) && !isStatic) {
       const sig = checker.getSignatureFromDeclaration(member);
       const signature = sig
@@ -710,6 +727,8 @@ function extractWcModel(): ApiModel["wc"] {
         : exported;
     const decl = sym.valueDeclaration ?? sym.declarations?.[0];
     if (!decl) continue;
+    const declSource = relSource(decl);
+    if (declSource.file.startsWith("packages/lib/")) continue;
     if (!ts.isInterfaceDeclaration(decl) && !ts.isTypeAliasDeclaration(decl)) {
       continue;
     }

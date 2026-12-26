@@ -116,13 +116,10 @@ export function generateSrcdoc(
   let processedCode = code.replace(/\{\{WC_URL\}\}/g, wcUrl);
 
   // Zero-specificity surface default prevents a white iframe flash in dark mode
-  // and scales default <o-embed> players down in narrow preview panes while
-  // allowing any CSS in the user's snippet to override freely.
-  const responsiveOEmbed =
-    ':where(o-embed:not([width]):not([height]):not([url*="spotify" i]):not([url*="youtube.com/shorts/" i])){display:block;container-type:inline-size;--social-embed-iframe-width:min(100cqi,560px);--social-embed-iframe-height:calc(min(100cqi,560px)*9/16);}';
+  // while allowing any CSS in the user's snippet to override freely.
   const themeStyle = isDark
-    ? `<style>:where(html){color-scheme:dark;background:#0f172a;color:#f1f5f9;}${responsiveOEmbed}</style>`
-    : `<style>:where(html){color-scheme:light;background:#ffffff;color:#0f172a;}${responsiveOEmbed}</style>`;
+    ? "<style>:where(html){color-scheme:dark;background:#0f172a;color:#f1f5f9;}</style>"
+    : "<style>:where(html){color-scheme:light;background:#ffffff;color:#0f172a;}</style>";
 
   // Inject console capture script + theme default after <head> tag
   const injectedHead = `${themeStyle}\n${getConsoleCaptureScript()}`;

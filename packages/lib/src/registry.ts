@@ -24,12 +24,58 @@ export class EmbedProviderRegistry {
    * We map `provider.name` -> `EmbedProvider`.
    */
   private providers: Map<string, EmbedProvider>;
+  private listeners: Set<() => void>;
+  private _version = 0;
 
   /**
    * Creates an instance of {@link EmbedProviderRegistry}.
    */
   constructor() {
     this.providers = new Map();
+    this.listeners = new Set();
+  }
+
+  /**
+   * Monotonic counter incremented on every `register()` call and every
+   * `unregister()` call that removes a provider.
+   */
+  get version(): number {
+    return this._version;
+  }
+
+  /**
+   * Subscribes to provider registration and removal changes.
+   *
+   * @param listener - Callback invoked whenever a provider is registered or removed.
+   * @returns A function that unsubscribes the listener.
+   */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify(): void {
+    this._version++;
+    const errors: unknown[] = [];
+    for (const listener of Array.from(this.listeners)) {
+      if (!this.listeners.has(listener)) continue;
+      try {
+        listener();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length === 1) {
+      throw errors[0];
+    }
+    if (errors.length > 1) {
+      throw new AggregateError(
+        errors,
+        "Multiple registry subscriber listeners threw",
+      );
+    }
   }
 
   /**
@@ -42,6 +88,7 @@ export class EmbedProviderRegistry {
    */
   register(provider: EmbedProvider) {
     this.providers.set(provider.name, provider);
+    this.notify();
   }
 
   /**
@@ -51,7 +98,11 @@ export class EmbedProviderRegistry {
    * @returns `true` if a provider was removed, or `false` if none matched.
    */
   unregister(name: string): boolean {
-    return this.providers.delete(name);
+    const deleted = this.providers.delete(name);
+    if (deleted) {
+      this.notify();
+    }
+    return deleted;
   }
 
   /**

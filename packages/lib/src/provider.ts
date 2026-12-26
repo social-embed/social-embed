@@ -1,4 +1,16 @@
 /**
+ * Default iframe width and height pair for an {@link EmbedProvider}.
+ *
+ * @public
+ */
+export interface ProviderDimensions {
+  /** Default iframe width (for example `"560"` or `"100%"`). */
+  readonly width: string;
+  /** Default iframe height (for example `"315"` or `"352"`). */
+  readonly height: string;
+}
+
+/**
  * A typed interface for each Provider.
  *
  * @remarks
@@ -12,6 +24,12 @@ export interface EmbedProvider {
    * A unique, descriptive name for the provider (e.g. "YouTube").
    */
   readonly name: string;
+
+  /**
+   * Optional default iframe dimensions applied when no explicit `width`/`height`
+   * attribute or property is set.
+   */
+  readonly defaultDimensions?: ProviderDimensions;
 
   /**
    * Determines whether the provider can handle a particular URL string.

@@ -184,4 +184,4 @@ In GDPR jurisdictions, this may require user consent before the embed loads.
 
 Nothing is requested from YouTube until the click.
 
-**Privacy-respecting domains:** [YouTube](/wc/providers/youtube/) offers `youtube-nocookie.com`, which uses fewer cookies. `<o-embed>` does not load that player: a `youtube-nocookie.com/watch?v=` URL is detected as YouTube, but its embed URL is built on `www.youtube.com`. A `youtube-nocookie.com/embed/` URL matches no provider, so `<o-embed>` renders it through the [generic fallback](/wc/providers/generic/), with its sandbox and without fullscreen.
+**Privacy-respecting domains:** [YouTube](/wc/providers/youtube/) offers `youtube-nocookie.com`, which uses fewer cookies. By default `<o-embed>` builds YouTube embeds on `www.youtube.com` and renders direct `youtube-nocookie.com/embed/` URLs through the sandboxed [generic fallback](/wc/providers/generic/). To route YouTube URLs through `youtube-nocookie.com`, override the built-in provider on `defaultRegistry`; see [Customize a built-in provider](/wc/configuration/custom-providers/#customize-a-built-in-provider).
