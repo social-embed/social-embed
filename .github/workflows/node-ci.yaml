@@ -88,13 +88,13 @@ jobs:
         if: matrix.node-version == '22.x'
         run: pnpm run lint:css
 
-      # Type-aware rules (tsgolint) need the project's types, so no build first.
+      - name: build
+        run: pnpm build
+
+      # Type-aware rules (tsgolint) read @social-embed/lib/dist/index.d.ts from wc.
       - name: Lint (oxlint, type-aware)
         if: matrix.node-version == '22.x'
         run: pnpm run lint:type-aware
-
-      - name: build
-        run: pnpm build
 
       - name: test (lib + wc)
         if: matrix.node-version == '24.x'
