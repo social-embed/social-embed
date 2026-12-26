@@ -20,6 +20,5 @@ Replace `"0.0.0"` in `package.json` with a published version such as `"^0.3.0"`,
 then run:
 
 ```console
-$ pnpm install
-$ pnpm test
+$ pnpm install && pnpm test
 ```

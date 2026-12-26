@@ -34,9 +34,26 @@ version such as `"^0.3.0"`.
 
 ## Run from repository root
 
+Run the core consumer test-runner matrix:
+
 ```console
 $ pnpm run test:consumers
+```
+
+Run the four framework and editor E2E suites:
+
+```console
 $ pnpm run test:integrations
-$ node scripts/test-consumers.mjs --only <name>
-$ pnpm run dev:example -- <name>
+```
+
+Run a single fixture by directory name (for example `tiptap`):
+
+```console
+$ node scripts/test-consumers.mjs --only tiptap
+```
+
+Start a standalone dev server for an integration example (for example `astro`):
+
+```console
+$ pnpm run dev:example -- astro
 ```

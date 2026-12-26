@@ -6,23 +6,19 @@ sidebar:
 ---
 
 import CustomProviderDemo from '../../../../components/docs/CustomProviderDemo.astro';
-import { Aside, LinkButton, TabItem, Tabs } from '../../../../components/mdx';
+import { LinkButton, TabItem, Tabs } from '../../../../components/mdx';
 
-In npm installs, `@social-embed/wc` externalizes `@social-embed/lib`, so
-`defaultRegistry` is the same singleton from either package. Register a
-provider, pass its page URL to `<o-embed>`, and stop here unless you use the
-standalone CDN bundle, override a built-in provider, or subclass
-`OEmbedElement`.
-
-<Aside type="note">
-  `defaultDimensions`, `subscribe()`, and built-in renderer overrides ship in
-  the next release after `0.3.0`.
-</Aside>
+Register a custom [`EmbedProvider`](/lib/providers/#adding-a-custom-provider) on
+`defaultRegistry` and pass its page URL to `<o-embed>`. Mounted elements
+re-render automatically when providers are added, overridden, or removed.
 
 ## Add a custom provider
 
 See [`EmbedProvider`](/lib/providers/#adding-a-custom-provider) for the full
-interface.
+interface. In npm installs, `@social-embed/wc` externalizes `@social-embed/lib`,
+so `defaultRegistry` is the same singleton from either package (and
+`@social-embed/wc` re-exports `EmbedProvider`, `EmbedProviderRegistry`, and
+`ProviderDimensions` for TypeScript consumers).
 
 <Tabs>
   <TabItem label="npm (shared registry)">
@@ -33,8 +29,9 @@ import { defaultRegistry } from "@social-embed/wc";
 defaultRegistry.register({
   name: "InternetArchive",
   defaultDimensions: { width: "640", height: "360" },
-  canParseUrl: (url) => /^https:\/\/archive\.org\/details\/[\w.-]+/.test(url),
-  getIdFromUrl: (url) => url.match(/\/details\/([\w.-]+)/)?.[1] ?? "",
+  canParseUrl: (url) =>
+    /^https:\/\/archive\.org\/details\/[A-Za-z0-9][\w.-]*/.test(url),
+  getIdFromUrl: (url) => url.match(/\/details\/([A-Za-z0-9][\w.-]*)/)?.[1] ?? "",
   getEmbedUrlFromId: (id) => `https://archive.org/embed/${id}`,
 });
 
@@ -60,8 +57,9 @@ of `@social-embed/lib`; import `defaultRegistry` from that same module URL:
   defaultRegistry.register({
     name: "InternetArchive",
     defaultDimensions: { width: "640", height: "360" },
-    canParseUrl: (url) => /^https:\/\/archive\.org\/details\/[\w.-]+/.test(url),
-    getIdFromUrl: (url) => url.match(/\/details\/([\w.-]+)/)?.[1] ?? "",
+    canParseUrl: (url) =>
+      /^https:\/\/archive\.org\/details\/[A-Za-z0-9][\w.-]*/.test(url),
+    getIdFromUrl: (url) => url.match(/\/details\/([A-Za-z0-9][\w.-]*)/)?.[1] ?? "",
     getEmbedUrlFromId: (id) => `https://archive.org/embed/${id}`,
   });
 </script>
@@ -93,16 +91,13 @@ o-embed {
 }
 ```
 
-For `<iframe>` `width` and `height` attributes, `<o-embed>` resolves in this
-order:
-
-1. HTML `width` and `height` attributes (per axis)
-2. [`provider.defaultDimensions`](/lib/api-reference/registry/EmbedProvider/defaultDimensions/) (replaces built-in defaults for both axes)
-3. Built-in defaults (Spotify `100%` × `352`; YouTube Shorts `347` × `616` only when neither `width` nor `height` attribute is set)
-4. Instance `width` and `height` properties (default `560` × `315`)
+See [Dimension resolution order](/wc/configuration/attributes-and-styling/#dimension-resolution-order)
+for how CSS custom properties, explicit `width`/`height` attributes or
+properties, `provider.defaultDimensions`, and built-in defaults interact.
 
 Override per element with
-[attributes](/wc/configuration/attributes-and-styling/#dimensions):
+[attributes](/wc/configuration/attributes-and-styling/#dimensions) or JS
+properties:
 
 ```html
 <o-embed
@@ -131,13 +126,11 @@ if (youtube) {
 ```
 
 - Built-in renderers run the matched provider's `getIdFromUrl()` and
-  `getEmbedUrlFromId()`, keeping each template's attributes (`title`,
-  `frameborder`; `allowfullscreen` on non-Spotify providers;
-  `allowtransparency="true"` and `allow="encrypted-media"` on Spotify; `allow`
-  on Vimeo, DailyMotion, and Spotify; no `allow` on YouTube, EdPuzzle, Wistia,
-  or Loom; `type="text/html"` on DailyMotion).
+  `getEmbedUrlFromId()`, keeping each provider's iframe template attributes
+  (`allow`, `allowfullscreen`, `frameborder`, `title`, and provider-specific
+  flags) while replacing only the resolved `src`.
 - For YouTube, omitting `defaultDimensions` preserves Shorts `347` × `616`
-  sizing when neither `width` nor `height` attribute is set; setting
+  sizing when neither `width` nor `height` is explicitly set; setting
   `defaultDimensions` replaces Shorts sizing too.
 - Spotify passes `[id, type]` to `getEmbedUrlFromId(id, type)`. Vimeo passes
   `[id, hash]` for unlisted videos; accept `hash` so you keep `?h=...`.
@@ -149,11 +142,13 @@ if (youtube) {
 Registering or removing a provider updates mounted `<o-embed>` elements. Each
 element subscribes to
 [`defaultRegistry.subscribe()`](/lib/api-reference/registry/EmbedProviderRegistry/subscribe/)
-on connect, unsubscribes on disconnect, and re-renders on reconnect to pick up
-changes made while detached.
+on connect, unsubscribes on disconnect, and re-renders on reconnect only when
+`defaultRegistry.version` changed while detached.
 
-- Late `register()` calls (lazy import, deferred script, CodePen or JSFiddle
-  JS pane without `<script type="module">`) re-render mounted elements.
+- Late `register()` calls (lazy imports, deferred module scripts, or ES module
+  JS panes in CodePen or JSFiddle) re-render mounted elements.
+- Guarded embeds (`activation="click"`) automatically re-lock and emit
+  `o-embed-lock` if a registry change swaps the rendered iframe `src`.
 - `defaultRegistry.unregister(name)` notifies subscribers only when it removes
   a provider (returns `true`). Valid unmatched URLs fall back to the generic
   sandboxed `<iframe>`; invalid URLs render `No provider found for <url>`.
@@ -167,7 +162,8 @@ it), and extend `dist/OEmbedElement.js` rather than
 
 In a bundler-free page, place `<script type="importmap">` before any module
 script and map `"lit"`, `"lit/"` (trailing slash for
-`lit/directives/if-defined.js`), and `"@social-embed/lib"`:
+`lit/directives/if-defined.js`), `"@social-embed/lib"`, and
+`"@social-embed/wc"`:
 
 ```html
 <script type="importmap">
@@ -201,7 +197,3 @@ script and map `"lit"`, `"lit/"` (trailing slash for
 In TypeScript with `target: ES2022` or newer, set
 `"useDefineForClassFields": false` (or use `declare` / `accessor`) so native
 class fields do not shadow Lit reactive properties.
-
-To test custom providers in CodePen or JSFiddle, fork a pen from
-[external sandboxes](/wc/playground/external/) instead of editing the published
-demo pens.

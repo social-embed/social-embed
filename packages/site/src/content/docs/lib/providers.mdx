@@ -48,7 +48,7 @@ export const MyCustomProvider: EmbedProvider = {
   name: "MyCustom",
 
   canParseUrl(url: string) {
-    return /mycustom\.example\.com\/video\//.test(url);
+    return /^https?:\/\/mycustom\.example\.com\/video\//.test(url);
   },
 
   getIdFromUrl(url: string) {
@@ -104,9 +104,7 @@ if (provider) {
 
 ### Subscribe to registry changes
 
-`defaultDimensions` and `subscribe()` ship in the next release after `0.3.0`.
-
-Use [`subscribe(listener)`](/lib/api-reference/registry/EmbedProviderRegistry/subscribe/) on `defaultRegistry` or an isolated `EmbedProviderRegistry` to react to provider changes. Listeners fire on every `register()` and on every `unregister()` that returns `true`. Calling the returned function unsubscribes. `@social-embed/wc` subscribes on connect so mounted `<o-embed>` elements re-render on late registration or removal. See [Custom providers in the web component](/wc/configuration/custom-providers/).
+Use [`subscribe(listener)`](/lib/api-reference/registry/EmbedProviderRegistry/subscribe/) on `defaultRegistry` or an isolated `EmbedProviderRegistry` to react to provider changes. Listeners fire on every `register()` and on every `unregister()` that returns `true`, and `registry.version` increments on each mutation. Calling the returned function unsubscribes. `@social-embed/wc` subscribes on connect so mounted `<o-embed>` elements re-render on late registration or removal. See [Custom providers in the web component](/wc/configuration/custom-providers/).
 
 ## Further reading
 

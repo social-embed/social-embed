@@ -367,4 +367,31 @@ describe("URL preset deep links", () => {
     updateUrlWithState(state);
     expect(window.location.search).toBe("");
   });
+
+  it("ensures every ?preset= link in docs references a defined preset", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const docsDir = path.resolve(import.meta.dirname, "../content/docs");
+    const refs: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(md|mdx)$/.test(entry.name)) {
+          const text = fs.readFileSync(full, "utf8");
+          for (const m of text.matchAll(
+            /\/wc\/playground\/\?[^"'\s)>#]*\bpreset=([^&"'\s)>#]+)/g,
+          )) {
+            refs.push(`${path.relative(docsDir, full)} -> ${m[1]}`);
+          }
+        }
+      }
+    };
+    walk(docsDir);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const ref of refs) {
+      const id = ref.split(" -> ")[1];
+      expect(getPresetById(id), `unknown preset in docs: ${ref}`).toBeDefined();
+    }
+  });
 });

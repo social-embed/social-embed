@@ -7,19 +7,23 @@ const script = `import { defaultRegistry } from ${JSON.stringify(LOCAL_CDN_URLS.
 defaultRegistry.register({
   name: "InternetArchive",
   defaultDimensions: { width: "640", height: "360" },
-  canParseUrl: (url) => /^https:\\/\\/archive\\.org\\/details\\/[\\w.-]+/.test(url),
-  getIdFromUrl: (url) => url.match(/\\/details\\/([\\w.-]+)/)?.[1] ?? "",
+  canParseUrl: (url) => /^https:\\/\\/archive\\.org\\/details\\/[A-Za-z0-9][\\w.-]*/.test(url),
+  getIdFromUrl: (url) => url.match(/\\/details\\/([A-Za-z0-9][\\w.-]*)/)?.[1] ?? "",
   getEmbedUrlFromId: (id) => \`https://archive.org/embed/\${id}\`,
-});`;
+});
+
+document
+  .getElementById("custom-provider-demo-embed")
+  ?.setAttribute("url", ${JSON.stringify(demoUrl)});`;
 ---
 
 <figure class="custom-demo">
   <div class="custom-demo__frame">
-    <o-embed url={demoUrl}></o-embed>
+    <o-embed id="custom-provider-demo-embed"></o-embed>
   </div>
   <figcaption data-pagefind-ignore="all">
-    Live output from the registered <code>InternetArchive</code> provider (640 ×
-    360).
+    Live output from the registered <code>InternetArchive</code> provider (16:9
+    responsive frame; default <code>640 × 360</code>).
   </figcaption>
 </figure>
 

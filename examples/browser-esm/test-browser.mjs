@@ -37,11 +37,30 @@ const server = http.createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const { port } = server.address();
 
+const EMBED_HOST_GLOBS = [
+  "https://www.youtube.com/embed/**",
+  "https://www.youtube-nocookie.com/embed/**",
+  "https://player.vimeo.com/**",
+  "https://open.spotify.com/embed/**",
+  "https://www.dailymotion.com/embed/**",
+  "https://standalone-custom.test/**",
+];
+
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
+
+  for (const glob of EMBED_HOST_GLOBS) {
+    await page.route(glob, (route) =>
+      route.fulfill({
+        body: "<!doctype html><title>Embed stub</title>",
+        contentType: "text/html",
+        status: 200,
+      }),
+    );
+  }
 
   await page.goto(`http://127.0.0.1:${port}/`, {
     waitUntil: "domcontentloaded",
@@ -135,6 +154,7 @@ try {
         sandbox: iframe.hasAttribute("sandbox"),
         allow: iframe.getAttribute("allow"),
         allowfullscreen: iframe.hasAttribute("allowfullscreen"),
+        rectWidth: iframe.getBoundingClientRect().width,
         rectHeight: iframe.getBoundingClientRect().height,
       };
     };
@@ -145,6 +165,7 @@ try {
   assert.equal(updated.custom.height, "360");
   assert.equal(updated.custom.sandbox, false);
   assert.equal(updated.custom.allowfullscreen, true);
+  assert.ok(Math.abs(updated.custom.rectWidth - 640) <= 1);
   assert.ok(Math.abs(updated.custom.rectHeight - 360) <= 1);
   assert.equal(updated.yt.allowfullscreen, true);
   assert.equal(updated.yt.allow, null);

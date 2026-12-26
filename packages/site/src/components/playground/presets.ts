@@ -216,8 +216,8 @@ export const PRESETS: Preset[] = [
     defaultRegistry.register({
       name: "InternetArchive",
       defaultDimensions: { width: "640", height: "360" },
-      canParseUrl: (url) => /^https:\\/\\/archive\\.org\\/details\\/[\\w.-]+/.test(url),
-      getIdFromUrl: (url) => url.match(/\\/details\\/([\\w.-]+)/)?.[1] ?? "",
+      canParseUrl: (url) => /^https:\\/\\/archive\\.org\\/details\\/[A-Za-z0-9][\\w.-]*/.test(url),
+      getIdFromUrl: (url) => url.match(/\\/details\\/([A-Za-z0-9][\\w.-]*)/)?.[1] ?? "",
       getEmbedUrlFromId: (id) => \`https://archive.org/embed/\${id}\`,
     });
   </script>
