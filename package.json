@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "pnpm --filter @social-embed/lib build && pnpm --filter @social-embed/wc build",
+    "check:examples": "node scripts/api-docs/check-examples.ts",
     "clean": "pnpm run --recursive clean",
     "format": "oxfmt && biome format --write .",
     "format:check": "oxfmt --check && biome format .",

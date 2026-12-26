@@ -5,6 +5,10 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const distDir = path.resolve("dist");
+const rawBase = process.env.EMBED_BASE ?? "/";
+const trimmedBase = rawBase.replace(/^\/+|\/+$/g, "");
+const mountPrefix =
+  !trimmedBase || trimmedBase === "." ? "" : `/${trimmedBase}`;
 const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -24,7 +28,7 @@ const EMBED_HOST_GLOBS = [
   "https://fast.wistia.net/**",
 ];
 
-function collectStaticFiles(rootDir) {
+function collectStaticFiles(rootDir, basePrefix = "") {
   const files = new Map();
   const walk = (dir, prefix) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -46,11 +50,11 @@ function collectStaticFiles(rootDir) {
       }
     }
   };
-  walk(rootDir, "");
+  walk(rootDir, basePrefix);
   return files;
 }
 
-const staticFiles = collectStaticFiles(distDir);
+const staticFiles = collectStaticFiles(distDir, mountPrefix);
 
 const server = http.createServer((req, res) => {
   let pathname;
@@ -95,7 +99,7 @@ try {
     );
   }
 
-  await page.goto(`http://127.0.0.1:${port}/`, {
+  await page.goto(`http://127.0.0.1:${port}${mountPrefix}/`, {
     waitUntil: "domcontentloaded",
   });
   await page.waitForFunction(() =>
