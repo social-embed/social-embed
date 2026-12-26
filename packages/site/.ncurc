@@ -1,3 +1,6 @@
+# mermaid  Held at 12: mermaid 13 moves HTML labels to a separate plugin, so the
+#          <code> labels in how-it-works print as literal tags. Release when the
+#          site registers an html-labels plugin or drops markup from its labels.
 {
-  "reject": ["typescript", "es-module-lexer"]
+  "reject": ["typescript", "es-module-lexer", "mermaid"]
 }
