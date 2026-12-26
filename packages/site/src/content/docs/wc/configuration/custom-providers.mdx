@@ -1,6 +1,6 @@
 ---
 title: Custom providers in the web component
-description: What <o-embed> renders for a provider you registered yourself, and how to embed one
+description: What <o-embed> renders for a provider you registered or overrode, and how to embed one
 sidebar:
   order: 20
 ---
@@ -10,12 +10,11 @@ import { Aside } from '../../../../components/mdx';
 When you install `@social-embed/wc` from npm, it externalizes
 `@social-embed/lib`, so `defaultRegistry` imported from `@social-embed/wc` and
 `defaultRegistry` imported from `@social-embed/lib` are the same singleton.
-Register your custom provider on either one and pass the original page URL
-directly to `<o-embed>`. It validates the resolved embed URL with
-`isValidUrl()` and renders
-`<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>` with no
-generic `sandbox` or `referrerpolicy`. An empty, throwing, or invalid embed URL
-renders `No provider found for <url>`.
+Register a custom provider or override a built-in one on either export, then
+pass the original page URL directly to `<o-embed>`. It validates the resolved
+embed URL with `isValidUrl()` and renders an `<iframe>` with no generic
+`sandbox` or `referrerpolicy`. An empty, throwing, or invalid embed URL renders
+`No provider found for <url>`.
 
 The self-contained browser CDN bundle (`dist/OEmbedElement.standalone.js`)
 inlines its own copy of `@social-embed/lib` and re-exports its
@@ -26,19 +25,25 @@ A URL that no registered provider matches goes to the
 [generic fallback](/wc/providers/generic/), which frames the URL unchanged
 inside a sandboxed `<iframe>`.
 
-## Default dimensions
+## Default dimensions and overrides
 
-Custom providers and the generic fallback use the default iframe
-dimensions: **560 × 315 pixels**. Several built-in providers override
-these defaults (Spotify uses `100%` × `352px`, YouTube Shorts uses `347` ×
-`616px`, and so on).
+Dimensions resolve in this order per axis:
 
-## Overriding dimensions
+1. CSS custom properties (`--social-embed-iframe-width`, `--social-embed-iframe-height`)
+2. HTML `width` and `height` attributes
+3. [`provider.defaultDimensions`](/lib/api-reference/registry/EmbedProvider/defaultDimensions/)
+4. Built-in provider defaults (such as Spotify `100%` × `352`, and YouTube Shorts `347` × `616` when neither `width` nor `height` attribute is set)
+5. Fallback default: **560 × 315 pixels**
 
-Override dimensions per element with [attributes](/wc/configuration/attributes-and-styling/#dimensions):
+Override dimensions per element with
+[attributes](/wc/configuration/attributes-and-styling/#dimensions):
 
 ```html
-<o-embed url="https://myplatform.com/embed/abc123" width="800" height="450"></o-embed>
+<o-embed
+  url="https://archive.org/details/BigBuckBunny_124"
+  width="800"
+  height="450"
+></o-embed>
 ```
 
 Or globally with CSS custom properties:
@@ -54,29 +59,33 @@ o-embed {
   CSS custom properties take visual precedence over HTML attributes. Use them for responsive layouts.
 </Aside>
 
-## Example: npm install (shared registry)
+## Add a custom provider
 
-Import `defaultRegistry` from `@social-embed/wc` (or `@social-embed/lib` —
-they share the same registry instance in npm installs) and pass the original
-page URL directly to `<o-embed>`:
+Implement [`EmbedProvider`](/lib/api-reference/registry/EmbedProvider/) with
+optional `defaultDimensions` and register it on `defaultRegistry`.
+
+[Open in the playground](/wc/playground/?preset=custom-provider)
+
+### npm install (shared registry)
 
 ```ts
 import { defaultRegistry } from "@social-embed/wc";
 
 defaultRegistry.register({
-  name: "MyPlatform",
-  canParseUrl: (url) => /^https:\/\/myplatform\.com\/video\/[-\w]+$/.test(url),
-  getIdFromUrl: (url) => url.split("/").pop() || "",
-  getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
+  name: "InternetArchive",
+  defaultDimensions: { width: "640", height: "360" },
+  canParseUrl: (url) => /^https:\/\/archive\.org\/details\/[\w.-]+/.test(url),
+  getIdFromUrl: (url) => url.match(/\/details\/([\w.-]+)/)?.[1] ?? "",
+  getEmbedUrlFromId: (id) => `https://archive.org/embed/${id}`,
 });
 
 const embed = document.createElement("o-embed");
-embed.setAttribute("url", "https://myplatform.com/video/abc123");
+embed.setAttribute("url", "https://archive.org/details/BigBuckBunny_124");
 document.body.append(embed);
-// <iframe src="https://myplatform.com/embed/abc123" title="MyPlatform embed" width="560" height="315" frameborder="0" allowfullscreen="true">
+// <iframe part="iframe" width="640" height="360" src="https://archive.org/embed/BigBuckBunny_124" title="InternetArchive embed" frameborder="0" allowfullscreen="true">
 ```
 
-## Example: standalone CDN bundle
+### Standalone CDN bundle
 
 When loading `<o-embed>` directly in HTML without a bundler, import
 `defaultRegistry` from the same standalone bundle URL:
@@ -86,14 +95,113 @@ When loading `<o-embed>` directly in HTML without a bundler, import
   import { defaultRegistry } from "https://unpkg.com/@social-embed/wc/dist/OEmbedElement.standalone.js";
 
   defaultRegistry.register({
-    name: "MyPlatform",
-    canParseUrl: (url) => /^https:\/\/myplatform\.com\/video\/[-\w]+$/.test(url),
-    getIdFromUrl: (url) => url.split("/").pop() || "",
-    getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
+    name: "InternetArchive",
+    defaultDimensions: { width: "640", height: "360" },
+    canParseUrl: (url) => /^https:\/\/archive\.org\/details\/[\w.-]+/.test(url),
+    getIdFromUrl: (url) => url.match(/\/details\/([\w.-]+)/)?.[1] ?? "",
+    getEmbedUrlFromId: (id) => `https://archive.org/embed/${id}`,
   });
 </script>
 
-<o-embed url="https://myplatform.com/video/abc123"></o-embed>
+<o-embed url="https://archive.org/details/BigBuckBunny_124"></o-embed>
 ```
 
-See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full `EmbedProvider` interface.
+## Customize a built-in provider
+
+Fetch an existing provider with `defaultRegistry.getProviderByName()`, spread
+it, and override the methods you want to change. Built-in renderers route
+through the matched registry provider's `getEmbedUrlFromId()`, keeping the
+provider's iframe template (`title`, `frameborder`, `allowfullscreen` on
+non-Spotify providers, `allowtransparency="true"` on Spotify, and `allow` on
+Vimeo, DailyMotion, and Spotify — YouTube sets no `allow` attribute). For
+YouTube, Shorts portrait dimensions (`347` × `616`) stay intact when
+`defaultDimensions` is omitted and neither `width` nor `height` attribute is
+set; setting `defaultDimensions` replaces Shorts sizing as well.
+
+[Open in the playground](/wc/playground/?preset=customize-youtube)
+
+```ts
+import { defaultRegistry } from "@social-embed/wc";
+
+const youtube = defaultRegistry.getProviderByName("YouTube");
+if (youtube) {
+  defaultRegistry.register({
+    ...youtube,
+    getEmbedUrlFromId: (id) =>
+      `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+  });
+}
+```
+
+If an override throws or returns an empty or invalid URL, `<o-embed>` renders
+`No provider found for <url>` instead of an `<iframe>`.
+
+When overriding Spotify or Vimeo, preserve their extra arguments:
+
+- Spotify passes `[id, type]` from `getIdFromUrl()` to
+  `getEmbedUrlFromId(id, type)`.
+- Vimeo passes `[id, hash]` for unlisted videos; accept `hash` so `?h=...` is
+  preserved.
+
+## Late and async registration
+
+`<o-embed>` attaches a Lit `ReactiveController` that subscribes to
+[`defaultRegistry.subscribe()`](/lib/api-reference/registry/EmbedProviderRegistry/subscribe/)
+when connected and unsubscribes when disconnected. On reconnect, it re-renders
+to pick up any changes made while detached.
+
+- Registering a provider after `<o-embed>` mounts (such as in a CodePen or
+  JSFiddle JS pane, or after a lazy import) re-renders mounted elements
+  automatically.
+- `defaultRegistry.unregister(name)` notifies subscribers only when a provider
+  was actually removed (returns `true`). Mounted elements then fall back to the
+  generic sandboxed `<iframe>` or `No provider found for <url>`.
+
+To experiment in CodePen or JSFiddle, fork or create a new sandbox from the
+[external sandboxes](/wc/playground/external/) page instead of modifying the
+published demo pens.
+
+## Subclass `OEmbedElement` (advanced)
+
+For custom Shadow DOM markup beyond URL rewriting, subclass
+[`OEmbedElement`](/wc/api-reference/OEmbedElement/) and import `html` from
+`lit`. `@social-embed/wc` does not re-export `html`.
+
+- Use `@social-embed/wc` (`dist/OEmbedElement.js`), not
+  `dist/OEmbedElement.standalone.js`. The standalone bundle inlines its own copy
+  of `lit` and does not export `html`.
+- In a bundler-free browser page loading `dist/OEmbedElement.js`, include both
+  `"lit"` and `"lit/"` (trailing slash, required for
+  `lit/directives/if-defined.js`) plus `"@social-embed/lib"` in an import map.
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "lit": "https://esm.sh/lit@3",
+      "lit/": "https://esm.sh/lit@3/",
+      "@social-embed/lib": "https://unpkg.com/@social-embed/lib/dist/lib.js",
+      "@social-embed/wc": "https://unpkg.com/@social-embed/wc/dist/OEmbedElement.js"
+    }
+  }
+</script>
+<script type="module">
+  import { html } from "lit";
+  import { OEmbedElement } from "@social-embed/wc";
+
+  class CustomOEmbed extends OEmbedElement {
+    renderYouTube() {
+      return html`<p>Custom YouTube wrapper for ${this.url}</p>`;
+    }
+  }
+
+  if (!customElements.get("custom-o-embed")) {
+    customElements.define("custom-o-embed", CustomOEmbed);
+  }
+</script>
+
+<custom-o-embed url="https://youtu.be/Bd8_vO5zrjo"></custom-o-embed>
+```
+
+See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the
+full `EmbedProvider` interface.

@@ -95,7 +95,7 @@ The `<o-embed>` web component performs steps 1 to 3 internally, then renders an 
 
 ## The provider interface
 
-Every provider implements the [`EmbedProvider` interface](/lib/api-reference/registry/EmbedProvider/) with four members: a [`name`](/lib/api-reference/registry/EmbedProvider/name/), `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction.
+Every provider implements the [`EmbedProvider` interface](/lib/api-reference/registry/EmbedProvider/) with four required members — [`name`](/lib/api-reference/registry/EmbedProvider/name/), `canParseUrl()` for detection, `getIdFromUrl()` for extraction, and `getEmbedUrlFromId()` for URL construction — plus optional [`defaultDimensions`](/lib/api-reference/registry/EmbedProvider/defaultDimensions/).
 
 Built-in providers work out of the box. You can [add your own](/lib/providers/#adding-a-custom-provider) with `defaultRegistry.register()`.
 

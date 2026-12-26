@@ -130,7 +130,7 @@
         "signature": "const defaultProviders: EmbedProvider[]",
         "source": {
           "file": "packages/lib/src/registry.ts",
-          "line": 95
+          "line": 135
         },
         "summary": "Built-in providers registered in {@link defaultRegistry}.",
         "valueType": "EmbedProvider[]"
@@ -146,7 +146,7 @@
         "signature": "const defaultRegistry: EmbedProviderRegistry",
         "source": {
           "file": "packages/lib/src/registry.ts",
-          "line": 108
+          "line": 148
         },
         "summary": "Create a default registry and register all built-in providers.",
         "valueType": "EmbedProviderRegistry"
@@ -174,8 +174,21 @@
             "signature": "canParseUrl(url: string): boolean",
             "source": {
               "file": "packages/lib/src/provider.ts",
-              "line": 22
+              "line": 32
             }
+          },
+          {
+            "description": "Optional default iframe dimensions applied when no `width`/`height` attributes are set.",
+            "examples": [],
+            "kind": "property",
+            "name": "defaultDimensions",
+            "params": [],
+            "signature": "defaultDimensions: { readonly width: string; readonly height: string; } | undefined",
+            "source": {
+              "file": "packages/lib/src/provider.ts",
+              "line": 19
+            },
+            "valueType": "{ readonly width: string; readonly height: string; } | undefined"
           },
           {
             "description": "Builds the embed URL from an ID plus optional arguments.",
@@ -199,7 +212,7 @@
             "signature": "getEmbedUrlFromId(id: string, ...args: unknown[]): string",
             "source": {
               "file": "packages/lib/src/provider.ts",
-              "line": 41
+              "line": 51
             }
           },
           {
@@ -219,7 +232,7 @@
             "signature": "getIdFromUrl(url: string): string | string[]",
             "source": {
               "file": "packages/lib/src/provider.ts",
-              "line": 32
+              "line": 42
             }
           },
           {
@@ -269,7 +282,7 @@
             "signature": "findProviderByUrl(url: string): EmbedProvider | undefined",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 82
+              "line": 122
             }
           },
           {
@@ -289,7 +302,7 @@
             "signature": "getProviderByName(name: string): EmbedProvider | undefined",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 72
+              "line": 112
             }
           },
           {
@@ -303,7 +316,7 @@
             "signature": "listProviders(): EmbedProvider[]",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 62
+              "line": 102
             }
           },
           {
@@ -321,6 +334,26 @@
             "remarks": "If a provider with the same name is already present, it will be overwritten.",
             "returnType": "void",
             "signature": "register(provider: EmbedProvider): void",
+            "source": {
+              "file": "packages/lib/src/registry.ts",
+              "line": 78
+            }
+          },
+          {
+            "description": "Subscribes to provider registration and removal changes.",
+            "examples": [],
+            "kind": "method",
+            "name": "subscribe",
+            "params": [
+              {
+                "description": "Callback invoked whenever a provider is registered or removed.",
+                "name": "listener",
+                "type": "() => void"
+              }
+            ],
+            "returnType": "() => void",
+            "returns": "A function that unsubscribes the listener.",
+            "signature": "subscribe(listener: () => void): () => void",
             "source": {
               "file": "packages/lib/src/registry.ts",
               "line": 43
@@ -343,7 +376,7 @@
             "signature": "unregister(name: string): boolean",
             "source": {
               "file": "packages/lib/src/registry.ts",
-              "line": 53
+              "line": 89
             }
           }
         ],
@@ -1205,7 +1238,7 @@
         "name": "activation",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 117
+          "line": 152
         },
         "type": "\"click\" | \"immediate\" | undefined"
       },
@@ -1217,7 +1250,7 @@
         "name": "allowfullscreen",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 152
+          "line": 187
         },
         "type": "string | boolean | undefined"
       },
@@ -1229,7 +1262,7 @@
         "name": "frameborder",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 144
+          "line": 179
         },
         "type": "string"
       },
@@ -1241,7 +1274,7 @@
         "name": "height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 137
+          "line": 172
         },
         "type": "string"
       },
@@ -1252,7 +1285,7 @@
         "name": "title",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 159
+          "line": 194
         },
         "type": "string"
       },
@@ -1263,7 +1296,7 @@
         "name": "url",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 123
+          "line": 158
         },
         "type": "string"
       },
@@ -1275,7 +1308,7 @@
         "name": "width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 130
+          "line": 165
         },
         "type": "string"
       }
@@ -1289,7 +1322,7 @@
         "name": "--social-embed-iframe-width",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 98
+          "line": 133
         }
       },
       {
@@ -1299,7 +1332,7 @@
         "name": "--social-embed-iframe-height",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 98
+          "line": 133
         }
       },
       {
@@ -1309,7 +1342,7 @@
         "name": "--social-embed-guard-outline",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 98
+          "line": 133
         }
       },
       {
@@ -1319,7 +1352,7 @@
         "name": "--social-embed-guard-outline-offset",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 98
+          "line": 133
         }
       }
     ],
@@ -1339,7 +1372,7 @@
         "signature": "activate(): void",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 260
+          "line": 318
         }
       },
       {
@@ -1360,7 +1393,7 @@
         "signature": "calculateDefaultDimensions(options?: { defaults?: Dimensions; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 706
+          "line": 785
         }
       },
       {
@@ -1372,7 +1405,7 @@
         "signature": "connectedCallback(): void",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 214
+          "line": 272
         }
       },
       {
@@ -1384,7 +1417,7 @@
         "signature": "disconnectedCallback(): void",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 228
+          "line": 286
         }
       },
       {
@@ -1397,15 +1430,15 @@
             "description": "The object with `.name` for the matched provider, if any.",
             "name": "providerObj",
             "optional": true,
-            "type": "{ name?: string; } | undefined"
+            "type": "{ name?: string; defaultDimensions?: { readonly width: string; readonly height: string; }; } | undefined"
           }
         ],
         "returnType": "Dimensions",
         "returns": "A `Dimensions` object with `width`, `height`, and optional unit-converted fields.",
-        "signature": "getDefaultDimensions(providerObj?: { name?: string; }): Dimensions",
+        "signature": "getDefaultDimensions(providerObj?: { name?: string; defaultDimensions?: { readonly width: string; readonly height: string; }; }): Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 658
+          "line": 724
         }
       },
       {
@@ -1418,7 +1451,7 @@
         "signature": "instanceStyle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 478
+          "line": 536
         }
       },
       {
@@ -1430,7 +1463,7 @@
         "signature": "lock(): void",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 280
+          "line": 338
         }
       },
       {
@@ -1443,7 +1476,7 @@
         "signature": "render(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 531
+          "line": 589
         }
       },
       {
@@ -1463,7 +1496,7 @@
         "signature": "renderDailyMotion(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 735
+          "line": 814
         }
       },
       {
@@ -1483,7 +1516,7 @@
         "signature": "renderEdPuzzle(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 933
+          "line": 1014
         }
       },
       {
@@ -1502,7 +1535,7 @@
         "signature": "renderIframe(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 891
+          "line": 972
         }
       },
       {
@@ -1522,7 +1555,7 @@
         "signature": "renderLoom(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 1036
+          "line": 1125
         }
       },
       {
@@ -1542,7 +1575,7 @@
         "signature": "renderSpotify(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 629
+          "line": 688
         }
       },
       {
@@ -1562,7 +1595,7 @@
         "signature": "renderVimeo(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 786
+          "line": 869
         }
       },
       {
@@ -1582,7 +1615,7 @@
         "signature": "renderWistia(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 985
+          "line": 1070
         }
       },
       {
@@ -1606,7 +1639,7 @@
         "signature": "renderYouTube(): TemplateResult",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 842
+          "line": 931
         }
       }
     ],
@@ -1620,7 +1653,7 @@
         "signature": "readonly isInteractive: boolean",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 206
+          "line": 264
         }
       },
       {
@@ -1631,7 +1664,7 @@
         "signature": "provider: { name: string; } | undefined",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 174
+          "line": 209
         }
       }
     ],
@@ -1644,13 +1677,13 @@
         "name": "default",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 98
+          "line": 133
         }
       }
     ],
     "source": {
       "file": "packages/wc/src/OEmbedElement.ts",
-      "line": 98
+      "line": 133
     },
     "staticDefaults": [
       {
@@ -1663,7 +1696,7 @@
         "signature": "static edPuzzleDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 911
+          "line": 992
         },
         "valueType": "Dimensions"
       },
@@ -1677,7 +1710,7 @@
         "signature": "static loomDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 1014
+          "line": 1103
         },
         "valueType": "Dimensions"
       },
@@ -1691,7 +1724,7 @@
         "signature": "static spotifyDefaultDimensions: Dimensions = {\n    height: \"352\",\n    heightWithUnits: \"352px\",\n    width: \"100%\",\n    widthWithUnits: \"100%\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 607
+          "line": 666
         },
         "valueType": "Dimensions"
       },
@@ -1705,7 +1738,7 @@
         "signature": "static vimeoDefaultDimensions: Dimensions = {\n    height: \"268\",\n    heightWithUnits: \"268px\",\n    width: \"640\",\n    widthWithUnits: \"640px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 763
+          "line": 846
         },
         "valueType": "Dimensions"
       },
@@ -1719,7 +1752,7 @@
         "signature": "static wistiaDefaultDimensions: Dimensions = {\n    height: \"404\",\n    heightWithUnits: \"404px\",\n    width: \"470\",\n    widthWithUnits: \"470px\",\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 962
+          "line": 1047
         },
         "valueType": "Dimensions"
       },
@@ -1733,7 +1766,7 @@
         "signature": "static youTubeShortsDefaultDimensions: Dimensions = {\n    height: String(YOUTUBE_SHORTS_DIMENSIONS.height),\n    heightWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.height}px`,\n    width: String(YOUTUBE_SHORTS_DIMENSIONS.width),\n    widthWithUnits: `${YOUTUBE_SHORTS_DIMENSIONS.width}px`,\n  }",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 814
+          "line": 903
         },
         "valueType": "Dimensions"
       }
@@ -1755,7 +1788,7 @@
             "signature": "height: string",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 48
+              "line": 83
             },
             "valueType": "string"
           },
@@ -1768,7 +1801,7 @@
             "signature": "heightWithUnits: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 58
+              "line": 93
             },
             "valueType": "string | undefined"
           },
@@ -1781,7 +1814,7 @@
             "signature": "width: string",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 43
+              "line": 78
             },
             "valueType": "string"
           },
@@ -1794,7 +1827,7 @@
             "signature": "widthWithUnits: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 53
+              "line": 88
             },
             "valueType": "string | undefined"
           }
@@ -1803,7 +1836,7 @@
         "signature": "interface Dimensions",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 39
+          "line": 74
         },
         "summary": "Represents dimension properties (width, height) as well as their unit-infused variations."
       },
@@ -1821,7 +1854,7 @@
             "signature": "provider: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 67
+              "line": 102
             },
             "valueType": "string | undefined"
           },
@@ -1834,7 +1867,7 @@
             "signature": "url: string | undefined",
             "source": {
               "file": "packages/wc/src/OEmbedElement.ts",
-              "line": 69
+              "line": 104
             },
             "valueType": "string | undefined"
           }
@@ -1843,7 +1876,7 @@
         "signature": "interface OEmbedGuardEventDetail",
         "source": {
           "file": "packages/wc/src/OEmbedElement.ts",
-          "line": 65
+          "line": 100
         },
         "summary": "Event detail emitted by `<o-embed>` guard lifecycle events\n(`o-embed-activate` and `o-embed-lock`)."
       }
