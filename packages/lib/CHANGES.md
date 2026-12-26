@@ -7,7 +7,10 @@ sidebar:
 
 ## Upcoming release
 
-<!-- _Enter the most recent changes here_ -->
+### Enhancements
+
+- **`EmbedProvider.defaultDimensions`**: Providers can now declare default iframe dimensions (`ProviderDimensions`) alongside URL parsing so `<o-embed>` sizes custom embeds without manual attributes ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
+- **`EmbedProviderRegistry.subscribe()`**: Subscribe to registry changes (`register()` and `unregister()`) and receive an unsubscribe callback, enabling UI components and integrations to react to providers registered after initial load ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
 
 ## 0.3.0 (2026-12-25)
 

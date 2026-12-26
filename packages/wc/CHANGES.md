@@ -7,7 +7,15 @@ sidebar:
 
 ## Upcoming release
 
-<!-- _Enter the most recent changes here_ -->
+### Enhancements
+
+- **Reactive custom providers**: Mounted `<o-embed>` elements now subscribe to `defaultRegistry` and automatically re-render when providers are registered or unregistered after initial load; guarded (`activation="click"`) embeds re-lock if a registry update changes the rendered iframe ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
+- **Built-in provider overrides**: Registering a provider under an existing built-in name (such as overriding `YouTube` to use `youtube-nocookie.com`) now routes through your custom `getIdFromUrl()` and `getEmbedUrlFromId()` while preserving built-in iframe attributes and YouTube Shorts defaults; empty, throwing, or invalid embed URLs fall back cleanly ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
+- **Provider default dimensions and type exports**: `<o-embed>` honors `EmbedProvider.defaultDimensions` below explicit `width`/`height` attributes or properties and CSS custom properties, widens `OEmbedElement.provider` to `EmbedProvider | undefined`, and re-exports `EmbedProvider`, `EmbedProviderRegistry`, and `ProviderDimensions` from `@social-embed/wc` ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
+
+### Bug fixes
+
+- **JS-property sizing and CSS units**: Setting `width` or `height` as JavaScript properties (including React, Lit, and Vue property bindings) now takes precedence over provider defaults, and non-pixel CSS length units (such as `rem` or `vw`) are preserved instead of appended with `px` ([#119](https://github.com/social-embed/social-embed/pull/119)).
 
 ## 0.3.0 (2026-12-25)
 
