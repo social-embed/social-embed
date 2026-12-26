@@ -57,7 +57,7 @@
     "github-slugger": "^2.0.0",
     "glob": "^15.0.10",
     "happy-dom": "^21.0.4",
-    "magic-string": "^1.5.2",
+    "magic-string": "^1.5.3",
     "opentype.js": "^2.0.2",
     "pagefind": "^1.6.0",
     "satteri": "^0.11.7",
