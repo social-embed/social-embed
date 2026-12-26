@@ -13,6 +13,7 @@ import { codeStylesheetIntegration } from "./plugins/astro-code-stylesheet";
 import { examplesEmbedIntegration } from "./plugins/astro-examples-embed";
 import { markdownTwinsIntegration } from "./plugins/astro-markdown-twins";
 import { pagefindIntegration } from "./plugins/astro-pagefind-integration";
+import { siteLinkCheckIntegration } from "./plugins/astro-site-link-check";
 import { pageHeads } from "./plugins/astro-sitemap-heads";
 import { satteriApiLinks } from "./plugins/satteri-api-links";
 import { satteriHeadingAnchors } from "./plugins/satteri-heading-anchors";
@@ -173,6 +174,7 @@ export default defineConfig({
     markdownTwinsIntegration(),
     // Must stay last so raw iframe sub-builds skip Pagefind, EC hoisting, and .md twins.
     examplesEmbedIntegration(),
+    siteLinkCheckIntegration(),
   ],
   // Markdown processing for pure Astro pages.
   // Astro 7's native Rust Markdown processor. Heading ids are built in;
