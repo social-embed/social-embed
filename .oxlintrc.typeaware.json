@@ -101,6 +101,7 @@
     "**/static/**",
     "**/public/**",
     "**/notes/**",
+    "examples/**",
     "**/*.d.ts"
   ]
 }

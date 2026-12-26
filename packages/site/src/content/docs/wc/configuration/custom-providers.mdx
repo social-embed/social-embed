@@ -7,19 +7,20 @@ sidebar:
 
 import { Aside } from '../../../../components/mdx';
 
-The published `@social-embed/wc` bundle (`dist/OEmbedElement.js` and
-`dist/OEmbedElement.umd.cjs`) inlines its own copy of `@social-embed/lib` and
-re-exports its `defaultRegistry` instance. Register your custom provider on
-`defaultRegistry` imported from `@social-embed/wc` so `<o-embed>` renders the
-original page URL directly, validates the embed URL with `isValidUrl()`, and
-renders `<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>`
-with no generic `sandbox` or `referrerpolicy`. An empty, throwing, or invalid
-embed URL renders `No provider found for <url>`.
+When you install `@social-embed/wc` from npm, it externalizes
+`@social-embed/lib`, so `defaultRegistry` imported from `@social-embed/wc` and
+`defaultRegistry` imported from `@social-embed/lib` are the same singleton.
+Register your custom provider on either one and pass the original page URL
+directly to `<o-embed>`. It validates the resolved embed URL with
+`isValidUrl()` and renders
+`<iframe src="<embedUrl>" title="<Provider> embed" allowfullscreen>` with no
+generic `sandbox` or `referrerpolicy`. An empty, throwing, or invalid embed URL
+renders `No provider found for <url>`.
 
-Registering on a separate `@social-embed/lib` import does not affect the
-prebuilt `@social-embed/wc` bundle; if you keep registration on
-`@social-embed/lib`, convert the URL with `convertUrlToEmbedUrl()` and pass the
-embed URL to `<o-embed>`.
+The self-contained browser CDN bundle (`dist/OEmbedElement.standalone.js`)
+inlines its own copy of `@social-embed/lib` and re-exports its
+`defaultRegistry` instance. When loading the standalone bundle directly from a
+CDN without a bundler, import `defaultRegistry` from that same module URL.
 
 A URL that no registered provider matches goes to the
 [generic fallback](/wc/providers/generic/), which frames the URL unchanged
@@ -53,14 +54,14 @@ o-embed {
   CSS custom properties take visual precedence over HTML attributes. Use them for responsive layouts.
 </Aside>
 
-## Example: published `@social-embed/wc` bundle
+## Example: npm install (shared registry)
 
-For the published npm package or CDN script, convert the URL with your
-`@social-embed/lib` instance and pass the embed URL to `<o-embed>`:
+Import `defaultRegistry` from `@social-embed/wc` (or `@social-embed/lib` —
+they share the same registry instance in npm installs) and pass the original
+page URL directly to `<o-embed>`:
 
 ```ts
-import "@social-embed/wc";
-import { convertUrlToEmbedUrl, defaultRegistry } from "@social-embed/lib";
+import { defaultRegistry } from "@social-embed/wc";
 
 defaultRegistry.register({
   name: "MyPlatform",
@@ -70,14 +71,29 @@ defaultRegistry.register({
 });
 
 const embed = document.createElement("o-embed");
-embed.setAttribute("url", convertUrlToEmbedUrl("https://myplatform.com/video/abc123"));
+embed.setAttribute("url", "https://myplatform.com/video/abc123");
 document.body.append(embed);
-// <iframe src="https://myplatform.com/embed/abc123" width="560" height="315">
+// <iframe src="https://myplatform.com/embed/abc123" title="MyPlatform embed" width="560" height="315" frameborder="0" allowfullscreen="true">
 ```
 
-In this path, `<o-embed>` renders the pre-converted URL through the
-[generic fallback](/wc/providers/generic/#security-attributes), so the
-iframe is sandboxed, sets `referrerpolicy="no-referrer"`, and omits
-[`allowfullscreen`](/wc/api-reference/attributes/allowfullscreen/).
+## Example: standalone CDN bundle
+
+When loading `<o-embed>` directly in HTML without a bundler, import
+`defaultRegistry` from the same standalone bundle URL:
+
+```html
+<script type="module">
+  import { defaultRegistry } from "https://unpkg.com/@social-embed/wc/dist/OEmbedElement.standalone.js";
+
+  defaultRegistry.register({
+    name: "MyPlatform",
+    canParseUrl: (url) => /^https:\/\/myplatform\.com\/video\/[-\w]+$/.test(url),
+    getIdFromUrl: (url) => url.split("/").pop() || "",
+    getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
+  });
+</script>
+
+<o-embed url="https://myplatform.com/video/abc123"></o-embed>
+```
 
 See [Adding a custom provider](/lib/providers/#adding-a-custom-provider) for the full `EmbedProvider` interface.

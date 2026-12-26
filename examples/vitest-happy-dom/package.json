@@ -1,0 +1,16 @@
+{
+  "name": "consumer-vitest-happy-dom",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@social-embed/lib": "0.0.0",
+    "@social-embed/wc": "0.0.0"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "vitest": "^5.1.2"
+  }
+}

@@ -11,6 +11,7 @@ export const GET: APIRoute = ({ site }) => {
   const body = `User-agent: *
 Allow: /
 Disallow: /demo/
+Disallow: /examples-embed/
 Disallow: /pagefind/
 
 Sitemap: ${sitemapUrl}

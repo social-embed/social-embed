@@ -9,6 +9,25 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.3.0-alpha.4 (2026-12-25)
+
+- Synced prerelease version with `@social-embed/wc@0.3.0-alpha.4` (no `@social-embed/lib` runtime changes since `0.3.0-alpha.1`).
+
+## 0.3.0-alpha.3 (2026-12-25)
+
+- Synced prerelease version with `@social-embed/wc@0.3.0-alpha.3` (no `@social-embed/lib` runtime changes since `0.3.0-alpha.1`).
+
+## 0.3.0-alpha.2 (2026-12-25)
+
+- Synced prerelease version with `@social-embed/wc@0.3.0-alpha.2` (no `@social-embed/lib` runtime changes since `0.3.0-alpha.1`).
+
+## 0.3.0-alpha.1 (2026-12-25)
+
+### Breaking changes
+
+- **Pure ESM package**: Drop `dist/lib.umd.cjs` and `exports["."].require`, publishing `exports["."] = { types, default }` (`"type": "module"`, `engines.node >= 22`, `"sideEffects": false`) ([#107](https://github.com/social-embed/social-embed/pull/107)).
+  - Migration: switch classic `<script src=".../lib.umd.cjs">` tags to `<script type="module">`, and in Jest 30 + `jsdom` CJS suites run with `NODE_OPTIONS=--experimental-vm-modules` (Node `>=24.9`), configure `babel-jest` with `transformIgnorePatterns`, or migrate to Vitest. See [Migration notes](https://social-embed.org/migration/).
+
 ## 0.2.0 (2026-12-24)
 
 First stable release after the `0.1.0-next.*` prerelease series, consolidating the provider registry, YouTube Shorts, unlisted Vimeo privacy hashes, expanded Spotify and Wistia support, and Node.js `>=22` baseline. Changes below reflect updates since `0.1.0-next.17` (replacing `0.2.0-alpha.1`).

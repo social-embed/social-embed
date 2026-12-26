@@ -33,6 +33,7 @@ jobs:
       - name: Build site
         run: |
           pnpm build
+          pnpm run examples:build
           pnpm --filter @social-embed/site build
 
       - name: Configure AWS Credentials
@@ -52,3 +53,18 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "${{ secrets.SOCIAL_EMBED_SITE_DISTRIBUTION }}" \
             --paths "/*"
+
+      - name: Purge Cloudflare cache for unhashed CDN aliases
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          if [ -z "${CLOUDFLARE_ZONE_ID}" ] || [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "Skipping Cloudflare purge: CLOUDFLARE_ZONE_ID or CLOUDFLARE_API_TOKEN not set."
+            exit 0
+          fi
+          curl --fail --silent --show-error \
+            -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data '{"files":["https://social-embed.org/cdn/o-embed.js","https://social-embed.org/cdn/o-embed.js.map","https://social-embed.org/cdn/lib.js","https://social-embed.org/cdn/lib.js.map"]}'

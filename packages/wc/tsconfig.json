@@ -18,6 +18,7 @@
     "sourceMap": true,
     "strict": true,
     "target": "es2017",
+    "useDefineForClassFields": false,
     "types": ["vitest/globals"]
   },
   "exclude": [],

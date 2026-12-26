@@ -1,0 +1,26 @@
+{
+  "name": "social-embed-example-lexical",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node test-e2e.mjs"
+  },
+  "dependencies": {
+    "@lexical/history": "^0.54.0",
+    "@lexical/html": "^0.54.0",
+    "@lexical/rich-text": "^0.54.0",
+    "@lexical/utils": "^0.54.0",
+    "@social-embed/lib": "^0.3.0-alpha.4",
+    "@social-embed/wc": "^0.3.0-alpha.4",
+    "lexical": "^0.54.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  }
+}

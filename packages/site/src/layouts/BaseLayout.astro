@@ -6,6 +6,7 @@
 import "../tailwind.css";
 import "../styles/api.css";
 import { Font } from "astro:assets";
+import { LOCAL_CDN_URLS } from "virtual:local-cdn-urls";
 import CoreHeaderLayout from "../components/core/CoreHeaderLayout.astro";
 import PurePackageNav from "../components/core/PurePackageNav.astro";
 import PureSearchButton from "../components/core/PureSearchButton.astro";
@@ -40,7 +41,7 @@ interface Props {
   hideHeader?: boolean;
   /** Hide the footer */
   hideFooter?: boolean;
-  /** Whether to load /cdn/o-embed.js web component (default: true) */
+  /** Whether to load the local <o-embed> web component bundle (default: true) */
   loadWebComponent?: boolean;
   /** Exclude page from search engine and Pagefind indexing */
   noindex?: boolean;
@@ -178,7 +179,7 @@ const twinHref = noindex
 
     <!-- Web component for o-embed -->
     {loadWebComponent && (
-      <script is:inline src="/cdn/o-embed.js" type="module"></script>
+      <script is:inline src={LOCAL_CDN_URLS.wc} type="module"></script>
     )}
 
     <!-- Custom head elements -->

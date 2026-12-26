@@ -1,0 +1,20 @@
+{
+  "name": "social-embed-example-astro",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "test": "node test-e2e.mjs"
+  },
+  "dependencies": {
+    "@social-embed/lib": "^0.3.0-alpha.4",
+    "@social-embed/wc": "^0.3.0-alpha.4",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

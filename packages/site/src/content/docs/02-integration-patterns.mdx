@@ -60,7 +60,30 @@ const OEmbed = Node.create({
 });
 ```
 
-When a user pastes a supported media URL, the handler wraps it in one node. The serialized output is always `<o-embed url="..."></o-embed>` regardless of provider.
+When a user pastes a supported media URL, the handler wraps it in one node. The serialized output is always `<o-embed url="..."></o-embed>` regardless of provider. For live runnable editor setups with two-step selection and drag-and-drop reordering, see [TipTap](/wc/examples/tiptap/), [Quill](/wc/examples/quill/), and [Lexical](/wc/examples/lexical/).
+
+### Selecting, dragging, and interacting
+
+Standard web pages keep plain `<o-embed url="...">` with immediate one-click play and no outline. Rich-text editors and draggable canvases differ because cross-origin `<iframe>` elements swallow pointer events, making it impossible to select, drag, or reorder an embed block.
+
+Opt in inside editors with [`activation="click"`](/wc/api-reference/attributes/activation/):
+
+```html
+<o-embed activation="click" url="https://vimeo.com/76979871"></o-embed>
+```
+
+Keep the stored/serialized HTML clean as `<o-embed url="..."></o-embed>` and apply `activation="click"` only when creating the editor DOM (`NodeView`, `BlockEmbed`, or `DecoratorNode.createDOM()`).
+
+- **CSS states**: `:state(locked)` sets `pointer-events: none` on the iframe and `cursor: pointer` on the host; `:state(interactive)` re-enables `pointer-events: auto`. Customize `:focus-visible` outlines with `--social-embed-guard-outline` and `--social-embed-guard-outline-offset`.
+- **JS API and events**: call `activate()` or `lock()`, read `isInteractive`, and listen for bubbling, composed `o-embed-activate` and `o-embed-lock` events (`CustomEvent<OEmbedGuardEventDetail>`).
+- **Drag and keyboard**: drags past `5px` and modified `Enter`/`Space` presses do not unlock the embed. Pair drag-and-drop with `↑`/`↓` buttons or `Alt+ArrowUp`/`Alt+ArrowDown` shortcuts for touch and keyboard reordering.
+
+Editor and browser caveats:
+
+- **Cross-origin iframe `Escape` blind spot**: once focus moves inside a cross-origin `<iframe>`, parent `Escape` listeners never fire. Pair capture-phase outside `pointerdown` locking with an external **Lock embed** button that uses `aria-disabled` (not native `disabled`) so clicking it from inside the iframe still fires and restores editor focus.
+- **React 18+ event delegation**: React delegates `onClick` at the root in the bubble phase, after `<o-embed>`'s own click handler. Gate the first click in React with `onClickCapture`.
+- **Quill**: `Scroll.handleDragStart` calls `event.preventDefault()` unconditionally. Call `event.stopPropagation()` in a capture-phase `dragstart` listener on locked embeds and reorder via a single undoable Delta `updateContents()`.
+- **Lexical**: `DRAGSTART_COMMAND` covers `RangeSelection` only. Inside native drag handlers, pass `{ editor }` to `getEditorState().read()` so `$getNearestNodeFromDOMNode()` resolves. Stop `click` propagation with `event.preventDefault()` + `event.stopPropagation()` in the capture phase so Lexical does not clear `NodeSelection` and immediately re-lock on mobile tap.
 
 ### CKEditor 5
 

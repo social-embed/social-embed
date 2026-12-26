@@ -1,0 +1,24 @@
+{
+  "name": "social-embed-example-tiptap",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node test-e2e.mjs"
+  },
+  "dependencies": {
+    "@social-embed/lib": "^0.3.0-alpha.4",
+    "@social-embed/wc": "^0.3.0-alpha.4",
+    "@tiptap/core": "^3.30.3",
+    "@tiptap/pm": "^3.30.3",
+    "@tiptap/starter-kit": "^3.30.3"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  }
+}

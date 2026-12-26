@@ -1,0 +1,18 @@
+{
+  "name": "consumer-jest-cjs-babel",
+  "private": true,
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@social-embed/lib": "0.0.0",
+    "@social-embed/wc": "0.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@babel/preset-env": "^7.28.0",
+    "babel-jest": "^30.5.0",
+    "jest": "^30.5.0",
+    "jest-environment-jsdom": "^30.5.0"
+  }
+}

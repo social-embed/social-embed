@@ -371,7 +371,7 @@ importers:
         specifier: workspace:*
         version: link:../lib
       lit:
-        specifier: ^3.3.3
+        specifier: ^3.0.0
         version: 3.3.3
     devDependencies:
       '@vitest/browser-playwright':

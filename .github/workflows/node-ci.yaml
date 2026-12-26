@@ -7,6 +7,13 @@ on:
     branches: ["**"]
   workflow_call:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,13 +25,16 @@ jobs:
 
     steps:
       - name: Disable AppArmor
+        if: matrix.node-version == '24.x'
         # Disable AppArmor's restricted user namespaces on Ubuntu 23.10+ so chrome sandboxes work
         # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
         shell: bash
+
       - uses: actions/checkout@v7
 
       - name: Check declared workarounds
+        if: matrix.node-version == '22.x'
         uses: libtmux/.github/actions/check-workarounds@22703e1b8ee1c176ca72d9ffc9520f2ca0ce3a85 # main
 
       - name: Install pnpm
@@ -37,34 +47,134 @@ jobs:
           check-latest: true
           cache: "pnpm"
 
+      - name: Setup Bun
+        if: matrix.node-version == '24.x'
+        uses: oven-sh/setup-bun@v2
+
       - name: project - install
         run: pnpm install --frozen-lockfile
 
+      - name: Cache Playwright Chromium
+        if: matrix.node-version == '24.x'
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-chromium-shell-${{ runner.os }}-
+
       - name: "playwright: Install chromium"
+        if: matrix.node-version == '24.x' && steps.pw-cache.outputs.cache-hit != 'true'
         run: pnpm --filter @social-embed/wc exec playwright install chromium --only-shell
 
       # Generates .astro/types.d.ts for the site type-check.
       - name: Astro sync
+        if: matrix.node-version == '22.x'
         run: pnpm --filter @social-embed/site exec astro sync
 
       # oxfmt formats everything except .astro; Biome formats .astro frontmatter.
       - name: Format check (oxfmt, biome)
+        if: matrix.node-version == '22.x'
         run: pnpm run format:check
 
       # Exits 1 on any error: .oxlintrc.json sets categories.correctness = "error".
       - name: Lint (oxlint)
+        if: matrix.node-version == '22.x'
         run: pnpm run lint
 
       # oxlint does not lint CSS, so stylelint covers it.
       - name: Lint (stylelint, CSS)
+        if: matrix.node-version == '22.x'
         run: pnpm run lint:css
 
       # Type-aware rules (tsgolint) need the project's types, so no build first.
       - name: Lint (oxlint, type-aware)
+        if: matrix.node-version == '22.x'
         run: pnpm run lint:type-aware
 
       - name: build
         run: pnpm build
 
-      - name: test
-        run: pnpm test
+      - name: test (lib + wc)
+        if: matrix.node-version == '24.x'
+        run: pnpm --filter @social-embed/lib test && pnpm --filter @social-embed/wc test
+
+      - name: test (lib)
+        if: matrix.node-version != '24.x'
+        run: pnpm --filter @social-embed/lib test
+
+      - name: consumer examples (full)
+        if: matrix.node-version == '24.x'
+        run: node scripts/test-consumers.mjs --exclude typescript-matrix
+
+      - name: consumer examples (bun install)
+        if: matrix.node-version == '24.x'
+        run: bun --version && node scripts/test-consumers.mjs --bun-only
+
+      - name: consumer examples (node-only)
+        if: matrix.node-version != '24.x'
+        run: node scripts/test-consumers.mjs --node-only
+
+      - name: typescript matrix
+        if: matrix.node-version == '26.x'
+        run: node scripts/test-consumers.mjs --only typescript-matrix
+
+  integrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Disable AppArmor
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+        shell: bash
+
+      - uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+          cache: "pnpm"
+
+      - name: project - install
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-chromium-shell-${{ runner.os }}-
+
+      - name: "playwright: Install chromium shell"
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @social-embed/wc exec playwright install chromium --only-shell
+
+      - name: build
+        run: pnpm build
+
+      - name: site tests
+        run: pnpm --filter @social-embed/site test
+
+      - name: integration examples E2E
+        env:
+          PW_ARTIFACT_DIR: ${{ runner.temp }}/integration-failures
+        run: pnpm run test:integrations
+
+      - name: build embedded examples and site
+        run: |
+          pnpm run examples:build
+          pnpm --filter @social-embed/site build
+
+      - name: Upload Playwright reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-failure-artifacts
+          path: ${{ runner.temp }}/integration-failures
+          if-no-files-found: ignore

@@ -68,9 +68,14 @@ jobs:
 
       - name: Dry-run the staging
         run: |
+          version="$(node -p 'require("./packages/lib/package.json").version')"
+          dist_tag="latest"
+          if [[ "$version" == *-* ]]; then
+            dist_tag="next"
+          fi
           for tarball in "$RUNNER_TEMP"/tarballs/*.tgz; do
             npm stage publish "$tarball" \
-              --dry-run --ignore-scripts --tag latest --access public
+              --dry-run --ignore-scripts --tag "$dist_tag" --access public
           done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -107,15 +112,20 @@ jobs:
       # The lib goes first: the wc tarball depends on this exact version.
       - name: Stage the release
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          dist_tag="latest"
+          if [[ "$version" == *-* ]]; then
+            dist_tag="next"
+          fi
           for package in lib wc; do
             npm stage publish "$RUNNER_TEMP"/tarballs/social-embed-"$package"-*.tgz \
-              --ignore-scripts --tag latest --access public
+              --ignore-scripts --tag "$dist_tag" --access public
           done
 
-  # Approval gives a staged version the `latest` dist-tag, and only `latest`.
-  # This job waits for the approval, points `next` at the same version, and
-  # passes once the registry shows both. A manual run with a `version` does
-  # only this, for a release approved after the wait ran out.
+  # Stable releases stage as `latest` and also update `next` after approval.
+  # Prereleases (versions containing `-`) stage as `next` and leave `latest`
+  # untouched. A manual run with a `version` runs only this job, for a release
+  # approved after the wait ran out.
   dist-tags:
     if: ${{ !cancelled() && !failure() && (needs.publish.result == 'success' || inputs.version) }}
     needs: publish
@@ -141,6 +151,10 @@ jobs:
             echo "::error::not a version: $version"
             exit 1
           fi
+          is_prerelease=false
+          if [[ "$version" == *-* ]]; then
+            is_prerelease=true
+          fi
           packument() {
             curl --fail --silent --show-error \
               "https://registry.npmjs.org/@social-embed%2f$1"
@@ -158,14 +172,27 @@ jobs:
             npm dist-tag add "@social-embed/$package@$version" next
           done
           for package in lib wc; do
-            until packument "$package" |
-              jq --exit-status --arg v "$version" \
-                '."dist-tags" | .latest == $v and .next == $v' >/dev/null; do
-              if ((SECONDS >= deadline)); then
-                echo "::error::@social-embed/$package does not have latest and next at $version"
-                packument "$package" | jq '."dist-tags"'
-                exit 1
-              fi
-              sleep 10
-            done
+            if [[ "$is_prerelease" == true ]]; then
+              until packument "$package" |
+                jq --exit-status --arg v "$version" \
+                  '."dist-tags".next == $v' >/dev/null; do
+                if ((SECONDS >= deadline)); then
+                  echo "::error::@social-embed/$package does not have next at $version"
+                  packument "$package" | jq '."dist-tags"'
+                  exit 1
+                fi
+                sleep 10
+              done
+            else
+              until packument "$package" |
+                jq --exit-status --arg v "$version" \
+                  '."dist-tags" | .latest == $v and .next == $v' >/dev/null; do
+                if ((SECONDS >= deadline)); then
+                  echo "::error::@social-embed/$package does not have latest and next at $version"
+                  packument "$package" | jq '."dist-tags"'
+                  exit 1
+                fi
+                sleep 10
+              done
+            fi
           done

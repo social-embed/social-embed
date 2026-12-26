@@ -9,6 +9,40 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
+## 0.3.0-alpha.4 (2026-12-25)
+
+### Bug fixes
+
+- **Interaction guard lifecycle**: Synchronize guard state and emit `o-embed-lock` when an unlocked element disconnects, changes `url`, or disables the guard, and ignore `Enter`/`Space` from slotted light-DOM children while keeping `Escape` to lock ([#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Vimeo iframe permissions**: Include `encrypted-media` in the Vimeo iframe's `allow` attribute to prevent browser Permissions-Policy console warnings ([#113](https://github.com/social-embed/social-embed/pull/113)).
+
+## 0.3.0-alpha.3 (2026-12-25)
+
+### Enhancements
+
+- **Iframe CSS part (`::part(iframe)`)**: Add `part="iframe"` to rendered iframes across all providers and generic fallback embeds so callers can style borders, corners, and shadows from outside the Shadow DOM ([#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Proportional fixed-pixel scaling**: Emit `height: auto` and `aspect-ratio: <width> / <height>` on fixed-pixel iframes so embeds shrink proportionally inside narrow containers while preserving percentage-width providers such as Spotify (`100%` × `352px`) ([#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Opt-in interaction guard for editors**: Add `activation="click"` (default `undefined`, leaving standard embeds immediately interactive with no outline) backed by `ElementInternals` `:state(locked)` and `:state(interactive)`, `activate()`, `lock()`, `isInteractive`, `o-embed-activate` and `o-embed-lock` events (`OEmbedGuardEventDetail`), `--social-embed-guard-outline` / `--social-embed-guard-outline-offset`, and React `OEmbedJSXAttributes` support ([#113](https://github.com/social-embed/social-embed/pull/113)).
+
+## 0.3.0-alpha.2 (2026-12-25)
+
+### Bug fixes
+
+- **Shadow DOM layout in rich-text editors**: Reset `white-space: normal` on `:host` so parent `white-space: pre-wrap` styles (Quill, Lexical, `<pre>`) do not turn Lit template newlines into blank vertical space, and set `max-width: 100%` on the shadow `<iframe>` to prevent horizontal overflow in narrow containers ([#113](https://github.com/social-embed/social-embed/pull/113)).
+
+## 0.3.0-alpha.1 (2026-12-25)
+
+### Breaking changes
+
+- **Pure ESM package and externalized dependencies**: Drop `dist/OEmbedElement.umd.cjs` and `exports["."].require`, publish `exports["."] = { types, default }` externalizing `lit` (`^3.0.0`) and `@social-embed/lib`, and ship the minified self-contained browser bundle as `dist/OEmbedElement.standalone.js` (`@social-embed/wc/standalone`) ([#107](https://github.com/social-embed/social-embed/pull/107)).
+  - Migration: npm bundlers deduplicate `lit` and share one `defaultRegistry` singleton automatically. Replace classic `<script src=".../OEmbedElement.umd.cjs">` and raw un-rewritten `dist/OEmbedElement.js` CDN URLs with `https://esm.sh/@social-embed/wc`, `https://cdn.jsdelivr.net/npm/@social-embed/wc/+esm`, or `dist/OEmbedElement.standalone.js`. For Jest 30 + `jsdom` CJS suites, see [Migration notes](https://social-embed.org/migration/).
+- **Opt-in React 19 JSX typing**: Remove the ambient global `JSX.IntrinsicElements` declaration to prevent collisions in non-React JSX projects ([#107](https://github.com/social-embed/social-embed/pull/107)).
+  - Migration: add `import type {} from "@social-embed/wc/react";` in a TypeScript declaration file (for example `src/global.d.ts`).
+
+### Enhancements
+
+- **SSR-safe imports and explicit bundler metadata**: Guard top-level `customElements` registration with `typeof customElements !== "undefined"` so importing `@social-embed/wc` without a DOM no longer throws `ReferenceError`, set `useDefineForClassFields: false` explicitly, and declare scoped `"sideEffects"` so bundlers preserve `<o-embed>` registration ([#107](https://github.com/social-embed/social-embed/pull/107)).
+
 ## 0.2.0 (2026-12-24)
 
 First stable release after the `0.1.0-next.*` prerelease series, consolidating Lit 3, decorator-free CDN compatibility, YouTube Shorts portrait sizing, unlisted Vimeo privacy hashes, expanded Wistia support, shadow `<iframe>` layout fixes, and Node.js `>=22` baseline. Changes below reflect updates since `0.1.0-next.17` (replacing `0.2.0-alpha.1`).

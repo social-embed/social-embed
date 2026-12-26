@@ -606,6 +606,24 @@ function extractWcModel(): ApiModel["wc"] {
           source: memberSource,
         });
       }
+    } else if (ts.isGetAccessorDeclaration(member) && !isStatic) {
+      const returnType = member.type
+        ? member.type.getText(sourceFile)
+        : sym
+          ? checker.typeToString(
+              checker.getTypeOfSymbolAtLocation(sym, member),
+              member,
+            )
+          : "unknown";
+      properties.push({
+        anchor: `prop-${name}`,
+        description,
+        examples: memberExamples,
+        name,
+        ...(memberRemarks ? { remarks: memberRemarks } : {}),
+        signature: `readonly ${name}: ${returnType}`,
+        source: memberSource,
+      });
     } else if (ts.isMethodDeclaration(member) && !isStatic) {
       const sig = checker.getSignatureFromDeclaration(member);
       const signature = sig

@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "ignore": ["examples/**"],
   "ignoreBinaries": [
     // npm-check-updates invoked via the `ncu` shell name in the
     // root `update:all`/`ncu-local` scripts, not a declared
@@ -50,6 +51,9 @@
       // with the explicit entry returned a "Remove redundant entry
       // pattern" hint — auto-discovery already covers it.
       "ignoreBinaries": ["ncu"],
+      // react.d.ts is an opt-in type-only augmentation for React 19
+      // consumers (@social-embed/wc/react), not a runtime dependency.
+      "ignoreDependencies": ["@types/react", "react"],
     },
   },
 }

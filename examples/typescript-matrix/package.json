@@ -1,0 +1,16 @@
+{
+  "name": "consumer-typescript-matrix",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run-matrix.mjs"
+  },
+  "dependencies": {
+    "@social-embed/lib": "0.0.0",
+    "@social-embed/wc": "0.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^6.0.3"
+  }
+}

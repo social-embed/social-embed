@@ -1,0 +1,22 @@
+---
+import ExamplePage from "../../../components/examples/ExamplePage.astro";
+import {
+  EXAMPLE_CATALOG,
+  type ExampleEntry,
+} from "../../../lib/exampleCatalog";
+
+export function getStaticPaths() {
+  return EXAMPLE_CATALOG.map((example) => ({
+    params: { slug: example.slug },
+    props: { example },
+  }));
+}
+
+interface Props {
+  example: ExampleEntry;
+}
+
+const { example } = Astro.props;
+---
+
+<ExamplePage example={example} section="wc" />

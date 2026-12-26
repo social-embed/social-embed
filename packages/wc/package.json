@@ -1,24 +1,35 @@
 {
   "name": "@social-embed/wc",
-  "version": "0.2.0",
+  "version": "0.3.0-alpha.4",
   "description": "<o-embed> Web Component to store and render YouTube, Vimeo, Spotify, Loom, Wistia, DailyMotion, and EdPuzzle embeds from a URL. No API key, no server.",
-  "main": "./dist/OEmbedElement.umd.cjs",
+  "main": "./dist/OEmbedElement.js",
   "module": "./dist/OEmbedElement.js",
   "typings": "./dist/OEmbedElement.d.ts",
   "type": "module",
+  "sideEffects": [
+    "./dist/OEmbedElement.js",
+    "./dist/OEmbedElement.standalone.js"
+  ],
   "files": [
-    "dist"
+    "dist",
+    "react.d.ts"
   ],
   "exports": {
     ".": {
       "types": "./dist/OEmbedElement.d.ts",
-      "import": "./dist/OEmbedElement.js",
-      "require": "./dist/OEmbedElement.umd.cjs"
+      "default": "./dist/OEmbedElement.js"
+    },
+    "./standalone": {
+      "types": "./dist/OEmbedElement.d.ts",
+      "default": "./dist/OEmbedElement.standalone.js"
+    },
+    "./react": {
+      "types": "./react.d.ts"
     }
   },
   "scripts": {
     "prebuild": "pnpm clean && pnpm --filter @social-embed/lib build",
-    "build": "vite build && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "vite build && vite build --mode standalone && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "prepublishOnly": "pnpm build",
     "build:watch": "pnpm build --watch",
     "vite": "vite",
@@ -80,7 +91,7 @@
   },
   "dependencies": {
     "@social-embed/lib": "workspace:*",
-    "lit": "^3.3.3"
+    "lit": "^3.0.0"
   },
   "devDependencies": {
     "@vitest/browser-playwright": "^5.1.2",
