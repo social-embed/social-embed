@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getPresetById } from "../components/playground/presets";
 import { DEFAULT_CDN_SOURCE } from "./cdnSources";
 import {
   DEFAULT_STATE,
   decodePlaygroundState,
   encodePlaygroundState,
+  getStateFromUrl,
   type PlaygroundState,
+  updateUrlWithState,
 } from "./playgroundState";
 
 // Test fixtures
@@ -295,5 +298,73 @@ describe("URL size optimization", () => {
     // Should be very short - just {"s":"se-1234"} base64 encoded
     // That's about 24 characters
     expect(encoded.length).toBeLessThan(30);
+  });
+});
+
+describe("URL preset deep links", () => {
+  afterEach(() => {
+    window.history.replaceState({}, "", "/");
+    vi.restoreAllMocks();
+  });
+
+  it("loads a valid ?preset= when ?state= is absent", () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/wc/playground/?preset=custom-provider",
+    );
+    const preset = getPresetById("custom-provider");
+    const state = getStateFromUrl();
+
+    expect(preset).toBeDefined();
+    expect(state.presetId).toBe("custom-provider");
+    expect(state.code).toBe(preset?.code);
+  });
+
+  it("falls back to DEFAULT_STATE for an unknown ?preset=", () => {
+    window.history.replaceState({}, "", "/wc/playground/?preset=bogus");
+    expect(getStateFromUrl()).toEqual(DEFAULT_STATE);
+  });
+
+  it("prefers ?state= over ?preset= when both are present", () => {
+    const encoded = encodePlaygroundState({
+      cdnSource: DEFAULT_CDN_SOURCE,
+      code: CUSTOM_CODE,
+    });
+    window.history.replaceState(
+      {},
+      "",
+      `/wc/playground/?preset=vimeo&state=${encodeURIComponent(encoded)}`,
+    );
+
+    const state = getStateFromUrl();
+    expect(state.presetId).toBeUndefined();
+    expect(state.code).toBe(CUSTOM_CODE);
+  });
+
+  it("removes stale or bogus ?preset= parameters in updateUrlWithState()", () => {
+    window.history.replaceState({}, "", "/wc/playground/?preset=bogus");
+    updateUrlWithState({
+      cdnSource: DEFAULT_CDN_SOURCE,
+      code: getPresetById("custom-provider")?.code ?? CUSTOM_CODE,
+      presetId: "custom-provider",
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get("preset")).toBeNull();
+    expect(params.get("state")).toBeTruthy();
+  });
+
+  it("resolves default ?preset=youtube and clears query params in updateUrlWithState()", () => {
+    const preset = getPresetById("youtube");
+    expect(preset).toBeDefined();
+    window.history.replaceState({}, "", "/wc/playground/?preset=youtube");
+
+    const state = getStateFromUrl();
+    expect(state.presetId).toBe("youtube");
+    expect(state.code).toBe(preset?.code);
+
+    updateUrlWithState(state);
+    expect(window.location.search).toBe("");
   });
 });

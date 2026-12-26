@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getPresetById } from "./presets";
 import { generateSrcdoc } from "./PreviewPane";
 
 const SAMPLE_HTML = `<!DOCTYPE html>
@@ -12,26 +13,12 @@ const SAMPLE_HTML = `<!DOCTYPE html>
 </html>`;
 
 describe("generateSrcdoc", () => {
-  it("uses container-inline-size cqi units for responsive 16:9 height", () => {
+  it("does not inject light-DOM iframe dimension overrides that mask defaultDimensions", () => {
     const srcdoc = generateSrcdoc(SAMPLE_HTML, "/wc.js", false);
 
-    expect(srcdoc).toContain("container-type:inline-size");
-    expect(srcdoc).toContain("--social-embed-iframe-width:min(100cqi,560px)");
-    expect(srcdoc).toContain(
-      "--social-embed-iframe-height:calc(min(100cqi,560px)*9/16)",
-    );
-
-    const heightDecl = srcdoc.match(/--social-embed-iframe-height:([^;}]+)/);
-    expect(heightDecl?.[1]).toBeDefined();
-    expect(heightDecl?.[1]).not.toContain("%");
-  });
-
-  it("excludes explicit dimensions, Spotify, and YouTube Shorts", () => {
-    const srcdoc = generateSrcdoc(SAMPLE_HTML, "/wc.js", false);
-
-    expect(srcdoc).toContain(
-      ':where(o-embed:not([width]):not([height]):not([url*="spotify" i]):not([url*="youtube.com/shorts/" i]))',
-    );
+    expect(srcdoc).not.toContain("--social-embed-iframe-width");
+    expect(srcdoc).not.toContain("--social-embed-iframe-height");
+    expect(srcdoc).not.toContain("container-type:inline-size");
   });
 
   it("replaces {{WC_URL}} and injects light/dark theme surface styles", () => {
@@ -52,5 +39,21 @@ describe("generateSrcdoc", () => {
     expect(dark).toContain(
       "color-scheme:dark;background:#0f172a;color:#f1f5f9;",
     );
+  });
+
+  it("substitutes {{WC_URL}} inside custom-provider preset module imports", () => {
+    for (const id of ["custom-provider", "customize-youtube"]) {
+      const preset = getPresetById(id);
+      expect(preset).toBeDefined();
+      const srcdoc = generateSrcdoc(
+        preset?.code ?? "",
+        "https://cdn.example/OEmbedElement.standalone.js",
+        false,
+      );
+      expect(srcdoc).toContain(
+        'from "https://cdn.example/OEmbedElement.standalone.js"',
+      );
+      expect(srcdoc).not.toContain("{{WC_URL}}");
+    }
   });
 });

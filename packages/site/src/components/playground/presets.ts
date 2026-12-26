@@ -206,6 +206,66 @@ export const PRESETS: Preset[] = [
     id: "multiple",
     name: "Multiple Embeds",
   },
+  {
+    code: `<!DOCTYPE html>
+<html>
+<head>
+  <script type="module">
+    import { defaultRegistry } from "{{WC_URL}}";
+
+    defaultRegistry.register({
+      name: "InternetArchive",
+      defaultDimensions: { width: "640", height: "360" },
+      canParseUrl: (url) => /^https:\\/\\/archive\\.org\\/details\\/[\\w.-]+/.test(url),
+      getIdFromUrl: (url) => url.match(/\\/details\\/([\\w.-]+)/)?.[1] ?? "",
+      getEmbedUrlFromId: (id) => \`https://archive.org/embed/\${id}\`,
+    });
+  </script>
+  <style>
+    body { font-family: system-ui; }
+    o-embed { max-width: 640px; }
+  </style>
+</head>
+<body>
+  <h2>Custom Provider (Internet Archive)</h2>
+  <o-embed url="https://archive.org/details/BigBuckBunny_124"></o-embed>
+</body>
+</html>`,
+    description: "Register a custom provider on defaultRegistry",
+    id: "custom-provider",
+    name: "Custom Provider",
+  },
+  {
+    code: `<!DOCTYPE html>
+<html>
+<head>
+  <script type="module">
+    import { defaultRegistry } from "{{WC_URL}}";
+
+    const youtube = defaultRegistry.getProviderByName("YouTube");
+    if (youtube) {
+      defaultRegistry.register({
+        ...youtube,
+        getEmbedUrlFromId: (id) =>
+          \`https://www.youtube-nocookie.com/embed/\${id}?rel=0\`,
+      });
+    }
+  </script>
+  <style>
+    body { font-family: system-ui; }
+    o-embed { max-width: 560px; }
+  </style>
+</head>
+<body>
+  <h2>Customized YouTube (youtube-nocookie.com)</h2>
+  <o-embed url="https://www.youtube.com/watch?v=EJxwWpaGoJs"></o-embed>
+</body>
+</html>`,
+    description:
+      "Override the built-in YouTube provider to use youtube-nocookie.com",
+    id: "customize-youtube",
+    name: "Customize YouTube",
+  },
 ];
 
 export const DEFAULT_PRESET = PRESETS[0];

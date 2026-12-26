@@ -163,8 +163,17 @@ export function getStateFromUrl(): PlaygroundState {
 
   const params = new URLSearchParams(window.location.search);
   const state = params.get("state");
+  if (state) {
+    return decodePlaygroundState(state);
+  }
 
-  return state ? decodePlaygroundState(state) : { ...DEFAULT_STATE };
+  const presetId = params.get("preset");
+  const preset = presetId ? getPresetById(presetId) : undefined;
+  if (preset) {
+    return { ...DEFAULT_STATE, code: preset.code, presetId: preset.id };
+  }
+
+  return { ...DEFAULT_STATE };
 }
 
 /**
@@ -178,6 +187,7 @@ export function updateUrlWithState(state: PlaygroundState): void {
   const encoded = encodePlaygroundState(state);
   const url = new URL(window.location.href);
 
+  url.searchParams.delete("preset");
   if (encoded) {
     url.searchParams.set("state", encoded);
   } else {
