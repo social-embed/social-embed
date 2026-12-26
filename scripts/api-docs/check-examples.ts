@@ -368,15 +368,69 @@ function walkFiles(dir: string): string[] {
 
 const docFiles = [
   path.join(repoRoot, "README.md"),
+  path.join(repoRoot, "packages/lib/README.md"),
   path.join(repoRoot, "packages/wc/README.md"),
   ...walkFiles(path.join(repoRoot, "packages/site/src/content/docs")),
 ];
+
+interface DocTypecheckFile {
+  code: string;
+  fileName: string;
+  label: string;
+}
+
+const docTypecheckFiles: DocTypecheckFile[] = [];
+const allowedImportRe = /^(?:@social-embed\/|\.\.?\/|node:)/;
+
+function hasUnsupportedImport(code: string): boolean {
+  for (const m of code.matchAll(
+    /\b(?:import|export)[\s\S]*?\bfrom\s+["']([^"']+)["']|\bimport\s+["']([^"']+)["']/g,
+  )) {
+    const spec = m[1] ?? m[2] ?? "";
+    if (!allowedImportRe.test(spec)) return true;
+  }
+  return false;
+}
 
 for (const file of docFiles) {
   const content = readFileSync(file, "utf8");
   const rel = path.relative(repoRoot, file).replaceAll("\\", "/");
   for (const fence of content.matchAll(/```html[^\n]*\n([\s\S]*?)```/g)) {
     checkHtmlEmbedAttrs(fence[1] ?? "", rel);
+  }
+  if (file.endsWith("packages/wc/README.md") || file.endsWith("/README.md")) {
+    // Only typecheck fenced doc blocks from packages/lib/README.md and site docs here;
+    // root README.md runnable blocks are already collected in step 3 below.
+    if (!file.endsWith("packages/lib/README.md")) continue;
+  }
+  const docKey = rel.replace(/[^a-zA-Z0-9_-]/g, "_");
+  let idx = 0;
+  for (const fence of content.matchAll(
+    /^([ \t]*)```(tsx|typescript|ts)\b([^\n]*)\n([\s\S]*?)\n[ \t]*```/gm,
+  )) {
+    const indent = fence[1] ?? "";
+    const lang = fence[2] ?? "ts";
+    const meta = fence[3] ?? "";
+    const rawCode = fence[4] ?? "";
+    const code = rawCode
+      .split("\n")
+      .map((line) =>
+        indent && line.startsWith(indent) ? line.slice(indent.length) : line,
+      )
+      .join("\n")
+      .trim();
+    if (!code || /\bno-check\b/.test(meta)) continue;
+    if (!code.includes("@social-embed/")) continue;
+    if (hasUnsupportedImport(code)) continue;
+    idx += 1;
+    const titleMatch = /\btitle=["']([^"']+\.(?:ts|tsx))["']/.exec(meta);
+    const ext = lang === "tsx" ? ".tsx" : ".ts";
+    const baseName = titleMatch ? titleMatch[1] : `block_${idx}${ext}`;
+    docTypecheckFiles.push({
+      code,
+      fileName: path.join("docs", docKey, baseName),
+      label: `${rel}#${baseName}`,
+    });
   }
 }
 
@@ -437,20 +491,55 @@ try {
     fileNames.push(fileName);
   }
 
+  const wcDts = path
+    .join(repoRoot, "packages/wc/dist/OEmbedElement.d.ts")
+    .replaceAll("\\", "/");
+  const wcReactDts = path
+    .join(repoRoot, "packages/wc/react.d.ts")
+    .replaceAll("\\", "/");
+  for (const df of docTypecheckFiles) {
+    const abs = path.join(tmpDir, df.fileName);
+    const dir = path.dirname(abs);
+    if (!readdirSync(tmpDir).includes("docs")) {
+      writeFileSync(path.join(tmpDir, ".keep"), "");
+    }
+    execFileSync("mkdir", ["-p", dir]);
+    const hasModule = /^\s*(?:import|export)\b/m.test(df.code);
+    writeFileSync(abs, hasModule ? df.code : `${df.code}\nexport {};\n`);
+  }
+
   writeFileSync(
     path.join(tmpDir, "tsconfig.json"),
     JSON.stringify(
       {
         compilerOptions: {
+          jsx: "react-jsx",
           module: "ESNext",
           moduleResolution: "bundler",
           noEmit: true,
-          paths: { "@social-embed/lib": [libEntry] },
+          paths: {
+            "@social-embed/lib": [libEntry],
+            "@social-embed/wc": [wcDts],
+            "@social-embed/wc/react": [wcReactDts],
+            react: [
+              path
+                .join(repoRoot, "node_modules/@types/react/index.d.ts")
+                .replaceAll("\\", "/"),
+            ],
+            "react/jsx-runtime": [
+              path
+                .join(repoRoot, "node_modules/@types/react/jsx-runtime.d.ts")
+                .replaceAll("\\", "/"),
+            ],
+          },
           skipLibCheck: true,
           strict: true,
           target: "ES2022",
+          typeRoots: [
+            path.join(repoRoot, "node_modules/@types").replaceAll("\\", "/"),
+          ],
         },
-        include: ["./example_*.ts"],
+        include: ["./example_*.ts", "./docs/**/*.ts", "./docs/**/*.tsx"],
       },
       null,
       2,
@@ -533,7 +622,7 @@ try {
     process.exit(1);
   }
   console.log(
-    `doc-examples check: ok (${examples.length} TS examples typechecked & executed, ${wcSemanticChecks.length} WC <o-embed> examples verified semantically, ${docFiles.length} doc files checked for <o-embed> attrs)`,
+    `doc-examples check: ok (${examples.length} TS examples typechecked & executed, ${docTypecheckFiles.length} doc TS/TSX blocks typechecked, ${wcSemanticChecks.length} WC <o-embed> examples verified semantically, ${docFiles.length} doc files checked for <o-embed> attrs)`,
   );
 } finally {
   rmSync(tmpDir, { force: true, recursive: true });

@@ -132,15 +132,17 @@ No "please star". No roadmap promises.
 Examples are tests, or they are fiction. An example that rots is worse than
 none.
 
-No mechanism in this repository executes README or CHANGES.md examples today.
-Vitest's `include` globs in `packages/lib/vitest.config.ts`,
-`packages/wc/vitest.config.ts`, and `packages/site/vitest.config.ts` all scope
-to `src/`, `test/`, and `plugins/`; none reads `README.md` or `CHANGES.md`.
-`.test-d.ts` files type-check exported symbols via Vitest's `typecheck`
-option (`checker: "tsc"`) — that is real, but it type-checks hand-written
-assertions, not fenced examples. No `.github/workflows/*.yml` job extracts or
-runs a code block. Treat every fenced example as unverified by tooling and
-correct by inspection instead.
+`pnpm run check:examples` (`scripts/api-docs/check-examples.ts`) runs in CI on
+Node `22.x`: it typechecks and executes `@social-embed/lib` examples from
+`api-model.json` and root `README.md`, checks `<o-embed>` attributes across
+`README.md`, `packages/wc/README.md`, and `packages/site/src/content/docs/`,
+and typechecks fenced `ts`/`tsx` blocks importing `@social-embed/lib` or
+`@social-embed/wc` (skipping `https://` URLs, blocks with third-party
+uninstalled imports, and blocks marked `no-check`).
+`packages/site/plugins/astro-site-link-check.ts` checks internal `<a href>`
+targets, `#anchors`, path containment, and (with `REQUIRE_EXAMPLES_EMBED=1`)
+staged `dist/examples-embed/` sub-builds during `astro build`. `CHANGES.md`
+examples are not yet executed by tooling, so review them by inspection.
 
 This is not a theoretical concern here: `packages/site` symlinks each
 `CHANGES.md` directly into its content tree (see

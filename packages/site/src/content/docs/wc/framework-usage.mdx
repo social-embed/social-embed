@@ -19,7 +19,7 @@ For reactive URL binding patterns (dynamic updates, preview-as-you-type), see [R
 
 Importing `@social-embed/wc` automatically augments `HTMLElementTagNameMap`:
 
-```ts
+```ts no-check
 // Ships with the package (OEmbedElement.ts):
 declare global {
   interface HTMLElementTagNameMap {
@@ -42,6 +42,7 @@ React 19 natively supports custom element properties. Direct binding works:
 
 ```tsx
 import "@social-embed/wc";
+import type {} from "@social-embed/wc/react";
 
 export function MediaEmbed({ url }: { url: string }) {
   return <o-embed url={url}></o-embed>;
@@ -186,6 +187,7 @@ Import `@social-embed/wc` on the client side only:
   <TabItem label="Next.js">
     ```tsx
     "use client";
+    import type {} from "@social-embed/wc/react";
     import { useEffect } from "react";
 
     export function MediaEmbed({ url }: { url: string }) {

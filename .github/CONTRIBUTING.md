@@ -34,16 +34,19 @@ CI (`.github/workflows/node-ci.yaml`) is the order of record. To keep matrix
 runs fast without dropping coverage, checks are split across jobs:
 
 - Node `22.x`: `check-workarounds`, `astro sync`, `format:check`, `lint`,
-  `lint:css`, `lint:type-aware`, `pnpm build`, `@social-embed/lib` tests, and
+  `lint:css`, `lint:type-aware`, `pnpm build`, `pnpm run check:examples`,
+  `@social-embed/lib` tests, and
   `node scripts/test-consumers.mjs --node-only`.
 - Node `24.x`: `pnpm build`, `@social-embed/lib` and `@social-embed/wc`
   Chromium tests, `node scripts/test-consumers.mjs --exclude typescript-matrix`,
   and `node scripts/test-consumers.mjs --bun-only`.
-- Node `26.x`: `pnpm build`, `@social-embed/lib` tests, `--node-only`
-  consumers, and `node scripts/test-consumers.mjs --only typescript-matrix`.
-- `integrations` (Node `24.x`): `pnpm build`, `@social-embed/site` tests,
-  `pnpm run test:integrations`, `pnpm run examples:build`, and
-  `pnpm --filter @social-embed/site build`.
+- Node `26.x`: `pnpm build`, `@social-embed/lib` tests, `@social-embed/site`
+  tests, `--node-only` consumers, and
+  `node scripts/test-consumers.mjs --only typescript-matrix`.
+- `integrations` (Node `24.x`): `pnpm build`,
+  `node scripts/test-consumers.mjs --integrations --stage-embed`, and
+  `REQUIRE_EXAMPLES_EMBED=1 pnpm --filter @social-embed/site build` (which runs
+  `astro-site-link-check` against `dist/`).
 
 Run these locally:
 
