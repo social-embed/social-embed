@@ -1,6 +1,6 @@
 {
   "name": "@social-embed/wc",
-  "version": "0.3.0-alpha.4",
+  "version": "0.3.0",
   "description": "<o-embed> Web Component to store and render YouTube, Vimeo, Spotify, Loom, Wistia, DailyMotion, and EdPuzzle embeds from a URL. No API key, no server.",
   "main": "./dist/OEmbedElement.js",
   "module": "./dist/OEmbedElement.js",

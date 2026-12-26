@@ -10,8 +10,8 @@
     "test": "node test-e2e.mjs"
   },
   "dependencies": {
-    "@social-embed/lib": "^0.3.0-alpha.4",
-    "@social-embed/wc": "^0.3.0-alpha.4",
+    "@social-embed/lib": "^0.3.0",
+    "@social-embed/wc": "^0.3.0",
     "@tiptap/core": "^3.30.3",
     "@tiptap/pm": "^3.30.3",
     "@tiptap/starter-kit": "^3.30.3"

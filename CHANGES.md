@@ -7,6 +7,14 @@ Here you can find project-wide changes. For more detailed changes:
 - [`@social-embed/lib`](https://social-embed.org/lib/release-notes)
 - [`@social-embed/wc`](https://social-embed.org/wc/release-notes)
 
+## 0.3.0 (2026-12-25)
+
+Pure-ESM release of `@social-embed/lib` and `@social-embed/wc` with externalized npm dependencies, a self-contained browser standalone bundle, opt-in React 19 JSX typing, Shadow DOM styling and editor interaction guard support, and verified standalone integration examples.
+
+- **Unified release**: `@social-embed/lib` and `@social-embed/wc` graduate from `0.3.0-alpha.1`–`0.3.0-alpha.4` to `0.3.0` as pure-ESM packages (`engines.node >= 22`) ([#107](https://github.com/social-embed/social-embed/pull/107)).
+- **Highlights since `0.2.0`**: Externalized `lit` and `@social-embed/lib` in `@social-embed/wc` with `@social-embed/wc/standalone` for un-rewritten CDNs, SSR-safe custom-element registration, opt-in `@social-embed/wc/react` JSX types, `::part(iframe)`, proportional fixed-pixel scaling, opt-in `activation="click"` editor guard, shadow DOM `white-space`/`max-width` fixes, Vimeo `encrypted-media` permission, CI-tested consumer fixtures (Node 22/24/26, Bun, Vitest, Jest 30, TypeScript matrix, browser ESM), and standalone Astro, TipTap, Quill, and Lexical examples live on `social-embed.org` ([#107](https://github.com/social-embed/social-embed/pull/107), [#113](https://github.com/social-embed/social-embed/pull/113)).
+- **Release details**: See [`@social-embed/lib` release notes](https://social-embed.org/lib/release-notes), [`@social-embed/wc` release notes](https://social-embed.org/wc/release-notes), and [Migration notes](https://social-embed.org/migration/) for breaking changes and inline upgrade steps.
+
 ## 0.2.0 (2026-12-24)
 
 First stable release of `@social-embed/lib` and `@social-embed/wc` after the `0.1.0-next.*` prerelease series (`0.1.0-next.0` through `0.1.0-next.17`).

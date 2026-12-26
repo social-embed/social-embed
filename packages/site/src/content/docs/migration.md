@@ -6,7 +6,7 @@ sidebar:
   order: 45
 ---
 
-## Upcoming release (pure ESM)
+## 0.3.0 (2026-12-25)
 
 `@social-embed/lib` and `@social-embed/wc` now ship pure ESM (`"type": "module"`, `exports["."] = { types, default }`), drop `.umd.cjs` builds and `exports["."].require`, externalize `lit` and `@social-embed/lib` in `@social-embed/wc`'s default npm entry, and move React 19 JSX typing to an opt-in subpath (`@social-embed/wc/react`). `engines.node` remains `>=22`.
 

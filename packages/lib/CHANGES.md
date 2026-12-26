@@ -9,19 +9,9 @@ sidebar:
 
 <!-- _Enter the most recent changes here_ -->
 
-## 0.3.0-alpha.4 (2026-12-25)
+## 0.3.0 (2026-12-25)
 
-- Synced prerelease version with `@social-embed/wc@0.3.0-alpha.4` (no `@social-embed/lib` runtime changes since `0.3.0-alpha.1`).
-
-## 0.3.0-alpha.3 (2026-12-25)
-
-- Synced prerelease version with `@social-embed/wc@0.3.0-alpha.3` (no `@social-embed/lib` runtime changes since `0.3.0-alpha.1`).
-
-## 0.3.0-alpha.2 (2026-12-25)
-
-- Synced prerelease version with `@social-embed/wc@0.3.0-alpha.2` (no `@social-embed/lib` runtime changes since `0.3.0-alpha.1`).
-
-## 0.3.0-alpha.1 (2026-12-25)
+Pure-ESM release dropping the legacy UMD CommonJS build and `exports["."].require`. Changes below reflect updates since `0.2.0` (replacing `0.3.0-alpha.1` through `0.3.0-alpha.4`).
 
 ### Breaking changes
 
