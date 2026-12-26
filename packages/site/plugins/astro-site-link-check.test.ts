@@ -53,4 +53,33 @@ describe("astro-site-link-check", () => {
       fs.rmSync(tmpRoot, { force: true, recursive: true });
     }
   });
+
+  it("allows known unstaged example embed links only when opted in and examples-embed is absent", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "se-link-check-"));
+    const distDir = path.join(tmpRoot, "dist");
+    try {
+      fs.mkdirSync(distDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(distDir, "index.html"),
+        [
+          "<!doctype html><html><body>",
+          '<a href="/examples-embed/astro/">astro</a>',
+          '<a href="/examples-embed/typo/">typo</a>',
+          "</body></html>",
+        ].join("\n"),
+      );
+
+      expect(
+        checkDistHtmlLinks(distDir, { allowUnstagedExampleEmbeds: true })
+          .failures,
+      ).toEqual(["index.html: broken link /examples-embed/typo/"]);
+
+      expect(checkDistHtmlLinks(distDir).failures).toEqual([
+        "index.html: broken link /examples-embed/astro/",
+        "index.html: broken link /examples-embed/typo/",
+      ]);
+    } finally {
+      fs.rmSync(tmpRoot, { force: true, recursive: true });
+    }
+  });
 });

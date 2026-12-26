@@ -7,6 +7,7 @@ import { fromHtml } from "hast-util-from-html";
 const DEFAULT_REQUIRED_EMBED_SLUGS = ["astro", "tiptap", "quill", "lexical"];
 
 export interface SiteLinkCheckOptions {
+  allowUnstagedExampleEmbeds?: boolean;
   requiredEmbedSlugs?: string[];
 }
 
@@ -96,6 +97,17 @@ export function checkDistHtmlLinks(
     parsed.set(file, collectIdsAndHrefs(file));
   }
 
+  const embedsDirExists = fs.existsSync(
+    path.join(rootResolved, "examples-embed"),
+  );
+  const skipUnstagedEmbeds =
+    options.allowUnstagedExampleEmbeds === true &&
+    (options.requiredEmbedSlugs?.length ?? 0) === 0 &&
+    !embedsDirExists;
+  const unstagedEmbedPaths = new Set(
+    DEFAULT_REQUIRED_EMBED_SLUGS.map((slug) => `/examples-embed/${slug}`),
+  );
+
   const failures: string[] = [];
   let linkCount = 0;
   for (const file of files) {
@@ -122,6 +134,14 @@ export function checkDistHtmlLinks(
         decodedFragment = fragment ? decodeURIComponent(fragment) : "";
       } catch {
         failures.push(`${rel}: malformed URI encoding ${rawHref}`);
+        continue;
+      }
+
+      const normalizedPath =
+        cleanPath.length > 1 && cleanPath.endsWith("/")
+          ? cleanPath.slice(0, -1)
+          : cleanPath;
+      if (skipUnstagedEmbeds && unstagedEmbedPaths.has(normalizedPath)) {
         continue;
       }
 
@@ -168,11 +188,11 @@ export function siteLinkCheckIntegration(): AstroIntegration {
     hooks: {
       "astro:build:done": ({ dir, logger }) => {
         const distDir = fileURLToPath(dir);
-        const requiredEmbedSlugs =
-          process.env.REQUIRE_EXAMPLES_EMBED === "1"
-            ? DEFAULT_REQUIRED_EMBED_SLUGS
-            : [];
-        const result = checkDistHtmlLinks(distDir, { requiredEmbedSlugs });
+        const requireEmbeds = process.env.REQUIRE_EXAMPLES_EMBED === "1";
+        const result = checkDistHtmlLinks(distDir, {
+          allowUnstagedExampleEmbeds: !requireEmbeds,
+          requiredEmbedSlugs: requireEmbeds ? DEFAULT_REQUIRED_EMBED_SLUGS : [],
+        });
         if (result.failures.length > 0) {
           throw new Error(
             `Site link check failed (${result.failures.length}):\n${result.failures.join("\n")}`,
