@@ -1,8 +1,11 @@
-# Astro 7 Example
+# Astro Example
 
-Standalone Astro 7 static site using `@social-embed/lib` and `@social-embed/wc`.
+Standalone Astro static site using `@social-embed/lib` and `@social-embed/wc`.
 
 ## Run standalone
+
+Replace `"0.0.0"` in `package.json` with a published version such as `"^0.3.0"`,
+then run:
 
 ```console
 $ pnpm install
