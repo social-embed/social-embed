@@ -95,4 +95,92 @@ describe("EmbedProviderRegistry", () => {
     expect(registry.unregister("YouTube")).toBe(false);
     expect(registry.unregister("Missing")).toBe(false);
   });
+
+  it("should notify subscribers on register and successful unregister only", () => {
+    const registry = new EmbedProviderRegistry();
+    let calls = 0;
+    const unsubscribe = registry.subscribe(() => {
+      calls++;
+    });
+
+    registry.register(YouTubeProvider);
+    expect(calls).toBe(1);
+
+    expect(registry.unregister("Missing")).toBe(false);
+    expect(calls).toBe(1);
+
+    expect(registry.unregister("YouTube")).toBe(true);
+    expect(calls).toBe(2);
+
+    unsubscribe();
+    registry.register(YouTubeProvider);
+    expect(calls).toBe(2);
+  });
+
+  it("should notify remaining subscribers when a listener throws", () => {
+    const registry = new EmbedProviderRegistry();
+    const boom = new Error("listener failed");
+    let secondCalls = 0;
+
+    registry.subscribe(() => {
+      throw boom;
+    });
+    registry.subscribe(() => {
+      secondCalls++;
+    });
+
+    expect(() => registry.register(YouTubeProvider)).toThrow(boom);
+    expect(secondCalls).toBe(1);
+  });
+
+  it("should throw AggregateError when multiple subscribers throw and still notify the rest", () => {
+    const registry = new EmbedProviderRegistry();
+    const err1 = new Error("first failure");
+    const err2 = new Error("second failure");
+    let thirdCalls = 0;
+
+    registry.subscribe(() => {
+      throw err1;
+    });
+    registry.subscribe(() => {
+      throw err2;
+    });
+    registry.subscribe(() => {
+      thirdCalls++;
+    });
+
+    let caught: unknown;
+    try {
+      registry.register(YouTubeProvider);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(AggregateError);
+    expect((caught as AggregateError).errors).toEqual([err1, err2]);
+    expect(thirdCalls).toBe(1);
+  });
+
+  it("should handle re-entrant unsubscribe and register during notify", () => {
+    const registry = new EmbedProviderRegistry();
+    let secondCalls = 0;
+    const unsubFirst = registry.subscribe(() => {
+      unsubFirst();
+      if (!registry.getProviderByName("ReEntrant")) {
+        registry.register({
+          canParseUrl: () => false,
+          getEmbedUrlFromId: (id) => `https://reentrant.example/${id}`,
+          getIdFromUrl: () => "",
+          name: "ReEntrant",
+        });
+      }
+    });
+    registry.subscribe(() => {
+      secondCalls++;
+    });
+
+    registry.register(YouTubeProvider);
+    expect(secondCalls).toBe(2);
+    expect(registry.getProviderByName("ReEntrant")).toBeDefined();
+  });
 });

@@ -14,6 +14,16 @@ export interface EmbedProvider {
   readonly name: string;
 
   /**
+   * Optional default iframe dimensions applied when no `width`/`height` attributes are set.
+   */
+  readonly defaultDimensions?: {
+    /** Default iframe width (for example `"560"` or `"100%"`). */
+    readonly width: string;
+    /** Default iframe height (for example `"315"` or `"352"`). */
+    readonly height: string;
+  };
+
+  /**
    * Determines whether the provider can handle a particular URL string.
    *
    * @param url - The URL to analyze.
