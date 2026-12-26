@@ -7,6 +7,14 @@ Here you can find project-wide changes. For more detailed changes:
 - [`@social-embed/lib`](https://social-embed.org/lib/release-notes)
 - [`@social-embed/wc`](https://social-embed.org/wc/release-notes)
 
+## 0.3.1 (2026-12-26)
+
+Custom-provider release adding default iframe dimensions, reactive registry subscriptions, built-in provider overrides, and JS-property sizing fixes for `@social-embed/lib` and `@social-embed/wc`.
+
+- **Unified release**: `@social-embed/lib` and `@social-embed/wc` ship together at `0.3.1` ([#119](https://github.com/social-embed/social-embed/pull/119)).
+- **Highlights since `0.3.0`**: `EmbedProvider.defaultDimensions` (`ProviderDimensions`), `EmbedProviderRegistry.subscribe()`, automatic `<o-embed>` re-renders on late `register()`/`unregister()` with guard re-lock on iframe swaps, built-in provider overrides (such as `YouTube` to `youtube-nocookie.com`) without subclassing, `OEmbedElement.provider` widened to `EmbedProvider | undefined` with type re-exports from `@social-embed/wc`, and explicit JS-property `width`/`height` + CSS unit sizing fixes ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
+- **Release details**: See [`@social-embed/lib` release notes](https://social-embed.org/lib/release-notes) and [`@social-embed/wc` release notes](https://social-embed.org/wc/release-notes).
+
 ## 0.3.0 (2026-12-25)
 
 Pure-ESM release of `@social-embed/lib` and `@social-embed/wc` with externalized npm dependencies, a self-contained browser standalone bundle, opt-in React 19 JSX typing, Shadow DOM styling and editor interaction guard support, and verified standalone integration examples.

@@ -18,10 +18,9 @@ $ node scripts/test-consumers.mjs --only browser-esm
 
 ## Run standalone
 
-Requires `@social-embed/lib` and `@social-embed/wc` versions containing
-`defaultDimensions`, `subscribe()`, and built-in renderer overrides (after
-`0.3.0`). Replace `"0.0.0"` in `package.json` with that version, then install
-dependencies and Chromium and run the test:
+Requires `@social-embed/lib` and `@social-embed/wc` `^0.3.1` or later. Replace
+`"0.0.0"` in `package.json` with `"^0.3.1"`, then install dependencies and
+Chromium and run the test:
 
 ```console
 $ pnpm install && pnpm exec playwright install chromium && pnpm test

@@ -7,6 +7,12 @@ sidebar:
 
 ## Upcoming release
 
+<!-- _Enter the most recent changes here_ -->
+
+## 0.3.1 (2026-12-26)
+
+Adds reactive custom-provider updates, built-in provider overrides, provider default dimensions, and fixes JS-property sizing and CSS unit handling.
+
 ### Enhancements
 
 - **Reactive custom providers**: Mounted `<o-embed>` elements now subscribe to `defaultRegistry` and automatically re-render when providers are registered or unregistered after initial load; guarded (`activation="click"`) embeds re-lock if a registry update changes the rendered iframe ([#118](https://github.com/social-embed/social-embed/issues/118), [#119](https://github.com/social-embed/social-embed/pull/119)).
