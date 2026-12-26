@@ -71,6 +71,7 @@ function stripMermaidApiLinks(source: string): string {
 }
 
 function normalizeNode(node: HastNode): HastNode | HastNode[] | null {
+  if (node.type === "comment") return null;
   if (node.type !== "element") return node;
   const tag = node.tagName ?? "";
   const classes = classList(node);

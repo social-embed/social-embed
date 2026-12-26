@@ -59,6 +59,25 @@ describe("html-to-markdown", () => {
     expect(md).not.toContain("api-mention");
   });
 
+  it("strips HTML comments outside code blocks while preserving comments in code", () => {
+    const html = `<article>
+      <!-- Hero -->
+      <p>Hello world.</p>
+      <!-- Code example -->
+      <div class="expressive-code">
+        <figure class="frame">
+          <pre data-language="html"><code>
+            <div class="ec-line"><div class="code"><span>&lt;!-- kept in code --&gt;</span></div></div>
+          </code></pre>
+        </figure>
+      </div>
+    </article>`;
+    const md = extractContentMarkdown(html);
+    expect(md).not.toContain("<!-- Hero -->");
+    expect(md).not.toContain("<!-- Code example -->");
+    expect(md).toContain("<!-- kept in code -->");
+  });
+
   it("formats markdownDocument with title, source URL, and description", () => {
     const doc = markdownDocument({
       body: "Body text.",

@@ -15,7 +15,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   noindex
 >
   <div class="demo-container">
-    <DemoLayout currentPath="/demo" client:only="react">
+    <DemoLayout currentPath="/demo" client:load>
       <DemoOverview client:only="react" />
     </DemoLayout>
   </div>
