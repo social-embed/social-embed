@@ -582,7 +582,7 @@ export function attachMermaidZoom(preNode: HTMLElement): void {
   // Wrap <pre class="mermaid"> in a <figure class="mermaid-figure"> so the Full view
   // trigger stays pinned to the column edge even while the diagram scrolls horizontally.
   let figure = preNode.parentElement;
-  if (!figure || !figure.classList.contains("mermaid-figure")) {
+  if (!figure?.classList.contains("mermaid-figure")) {
     figure = document.createElement("figure");
     figure.className = "mermaid-figure";
     preNode.replaceWith(figure);
