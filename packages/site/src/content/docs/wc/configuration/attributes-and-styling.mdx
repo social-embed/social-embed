@@ -81,15 +81,16 @@ CSS custom properties override the `width` and `height` attributes and take any 
 
 Dimensions are resolved in this order (first match wins):
 
-1. CSS custom properties (`--social-embed-iframe-width` / `--social-embed-iframe-height`)
+1. CSS custom properties (`--social-embed-iframe-width` / `--social-embed-iframe-height`, visual size)
 2. HTML attributes (`width` / `height`)
-3. Provider-specific defaults:
+3. [`provider.defaultDimensions`](/lib/api-reference/registry/EmbedProvider/defaultDimensions/) (replaces built-in defaults for both axes)
+4. Provider-specific defaults:
    - [YouTube](/wc/providers/youtube/), [DailyMotion](/wc/providers/dailymotion/), [generic](/wc/providers/generic/): `560` × `315`
    - [Vimeo](/wc/providers/vimeo/): `640` × `268`
    - [EdPuzzle](/wc/providers/edpuzzle/), [Wistia](/wc/providers/wistia/), [Loom](/wc/providers/loom/): `470` × `404`
-   - [YouTube Shorts](/wc/providers/youtube/#youtube-shorts): `347` × `616`
+   - [YouTube Shorts](/wc/providers/youtube/#youtube-shorts): `347` × `616` (when neither `width` nor `height` attribute is set)
    - [Spotify](/wc/providers/spotify/): `100%` × `352`
-4. Global default: `560` × `315`
+5. Instance `width` and `height` properties (default `560` × `315`)
 
 ### Preventing layout shift (CLS)
 

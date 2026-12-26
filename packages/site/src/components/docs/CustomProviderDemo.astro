@@ -1,0 +1,73 @@
+---
+import { LOCAL_CDN_URLS } from "virtual:local-cdn-urls";
+
+const demoUrl = "https://archive.org/details/BigBuckBunny_124";
+const script = `import { defaultRegistry } from ${JSON.stringify(LOCAL_CDN_URLS.wc)};
+
+defaultRegistry.register({
+  name: "InternetArchive",
+  defaultDimensions: { width: "640", height: "360" },
+  canParseUrl: (url) => /^https:\\/\\/archive\\.org\\/details\\/[\\w.-]+/.test(url),
+  getIdFromUrl: (url) => url.match(/\\/details\\/([\\w.-]+)/)?.[1] ?? "",
+  getEmbedUrlFromId: (id) => \`https://archive.org/embed/\${id}\`,
+});`;
+---
+
+<figure class="custom-demo">
+  <div class="custom-demo__frame">
+    <o-embed url={demoUrl}></o-embed>
+  </div>
+  <figcaption data-pagefind-ignore="all">
+    Live output from the registered <code>InternetArchive</code> provider (640 ×
+    360).
+  </figcaption>
+</figure>
+
+<script is:inline type="module" set:html={script} />
+
+<style>
+  .custom-demo {
+    margin: 1.5rem 0;
+    max-width: 640px;
+    width: 100%;
+  }
+
+  .custom-demo__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.5rem;
+    background: var(--color-slate-50);
+    overflow: hidden;
+  }
+
+  :global([data-theme="dark"]) .custom-demo__frame {
+    border-color: var(--color-slate-700);
+    background: var(--color-slate-950);
+  }
+
+  .custom-demo__frame > o-embed,
+  .custom-demo__frame > o-embed:not(:defined) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    --social-embed-iframe-width: 100%;
+    --social-embed-iframe-height: 100%;
+  }
+
+  .custom-demo figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-slate-600);
+  }
+
+  :global([data-theme="dark"]) .custom-demo figcaption {
+    color: var(--color-slate-400);
+  }
+</style>
