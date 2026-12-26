@@ -1,5 +1,5 @@
 import { defaultRegistry } from "@social-embed/lib";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectShadowDomEventually, fixture, html } from "./utils";
 import "../src/OEmbedElement";
 import type { OEmbedElement } from "../src/OEmbedElement";
@@ -984,6 +984,317 @@ describe("o-embed", () => {
     it("re-exports the same defaultRegistry singleton as @social-embed/lib", async () => {
       const wcMod = await import("../src/OEmbedElement");
       expect(wcMod.defaultRegistry).toBe(defaultRegistry);
+    });
+
+    it("honors built-in provider overrides while preserving Shorts dimensions", async () => {
+      const original = defaultRegistry.getProviderByName("YouTube");
+      expect(original).toBeDefined();
+      if (!original) return;
+
+      try {
+        defaultRegistry.register({
+          ...original,
+          getEmbedUrlFromId: (id) =>
+            `https://www.youtube-nocookie.com/embed/${id}?rel=0`,
+        });
+
+        const el = (await fixture(
+          html`<o-embed
+            url="https://www.youtube.com/shorts/eWasNsSa42s"
+          ></o-embed>`,
+        )) as OEmbedElement;
+        const iframe = el.shadowRoot?.querySelector("iframe");
+        expect(iframe?.getAttribute("src")).toBe(
+          "https://www.youtube-nocookie.com/embed/eWasNsSa42s?rel=0",
+        );
+        expect(iframe?.getAttribute("width")).toBe("347");
+        expect(iframe?.getAttribute("height")).toBe("616");
+        expect(iframe?.getAttribute("title")).toBe("YouTube embed");
+        expect(iframe?.hasAttribute("sandbox")).toBe(false);
+      } finally {
+        defaultRegistry.register(original);
+      }
+    });
+
+    it("falls back safely when a built-in override throws or returns an invalid URL", async () => {
+      const original = defaultRegistry.getProviderByName("YouTube");
+      expect(original).toBeDefined();
+      if (!original) return;
+
+      try {
+        defaultRegistry.register({
+          ...original,
+          getEmbedUrlFromId: () => {
+            throw new Error("boom");
+          },
+        });
+        const throwingEl = (await fixture(
+          html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>`,
+        )) as OEmbedElement;
+        expect(throwingEl.shadowRoot?.querySelector("iframe")).toBeNull();
+        expect(throwingEl.shadowRoot?.textContent).toContain(
+          "No provider found for",
+        );
+
+        defaultRegistry.register({
+          ...original,
+          getEmbedUrlFromId: () => "javascript:alert(1)",
+        });
+        const invalidEl = (await fixture(
+          html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>`,
+        )) as OEmbedElement;
+        expect(invalidEl.shadowRoot?.querySelector("iframe")).toBeNull();
+        expect(invalidEl.shadowRoot?.textContent).toContain(
+          "No provider found for",
+        );
+      } finally {
+        defaultRegistry.register(original);
+      }
+    });
+
+    it("re-renders mounted elements on late register/unregister, cleans up on disconnect, and syncs on reconnect", async () => {
+      const name = "LateArchiveTest";
+      const el = (await fixture(
+        html`<o-embed url="https://archive.example/details/demo-1"></o-embed>`,
+      )) as OEmbedElement;
+      const peer = (await fixture(
+        html`<o-embed url="https://archive.example/details/demo-2"></o-embed>`,
+      )) as OEmbedElement;
+
+      expect(
+        el.shadowRoot?.querySelector("iframe")?.hasAttribute("sandbox"),
+      ).toBe(true);
+
+      const provider = {
+        canParseUrl: (url: string) =>
+          /^https:\/\/archive\.example\/details\/[-\w]+$/.test(url),
+        defaultDimensions: { height: "480", width: "640" },
+        getEmbedUrlFromId: (id: string) =>
+          `https://archive.example/embed/${id}`,
+        getIdFromUrl: (url: string) => url.split("/").pop() ?? "",
+        name,
+      };
+
+      try {
+        defaultRegistry.register(provider);
+        await Promise.all([el.updateComplete, peer.updateComplete]);
+
+        const customIframe = el.shadowRoot?.querySelector("iframe");
+        expect(customIframe?.getAttribute("src")).toBe(
+          "https://archive.example/embed/demo-1",
+        );
+        expect(customIframe?.hasAttribute("sandbox")).toBe(false);
+        expect(customIframe?.getAttribute("width")).toBe("640");
+        expect(customIframe?.getAttribute("height")).toBe("480");
+        expect(
+          peer.shadowRoot?.querySelector("iframe")?.getAttribute("src"),
+        ).toBe("https://archive.example/embed/demo-2");
+
+        // Disconnect el, mutate registry while detached, verify peer updates and el ignores detached notifications.
+        const updateSpy = vi.spyOn(el, "requestUpdate");
+        el.remove();
+        defaultRegistry.unregister(name);
+        await peer.updateComplete;
+
+        expect(updateSpy).not.toHaveBeenCalled();
+        expect(
+          peer.shadowRoot?.querySelector("iframe")?.hasAttribute("sandbox"),
+        ).toBe(true);
+
+        // Reconnect el and verify it syncs against current registry state.
+        document.body.append(el);
+        await el.updateComplete;
+        expect(updateSpy).toHaveBeenCalledTimes(1);
+
+        const fallbackIframe = el.shadowRoot?.querySelector("iframe");
+        expect(fallbackIframe?.getAttribute("src")).toBe(
+          "https://archive.example/details/demo-1",
+        );
+        expect(fallbackIframe?.hasAttribute("sandbox")).toBe(true);
+        updateSpy.mockRestore();
+      } finally {
+        defaultRegistry.unregister(name);
+        el.remove();
+        peer.remove();
+      }
+    });
+
+    it("lets defaultDimensions override YouTube Shorts defaults when explicitly set", async () => {
+      const original = defaultRegistry.getProviderByName("YouTube");
+      expect(original).toBeDefined();
+      if (!original) return;
+
+      try {
+        defaultRegistry.register({
+          ...original,
+          defaultDimensions: { height: "700", width: "400" },
+        });
+        const el = (await fixture(
+          html`<o-embed
+            url="https://www.youtube.com/shorts/eWasNsSa42s"
+          ></o-embed>`,
+        )) as OEmbedElement;
+        const iframe = el.shadowRoot?.querySelector("iframe");
+        expect(iframe?.getAttribute("width")).toBe("400");
+        expect(iframe?.getAttribute("height")).toBe("700");
+      } finally {
+        defaultRegistry.register(original);
+      }
+    });
+
+    it("preserves Spotify tuple handling and Vimeo privacy hash in built-in overrides", async () => {
+      const origSpotify = defaultRegistry.getProviderByName("Spotify");
+      const origVimeo = defaultRegistry.getProviderByName("Vimeo");
+      expect(origSpotify).toBeDefined();
+      expect(origVimeo).toBeDefined();
+      if (!origSpotify || !origVimeo) return;
+
+      try {
+        defaultRegistry.register({
+          ...origSpotify,
+          getEmbedUrlFromId: (id, type) =>
+            `https://open.spotify.com/embed/${typeof type === "string" ? type : "track"}/${id}?utm_source=test`,
+        });
+        const spotifyEl = (await fixture(
+          html`<o-embed
+            url="https://open.spotify.com/playlist/37i9dQZF1DZ06evO0AI4xi"
+          ></o-embed>`,
+        )) as OEmbedElement;
+        const spIframe = spotifyEl.shadowRoot?.querySelector("iframe");
+        expect(spIframe?.getAttribute("src")).toBe(
+          "https://open.spotify.com/embed/playlist/37i9dQZF1DZ06evO0AI4xi?utm_source=test",
+        );
+        expect(spIframe?.getAttribute("allow")).toBe("encrypted-media");
+
+        defaultRegistry.register({
+          ...origSpotify,
+          getEmbedUrlFromId: () => {
+            throw new Error("spotify boom");
+          },
+        });
+        await spotifyEl.updateComplete;
+        expect(spotifyEl.shadowRoot?.querySelector("iframe")).toBeNull();
+        expect(spotifyEl.shadowRoot?.textContent).toContain(
+          "No provider found for",
+        );
+
+        defaultRegistry.register({
+          ...origVimeo,
+          getEmbedUrlFromId: (id, hash) =>
+            typeof hash === "string" && hash
+              ? `https://player.vimeo.com/video/${id}?h=${hash}&dnt=1`
+              : `https://player.vimeo.com/video/${id}?dnt=1`,
+        });
+        const vimeoEl = (await fixture(
+          html`<o-embed
+            url="https://vimeo.com/123456789/abcdef1234"
+          ></o-embed>`,
+        )) as OEmbedElement;
+        const vimeoIframe = vimeoEl.shadowRoot?.querySelector("iframe");
+        expect(vimeoIframe?.getAttribute("src")).toBe(
+          "https://player.vimeo.com/video/123456789?h=abcdef1234&dnt=1",
+        );
+        expect(vimeoIframe?.getAttribute("allow")).toContain("encrypted-media");
+      } finally {
+        defaultRegistry.register(origSpotify);
+        defaultRegistry.register(origVimeo);
+      }
+    });
+
+    it("returns no iframe when renderSpotify() is called directly with an invalid or empty URL", async () => {
+      const el = (await fixture(html`<o-embed></o-embed>`)) as OEmbedElement;
+      const host = document.createElement("div");
+      const { render } = await import("lit");
+      render(el.renderSpotify(), host);
+      expect(host.querySelector("iframe")).toBeNull();
+      expect(host.textContent).toContain("No provider found for");
+    });
+
+    it("supports subclassing OEmbedElement with custom rendering", async () => {
+      const [{ OEmbedElement: OEmbedCtor }, { html: litHtml }] =
+        await Promise.all([import("../src/OEmbedElement"), import("lit")]);
+      const tag = "custom-o-embed-subclass-test";
+      if (!customElements.get(tag)) {
+        class CustomOEmbed extends OEmbedCtor {
+          public override renderYouTube() {
+            return litHtml`<div data-custom-youtube="true">${this.url}</div>`;
+          }
+        }
+        customElements.define(tag, CustomOEmbed);
+      }
+
+      const el = document.createElement(tag) as OEmbedElement;
+      el.setAttribute("url", "https://youtu.be/Bd8_vO5zrjo");
+      document.body.append(el);
+      await el.updateComplete;
+      try {
+        const marker = el.shadowRoot?.querySelector("[data-custom-youtube]");
+        expect(marker?.textContent).toBe("https://youtu.be/Bd8_vO5zrjo");
+      } finally {
+        el.remove();
+      }
+    });
+
+    it("locks and emits o-embed-lock when a late override invalidates an active guarded embed", async () => {
+      const original = defaultRegistry.getProviderByName("YouTube");
+      expect(original).toBeDefined();
+      if (!original) return;
+
+      const el = (await fixture(
+        html`<o-embed
+          activation="click"
+          url="https://youtu.be/Bd8_vO5zrjo"
+        ></o-embed>`,
+      )) as OEmbedElement;
+      el.activate();
+      await el.updateComplete;
+      expect(el.isInteractive).toBe(true);
+
+      let lockEvents = 0;
+      el.addEventListener("o-embed-lock", () => {
+        lockEvents++;
+      });
+
+      try {
+        defaultRegistry.register({
+          ...original,
+          getEmbedUrlFromId: () => "javascript:alert(1)",
+        });
+        await el.updateComplete;
+
+        expect(el.shadowRoot?.querySelector("iframe")).toBeNull();
+        expect(el.isInteractive).toBe(true);
+        expect(el.matches(":state(interactive)")).toBe(false);
+        expect(el.matches(":state(locked)")).toBe(false);
+        expect(el.hasAttribute("tabindex")).toBe(false);
+        expect(lockEvents).toBe(1);
+
+        // Outside pointerdown no longer triggers extra lock events after invalidation.
+        document.body.dispatchEvent(
+          new PointerEvent("pointerdown", { bubbles: true }),
+        );
+        expect(lockEvents).toBe(1);
+
+        // Restoring a valid provider re-applies the locked guard state cleanly.
+        defaultRegistry.register(original);
+        await el.updateComplete;
+        expect(el.shadowRoot?.querySelector("iframe")).not.toBeNull();
+        expect(el.matches(":state(locked)")).toBe(true);
+        expect(el.getAttribute("tabindex")).toBe("0");
+
+        // Invalidating while already locked clears guard state without emitting o-embed-lock.
+        defaultRegistry.register({
+          ...original,
+          getEmbedUrlFromId: () => "javascript:alert(1)",
+        });
+        await el.updateComplete;
+        expect(el.shadowRoot?.querySelector("iframe")).toBeNull();
+        expect(el.matches(":state(locked)")).toBe(false);
+        expect(el.hasAttribute("tabindex")).toBe(false);
+        expect(lockEvents).toBe(1);
+      } finally {
+        defaultRegistry.register(original);
+      }
     });
   });
 

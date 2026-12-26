@@ -7,6 +7,7 @@
 
 import {
   defaultRegistry,
+  type EmbedProvider,
   getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
@@ -28,8 +29,42 @@ import {
   resolveProviderEmbedUrl,
   YOUTUBE_SHORTS_DIMENSIONS,
 } from "@social-embed/lib";
-import { html, LitElement, type TemplateResult } from "lit";
+import {
+  html,
+  LitElement,
+  type ReactiveController,
+  type ReactiveControllerHost,
+  type TemplateResult,
+} from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
+
+class RegistryController implements ReactiveController {
+  private host: ReactiveControllerHost;
+  private unsubscribe?: () => void;
+  private _wasDisconnected = false;
+
+  constructor(host: ReactiveControllerHost) {
+    this.host = host;
+    host.addController(this);
+  }
+
+  hostConnected(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = defaultRegistry.subscribe(() => {
+      this.host.requestUpdate();
+    });
+    if (this._wasDisconnected) {
+      this._wasDisconnected = false;
+      this.host.requestUpdate();
+    }
+  }
+
+  hostDisconnected(): void {
+    this._wasDisconnected = true;
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+  }
+}
 
 export { defaultRegistry };
 
@@ -178,6 +213,8 @@ export class OEmbedElement extends LitElement {
       }
     | undefined;
 
+  private _matchedProvider?: EmbedProvider;
+
   private static readonly DRAG_THRESHOLD_PX = 5;
 
   private internals?: ElementInternals;
@@ -190,6 +227,7 @@ export class OEmbedElement extends LitElement {
 
   public constructor() {
     super();
+    new RegistryController(this);
     if (typeof this.attachInternals === "function") {
       try {
         this.internals = this.attachInternals();
@@ -197,6 +235,26 @@ export class OEmbedElement extends LitElement {
         this.internals = undefined;
       }
     }
+  }
+
+  private resolveEmbedUrl(fallback: () => string): string {
+    const provider = this._matchedProvider;
+    if (provider) {
+      let resolved = "";
+      try {
+        resolved = resolveProviderEmbedUrl(provider, this.url);
+      } catch {
+        resolved = "";
+      }
+      return resolved && isValidUrl(resolved) ? resolved : "";
+    }
+    let fallbackUrl = "";
+    try {
+      fallbackUrl = fallback();
+    } catch {
+      fallbackUrl = "";
+    }
+    return fallbackUrl && isValidUrl(fallbackUrl) ? fallbackUrl : "";
   }
 
   /**
@@ -530,6 +588,7 @@ export class OEmbedElement extends LitElement {
    */
   public render(): TemplateResult {
     const resolvedProvider = getProviderFromUrl(this.url);
+    this._matchedProvider = resolvedProvider;
     this.provider = resolvedProvider;
 
     // Return early if no URL was provided at all
@@ -627,8 +686,15 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderSpotify(): TemplateResult {
-    const [spotifyId, spotifyType] = getSpotifyIdAndTypeFromUrl(this.url);
-    const url = getSpotifyEmbedUrlFromIdAndType(spotifyId, spotifyType);
+    const url = this.resolveEmbedUrl(() => {
+      const [spotifyId, spotifyType] = getSpotifyIdAndTypeFromUrl(this.url);
+      return spotifyId
+        ? getSpotifyEmbedUrlFromIdAndType(spotifyId, spotifyType)
+        : "";
+    });
+    if (!url) {
+      return html`No provider found for ${this.url}`;
+    }
     const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
@@ -655,7 +721,20 @@ export class OEmbedElement extends LitElement {
    * @param providerObj - The object with `.name` for the matched provider, if any.
    * @returns A `Dimensions` object with `width`, `height`, and optional unit-converted fields.
    */
-  public getDefaultDimensions(providerObj?: { name?: string }): Dimensions {
+  public getDefaultDimensions(providerObj?: {
+    name?: string;
+    defaultDimensions?: {
+      readonly width: string;
+      readonly height: string;
+    };
+  }): Dimensions {
+    const customDimensions = providerObj?.defaultDimensions;
+    if (customDimensions) {
+      const { width, height } = customDimensions;
+      return this.calculateDefaultDimensions({
+        defaults: { height, width },
+      });
+    }
     const providerName = providerObj?.name ?? "";
     switch (providerName) {
       case "Vimeo":
@@ -733,11 +812,15 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderDailyMotion(): TemplateResult {
-    const dailyMotionId = getDailyMotionIdFromUrl(this.url);
-    if (!dailyMotionId) {
-      return html`Could not find dailyMotionId in ${this.url}`;
+    const url = this.resolveEmbedUrl(() => {
+      const dailyMotionId = getDailyMotionIdFromUrl(this.url);
+      return dailyMotionId ? getDailyMotionEmbedUrlFromId(dailyMotionId) : "";
+    });
+    if (!url) {
+      return this.provider
+        ? html`No provider found for ${this.url}`
+        : html`Could not find dailyMotionId in ${this.url}`;
     }
-    const url = getDailyMotionEmbedUrlFromId(dailyMotionId);
 
     const { width, height } = this.getDefaultDimensions(this.provider);
 
@@ -784,11 +867,17 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderVimeo(): TemplateResult {
-    const vimeoId = getVimeoIdFromUrl(this.url);
-    if (!vimeoId) {
-      return html`Could not find vimeoId in ${this.url}`;
+    const url = this.resolveEmbedUrl(() => {
+      const vimeoId = getVimeoIdFromUrl(this.url);
+      return vimeoId
+        ? getVimeoEmbedUrlFromId(vimeoId, getVimeoHashFromUrl(this.url))
+        : "";
+    });
+    if (!url) {
+      return this.provider
+        ? html`No provider found for ${this.url}`
+        : html`Could not find vimeoId in ${this.url}`;
     }
-    const url = getVimeoEmbedUrlFromId(vimeoId, getVimeoHashFromUrl(this.url));
 
     const { width, height } = this.getDefaultDimensions(this.provider);
 
@@ -840,23 +929,15 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderYouTube(): TemplateResult {
-    const youtubeId = getYouTubeIdFromUrl(this.url);
-    if (!youtubeId) {
-      return html``;
+    const youtubeUrl = this.resolveEmbedUrl(() => {
+      const youtubeId = getYouTubeIdFromUrl(this.url);
+      return youtubeId ? getYouTubeEmbedUrlFromId(youtubeId) : "";
+    });
+    if (!youtubeUrl) {
+      return this.provider ? html`No provider found for ${this.url}` : html``;
     }
-    const youtubeUrl = getYouTubeEmbedUrlFromId(youtubeId);
 
-    // Use Shorts dimensions if this is a Shorts URL and user hasn't explicitly set dimensions
-    const isShorts = isYouTubeShortsUrl(this.url);
-    const useShortsDimensions =
-      isShorts && !this.getAttribute("width") && !this.getAttribute("height");
-
-    const width = useShortsDimensions
-      ? OEmbedElement.youTubeShortsDefaultDimensions.width
-      : this.width;
-    const height = useShortsDimensions
-      ? OEmbedElement.youTubeShortsDefaultDimensions.height
-      : this.height;
+    const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
       <iframe
@@ -934,12 +1015,16 @@ export class OEmbedElement extends LitElement {
     if (!this.url) {
       return html`No url found for embed`;
     }
-    const embedId = getEdPuzzleIdFromUrl(this.url);
-    if (!embedId) {
-      return html`No ID found for ${this.url}`;
+    const embedUrl = this.resolveEmbedUrl(() => {
+      const embedId = getEdPuzzleIdFromUrl(this.url);
+      return embedId ? getEdPuzzleEmbedUrlFromId(embedId) : "";
+    });
+    if (!embedUrl) {
+      return this.provider
+        ? html`No provider found for ${this.url}`
+        : html`No ID found for ${this.url}`;
     }
 
-    const embedUrl = getEdPuzzleEmbedUrlFromId(embedId);
     const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
@@ -986,12 +1071,16 @@ export class OEmbedElement extends LitElement {
     if (!this.url) {
       return html`No url found for embed`;
     }
-    const embedId = getWistiaIdFromUrl(this.url);
-    if (!embedId) {
-      return html`No ID found for ${this.url}`;
+    const embedUrl = this.resolveEmbedUrl(() => {
+      const embedId = getWistiaIdFromUrl(this.url);
+      return embedId ? getWistiaEmbedUrlFromId(embedId) : "";
+    });
+    if (!embedUrl) {
+      return this.provider
+        ? html`No provider found for ${this.url}`
+        : html`No ID found for ${this.url}`;
     }
 
-    const embedUrl = getWistiaEmbedUrlFromId(embedId);
     const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
@@ -1037,12 +1126,16 @@ export class OEmbedElement extends LitElement {
     if (!this.url) {
       return html`No url found for embed`;
     }
-    const embedId = getLoomIdFromUrl(this.url);
-    if (!embedId) {
-      return html`No ID found for ${this.url}`;
+    const embedUrl = this.resolveEmbedUrl(() => {
+      const embedId = getLoomIdFromUrl(this.url);
+      return embedId ? getLoomEmbedUrlFromId(embedId) : "";
+    });
+    if (!embedUrl) {
+      return this.provider
+        ? html`No provider found for ${this.url}`
+        : html`No ID found for ${this.url}`;
     }
 
-    const embedUrl = getLoomEmbedUrlFromId(embedId);
     const { width, height } = this.getDefaultDimensions(this.provider);
 
     return html`
