@@ -7,7 +7,7 @@
 
 import type { LitElement, TemplateResult } from "lit";
 import { describe, expectTypeOf, test } from "vitest";
-import type { OEmbedElement } from "../src/OEmbedElement";
+import type { EmbedProvider, OEmbedElement } from "../src/OEmbedElement";
 
 describe("OEmbedElement Type Tests", () => {
   test("OEmbedElement should extend LitElement", () => {
@@ -84,7 +84,7 @@ describe("OEmbedElement Type Tests", () => {
 
     // The provider property should be of the correct type
     expectTypeOf<OEmbedElement["provider"]>().toEqualTypeOf<
-      { name: string } | undefined
+      EmbedProvider | undefined
     >();
   });
 });

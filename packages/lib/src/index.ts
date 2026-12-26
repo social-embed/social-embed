@@ -1,4 +1,4 @@
-export type { EmbedProvider } from "./provider.js";
+export type { EmbedProvider, ProviderDimensions } from "./provider.js";
 export * from "./providers/index.js";
 export {
   defaultProviders,

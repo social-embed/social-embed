@@ -1079,13 +1079,45 @@ describe("o-embed", () => {
         defaultRegistry.register(provider);
         await Promise.all([el.updateComplete, peer.updateComplete]);
 
-        const customIframe = el.shadowRoot?.querySelector("iframe");
+        const customIframe = el.shadowRoot?.querySelector(
+          "iframe",
+        ) as HTMLIFrameElement;
         expect(customIframe?.getAttribute("src")).toBe(
           "https://archive.example/embed/demo-1",
         );
         expect(customIframe?.hasAttribute("sandbox")).toBe(false);
         expect(customIframe?.getAttribute("width")).toBe("640");
         expect(customIframe?.getAttribute("height")).toBe("480");
+        const rect = customIframe.getBoundingClientRect();
+        expect(rect.width).toBeGreaterThan(0);
+        expect(rect.height).toBeGreaterThan(0);
+        expect(Math.abs(rect.width / rect.height - 640 / 480)).toBeLessThan(
+          0.02,
+        );
+        expect(getComputedStyle(customIframe).aspectRatio).toBe("640 / 480");
+
+        // Explicit JS properties override defaultDimensions; clearing reverts to defaultDimensions.
+        el.width = "320";
+        el.height = "180";
+        await el.updateComplete;
+        const propIframe = el.shadowRoot?.querySelector(
+          "iframe",
+        ) as HTMLIFrameElement;
+        const propRect = propIframe.getBoundingClientRect();
+        expect(Math.round(propRect.width)).toBe(320);
+        expect(Math.round(propRect.height)).toBe(180);
+
+        el.width = "";
+        el.height = "";
+        await el.updateComplete;
+        const revertedIframe = el.shadowRoot?.querySelector(
+          "iframe",
+        ) as HTMLIFrameElement;
+        const revertedRect = revertedIframe.getBoundingClientRect();
+        expect(
+          Math.abs(revertedRect.width / revertedRect.height - 640 / 480),
+        ).toBeLessThan(0.02);
+        expect(getComputedStyle(revertedIframe).aspectRatio).toBe("640 / 480");
         expect(
           peer.shadowRoot?.querySelector("iframe")?.getAttribute("src"),
         ).toBe("https://archive.example/embed/demo-2");
@@ -1295,6 +1327,65 @@ describe("o-embed", () => {
       } finally {
         defaultRegistry.register(original);
       }
+    });
+
+    it("re-locks and emits o-embed-lock when a late register() swaps a guarded iframe src", async () => {
+      const name = "GuardSwapTest";
+      const el = (await fixture(
+        html`<o-embed
+          activation="click"
+          url="https://swap.example/video/abc"
+        ></o-embed>`,
+      )) as OEmbedElement;
+      expect(
+        el.shadowRoot?.querySelector("iframe")?.hasAttribute("sandbox"),
+      ).toBe(true);
+      el.activate();
+      await el.updateComplete;
+      expect(el.isInteractive).toBe(true);
+      expect(el.matches(":state(interactive)")).toBe(true);
+
+      let lockEvents = 0;
+      el.addEventListener("o-embed-lock", () => {
+        lockEvents++;
+      });
+
+      try {
+        defaultRegistry.register({
+          canParseUrl: (url) =>
+            /^https:\/\/swap\.example\/video\/\w+$/.test(url),
+          defaultDimensions: { height: "360", width: "640" },
+          getEmbedUrlFromId: (id) => `https://swap.example/embed/${id}`,
+          getIdFromUrl: (url) => url.match(/\/video\/(\w+)$/)?.[1] ?? "",
+          name,
+        });
+        await el.updateComplete;
+
+        const iframe = el.shadowRoot?.querySelector("iframe");
+        expect(iframe?.getAttribute("src")).toBe(
+          "https://swap.example/embed/abc",
+        );
+        expect(iframe?.hasAttribute("sandbox")).toBe(false);
+        expect(el.isInteractive).toBe(false);
+        expect(el.matches(":state(locked)")).toBe(true);
+        expect(lockEvents).toBe(1);
+      } finally {
+        defaultRegistry.unregister(name);
+        el.remove();
+      }
+    });
+
+    it("does not reuse stale matched provider when renderVimeo() is called directly", async () => {
+      const el = (await fixture(
+        html`<o-embed url="https://youtu.be/Bd8_vO5zrjo"></o-embed>`,
+      )) as OEmbedElement;
+      expect(el.provider?.name).toBe("YouTube");
+
+      const host = document.createElement("div");
+      const { render } = await import("lit");
+      render(el.renderVimeo(), host);
+      expect(host.querySelector("iframe")).toBeNull();
+      expect(host.textContent).not.toContain("youtube.com");
     });
   });
 

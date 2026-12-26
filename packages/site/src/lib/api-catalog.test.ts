@@ -25,7 +25,7 @@ describe("api-catalog", () => {
     expect(registry?.pages.map((p) => p.name).slice(0, 3)).toEqual([
       "EmbedProviderRegistry",
       "EmbedProvider",
-      "defaultProviders",
+      "ProviderDimensions",
     ]);
   });
 

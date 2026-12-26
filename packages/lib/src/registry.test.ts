@@ -183,4 +183,43 @@ describe("EmbedProviderRegistry", () => {
     expect(secondCalls).toBe(2);
     expect(registry.getProviderByName("ReEntrant")).toBeDefined();
   });
+
+  it("should not fire a listener unsubscribed by an earlier listener during notify", () => {
+    const registry = new EmbedProviderRegistry();
+    let secondCalls = 0;
+    const unsubSecond = registry.subscribe(() => {
+      secondCalls++;
+    });
+    const unsubFirst = registry.subscribe(() => {
+      unsubSecond();
+    });
+    // Ensure first runs before second by re-registering order.
+    unsubFirst();
+    unsubSecond();
+
+    const calls: string[] = [];
+    let removeB: () => void = () => {};
+    registry.subscribe(() => {
+      calls.push("A");
+      removeB();
+    });
+    removeB = registry.subscribe(() => {
+      calls.push("B");
+    });
+
+    registry.register(YouTubeProvider);
+    expect(calls).toEqual(["A"]);
+    expect(secondCalls).toBe(0);
+  });
+
+  it("should increment version only on mutations", () => {
+    const registry = new EmbedProviderRegistry();
+    const initial = registry.version;
+    registry.register(YouTubeProvider);
+    expect(registry.version).toBe(initial + 1);
+    expect(registry.unregister("DoesNotExist")).toBe(false);
+    expect(registry.version).toBe(initial + 1);
+    expect(registry.unregister("YouTube")).toBe(true);
+    expect(registry.version).toBe(initial + 2);
+  });
 });

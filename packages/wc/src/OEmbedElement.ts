@@ -8,6 +8,7 @@
 import {
   defaultRegistry,
   type EmbedProvider,
+  EmbedProviderRegistry,
   getDailyMotionEmbedUrlFromId,
   getDailyMotionIdFromUrl,
   getEdPuzzleEmbedUrlFromId,
@@ -26,6 +27,7 @@ import {
   getYouTubeIdFromUrl,
   isValidUrl,
   isYouTubeShortsUrl,
+  type ProviderDimensions,
   resolveProviderEmbedUrl,
   YOUTUBE_SHORTS_DIMENSIONS,
 } from "@social-embed/lib";
@@ -41,7 +43,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 class RegistryController implements ReactiveController {
   private host: ReactiveControllerHost;
   private unsubscribe?: () => void;
-  private _wasDisconnected = false;
+  private _lastVersion = defaultRegistry.version;
 
   constructor(host: ReactiveControllerHost) {
     this.host = host;
@@ -51,22 +53,27 @@ class RegistryController implements ReactiveController {
   hostConnected(): void {
     this.unsubscribe?.();
     this.unsubscribe = defaultRegistry.subscribe(() => {
+      this._lastVersion = defaultRegistry.version;
       this.host.requestUpdate();
     });
-    if (this._wasDisconnected) {
-      this._wasDisconnected = false;
+    if (defaultRegistry.version !== this._lastVersion) {
+      this._lastVersion = defaultRegistry.version;
       this.host.requestUpdate();
     }
   }
 
   hostDisconnected(): void {
-    this._wasDisconnected = true;
     this.unsubscribe?.();
     this.unsubscribe = undefined;
   }
 }
 
-export { defaultRegistry };
+export {
+  defaultRegistry,
+  type EmbedProvider,
+  EmbedProviderRegistry,
+  type ProviderDimensions,
+};
 
 /**
  * Represents dimension properties (width, height) as well as their unit-infused variations.
@@ -139,10 +146,10 @@ export class OEmbedElement extends LitElement {
     activation: { reflect: true, type: String },
     allowfullscreen: { type: String },
     frameborder: { type: String },
-    height: { type: String },
+    height: { noAccessor: true, type: String },
     title: { type: String },
     url: { type: String },
-    width: { type: String },
+    width: { noAccessor: true, type: String },
   };
 
   /**
@@ -157,19 +164,50 @@ export class OEmbedElement extends LitElement {
    */
   public url!: string;
 
+  private _width = "560";
+  private _hasExplicitWidth = false;
+  private _height = "315";
+  private _hasExplicitHeight = false;
+
   /**
    * A pass-through of the `width` attribute for the `<iframe>`.
    *
    * @defaultValue `"560"`
    */
-  public width = "560";
+  public get width(): string {
+    return this._width;
+  }
+
+  public set width(value: string) {
+    const old = this._width;
+    const oldExplicit = this._hasExplicitWidth;
+    const normalized = value ?? "";
+    this._hasExplicitWidth = normalized !== "";
+    this._width = normalized || "560";
+    if (old !== this._width || oldExplicit !== this._hasExplicitWidth) {
+      this.requestUpdate("width", old);
+    }
+  }
 
   /**
    * A pass-through of the `height` attribute for the `<iframe>`.
    *
    * @defaultValue `"315"`
    */
-  public height = "315";
+  public get height(): string {
+    return this._height;
+  }
+
+  public set height(value: string) {
+    const old = this._height;
+    const oldExplicit = this._hasExplicitHeight;
+    const normalized = value ?? "";
+    this._hasExplicitHeight = normalized !== "";
+    this._height = normalized || "315";
+    if (old !== this._height || oldExplicit !== this._hasExplicitHeight) {
+      this.requestUpdate("height", old);
+    }
+  }
 
   /**
    * A pass-through of the `frameborder` attribute, only used in certain embeds.
@@ -206,19 +244,13 @@ export class OEmbedElement extends LitElement {
    * The matched provider object, determined by calling `getProviderFromUrl(this.url)`.
    * If the URL is recognized, `.name` will be a string like `"YouTube"`.
    */
-  public provider:
-    | {
-        /** The recognized provider name (e.g., "YouTube", "Vimeo", "Spotify"). */
-        name: string;
-      }
-    | undefined;
-
-  private _matchedProvider?: EmbedProvider;
+  public provider: EmbedProvider | undefined;
 
   private static readonly DRAG_THRESHOLD_PX = 5;
 
   private internals?: ElementInternals;
   private _interactive = false;
+  private _renderedIframeSrc: string | null = null;
   private _managedAria = false;
   private _managedTabIndex = false;
   private _outsideListenerAttached = false;
@@ -237,8 +269,14 @@ export class OEmbedElement extends LitElement {
     }
   }
 
-  private resolveEmbedUrl(fallback: () => string): string {
-    const provider = this._matchedProvider;
+  private resolveEmbedUrl(
+    providerName: string | undefined,
+    fallback: () => string,
+  ): string {
+    const provider =
+      this.provider && (!providerName || this.provider.name === providerName)
+        ? this.provider
+        : undefined;
     if (provider) {
       let resolved = "";
       try {
@@ -290,6 +328,7 @@ export class OEmbedElement extends LitElement {
     this.removeEventListener("click", this.handleHostClick);
     this.removeEventListener("keydown", this.handleHostKeyDown);
     this.clearInteractiveState();
+    this._renderedIframeSrc = null;
     this._pointerDownPos = null;
     this._pointerDragged = false;
     this.detachOutsidePointerListener();
@@ -300,9 +339,16 @@ export class OEmbedElement extends LitElement {
     changedProperties: Map<PropertyKey, unknown>,
   ): void {
     super.updated(changedProperties);
+    const currentSrc =
+      this.shadowRoot?.querySelector("iframe")?.getAttribute("src") ?? null;
+    const srcChanged =
+      this._renderedIframeSrc !== null &&
+      currentSrc !== this._renderedIframeSrc;
+    this._renderedIframeSrc = currentSrc;
     if (
       (changedProperties.has("activation") && !this.isGuardEnabled()) ||
       changedProperties.has("url") ||
+      srcChanged ||
       !this.isGuardActive()
     ) {
       this.clearInteractiveState();
@@ -588,7 +634,6 @@ export class OEmbedElement extends LitElement {
    */
   public render(): TemplateResult {
     const resolvedProvider = getProviderFromUrl(this.url);
-    this._matchedProvider = resolvedProvider;
     this.provider = resolvedProvider;
 
     // Return early if no URL was provided at all
@@ -628,13 +673,8 @@ export class OEmbedElement extends LitElement {
           embedResult = this.renderLoom();
           break;
         default: {
-          let embedUrl = "";
-          try {
-            embedUrl = resolveProviderEmbedUrl(resolvedProvider, this.url);
-          } catch {
-            embedUrl = "";
-          }
-          if (embedUrl && isValidUrl(embedUrl)) {
+          const embedUrl = this.resolveEmbedUrl(undefined, () => "");
+          if (embedUrl) {
             const { width, height } = this.getDefaultDimensions(this.provider);
             embedResult = html`
               <iframe
@@ -686,7 +726,7 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderSpotify(): TemplateResult {
-    const url = this.resolveEmbedUrl(() => {
+    const url = this.resolveEmbedUrl("Spotify", () => {
       const [spotifyId, spotifyType] = getSpotifyIdAndTypeFromUrl(this.url);
       return spotifyId
         ? getSpotifyEmbedUrlFromIdAndType(spotifyId, spotifyType)
@@ -723,10 +763,7 @@ export class OEmbedElement extends LitElement {
    */
   public getDefaultDimensions(providerObj?: {
     name?: string;
-    defaultDimensions?: {
-      readonly width: string;
-      readonly height: string;
-    };
+    defaultDimensions?: ProviderDimensions;
   }): Dimensions {
     const customDimensions = providerObj?.defaultDimensions;
     if (customDimensions) {
@@ -763,8 +800,8 @@ export class OEmbedElement extends LitElement {
         // Use portrait dimensions for Shorts URLs (unless user explicitly set dimensions)
         if (
           isYouTubeShortsUrl(this.url) &&
-          !this.getAttribute("width") &&
-          !this.getAttribute("height")
+          !this._hasExplicitWidth &&
+          !this._hasExplicitHeight
         ) {
           return this.calculateDefaultDimensions({
             defaults: OEmbedElement.youTubeShortsDefaultDimensions,
@@ -788,11 +825,14 @@ export class OEmbedElement extends LitElement {
     } = {},
   ): Dimensions {
     const { defaults } = options;
-    const width = this.getAttribute("width") || defaults?.width || this.width;
-    const widthWithUnits = width.match(/(px|%)/) ? width : `${width}px`;
-    const height =
-      this.getAttribute("height") || defaults?.height || this.height;
-    const heightWithUnits = height.match(/(px|%)/) ? height : `${height}px`;
+    const width = this._hasExplicitWidth
+      ? this._width
+      : (defaults?.width ?? this._width);
+    const widthWithUnits = /[a-z%]$/i.test(width) ? width : `${width}px`;
+    const height = this._hasExplicitHeight
+      ? this._height
+      : (defaults?.height ?? this._height);
+    const heightWithUnits = /[a-z%]$/i.test(height) ? height : `${height}px`;
 
     return { height, heightWithUnits, width, widthWithUnits };
   }
@@ -812,7 +852,7 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderDailyMotion(): TemplateResult {
-    const url = this.resolveEmbedUrl(() => {
+    const url = this.resolveEmbedUrl("DailyMotion", () => {
       const dailyMotionId = getDailyMotionIdFromUrl(this.url);
       return dailyMotionId ? getDailyMotionEmbedUrlFromId(dailyMotionId) : "";
     });
@@ -867,7 +907,7 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderVimeo(): TemplateResult {
-    const url = this.resolveEmbedUrl(() => {
+    const url = this.resolveEmbedUrl("Vimeo", () => {
       const vimeoId = getVimeoIdFromUrl(this.url);
       return vimeoId
         ? getVimeoEmbedUrlFromId(vimeoId, getVimeoHashFromUrl(this.url))
@@ -929,7 +969,7 @@ export class OEmbedElement extends LitElement {
    * ```
    */
   public renderYouTube(): TemplateResult {
-    const youtubeUrl = this.resolveEmbedUrl(() => {
+    const youtubeUrl = this.resolveEmbedUrl("YouTube", () => {
       const youtubeId = getYouTubeIdFromUrl(this.url);
       return youtubeId ? getYouTubeEmbedUrlFromId(youtubeId) : "";
     });
@@ -1015,7 +1055,7 @@ export class OEmbedElement extends LitElement {
     if (!this.url) {
       return html`No url found for embed`;
     }
-    const embedUrl = this.resolveEmbedUrl(() => {
+    const embedUrl = this.resolveEmbedUrl("EdPuzzle", () => {
       const embedId = getEdPuzzleIdFromUrl(this.url);
       return embedId ? getEdPuzzleEmbedUrlFromId(embedId) : "";
     });
@@ -1071,7 +1111,7 @@ export class OEmbedElement extends LitElement {
     if (!this.url) {
       return html`No url found for embed`;
     }
-    const embedUrl = this.resolveEmbedUrl(() => {
+    const embedUrl = this.resolveEmbedUrl("Wistia", () => {
       const embedId = getWistiaIdFromUrl(this.url);
       return embedId ? getWistiaEmbedUrlFromId(embedId) : "";
     });
@@ -1126,7 +1166,7 @@ export class OEmbedElement extends LitElement {
     if (!this.url) {
       return html`No url found for embed`;
     }
-    const embedUrl = this.resolveEmbedUrl(() => {
+    const embedUrl = this.resolveEmbedUrl("Loom", () => {
       const embedId = getLoomIdFromUrl(this.url);
       return embedId ? getLoomEmbedUrlFromId(embedId) : "";
     });

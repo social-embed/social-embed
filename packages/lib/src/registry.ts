@@ -25,6 +25,7 @@ export class EmbedProviderRegistry {
    */
   private providers: Map<string, EmbedProvider>;
   private listeners: Set<() => void>;
+  private _version = 0;
 
   /**
    * Creates an instance of {@link EmbedProviderRegistry}.
@@ -32,6 +33,14 @@ export class EmbedProviderRegistry {
   constructor() {
     this.providers = new Map();
     this.listeners = new Set();
+  }
+
+  /**
+   * Monotonic counter incremented on every `register()` call and every
+   * `unregister()` call that removes a provider.
+   */
+  get version(): number {
+    return this._version;
   }
 
   /**
@@ -48,8 +57,10 @@ export class EmbedProviderRegistry {
   }
 
   private notify(): void {
+    this._version++;
     const errors: unknown[] = [];
     for (const listener of Array.from(this.listeners)) {
+      if (!this.listeners.has(listener)) continue;
       try {
         listener();
       } catch (error) {
