@@ -4,15 +4,7 @@
 //
 // Usage: node scripts/build-examples-embed.mjs [--only <name>]
 import { execFileSync } from "node:child_process";
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,12 +12,12 @@ import { parseArgs } from "node:util";
 import {
   INTEGRATION_EXAMPLES,
   packWorkspaceTarballs,
+  stageEmbedOutput,
   stageExampleFixture,
 } from "./examples-manifest.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, "..");
-const stageRoot = path.join(repoRoot, "packages", "site", ".examples-embed");
 
 const { values } = parseArgs({
   options: {
@@ -42,25 +34,6 @@ if (selected.length === 0) {
   process.exit(1);
 }
 
-function injectNoIndex(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      injectNoIndex(fullPath);
-      continue;
-    }
-    if (!entry.name.endsWith(".html")) continue;
-    const html = readFileSync(fullPath, "utf8");
-    if (/name=["']robots["']/i.test(html)) continue;
-    const tag = '<meta name="robots" content="noindex, nofollow" />';
-    const updated = html.includes("</head>")
-      ? html.replace("</head>", `  ${tag}\n  </head>`)
-      : `${tag}\n${html}`;
-    writeFileSync(fullPath, updated, "utf8");
-  }
-}
-
-mkdirSync(stageRoot, { recursive: true });
 const tarballDir = mkdtempSync(path.join(os.tmpdir(), "se-embed-tarballs-"));
 try {
   console.log("Packing @social-embed/lib and @social-embed/wc...");
@@ -94,11 +67,11 @@ try {
         stdio: "inherit",
       });
 
-      const builtDir = path.join(workDir, example.distDir);
-      const targetDir = path.join(stageRoot, example.slug);
-      rmSync(targetDir, { recursive: true, force: true });
-      cpSync(builtDir, targetDir, { recursive: true });
-      injectNoIndex(targetDir);
+      const targetDir = stageEmbedOutput({
+        builtDir: path.join(workDir, example.distDir),
+        repoRoot,
+        slug: example.slug,
+      });
       console.log(`Staged ${example.name} -> ${targetDir}`);
     } finally {
       rmSync(workDir, { recursive: true, force: true });

@@ -50,7 +50,7 @@ pnpm add @social-embed/lib
 unpkg:
 
 ```typescript
-import { convertUrlToEmbedUrl } from "https://www.unpkg.com/@social-embed/lib?module";
+import { convertUrlToEmbedUrl } from "https://unpkg.com/@social-embed/lib/dist/lib.js";
 ```
 
 ## Key Features
@@ -68,6 +68,8 @@ import { convertUrlToEmbedUrl } from "https://www.unpkg.com/@social-embed/lib?mo
 Extract ID from any YouTube URL format:
 
 ```typescript
+import { getYouTubeIdFromUrl } from "@social-embed/lib";
+
 const videoId = getYouTubeIdFromUrl("https://youtu.be/Bd8_vO5zrjo");
 console.log(videoId); // "Bd8_vO5zrjo"
 ```
@@ -75,6 +77,8 @@ console.log(videoId); // "Bd8_vO5zrjo"
 Convert to embed URL:
 
 ```typescript
+import { getYouTubeEmbedUrlFromId } from "@social-embed/lib";
+
 const embedUrl = getYouTubeEmbedUrlFromId("Bd8_vO5zrjo");
 console.log(embedUrl); // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ```
@@ -82,6 +86,8 @@ console.log(embedUrl); // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 Or do it all in one step:
 
 ```typescript
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("https://www.youtube.com/watch?v=Bd8_vO5zrjo"));
 // "https://www.youtube.com/embed/Bd8_vO5zrjo"
 ```
@@ -89,11 +95,15 @@ console.log(convertUrlToEmbedUrl("https://www.youtube.com/watch?v=Bd8_vO5zrjo"))
 ### DailyMotion
 
 ```typescript
+import { getDailyMotionIdFromUrl } from "@social-embed/lib";
+
 const videoId = getDailyMotionIdFromUrl("https://www.dailymotion.com/video/x7znrd0");
 console.log(videoId); // "x7znrd0"
 ```
 
 ```typescript
+import { getDailyMotionEmbedUrlFromId } from "@social-embed/lib";
+
 console.log(getDailyMotionEmbedUrlFromId("x7znrd0"));
 // "https://www.dailymotion.com/embed/video/x7znrd0"
 ```
@@ -101,6 +111,8 @@ console.log(getDailyMotionEmbedUrlFromId("x7znrd0"));
 ### Spotify
 
 ```typescript
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("spotify:album:1DFixLWuPkv3KT3TnV35m3"));
 // "https://open.spotify.com/embed/album/1DFixLWuPkv3KT3TnV35m3"
 ```
@@ -108,6 +120,8 @@ console.log(convertUrlToEmbedUrl("spotify:album:1DFixLWuPkv3KT3TnV35m3"));
 ### Vimeo
 
 ```typescript
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("vimeo.com/channels/staffpicks/134668506"));
 // "https://player.vimeo.com/video/134668506"
 ```
@@ -115,6 +129,8 @@ console.log(convertUrlToEmbedUrl("vimeo.com/channels/staffpicks/134668506"));
 ### Loom
 
 ```typescript
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("loom.com/share/e883f70b219a49f6ba7fbeac71a72604"));
 // "https://www.loom.com/embed/e883f70b219a49f6ba7fbeac71a72604"
 ```
@@ -122,6 +138,8 @@ console.log(convertUrlToEmbedUrl("loom.com/share/e883f70b219a49f6ba7fbeac71a7260
 ### EdPuzzle
 
 ```typescript
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("edpuzzle.com/media/606b413369971e424ec6021e"));
 // "https://edpuzzle.com/embed/media/606b413369971e424ec6021e"
 ```
@@ -129,6 +147,8 @@ console.log(convertUrlToEmbedUrl("edpuzzle.com/media/606b413369971e424ec6021e"))
 ### Wistia
 
 ```typescript
+import { convertUrlToEmbedUrl } from "@social-embed/lib";
+
 console.log(convertUrlToEmbedUrl("https://support.wistia.com/medias/26sk4lmiix"));
 // "https://fast.wistia.net/embed/iframe/26sk4lmiix"
 ```
@@ -153,8 +173,8 @@ import { defaultRegistry } from "@social-embed/lib";
 
 defaultRegistry.register({
   name: "MyPlatform",
-  canParseUrl: (url) => /myplatform\.com\/video\//.test(url),
-  getIdFromUrl: (url) => url.split("/").pop() || "",
+  canParseUrl: (url) => /^https?:\/\/myplatform\.com\/video\//.test(url),
+  getIdFromUrl: (url) => url.match(/\/video\/([\w.-]+)/)?.[1] ?? "",
   getEmbedUrlFromId: (id) => `https://myplatform.com/embed/${id}`,
 });
 

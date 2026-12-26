@@ -2,7 +2,7 @@
 // each consumer example inside an isolated temporary directory so root
 // node_modules, tsconfig.json, and pnpm-workspace.yaml cannot leak in.
 //
-// Usage: node scripts/test-consumers.mjs [--integrations] [--only <name>] [--exclude <csv>] [--bun-only] [--node-only] [--concurrency <n>]
+// Usage: node scripts/test-consumers.mjs [--integrations] [--stage-embed] [--only <name>] [--exclude <csv>] [--bun-only] [--node-only] [--concurrency <n>]
 import { execFile, execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
@@ -13,6 +13,7 @@ import {
   CORE_CONSUMER_FIXTURES,
   INTEGRATION_EXAMPLES,
   packWorkspaceTarballs,
+  stageEmbedOutput,
   stageExampleFixture,
 } from "./examples-manifest.mjs";
 
@@ -28,8 +29,16 @@ const { values } = parseArgs({
     integrations: { type: "boolean", default: false },
     "node-only": { type: "boolean", default: false },
     only: { type: "string" },
+    "stage-embed": { type: "boolean", default: false },
   },
 });
+
+if (values["stage-embed"] && (!values.integrations || values["bun-only"])) {
+  console.error(
+    "--stage-embed requires --integrations (and cannot use --bun-only).",
+  );
+  process.exit(1);
+}
 
 const excludedNames = new Set(
   (values.exclude ?? "")
@@ -87,10 +96,11 @@ if (selected.length === 0) {
   process.exit(1);
 }
 
-async function runBuffered(cmd, args, cwd, log) {
+async function runBuffered(cmd, args, cwd, log, env) {
   try {
     const { stdout, stderr } = await execFileAsync(cmd, args, {
       cwd,
+      env: env ? { ...process.env, ...env } : process.env,
       maxBuffer: 10 * 1024 * 1024,
     });
     if (stdout) log.push(stdout.trimEnd());
@@ -151,9 +161,22 @@ try {
           log,
         );
         if (fixture.isIntegration) {
-          await runBuffered("pnpm", ["run", "build"], workDir, log);
+          const embedEnv = values["stage-embed"]
+            ? { EMBED_BASE: `/examples-embed/${fixture.slug}/` }
+            : undefined;
+          await runBuffered("pnpm", ["run", "build"], workDir, log, embedEnv);
+          await runBuffered("pnpm", ["run", "test"], workDir, log, embedEnv);
+          if (values["stage-embed"]) {
+            const targetDir = stageEmbedOutput({
+              builtDir: path.join(workDir, fixture.distDir),
+              repoRoot,
+              slug: fixture.slug,
+            });
+            log.push(`Staged ${fixture.name} -> ${targetDir}`);
+          }
+        } else {
+          await runBuffered("pnpm", ["run", "test"], workDir, log);
         }
-        await runBuffered("pnpm", ["run", "test"], workDir, log);
         if (fixture.bun && bunAvailable) {
           await runBuffered("bun", ["run", "test:bun"], workDir, log);
         }

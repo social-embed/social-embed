@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 
 /**
@@ -70,6 +77,34 @@ export function packWorkspaceTarballs(repoRoot, tarballDir) {
   );
 
   return { libTgz, wcTgz };
+}
+
+function injectNoIndex(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      injectNoIndex(fullPath);
+      continue;
+    }
+    if (!entry.name.endsWith(".html")) continue;
+    const html = readFileSync(fullPath, "utf8");
+    if (/name=["']robots["']/i.test(html)) continue;
+    const tag = '<meta name="robots" content="noindex, nofollow" />';
+    const updated = html.includes("</head>")
+      ? html.replace("</head>", `  ${tag}\n  </head>`)
+      : `${tag}\n${html}`;
+    writeFileSync(fullPath, updated, "utf8");
+  }
+}
+
+export function stageEmbedOutput({ builtDir, repoRoot, slug }) {
+  const stageRoot = path.join(repoRoot, "packages", "site", ".examples-embed");
+  const targetDir = path.join(stageRoot, slug);
+  mkdirSync(stageRoot, { recursive: true });
+  rmSync(targetDir, { recursive: true, force: true });
+  cpSync(builtDir, targetDir, { recursive: true });
+  injectNoIndex(targetDir);
+  return targetDir;
 }
 
 export function stageExampleFixture({

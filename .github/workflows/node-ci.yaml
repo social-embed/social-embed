@@ -96,6 +96,10 @@ jobs:
         if: matrix.node-version == '22.x'
         run: pnpm run lint:type-aware
 
+      - name: Check docs and API examples
+        if: matrix.node-version == '22.x'
+        run: pnpm run check:examples
+
       - name: test (lib + wc)
         if: matrix.node-version == '24.x'
         run: pnpm --filter @social-embed/lib test && pnpm --filter @social-embed/wc test
@@ -103,6 +107,10 @@ jobs:
       - name: test (lib)
         if: matrix.node-version != '24.x'
         run: pnpm --filter @social-embed/lib test
+
+      - name: site tests
+        if: matrix.node-version == '26.x'
+        run: pnpm --filter @social-embed/site test
 
       - name: consumer examples (full)
         if: matrix.node-version == '24.x'
@@ -158,18 +166,15 @@ jobs:
       - name: build
         run: pnpm build
 
-      - name: site tests
-        run: pnpm --filter @social-embed/site test
-
-      - name: integration examples E2E
+      - name: integration examples E2E and stage embeds
         env:
           PW_ARTIFACT_DIR: ${{ runner.temp }}/integration-failures
-        run: pnpm run test:integrations
+        run: node scripts/test-consumers.mjs --integrations --stage-embed
 
-      - name: build embedded examples and site
-        run: |
-          pnpm run examples:build
-          pnpm --filter @social-embed/site build
+      - name: build site and check HTML links
+        env:
+          REQUIRE_EXAMPLES_EMBED: "1"
+        run: pnpm --filter @social-embed/site build
 
       - name: Upload Playwright reports on failure
         if: failure()
