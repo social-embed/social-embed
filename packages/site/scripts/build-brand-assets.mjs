@@ -6,6 +6,7 @@ import sharp from "sharp";
 
 const require = createRequire(import.meta.url);
 const opentype = require("opentype.js");
+const wawoff2 = require("wawoff2");
 
 const siteRoot = fileURLToPath(new URL("../", import.meta.url));
 const repoRoot = path.resolve(siteRoot, "../..");
@@ -28,29 +29,28 @@ async function loadFont(relPath) {
     path.join(siteRoot, "node_modules", relPath),
   ];
   for (const candidate of candidates) {
+    let woff2;
     try {
-      const bytes = await readFile(candidate);
-      return opentype.parse(
-        bytes.buffer.slice(
-          bytes.byteOffset,
-          bytes.byteOffset + bytes.byteLength,
-        ),
-      );
+      woff2 = await readFile(candidate);
     } catch {
       // Try next workspace resolution location.
+      continue;
     }
+    // opentype.js cannot read WOFF2 itself.
+    const { buffer, byteOffset, byteLength } = await wawoff2.decompress(woff2);
+    return opentype.parse(buffer.slice(byteOffset, byteOffset + byteLength));
   }
   throw new Error(`Could not locate font file: ${relPath}`);
 }
 
 const sansBold = await loadFont(
-  "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff",
+  "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2",
 );
 const sansRegular = await loadFont(
-  "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff",
+  "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
 );
 const monoRegular = await loadFont(
-  "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff",
+  "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
 );
 
 const rawLogoSvg = await readFile(sourceLogoPath, "utf8");
